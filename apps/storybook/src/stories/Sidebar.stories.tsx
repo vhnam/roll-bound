@@ -49,7 +49,7 @@ const meta = preview.meta({
       <SidebarProvider>
         <Sidebar {...args}>
           <SidebarHeader className="px-4 py-3 font-heading text-sm">
-            roll-bound
+            RB
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
