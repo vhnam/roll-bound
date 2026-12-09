@@ -7,9 +7,9 @@ import type { Pool } from 'pg';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
-import { AppModule } from '../src/app.module';
-import { env } from '../src/core/config/env';
-import { PG_POOL } from '../src/core/database/database.constants';
+import { AppModule } from '@/app.module';
+import { env } from '@/core/config/env';
+import { PG_POOL } from '@/core/database/database.constants';
 
 // Test-only route with no @AllowAnonymous(): stands for any future app endpoint.
 @Controller('test-private')

@@ -19,7 +19,7 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "types": ["vitest/globals", "node"],
-    // Empty on purpose: with "paths" set, the Nest SWC builder resolves imports and adds the ".js" extensions Node needs.
-    "paths": {}
+    // With "paths" set, the Nest SWC builder rewrites "@/" to relative paths and adds the ".js" extensions Node needs.
+    "paths": { "@/*": ["./src/*"] }
   }
 }
