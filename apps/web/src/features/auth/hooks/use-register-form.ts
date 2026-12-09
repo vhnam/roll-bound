@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { registerFormSchema } from '@/features/auth/schema/register-form.schema';
 import { authClient } from '@/shared/lib/auth-client';
 
-export function useRegisterForm() {
+/** `next`: a same-origin path to open after registering. */
+export function useRegisterForm(next: string) {
   const router = useRouter();
   const {
     register,
@@ -22,7 +23,7 @@ export function useRegisterForm() {
   const onSubmit = handleSubmit(async ({ name, email, password }) => {
     const { error } = await authClient.signUp.email({ name, email, password });
     if (error) return onError(error.message ?? 'Could not register.');
-    router.push('/');
+    router.push(next);
   });
 
   return { register, errors, isSubmitting, onSubmit, onError };

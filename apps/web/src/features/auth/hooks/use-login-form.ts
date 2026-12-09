@@ -5,7 +5,8 @@ import { useForm } from 'react-hook-form';
 import { loginFormSchema } from '@/features/auth/schema/login-form.schema';
 import { authClient } from '@/shared/lib/auth-client';
 
-export function useLoginForm() {
+/** `next`: a same-origin path to open after logging in. */
+export function useLoginForm(next: string) {
   const router = useRouter();
   const {
     register,
@@ -22,7 +23,7 @@ export function useLoginForm() {
   const onSubmit = handleSubmit(async (values) => {
     const { error } = await authClient.signIn.email(values);
     if (error) return onError(error.message ?? 'Could not log in.');
-    router.push('/');
+    router.push(next);
   });
 
   return { register, errors, isSubmitting, onSubmit, onError };

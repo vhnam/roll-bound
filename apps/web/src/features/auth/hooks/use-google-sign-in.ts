@@ -2,7 +2,10 @@ import { useState } from 'react';
 
 import { authClient } from '@/shared/lib/auth-client';
 
-export function useGoogleSignIn(onError: (message: string) => void) {
+export function useGoogleSignIn(
+  next: string,
+  onError: (message: string) => void
+) {
   const [pending, setPending] = useState(false);
 
   async function signIn() {
@@ -10,7 +13,7 @@ export function useGoogleSignIn(onError: (message: string) => void) {
     // Absolute URL: the api puts it in links and redirects as given.
     const { error } = await authClient.signIn.social({
       provider: 'google',
-      callbackURL: `${window.location.origin}/`,
+      callbackURL: `${window.location.origin}${next}`,
     });
     // On success the browser is already leaving for Google.
     if (error) {

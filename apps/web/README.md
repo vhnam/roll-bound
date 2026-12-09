@@ -40,7 +40,8 @@ apps/web/
     │   │   └── page.tsx                # home
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts
     │   └── auth/                       # login, register, forgot-password, reset-password
-    │       └── login/page.tsx          # renders <LoginForm />
+    │       └── login/page.tsx          # renders <LoginForm next={…} />
+    ├── proxy.ts                        # passes the requested path to pages, for the login redirect's ?next=
     ├── features/
     │   ├── auth/
     │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, sidebar-account.tsx (markup only)
@@ -57,8 +58,8 @@ apps/web/
     └── shared/                         # code several features use, same inner folders as a feature
         ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): app-shell.tsx
         ├── hooks/
-        ├── constants/
-        └── lib/                        # code with no domain: env.ts, auth-client.ts, auth-proxy.ts, session.ts
+        ├── constants/                  # request-headers.constants.ts
+        └── lib/                        # code with no domain: env.ts, auth-client.ts, auth-proxy.ts, session.ts, next-path.ts
 ```
 
 ### Rules

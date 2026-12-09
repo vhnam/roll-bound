@@ -1,7 +1,9 @@
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { REQUEST_PATH_HEADER } from '@/shared/constants/request-headers.constants';
 import { env } from '@/shared/lib/env';
+import { withNext } from '@/shared/lib/next-path';
 
 export type SessionUser = {
   id: string;
@@ -29,9 +31,12 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return body?.user ?? null;
 }
 
-/** The signed-in user, or a redirect to the login page. */
+/** The signed-in user, or a redirect to the login page that comes back here. */
 export async function requireSessionUser(): Promise<SessionUser> {
   const user = await getSessionUser();
-  if (!user) redirect('/auth/login');
+  if (!user) {
+    const path = (await headers()).get(REQUEST_PATH_HEADER) ?? '/';
+    redirect(withNext('/auth/login', path));
+  }
   return user;
 }

@@ -11,8 +11,14 @@ export async function register(page: Page, user: TestUser) {
   await page.getByRole('button', { name: 'Register', exact: true }).click();
 }
 
-export async function logIn(page: Page, email: string, password: string) {
-  await page.goto('/auth/login');
+/** Logs in from `path`, a login URL that may carry `?next=`. */
+export async function logIn(
+  page: Page,
+  email: string,
+  password: string,
+  path = '/auth/login'
+) {
+  await page.goto(path);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Log in', exact: true }).click();

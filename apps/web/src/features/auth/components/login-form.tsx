@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { useLoginForm } from '@/features/auth/hooks/use-login-form';
+import { withNext } from '@/shared/lib/next-path';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Card,
@@ -22,8 +23,9 @@ import { Input } from '@roll-bound/ui/components/input';
 
 import { GoogleSignInButton } from './google-sign-in-button';
 
-export function LoginForm() {
-  const { register, errors, isSubmitting, onSubmit, onError } = useLoginForm();
+export function LoginForm({ next }: { next: string }) {
+  const { register, errors, isSubmitting, onSubmit, onError } =
+    useLoginForm(next);
 
   return (
     <Card className="w-full max-w-sm">
@@ -70,14 +72,14 @@ export function LoginForm() {
               {isSubmitting ? 'Logging in…' : 'Log in'}
             </Button>
             <FieldSeparator>Or</FieldSeparator>
-            <GoogleSignInButton onError={onError} />
+            <GoogleSignInButton next={next} onError={onError} />
           </FieldGroup>
         </form>
       </CardContent>
       <CardFooter>
         <p className="text-sm text-muted-foreground">
           No account?{' '}
-          <Link href="/auth/register" className="underline">
+          <Link href={withNext('/auth/register', next)} className="underline">
             Register
           </Link>
         </p>
