@@ -1,9 +1,9 @@
 import { z } from 'zod';
+import { passwordSchema } from '@/features/auth/schema/password.schema';
 
 export const resetPasswordFormSchema = z
   .object({
-    // Better Auth's default minPasswordLength
-    password: z.string().min(8, 'Use at least 8 characters.'),
+    password: passwordSchema,
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {

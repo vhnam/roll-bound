@@ -44,7 +44,7 @@ apps/web/
     │   ├── auth/
     │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx (markup only)
     │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts
-    │   │   ├── schema/                 # one *-form.schema.ts per form
+    │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by register and reset
     │   │   └── index.ts                # public surface: the four forms
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
