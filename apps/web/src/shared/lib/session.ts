@@ -40,3 +40,8 @@ export async function requireSessionUser(): Promise<SessionUser> {
   }
   return user;
 }
+
+/** For the login and register pages: a signed-in visitor goes to `to` instead. */
+export async function redirectSignedIn(to = '/') {
+  if (await getSessionUser()) redirect(to);
+}

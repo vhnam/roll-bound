@@ -40,7 +40,7 @@ apps/web/
     │   │   └── page.tsx                # home
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts
     │   └── auth/                       # login, register, forgot-password, reset-password
-    │       └── login/page.tsx          # renders <LoginForm next={…} />
+    │       └── login/page.tsx          # renders <LoginForm next={…} />; a signed-in visitor goes to next
     ├── proxy.ts                        # passes the requested path to pages, for the login redirect's ?next=
     ├── features/
     │   ├── auth/

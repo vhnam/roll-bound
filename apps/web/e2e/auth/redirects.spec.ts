@@ -34,3 +34,22 @@ for (const next of ['//example.com', '/\\example.com', 'https://example.com']) {
     await expect(page).toHaveURL('/');
   });
 }
+
+test('a signed-in visitor skips the login, register and forgot-password pages', async ({
+  page,
+  registeredUser: user,
+}) => {
+  await logIn(page, user.email, user.password);
+  await expect(page.getByText(user.email)).toBeVisible();
+
+  for (const path of [
+    '/auth/login',
+    '/auth/register',
+    '/auth/forgot-password',
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL('/');
+  }
+  await page.goto('/auth/login?next=%2F%3Ffrom%3Dbookmark');
+  await expect(page).toHaveURL('/?from=bookmark');
+});

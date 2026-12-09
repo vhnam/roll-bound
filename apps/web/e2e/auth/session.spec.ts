@@ -73,20 +73,24 @@ test('signing out in one tab signs out the other', async ({
   await expect(page).toHaveURL('/auth/login');
 });
 
-test('signing in as another account in one tab switches the other when shown', async ({
+test('a session switched to another account switches the page when shown', async ({
   page,
-  context,
+  baseURL,
   registeredUser: first,
   otherRegisteredUser: second,
 }) => {
   await logIn(page, first.email, first.password);
   await expect(page.getByText(first.email)).toBeVisible();
 
-  const other = await context.newPage();
-  await logIn(other, second.email, second.password);
-  await expect(other.getByText(second.email)).toBeVisible();
+  // Another tab signs in as someone else. The login page now sends signed-in
+  // visitors home, so it signs in through the auth proxy, sharing the cookies.
+  const res = await page.request.post('/api/auth/sign-in/email', {
+    data: { email: second.email, password: second.password },
+    headers: { Origin: baseURL! },
+  });
+  expect(res.ok()).toBe(true);
 
-  // Better Auth signals sign-in to other tabs only when they come back into view.
+  // Better Auth checks the session again when the tab comes back into view.
   await page.evaluate(() => {
     document.dispatchEvent(new Event('visibilitychange'));
   });
