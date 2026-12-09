@@ -121,6 +121,4 @@ It keeps no session of its own: Better Auth in the api creates, checks and revok
 
 - A tab in the background notices a **sign-in** of another account only when it comes back into view: Better Auth signals sign-out to other tabs at once, sign-in only on focus. Until then it shows the previous account's page, but every request it makes carries the new account's cookie.
 - There is no TanStack Query yet. When it arrives, key private queries by user and clear the client on sign-out and account changes. The full page loads above already drop it today.
-- Session renewal uses the same `Set-Cookie` forwarding the tests check for sign-in and sign-out. No test waits out Better Auth's one-day renewal age.
-- The `Secure` cookie flag is checked only by the api's start-up rule (`BETTER_AUTH_URL` must be https in production), not by a test over https.
 - `x-forwarded-for` is trusted from the hosting proxy (a `shortcut:` in `auth-proxy.ts`), and the api is still reachable at its own URL. In production, let only the web app reach it.
