@@ -35,7 +35,7 @@ apps/web/
 │   └── support/                        # shared by features: Mailpit client, e2e-only env
 └── src/
     ├── app/                            # Next.js routes only
-    │   ├── layout.tsx                  # root layout and app-wide providers
+    │   ├── layout.tsx                  # root layout, app-wide providers and the tab icons (public/favicon-*.png)
     │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
     │   │   └── page.tsx                # home
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts

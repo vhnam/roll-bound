@@ -2,8 +2,22 @@ import '@roll-bound/ui/globals.css';
 import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
 import { fontVariables } from '@roll-bound/ui/lib/fonts';
 import { cn } from 'cn';
+import type { Metadata } from 'next';
 import type { PropsWithChildren } from 'react';
 import { TooltipProvider } from '@roll-bound/ui/components/tooltip';
+
+export const metadata: Metadata = {
+  // A page sets its own title as `metadata.title`; the template adds the app name.
+  title: { default: 'Rollbound', template: '%s · Rollbound' },
+  description:
+    'Track your analog film photography: rolls, cameras, lenses, film stocks, labs and processing jobs.',
+  icons: {
+    icon: [
+      { url: '/favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+    ],
+  },
+};
 
 export default function RootLayout({ children }: PropsWithChildren) {
   return (
