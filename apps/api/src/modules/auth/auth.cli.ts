@@ -3,4 +3,7 @@
 import { createPool } from '../../core/database/pool';
 import { createAuth } from './auth';
 
-export const auth = createAuth(createPool());
+export const auth = createAuth(createPool(), {
+  // The CLI only reads the schema; it never sends mail.
+  send: () => Promise.reject(new Error('The auth CLI does not send mail.')),
+});

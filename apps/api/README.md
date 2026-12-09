@@ -7,7 +7,7 @@ The NestJS API. ESM only, tested with Vitest.
 From this folder, or from the repository root with `pnpm --filter @roll-bound/api <script>`:
 
 ```bash
-pnpm db:up         # Postgres in Docker (compose.yaml), host port 5433
+pnpm db:up         # Postgres and Mailpit in Docker (compose.yaml)
 pnpm auth:migrate  # create or update the Better Auth tables
 pnpm start:dev
 ```
@@ -23,7 +23,7 @@ It listens on `PORT` from `.env`. `pnpm dev` at the root does not start the api,
 | `pnpm test:e2e`                            | End-to-end tests (`test/`)                   |
 | `pnpm test:cov`                            | Unit tests with coverage                     |
 | `pnpm type-check`                          | `tsc --noEmit`                               |
-| `pnpm db:up` / `db:down`                   | Start / stop the Postgres container          |
+| `pnpm db:up` / `db:down`                   | Start / stop Postgres and Mailpit            |
 | `pnpm auth:migrate`                        | Apply the Better Auth schema to the database |
 
 Lint and format run from the repository root. `.oxlintrc.json` here holds this app's lint rules: unawaited promises are errors (`typescript/no-floating-promises`).

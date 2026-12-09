@@ -19,6 +19,8 @@ export const env = createEnv({
       .pipe(z.array(z.url()).min(1)),
     GOOGLE_CLIENT_ID: z.string().endsWith('.apps.googleusercontent.com'),
     GOOGLE_CLIENT_SECRET: z.string(),
+    SMTP_URL: z.url({ protocol: /^smtps?$/ }),
+    MAIL_FROM: z.string(),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

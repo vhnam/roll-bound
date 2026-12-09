@@ -1,4 +1,4 @@
-# Local Postgres for Better Auth. Dev-only credentials; DATABASE_URL in .env points here.
+# Local services. Dev-only credentials; DATABASE_URL and SMTP_URL in .env point here.
 name: roll-bound-api
 
 services:
@@ -17,6 +17,12 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+
+  mail:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # inbox at http://localhost:8025
 
 volumes:
   db-data:
