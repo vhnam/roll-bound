@@ -1,0 +1,21 @@
+pre-commit:
+  # Sequential: lint --fix and oxfmt both rewrite files.
+  piped: true
+  jobs:
+    # First, so a leaked secret stops the commit before anything rewrites files.
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --redact --no-banner
+    - name: lint
+      glob: '*.{ts,tsx}'
+      run: pnpm exec oxlint --type-aware --fix {staged_files}
+      stage_fixed: true
+    - name: format
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+pre-push:
+  jobs:
+    - name: type-check
+      run: pnpm type-check
+    - name: vulnerabilities
+      run: trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs '**/node_modules' --quiet .

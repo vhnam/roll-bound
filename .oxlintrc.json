@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react"],
+  "categories": {
+    "correctness": "warn"
+  },
+  "rules": {
+    "react/rules-of-hooks": "warn",
+    "react/exhaustive-deps": "warn"
+  },
+  "overrides": [
+    {
+      "files": ["apps/web/**"],
+      "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs"]
+    },
+    {
+      "files": ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
+      "jsPlugins": ["eslint-plugin-better-tailwindcss"],
+      "rules": {
+        "better-tailwindcss/no-deprecated-classes": "warn",
+        "better-tailwindcss/enforce-canonical-classes": "warn",
+        "better-tailwindcss/enforce-consistent-variable-syntax": "warn",
+        "better-tailwindcss/enforce-consistent-important-position": "warn"
+      }
+    }
+  ],
+  "ignorePatterns": ["**/next-env.d.ts"],
+  "settings": {
+    "better-tailwindcss": {
+      "cwd": "packages/ui",
+      "entryPoint": "src/styles/globals.css"
+    }
+  }
+}

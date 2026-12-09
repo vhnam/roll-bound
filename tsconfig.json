@@ -1,0 +1,3 @@
+{
+  "extends": "@roll-bound/typescript-config/base.json"
+}

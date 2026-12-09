@@ -1,0 +1,13 @@
+{
+  "extends": "@roll-bound/typescript-config/react-library.json",
+  "compilerOptions": {
+    // Only bundlers (Next.js, Vite) consume this package; NodeNext rejects imports like next/font/google.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@roll-bound/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["node_modules", "dist"]
+}
