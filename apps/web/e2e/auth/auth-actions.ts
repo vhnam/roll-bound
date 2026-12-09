@@ -1,0 +1,27 @@
+import type { Page } from '@playwright/test';
+import { env } from '../../src/shared/lib/env';
+import type { TestUser } from './auth-fixtures';
+
+export async function register(page: Page, user: TestUser) {
+  await page.goto('/auth/register');
+  await page.getByLabel('Name').fill(user.name);
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Password', { exact: true }).fill(user.password);
+  await page.getByLabel('Confirm password').fill(user.password);
+  await page.getByRole('button', { name: 'Register', exact: true }).click();
+}
+
+export async function logIn(page: Page, email: string, password: string) {
+  await page.goto('/auth/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+}
+
+/** The email of the api session the browser holds (page.request shares its cookies). */
+export async function sessionEmail(page: Page): Promise<string | null> {
+  const res = await page.request.get(
+    `${env.NEXT_PUBLIC_API_URL}/api/auth/get-session`
+  );
+  return (await res.json())?.user.email ?? null;
+}

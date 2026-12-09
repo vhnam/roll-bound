@@ -2,7 +2,7 @@
   "extends": "@roll-bound/typescript-config/nextjs.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"],
+      "@/*": ["./src/*"],
       "@roll-bound/ui/*": ["../../packages/ui/src/*"]
     },
     "plugins": [

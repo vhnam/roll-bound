@@ -3,6 +3,7 @@ import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
 import { fontVariables } from '@roll-bound/ui/lib/fonts';
 import { cn } from 'cn';
 import { PropsWithChildren } from 'react';
+import { TooltipProvider } from '@roll-bound/ui/components/tooltip';
 
 export default function RootLayout({ children }: PropsWithChildren) {
   return (
@@ -12,7 +13,9 @@ export default function RootLayout({ children }: PropsWithChildren) {
       className={cn('antialiased', fontVariables)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <TooltipProvider>{children}</TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

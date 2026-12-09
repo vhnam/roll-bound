@@ -22,6 +22,12 @@
         "better-tailwindcss/enforce-consistent-variable-syntax": "warn",
         "better-tailwindcss/enforce-consistent-important-position": "warn"
       }
+    },
+    {
+      "files": ["apps/web/e2e/**"],
+      "rules": {
+        "react/rules-of-hooks": "off"
+      }
     }
   ],
   "ignorePatterns": ["**/next-env.d.ts"],

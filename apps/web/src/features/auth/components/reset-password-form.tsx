@@ -1,0 +1,88 @@
+'use client';
+
+import { Button } from '@roll-bound/ui/components/button';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@roll-bound/ui/components/card';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@roll-bound/ui/components/field';
+import { Input } from '@roll-bound/ui/components/input';
+import Link from 'next/link';
+import { useResetPasswordForm } from '@/features/auth/hooks/use-reset-password-form';
+
+/** `token` is missing when the api redirected here with `?error=INVALID_TOKEN`. */
+export function ResetPasswordForm({ token }: { token?: string }) {
+  const { register, errors, isSubmitting, onSubmit, done } =
+    useResetPasswordForm(token);
+
+  return (
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>
+          <h1 className="text-lg">Reset password</h1>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={onSubmit} noValidate>
+          <FieldGroup>
+            {!token ? (
+              <p className="text-sm">
+                This reset link is invalid or has expired.{' '}
+                <Link href="/auth/forgot-password" className="underline">
+                  Request a new link
+                </Link>
+              </p>
+            ) : done ? (
+              <p className="text-sm">
+                Your password is changed, and every other session is signed out.{' '}
+                <Link href="/auth/login" className="underline">
+                  Log in
+                </Link>
+              </p>
+            ) : (
+              <>
+                <Field data-invalid={!!errors.password}>
+                  <FieldLabel htmlFor="password">New password</FieldLabel>
+                  <Input
+                    id="password"
+                    type="password"
+                    autoComplete="new-password"
+                    aria-invalid={!!errors.password}
+                    {...register('password')}
+                  />
+                  <FieldDescription>At least 8 characters.</FieldDescription>
+                  <FieldError errors={[errors.password]} />
+                </Field>
+                <Field data-invalid={!!errors.confirmPassword}>
+                  <FieldLabel htmlFor="confirmPassword">
+                    Confirm password
+                  </FieldLabel>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    autoComplete="new-password"
+                    aria-invalid={!!errors.confirmPassword}
+                    {...register('confirmPassword')}
+                  />
+                  <FieldError errors={[errors.confirmPassword]} />
+                </Field>
+                <FieldError errors={[errors.root]} />
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? 'Saving…' : 'Set new password'}
+                </Button>
+              </>
+            )}
+          </FieldGroup>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
