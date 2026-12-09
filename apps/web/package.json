@@ -7,20 +7,25 @@
     "dev": "dotenv -e .env.local -- sh -c 'next dev -p \"$PORT\"'",
     "build": "next build",
     "start": "dotenv -e .env.local -- sh -c 'next start -p \"$PORT\"'",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test:e2e": "dotenv -e .env.local -- playwright test"
   },
   "dependencies": {
+    "@hookform/resolvers": "7.0.12",
     "@roll-bound/ui": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "@tabler/icons-react": "catalog:",
+    "better-auth": "catalog:",
     "cn": "catalog:",
     "next": "catalog:",
     "next-themes": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "8.0.0-beta.5",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@playwright/test": "catalog:",
     "@roll-bound/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
