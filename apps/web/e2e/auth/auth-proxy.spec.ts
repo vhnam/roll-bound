@@ -1,4 +1,5 @@
 import { expect, test } from './auth-fixtures';
+import { env } from '../../src/shared/lib/env';
 
 test('the auth proxy keeps tokens in an HttpOnly cookie, out of bodies', async ({
   request,
@@ -33,6 +34,48 @@ test('the auth proxy keeps tokens in an HttpOnly cookie, out of bodies', async (
   const sessionBody = await session.json();
   expect(sessionBody.user.email).toBe(email);
   expect(JSON.stringify(sessionBody)).not.toContain('"token"');
+});
+
+test('the auth proxy forwards every cookie the api sets on sign-out', async ({
+  request,
+  playwright,
+  baseURL,
+  registeredUser: { email, password },
+}) => {
+  const cookieNames = (headers: { name: string; value: string }[]) =>
+    headers
+      .filter(({ name }) => name.toLowerCase() === 'set-cookie')
+      .map(({ value }) => value.slice(0, value.indexOf('=')))
+      .sort((a, b) => a.localeCompare(b));
+  const origin = { Origin: baseURL! };
+
+  // Straight to the api, for the reference list.
+  const api = await playwright.request.newContext({
+    baseURL: env.API_URL,
+    extraHTTPHeaders: origin,
+  });
+  await api.post('/api/auth/sign-in/email', { data: { email, password } });
+  const direct = await api.post('/api/auth/sign-out', { data: {} });
+  await api.dispose();
+
+  await request.post('/api/auth/sign-in/email', {
+    data: { email, password },
+    headers: origin,
+  });
+  const proxied = await request.post('/api/auth/sign-out', {
+    data: {},
+    headers: origin,
+  });
+
+  expect(proxied.status()).toBe(200);
+  expect(cookieNames(direct.headersArray()).length).toBeGreaterThan(1);
+  expect(cookieNames(proxied.headersArray())).toEqual(
+    cookieNames(direct.headersArray())
+  );
+  const sessionCookie = proxied
+    .headersArray()
+    .find(({ value }) => value.includes('session_token='))?.value;
+  expect(sessionCookie).toMatch(/Max-Age=0/i);
 });
 
 test('the auth proxy refuses untrusted origins and unlisted routes', async ({
