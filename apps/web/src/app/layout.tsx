@@ -5,6 +5,7 @@ import { cn } from 'cn';
 import type { Metadata } from 'next';
 import type { PropsWithChildren } from 'react';
 import { TooltipProvider } from '@roll-bound/ui/components/tooltip';
+import { Toaster } from '@roll-bound/ui/components/toast';
 
 export const metadata: Metadata = {
   // A page sets its own title as `metadata.title`; the template adds the app name.
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: PropsWithChildren) {
       <body>
         <ThemeProvider>
           <TooltipProvider>{children}</TooltipProvider>
+          <Toaster />
         </ThemeProvider>
       </body>
     </html>
