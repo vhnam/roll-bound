@@ -31,7 +31,7 @@ Lint and format run from the repository root. `.oxlintrc.json` here holds this a
 ## Code
 
 - `src/main.ts` creates the app; `src/app.module.ts` is the root module. `src/modules/health` (`HealthModule`) serves the public probes: `GET /health` (process up) and `GET /ready` (Postgres answers, via `@nestjs/terminus`; 503 otherwise and while shutting down).
-- `src/core/database/database.module.ts` provides the `pg` pool (inject it with `@Inject(PG_POOL)`) and closes it on shutdown. `src/modules/auth/auth.ts` builds Better Auth from it; `auth.cli.ts` is the entry for `pnpm auth:migrate`. Every route needs a session unless it is marked `@AllowAnonymous()`.
+- `src/core/database/database.module.ts` provides the `pg` pool (inject it with `@Inject(PG_POOL)`) and closes it on shutdown. `src/modules/auth/auth.ts` builds Better Auth from it; `auth.cli.ts` is the entry for `pnpm auth:migrate`. Every route needs a session unless it is marked `@AllowAnonymous()`. `test/authorization.e2e-spec.ts` checks this with a test-only route: no session or a forged cookie gets 401, a signed-out session too.
 - Relative imports have no extension (the SWC builder adds `.js`), and `import.meta.dirname` replaces `__dirname`.
 - TypeScript stays on version 6: `nest build` needs the TypeScript compiler API, which version 7 does not have.
 
