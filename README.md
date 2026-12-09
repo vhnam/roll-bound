@@ -46,7 +46,7 @@ API tests: `pnpm --filter @roll-bound/api test` (unit) and `pnpm --filter @roll-
 ## Git hooks
 
 - **On commit:** gitleaks checks the staged changes for secrets, then oxlint and oxfmt fix the staged files.
-- **On push:** type-check, then trivy checks `pnpm-lock.yaml` for HIGH and CRITICAL vulnerabilities that have a fix.
+- **On push:** type-check, the api unit tests when the push changes api files, then trivy checks `pnpm-lock.yaml` for HIGH and CRITICAL vulnerabilities that have a fix.
 
 ## Dependencies
 

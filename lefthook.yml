@@ -17,5 +17,10 @@ pre-push:
   jobs:
     - name: type-check
       run: pnpm type-check
+    # Only when the push changes api files. The e2e tests need Postgres, so they stay manual.
+    - name: api unit tests
+      root: apps/api/
+      glob: '*.ts'
+      run: pnpm test
     - name: vulnerabilities
       run: trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs '**/node_modules' --quiet .
