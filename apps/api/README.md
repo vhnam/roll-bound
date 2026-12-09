@@ -7,6 +7,8 @@ The NestJS API. ESM only, tested with Vitest.
 From this folder, or from the repository root with `pnpm --filter @roll-bound/api <script>`:
 
 ```bash
+pnpm db:up         # Postgres in Docker (compose.yaml), host port 5433
+pnpm auth:migrate  # create or update the Better Auth tables
 pnpm start:dev
 ```
 
@@ -21,13 +23,16 @@ It listens on `PORT` from `.env`. `pnpm dev` at the root does not start the api,
 | `pnpm test:e2e`                            | End-to-end tests (`test/`)                   |
 | `pnpm test:cov`                            | Unit tests with coverage                     |
 | `pnpm type-check`                          | `tsc --noEmit`                               |
+| `pnpm db:up` / `db:down`                   | Start / stop the Postgres container          |
+| `pnpm auth:migrate`                        | Apply the Better Auth schema to the database |
 
 Lint and format run from the repository root. `.oxlintrc.json` here holds this app's lint rules: unawaited promises are errors (`typescript/no-floating-promises`).
 
 ## Code
 
-- `src/main.ts` creates the app; `src/app.module.ts` is the root module. `AppController` and `AppService` are samples.
-- Relative imports end in `.js`, and `import.meta.dirname` replaces `__dirname`.
+- `src/main.ts` creates the app; `src/app.module.ts` is the root module. `src/modules/health` (`HealthModule`) serves the public probes: `GET /health` (process up) and `GET /ready` (Postgres answers, via `@nestjs/terminus`; 503 otherwise and while shutting down).
+- `src/core/database/database.module.ts` provides the `pg` pool (inject it with `@Inject(PG_POOL)`) and closes it on shutdown. `src/modules/auth/auth.ts` builds Better Auth from it; `auth.cli.ts` is the entry for `pnpm auth:migrate`. Every route needs a session unless it is marked `@AllowAnonymous()`.
+- Relative imports have no extension (the SWC builder adds `.js`), and `import.meta.dirname` replaces `__dirname`.
 - TypeScript stays on version 6: `nest build` needs the TypeScript compiler API, which version 7 does not have.
 
 ## Resources
