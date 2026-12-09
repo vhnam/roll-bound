@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import type { PropsWithChildren } from 'react';
+
 import { SidebarAccount } from '@/features/auth';
 import { AppShell } from '@/shared/components/app-shell';
 import { requireSessionUser } from '@/shared/lib/session';

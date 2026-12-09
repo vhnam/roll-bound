@@ -1,5 +1,5 @@
-import { expect, test } from './auth-fixtures';
 import { register, sessionEmail } from './auth-actions';
+import { expect, test } from './auth-fixtures';
 
 test('register signs the user in', async ({ page, user }) => {
   await register(page, user);

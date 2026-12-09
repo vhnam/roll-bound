@@ -1,8 +1,9 @@
 'use client';
 
-import { Button } from '@roll-bound/ui/components/button';
 import { IconBrandGoogle } from '@tabler/icons-react';
+
 import { useGoogleSignIn } from '@/features/auth/hooks/use-google-sign-in';
+import { Button } from '@roll-bound/ui/components/button';
 
 export function GoogleSignInButton({
   onError,

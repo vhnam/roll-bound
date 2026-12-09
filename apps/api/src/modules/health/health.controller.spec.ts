@@ -1,8 +1,9 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
 import { Test } from '@nestjs/testing';
-import { HealthController } from './health.controller';
+
 import { DatabaseHealthIndicator } from '../../core/database/database.health';
+import { HealthController } from './health.controller';
 
 describe('HealthController', () => {
   const isHealthy = vi.fn();

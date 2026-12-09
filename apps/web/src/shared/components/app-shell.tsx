@@ -1,5 +1,11 @@
 'use client';
 
+import { IconHome } from '@tabler/icons-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { PropsWithChildren, ReactNode } from 'react';
+
 import {
   Sidebar,
   SidebarContent,
@@ -15,11 +21,6 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from '@roll-bound/ui/components/sidebar';
-import { IconHome } from '@tabler/icons-react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import type { PropsWithChildren, ReactNode } from 'react';
 
 const navItems = [{ title: 'Home', href: '/', icon: IconHome }];
 

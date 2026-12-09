@@ -1,12 +1,12 @@
 'use client';
 
-import * as React from 'react';
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
+import { IconLayoutSidebar } from '@tabler/icons-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
+import * as React from 'react';
 
-import { useIsMobile } from '@roll-bound/ui/hooks/use-mobile';
 import { Button } from '@roll-bound/ui/components/button';
 import { Input } from '@roll-bound/ui/components/input';
 import { Separator } from '@roll-bound/ui/components/separator';
@@ -23,7 +23,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@roll-bound/ui/components/tooltip';
-import { IconLayoutSidebar } from '@tabler/icons-react';
+import { useIsMobile } from '@roll-bound/ui/hooks/use-mobile';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

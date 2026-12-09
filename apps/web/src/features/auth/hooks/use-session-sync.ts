@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+
 import { authClient } from '@/shared/lib/auth-client';
 
 /**

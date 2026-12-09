@@ -1,4 +1,5 @@
 import { useState } from 'react';
+
 import { authClient } from '@/shared/lib/auth-client';
 
 export function useSignOut() {

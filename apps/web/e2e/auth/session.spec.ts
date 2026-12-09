@@ -1,6 +1,6 @@
-import { expect, test } from './auth-fixtures';
-import { logIn, sessionEmail, signOut } from './auth-actions';
 import { env } from '../../src/shared/lib/env';
+import { logIn, sessionEmail, signOut } from './auth-actions';
+import { expect, test } from './auth-fixtures';
 
 test('a visitor without a session is sent to log in', async ({ page }) => {
   await page.goto('/');

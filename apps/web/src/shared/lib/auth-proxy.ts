@@ -1,4 +1,5 @@
 import type { NextRequest } from 'next/server';
+
 import { env } from '@/shared/lib/env';
 
 // The Better Auth routes the web app uses; anything else answers 404 without reaching the api.

@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+
 import type { TestUser } from './auth-fixtures';
 
 export async function register(page: Page, user: TestUser) {

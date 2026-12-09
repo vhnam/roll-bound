@@ -1,4 +1,5 @@
 import { expect, type APIRequestContext } from '@playwright/test';
+
 import { e2eEnv } from './env';
 
 const api = (path: string) => `${e2eEnv.MAILPIT_URL}/api/v1${path}`;

@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link';
+
+import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password-form';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Card,
@@ -16,8 +19,6 @@ import {
   FieldLabel,
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
-import Link from 'next/link';
-import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password-form';
 
 export function ForgotPasswordForm() {
   const { register, errors, isSubmitting, onSubmit, sent } =

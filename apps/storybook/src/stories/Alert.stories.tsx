@@ -1,3 +1,5 @@
+import { IconAlertTriangle, IconInfoCircle } from '@tabler/icons-react';
+
 import {
   Alert,
   AlertAction,
@@ -5,7 +7,6 @@ import {
   AlertTitle,
 } from '@roll-bound/ui/components/alert';
 import { Button } from '@roll-bound/ui/components/button';
-import { IconAlertTriangle, IconInfoCircle } from '@tabler/icons-react';
 
 import preview from '../../.storybook/preview';
 

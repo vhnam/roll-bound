@@ -1,11 +1,13 @@
-import '@roll-bound/ui/globals.css';
-import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
-import { fontVariables } from '@roll-bound/ui/lib/fonts';
 import { cn } from 'cn';
 import type { Metadata } from 'next';
 import type { PropsWithChildren } from 'react';
-import { TooltipProvider } from '@roll-bound/ui/components/tooltip';
+
 import { Toaster } from '@roll-bound/ui/components/toast';
+import { TooltipProvider } from '@roll-bound/ui/components/tooltip';
+import { fontVariables } from '@roll-bound/ui/lib/fonts';
+import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
+
+import '@roll-bound/ui/globals.css';
 
 export const metadata: Metadata = {
   // A page sets its own title as `metadata.title`; the template adds the app name.

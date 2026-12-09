@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+
 import { createAuth } from './auth';
 
 // Production-like env: Better Auth derives the cookie flags from an https URL.

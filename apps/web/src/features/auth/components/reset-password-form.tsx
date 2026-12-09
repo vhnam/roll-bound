@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link';
+
+import { useResetPasswordForm } from '@/features/auth/hooks/use-reset-password-form';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Card,
@@ -15,8 +18,6 @@ import {
   FieldLabel,
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
-import Link from 'next/link';
-import { useResetPasswordForm } from '@/features/auth/hooks/use-reset-password-form';
 
 /** `token` is missing when the api redirected here with `?error=INVALID_TOKEN`. */
 export function ResetPasswordForm({ token }: { token?: string }) {

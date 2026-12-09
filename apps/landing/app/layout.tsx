@@ -1,8 +1,10 @@
-import '@roll-bound/ui/globals.css';
-import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
-import { fontVariables } from '@roll-bound/ui/lib/fonts';
 import { cn } from 'cn';
 import type { PropsWithChildren } from 'react';
+
+import { fontVariables } from '@roll-bound/ui/lib/fonts';
+import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
+
+import '@roll-bound/ui/globals.css';
 
 export default function RootLayout({ children }: PropsWithChildren) {
   return (

@@ -1,9 +1,8 @@
+import { dirname } from 'path';
+import { fileURLToPath } from 'url';
+
 import { defineMain } from '@storybook/nextjs-vite/node';
 import tailwindcss from '@tailwindcss/vite';
-
-import { dirname } from 'path';
-
-import { fileURLToPath } from 'url';
 
 /**
  * This function is used to resolve the absolute path of a package.

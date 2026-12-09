@@ -1,8 +1,9 @@
-import { definePreview } from '@storybook/nextjs-vite';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
-import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
+import { definePreview } from '@storybook/nextjs-vite';
+
 import { fontVariables } from '@roll-bound/ui/lib/fonts';
+import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
 
 import '@roll-bound/ui/globals.css';
 

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MailModule, SmtpTransport } from '@nestjs/mail';
+
 import { env } from './core/config/env';
 import { DatabaseModule } from './core/database/database.module';
 import { AuthModule } from './modules/auth/auth.module';

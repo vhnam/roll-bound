@@ -1,5 +1,10 @@
 'use client';
 
+import { IconLogout, IconSelector } from '@tabler/icons-react';
+
+import { useSessionSync } from '@/features/auth/hooks/use-session-sync';
+import { useSignOut } from '@/features/auth/hooks/use-sign-out';
+import type { SessionUser } from '@/shared/lib/session';
 import {
   Avatar,
   AvatarFallback,
@@ -20,10 +25,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@roll-bound/ui/components/sidebar';
-import { IconLogout, IconSelector } from '@tabler/icons-react';
-import { useSessionSync } from '@/features/auth/hooks/use-session-sync';
-import { useSignOut } from '@/features/auth/hooks/use-sign-out';
-import type { SessionUser } from '@/shared/lib/session';
 
 /** Up to two initials: "Ada Lovelace" → "AL", "ada" → "A". */
 function initials(name: string) {

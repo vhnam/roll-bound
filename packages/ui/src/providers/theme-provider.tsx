@@ -1,7 +1,7 @@
 'use client';
 
-import { type ComponentProps, useEffect } from 'react';
 import { ThemeProvider as NextThemesProvider, useTheme } from 'next-themes';
+import { type ComponentProps, useEffect } from 'react';
 
 function ThemeProvider({
   children,

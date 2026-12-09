@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
+
 import { Controller, Get, INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import type { Pool } from 'pg';
 import request from 'supertest';
 import { App } from 'supertest/types';
+
 import { AppModule } from '../src/app.module';
 import { env } from '../src/core/config/env';
 import { PG_POOL } from '../src/core/database/database.constants';

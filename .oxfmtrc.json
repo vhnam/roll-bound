@@ -6,6 +6,17 @@
   "trailingComma": "es5",
   "printWidth": 80,
   "sortPackageJson": false,
+  "sortImports": {
+    "newlinesBetween": true,
+    "internalPattern": ["~/", "@/", "#", "@roll-bound/"],
+    "groups": [
+      "builtin",
+      "external",
+      "internal",
+      ["parent", "sibling", "index", "style", "side_effect_style"],
+      "unknown"
+    ]
+  },
   "sortTailwindcss": {
     "stylesheet": "packages/ui/src/styles/globals.css",
     "functions": ["cn", "cva"]

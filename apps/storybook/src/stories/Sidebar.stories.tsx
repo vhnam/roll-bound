@@ -1,4 +1,12 @@
 import {
+  IconHome,
+  IconInbox,
+  IconSearch,
+  IconSettings,
+  IconUser,
+} from '@tabler/icons-react';
+
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -14,13 +22,6 @@ import {
   SidebarTrigger,
 } from '@roll-bound/ui/components/sidebar';
 import { TooltipProvider } from '@roll-bound/ui/components/tooltip';
-import {
-  IconHome,
-  IconInbox,
-  IconSearch,
-  IconSettings,
-  IconUser,
-} from '@tabler/icons-react';
 
 import preview from '../../.storybook/preview';
 

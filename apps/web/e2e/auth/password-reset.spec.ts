@@ -1,6 +1,6 @@
 import { readLinkFromMail } from '../support/mailpit';
-import { expect, test } from './auth-fixtures';
 import { logIn } from './auth-actions';
+import { expect, test } from './auth-fixtures';
 
 test('forgot and reset password', async ({ page, registeredUser: user }) => {
   const oldPassword = user.password;

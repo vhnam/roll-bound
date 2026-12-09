@@ -1,3 +1,6 @@
+import { IconLogout, IconSettings, IconUser } from '@tabler/icons-react';
+import { useState } from 'react';
+
 import { Button } from '@roll-bound/ui/components/button';
 import {
   DropdownMenu,
@@ -15,8 +18,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@roll-bound/ui/components/dropdown-menu';
-import { IconLogout, IconSettings, IconUser } from '@tabler/icons-react';
-import { useState } from 'react';
 
 import preview from '../../.storybook/preview';
 

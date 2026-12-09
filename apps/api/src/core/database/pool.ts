@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { Pool } from 'pg';
+
 import { env } from '../config/env';
 
 export function createPool() {

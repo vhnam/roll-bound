@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto';
+
 import {
   test as base,
   expect,
   type APIRequestContext,
   type PlaywrightWorkerArgs,
 } from '@playwright/test';
+
 import { env } from '../../src/shared/lib/env';
 import { deleteMailsTo } from '../support/mailpit';
 

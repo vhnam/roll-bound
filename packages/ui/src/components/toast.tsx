@@ -1,10 +1,6 @@
 'use client';
 
-import * as React from 'react';
 import { Toast as ToastPrimitive } from '@base-ui/react/toast';
-import { cn } from 'cn';
-
-import { Button } from '@roll-bound/ui/components/button';
 import {
   IconX,
   IconCircleCheck,
@@ -13,6 +9,10 @@ import {
   IconAlertOctagon,
   IconLoader,
 } from '@tabler/icons-react';
+import { cn } from 'cn';
+import * as React from 'react';
+
+import { Button } from '@roll-bound/ui/components/button';
 
 const toast = ToastPrimitive.createToastManager();
 

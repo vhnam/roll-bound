@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import type { Mailer } from '@nestjs/mail';
 import { betterAuth } from 'better-auth';
 import type { Pool } from 'pg';
+
 import { env } from '../../core/config/env';
 
 export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {

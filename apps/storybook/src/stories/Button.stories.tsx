@@ -1,5 +1,6 @@
-import { Button } from '@roll-bound/ui/components/button';
 import { fn } from 'storybook/test';
+
+import { Button } from '@roll-bound/ui/components/button';
 
 import preview from '../../.storybook/preview';
 

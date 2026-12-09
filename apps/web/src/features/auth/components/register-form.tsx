@@ -1,5 +1,8 @@
 'use client';
 
+import Link from 'next/link';
+
+import { useRegisterForm } from '@/features/auth/hooks/use-register-form';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Card,
@@ -17,8 +20,7 @@ import {
   FieldSeparator,
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
-import Link from 'next/link';
-import { useRegisterForm } from '@/features/auth/hooks/use-register-form';
+
 import { GoogleSignInButton } from './google-sign-in-button';
 
 export function RegisterForm() {

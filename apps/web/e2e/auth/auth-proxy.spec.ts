@@ -1,5 +1,5 @@
-import { expect, test } from './auth-fixtures';
 import { env } from '../../src/shared/lib/env';
+import { expect, test } from './auth-fixtures';
 
 test('the auth proxy keeps tokens in an HttpOnly cookie, out of bodies', async ({
   request,

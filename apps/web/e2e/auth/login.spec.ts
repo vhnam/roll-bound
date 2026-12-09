@@ -1,5 +1,5 @@
-import { expect, test } from './auth-fixtures';
 import { logIn, sessionEmail } from './auth-actions';
+import { expect, test } from './auth-fixtures';
 
 test('login rejects a wrong password, then accepts the right one', async ({
   page,

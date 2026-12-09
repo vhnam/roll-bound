@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
+
 import { registerFormSchema } from '@/features/auth/schema/register-form.schema';
 import { authClient } from '@/shared/lib/auth-client';
 
