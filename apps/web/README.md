@@ -36,16 +36,17 @@ apps/web/
 └── src/
     ├── app/                            # Next.js routes only
     │   ├── layout.tsx                  # root layout and app-wide providers
-    │   ├── page.tsx
+    │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
+    │   │   └── page.tsx                # home
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts
     │   └── auth/                       # login, register, forgot-password, reset-password
     │       └── login/page.tsx          # renders <LoginForm />
     ├── features/
     │   ├── auth/
-    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, account-card.tsx (markup only)
+    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, sidebar-account.tsx (markup only)
     │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-sign-out.ts, use-session-sync.ts
     │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by register and reset
-    │   │   └── index.ts                # public surface: the four forms and AccountCard
+    │   │   └── index.ts                # public surface: the four forms and SidebarAccount
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
     │       ├── hooks/                  # the logic: form state, validation, api calls, redirects (use-*.ts)
@@ -54,7 +55,7 @@ apps/web/
     │       ├── constants/              # enums and constants of this domain
     │       └── index.ts
     └── shared/                         # code several features use, same inner folders as a feature
-        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui)
+        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): app-shell.tsx
         ├── hooks/
         ├── constants/
         └── lib/                        # code with no domain: env.ts, auth-client.ts, auth-proxy.ts, session.ts

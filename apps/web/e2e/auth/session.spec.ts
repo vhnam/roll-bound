@@ -1,5 +1,5 @@
 import { expect, test } from './auth-fixtures';
-import { logIn, sessionEmail } from './auth-actions';
+import { logIn, sessionEmail, signOut } from './auth-actions';
 import { env } from '../../src/shared/lib/env';
 
 test('a visitor without a session is sent to log in', async ({ page }) => {
@@ -18,7 +18,7 @@ test('the session survives a reload, and sign-out ends it', async ({
   await page.reload();
   await expect(page.getByText(user.email)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(page, user.email);
   await expect(page).toHaveURL('/auth/login');
   const cookies = await context.cookies();
   expect(cookies.some((c) => c.name.includes('session_token'))).toBe(false);
@@ -68,7 +68,7 @@ test('signing out in one tab signs out the other', async ({
   await other.goto('/');
   await expect(other.getByText(user.email)).toBeVisible();
 
-  await other.getByRole('button', { name: 'Sign out' }).click();
+  await signOut(other, user.email);
   await expect(other).toHaveURL('/auth/login');
   await expect(page).toHaveURL('/auth/login');
 });

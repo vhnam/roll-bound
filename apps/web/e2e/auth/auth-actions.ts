@@ -22,3 +22,9 @@ export async function sessionEmail(page: Page): Promise<string | null> {
   const res = await page.request.get('/api/auth/get-session');
   return (await res.json())?.user.email ?? null;
 }
+
+/** Signs out through the account menu in the sidebar footer. */
+export async function signOut(page: Page, email: string) {
+  await page.getByRole('button', { name: email }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+}
