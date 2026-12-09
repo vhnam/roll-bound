@@ -6,7 +6,8 @@
   },
   "rules": {
     "react/rules-of-hooks": "warn",
-    "react/exhaustive-deps": "warn"
+    "react/exhaustive-deps": "warn",
+    "typescript/consistent-type-imports": "warn"
   },
   "overrides": [
     {
@@ -34,7 +35,8 @@
   "settings": {
     "better-tailwindcss": {
       "cwd": "packages/ui",
-      "entryPoint": "src/styles/globals.css"
+      "entryPoint": "src/styles/globals.css",
+      "rootFontSize": 16
     }
   }
 }
