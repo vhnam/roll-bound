@@ -10,7 +10,7 @@ import { env } from '../src/core/config/env';
 import { PG_POOL } from '../src/core/database/database.constants';
 
 // One user walks the whole flow, so the tests run in order and share state.
-describe('Auth flow (e2e)', () => {
+describe('Authentication (e2e)', () => {
   let app: INestApplication<App>;
   const origin = env.BETTER_AUTH_TRUSTED_ORIGINS[0];
   const email = `e2e-${randomUUID()}@example.com`;
