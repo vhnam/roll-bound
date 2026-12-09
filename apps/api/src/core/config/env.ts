@@ -25,3 +25,11 @@ export const env = createEnv({
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,
 });
+
+// Better Auth marks cookies Secure only when its URL is https.
+if (
+  env.NODE_ENV === 'production' &&
+  !env.BETTER_AUTH_URL.startsWith('https://')
+) {
+  throw new Error('BETTER_AUTH_URL must be https in production.');
+}
