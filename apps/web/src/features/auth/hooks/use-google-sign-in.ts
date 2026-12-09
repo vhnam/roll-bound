@@ -6,7 +6,7 @@ export function useGoogleSignIn(onError: (message: string) => void) {
 
   async function signIn() {
     setPending(true);
-    // Absolute URL: a relative one would resolve against the api origin.
+    // Absolute URL: the api puts it in links and redirects as given.
     const { error } = await authClient.signIn.social({
       provider: 'google',
       callbackURL: `${window.location.origin}/`,

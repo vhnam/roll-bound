@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test';
-import { env } from '../../src/shared/lib/env';
 import type { TestUser } from './auth-fixtures';
 
 export async function register(page: Page, user: TestUser) {
@@ -18,10 +17,8 @@ export async function logIn(page: Page, email: string, password: string) {
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
 }
 
-/** The email of the api session the browser holds (page.request shares its cookies). */
+/** The email of the session the browser holds, read through the web app's auth proxy. */
 export async function sessionEmail(page: Page): Promise<string | null> {
-  const res = await page.request.get(
-    `${env.NEXT_PUBLIC_API_URL}/api/auth/get-session`
-  );
+  const res = await page.request.get('/api/auth/get-session');
   return (await res.json())?.user.email ?? null;
 }

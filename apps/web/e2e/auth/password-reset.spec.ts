@@ -15,7 +15,7 @@ test('forgot and reset password', async ({ page, registeredUser: user }) => {
     page.getByText('If an account exists for that email')
   ).toBeVisible();
 
-  // The emailed link goes through the api, which redirects back with a token.
+  // The emailed link goes through the auth proxy to the api, which redirects back with a token.
   await page.goto(await readLinkFromMail(page.request, user.email));
   await expect(page).toHaveURL(/\/auth\/reset-password\?token=/);
   await page.getByLabel('New password').fill(newPassword);

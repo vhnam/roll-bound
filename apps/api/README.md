@@ -43,3 +43,5 @@ Lint and format run from the repository root. `.oxlintrc.json` here holds this a
 ## Environment variables
 
 Copy `.env.example` to `.env` and fill in every value. `src/core/config/env.ts` validates them, and the app stops on a missing or invalid one.
+
+Browsers reach Better Auth only through the web app's auth proxy (`apps/web/src/shared/lib/auth-proxy.ts`), so `BETTER_AUTH_URL` is the **web app's** origin (locally `http://localhost:3000`), not the api's. Email links, OAuth callbacks and cookies then all belong to the web host. The Google OAuth client's redirect URI is `<web origin>/api/auth/callback/google`.

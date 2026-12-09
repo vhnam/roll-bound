@@ -25,7 +25,7 @@ export const test = base.extend<Fixtures>({
     // Cleanup goes through the api, like a user deleting their own account.
     // Better Auth refuses requests whose Origin is not a trusted web origin.
     const api = await playwright.request.newContext({
-      baseURL: env.NEXT_PUBLIC_API_URL,
+      baseURL: env.API_URL,
       extraHTTPHeaders: { Origin: baseURL! },
     });
     const { email, password } = user;
@@ -46,7 +46,7 @@ export const test = base.extend<Fixtures>({
 
   registeredUser: async ({ user, playwright, baseURL }, use) => {
     const api = await playwright.request.newContext({
-      baseURL: env.NEXT_PUBLIC_API_URL,
+      baseURL: env.API_URL,
       extraHTTPHeaders: { Origin: baseURL! },
     });
     const res = await api.post('/api/auth/sign-up/email', { data: user });

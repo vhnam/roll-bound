@@ -37,6 +37,7 @@ apps/web/
     ├── app/                            # Next.js routes only
     │   ├── layout.tsx                  # root layout and app-wide providers
     │   ├── page.tsx
+    │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts
     │   └── auth/                       # login, register, forgot-password, reset-password
     │       └── login/page.tsx          # renders <LoginForm />
     ├── features/
@@ -56,7 +57,7 @@ apps/web/
         ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui)
         ├── hooks/
         ├── constants/
-        └── lib/                        # code with no domain: env.ts, auth-client.ts
+        └── lib/                        # code with no domain: env.ts, auth-client.ts, auth-proxy.ts
 ```
 
 ### Rules
@@ -96,4 +97,15 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in every value. `src/shared/lib/env.ts` validates them, and the app stops on a missing or invalid one.
+Copy `.env.example` to `.env.local` and fill in every value. `src/shared/lib/env.ts` validates them, and the app stops on a missing or invalid one. All of them are server-only: `API_URL` is where the auth proxy reaches the api, `WEB_URL` is this app's public origin.
+
+## Auth proxy
+
+The browser never calls the api for auth. `authClient` posts to this app's own `/api/auth/*`, and `src/shared/lib/auth-proxy.ts` relays the request to the api. It:
+
+- forwards only the routes in `ALLOWED_ROUTES` (others answer 404), and only `cookie`, `content-type`, `origin`, `user-agent` and `x-forwarded-for`;
+- refuses a POST whose `Origin` is not `WEB_URL` (403);
+- passes every `Set-Cookie` and redirect on to the browser, so the session cookie is HttpOnly and host-only on the web app;
+- removes every `token` field from JSON bodies and sends `Cache-Control: private, no-store`.
+
+It keeps no session of its own: Better Auth in the api creates, checks and revokes sessions. When the web app needs a new Better Auth route, add it to `ALLOWED_ROUTES`. `e2e/auth/auth-proxy.spec.ts` tests these rules.

@@ -17,7 +17,7 @@ export function useForgotPasswordForm() {
   const onSubmit = handleSubmit(async ({ email }) => {
     const { error } = await authClient.requestPasswordReset({
       email,
-      // Absolute URL: a relative one would resolve against the api origin.
+      // Absolute URL: the api puts it in links and redirects as given.
       redirectTo: `${window.location.origin}/auth/reset-password`,
     });
     if (error) {

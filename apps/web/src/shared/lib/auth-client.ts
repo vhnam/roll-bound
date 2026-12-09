@@ -1,6 +1,4 @@
 import { createAuthClient } from 'better-auth/react';
-import { env } from '@/shared/lib/env';
 
-export const authClient = createAuthClient({
-  baseURL: env.NEXT_PUBLIC_API_URL,
-});
+// No baseURL: requests go to this app's own /api/auth, the proxy in src/app/api/auth.
+export const authClient = createAuthClient();

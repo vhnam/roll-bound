@@ -16,9 +16,9 @@ export default defineConfig({
   webServer: [
     {
       command: 'pnpm --filter @roll-bound/api start',
-      url: `${env.NEXT_PUBLIC_API_URL}/health`,
+      url: `${env.API_URL}/health`,
       // The web's PORT is in this process's env and would win over the api's .env.
-      env: { PORT: new URL(env.NEXT_PUBLIC_API_URL).port },
+      env: { PORT: new URL(env.API_URL).port },
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
