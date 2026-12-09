@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import { test as base, expect } from '@playwright/test';
+import {
+  test as base,
+  expect,
+  type APIRequestContext,
+  type PlaywrightWorkerArgs,
+} from '@playwright/test';
 import { env } from '../../src/shared/lib/env';
 import { deleteMailsTo } from '../support/mailpit';
 
@@ -10,49 +15,77 @@ type Fixtures = {
   user: TestUser;
   /** `user`, already registered through the api; the browser has no session. */
   registeredUser: TestUser;
+  /** A second registered user, for account switching. */
+  otherRegisteredUser: TestUser;
 };
+
+const newUser = (): TestUser => ({
+  name: 'Web E2E',
+  email: `web-e2e-${randomUUID()}@example.com`,
+  // A test that changes the password must update it here, or cleanup can't sign in.
+  password: 'first-password',
+});
+
+// Straight to the api, not through the web app's proxy, which does not expose delete-user.
+// Better Auth refuses requests whose Origin is not a trusted web origin.
+const apiContext = (
+  playwright: PlaywrightWorkerArgs['playwright'],
+  origin: string
+) =>
+  playwright.request.newContext({
+    baseURL: env.API_URL,
+    extraHTTPHeaders: { Origin: origin },
+  });
+
+async function signUp(api: APIRequestContext, user: TestUser) {
+  const res = await api.post('/api/auth/sign-up/email', { data: user });
+  expect(res.ok()).toBe(true);
+}
+
+// Like a user deleting their own account.
+async function deleteUser(
+  api: APIRequestContext,
+  { email, password }: TestUser
+) {
+  const signIn = await api.post('/api/auth/sign-in/email', {
+    data: { email, password },
+  });
+  // Not ok when the test never registered the user.
+  if (signIn.ok()) {
+    const res = await api.post('/api/auth/delete-user', { data: { password } });
+    expect(res.ok()).toBe(true);
+  }
+}
 
 export const test = base.extend<Fixtures>({
   user: async ({ playwright, request, baseURL }, use) => {
-    const user = {
-      name: 'Web E2E',
-      email: `web-e2e-${randomUUID()}@example.com`,
-      // A test that changes the password must update it here, or cleanup can't sign in.
-      password: 'first-password',
-    };
+    const user = newUser();
     await use(user);
 
-    // Cleanup goes through the api, like a user deleting their own account.
-    // Better Auth refuses requests whose Origin is not a trusted web origin.
-    const api = await playwright.request.newContext({
-      baseURL: env.API_URL,
-      extraHTTPHeaders: { Origin: baseURL! },
-    });
-    const { email, password } = user;
-    const signIn = await api.post('/api/auth/sign-in/email', {
-      data: { email, password },
-    });
-    // Not ok when the test never registered the user.
-    if (signIn.ok()) {
-      const res = await api.post('/api/auth/delete-user', {
-        data: { password },
-      });
-      expect(res.ok()).toBe(true);
-    }
+    const api = await apiContext(playwright, baseURL!);
+    await deleteUser(api, user);
     await api.dispose();
     // Plain context: Mailpit refuses writes that carry an Origin header.
-    await deleteMailsTo(request, email);
+    await deleteMailsTo(request, user.email);
   },
 
   registeredUser: async ({ user, playwright, baseURL }, use) => {
-    const api = await playwright.request.newContext({
-      baseURL: env.API_URL,
-      extraHTTPHeaders: { Origin: baseURL! },
-    });
-    const res = await api.post('/api/auth/sign-up/email', { data: user });
-    expect(res.ok()).toBe(true);
+    const api = await apiContext(playwright, baseURL!);
+    await signUp(api, user);
     await api.dispose();
     await use(user);
+  },
+
+  otherRegisteredUser: async ({ playwright, baseURL }, use) => {
+    const user = newUser();
+    const api = await apiContext(playwright, baseURL!);
+    await signUp(api, user);
+    await api.dispose();
+    await use(user);
+
+    const cleanup = await apiContext(playwright, baseURL!);
+    await deleteUser(cleanup, user);
+    await cleanup.dispose();
   },
 });
 

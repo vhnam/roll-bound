@@ -42,10 +42,10 @@ apps/web/
     │       └── login/page.tsx          # renders <LoginForm />
     ├── features/
     │   ├── auth/
-    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx (markup only)
-    │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts
+    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, account-card.tsx (markup only)
+    │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-sign-out.ts, use-session-sync.ts
     │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by register and reset
-    │   │   └── index.ts                # public surface: the four forms
+    │   │   └── index.ts                # public surface: the four forms and AccountCard
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
     │       ├── hooks/                  # the logic: form state, validation, api calls, redirects (use-*.ts)
@@ -57,7 +57,7 @@ apps/web/
         ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui)
         ├── hooks/
         ├── constants/
-        └── lib/                        # code with no domain: env.ts, auth-client.ts, auth-proxy.ts
+        └── lib/                        # code with no domain: env.ts, auth-client.ts, auth-proxy.ts, session.ts
 ```
 
 ### Rules
@@ -109,3 +109,18 @@ The browser never calls the api for auth. `authClient` posts to this app's own `
 - removes every `token` field from JSON bodies and sends `Cache-Control: private, no-store`.
 
 It keeps no session of its own: Better Auth in the api creates, checks and revokes sessions. When the web app needs a new Better Auth route, add it to `ALLOWED_ROUTES`. `e2e/auth/auth-proxy.spec.ts` tests these rules.
+
+## Sessions
+
+- **Private pages** call `requireSessionUser()` from `src/shared/lib/session.ts` (see `src/app/page.tsx`): it reads the session from the api with the request's cookies, or redirects to `/auth/login`. The lookup is read-only (`disableRefresh=true`), because a Server Component cannot set cookies. If the api can't be reached it throws (error page) instead of treating the visitor as signed out.
+- **Renewal and other tabs:** `useSessionSync` (in `AccountCard`) runs Better Auth's `useSession` through the proxy. That request renews the cookie, and it runs again when the tab comes back into view and when another tab signs out. When the session no longer belongs to the user on the page (signed out, revoked, expired, another account), the page reloads.
+- **Sign-out** revokes the session in the api, clears the cookies, then loads `/auth/login` as a full page, so no in-memory data of the previous user survives.
+- Better Auth puts a `better-auth.message` entry in localStorage to signal other tabs. It holds an event name and a timestamp, never a credential.
+
+### Known limits
+
+- A tab in the background notices a **sign-in** of another account only when it comes back into view: Better Auth signals sign-out to other tabs at once, sign-in only on focus. Until then it shows the previous account's page, but every request it makes carries the new account's cookie.
+- There is no TanStack Query yet. When it arrives, key private queries by user and clear the client on sign-out and account changes. The full page loads above already drop it today.
+- Session renewal uses the same `Set-Cookie` forwarding the tests check for sign-in and sign-out. No test waits out Better Auth's one-day renewal age.
+- The `Secure` cookie flag is checked only by the api's start-up rule (`BETTER_AUTH_URL` must be https in production), not by a test over https.
+- `x-forwarded-for` is trusted from the hosting proxy (a `shortcut:` in `auth-proxy.ts`), and the api is still reachable at its own URL. In production, let only the web app reach it.
