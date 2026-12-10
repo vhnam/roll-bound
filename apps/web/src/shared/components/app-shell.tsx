@@ -36,21 +36,26 @@ export function AppShell({ defaultOpen, account, children }: AppShellProps) {
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <Sidebar collapsible="icon">
-        <SidebarHeader>
+        <SidebarHeader className="h-12 justify-center border-b border-sidebar-border py-0">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton size="lg" render={<Link href="/" />}>
+              <SidebarMenuButton
+                size="lg"
+                className="group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center hover:bg-transparent"
+                render={<Link href="/" />}
+              >
                 <Image
                   src="/logo.png"
                   alt="Rollbound logo"
                   width={32}
                   height={32}
+                  className="shrink-0 rounded-md shadow-sm"
                 />
-                <span className="grid flex-1 text-left">
-                  <span className="truncate font-heading text-base font-semibold tracking-wider uppercase">
+                <span className="grid flex-1 text-left group-data-[collapsible=icon]:hidden">
+                  <span className="truncate font-heading text-sm font-bold tracking-wider uppercase">
                     Rollbound
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-xs font-semibold text-muted-foreground">
                     Analog film log
                   </span>
                 </span>
@@ -78,7 +83,9 @@ export function AppShell({ defaultOpen, account, children }: AppShellProps) {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter>{account}</SidebarFooter>
+        <SidebarFooter className="border-t border-sidebar-border">
+          {account}
+        </SidebarFooter>
         <SidebarRail />
       </Sidebar>
       <SidebarInset>

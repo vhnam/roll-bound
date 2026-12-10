@@ -68,7 +68,8 @@ export function SidebarAccount({ user }: { user: SessionUser }) {
             <UserSummary user={user} />
             <IconSelector className="ml-auto" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent side="top">
+          {/* min-w-56: as wide as the folded sidebar's avatar trigger otherwise. */}
+          <DropdownMenuContent side="top" className="min-w-56">
             {/* Base UI requires a label inside a group. */}
             <DropdownMenuGroup>
               <DropdownMenuLabel className="flex items-center gap-2">
