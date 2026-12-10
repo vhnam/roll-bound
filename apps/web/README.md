@@ -39,15 +39,15 @@ apps/web/
     │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
     │   │   └── page.tsx                # home
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts
-    │   └── auth/                       # login, register, forgot-password, reset-password
+    │   └── auth/                       # login, register, forgot-password, reset-password; layout.tsx: brand panel + form
     │       └── login/page.tsx          # renders <LoginForm next={…} />; a signed-in visitor goes to next
     ├── proxy.ts                        # passes the requested path to pages, for the login redirect's ?next=
     ├── features/
     │   ├── auth/
-    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, sidebar-account.tsx (markup only)
+    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, auth-brand-panel.tsx, sidebar-account.tsx (markup only)
     │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-sign-out.ts, use-session-sync.ts
     │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by register and reset
-    │   │   └── index.ts                # public surface: the four forms and SidebarAccount
+    │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel and SidebarAccount
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
     │       ├── hooks/                  # the logic: form state, validation, api calls, redirects (use-*.ts)

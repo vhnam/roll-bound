@@ -5,15 +5,7 @@ import Link from 'next/link';
 import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password-form';
 import { Button } from '@roll-bound/ui/components/button';
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@roll-bound/ui/components/card';
-import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -25,13 +17,14 @@ export function ForgotPasswordForm() {
     useForgotPasswordForm();
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>
-          <h1 className="text-lg">Forgot password</h1>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div className="flex w-full max-w-sm flex-col gap-8">
+      <header className="flex flex-col gap-2">
+        <h1 className="font-heading text-2xl font-semibold">Forgot password</h1>
+        <p className="text-sm text-muted-foreground">
+          We will email you a link to reset it.
+        </p>
+      </header>
+      <div>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
             {sent ? (
@@ -50,9 +43,6 @@ export function ForgotPasswordForm() {
                     aria-invalid={!!errors.email}
                     {...register('email')}
                   />
-                  <FieldDescription>
-                    We will email you a link to reset your password.
-                  </FieldDescription>
                   <FieldError errors={[errors.email]} />
                 </Field>
                 <FieldError errors={[errors.root]} />
@@ -63,14 +53,14 @@ export function ForgotPasswordForm() {
             )}
           </FieldGroup>
         </form>
-      </CardContent>
-      <CardFooter>
+      </div>
+      <footer className="border-t pt-6 text-center">
         <p className="text-sm text-muted-foreground">
           <Link href="/auth/login" className="underline">
             Back to log in
           </Link>
         </p>
-      </CardFooter>
-    </Card>
+      </footer>
+    </div>
   );
 }

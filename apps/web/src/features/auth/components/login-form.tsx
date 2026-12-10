@@ -6,13 +6,6 @@ import { useLoginForm } from '@/features/auth/hooks/use-login-form';
 import { withNext } from '@/shared/lib/next-path';
 import { Button } from '@roll-bound/ui/components/button';
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@roll-bound/ui/components/card';
-import {
   Field,
   FieldError,
   FieldGroup,
@@ -28,13 +21,14 @@ export function LoginForm({ next }: { next: string }) {
     useLoginForm(next);
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>
-          <h1 className="text-lg">Log in</h1>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <div className="flex w-full max-w-sm flex-col gap-8">
+      <header className="flex flex-col gap-2">
+        <h1 className="font-heading text-2xl font-semibold">Log in</h1>
+        <p className="text-sm text-muted-foreground">
+          Welcome back. Log in to your film log.
+        </p>
+      </header>
+      <div>
         <form onSubmit={onSubmit} noValidate>
           <FieldGroup>
             <Field data-invalid={!!errors.email}>
@@ -75,15 +69,15 @@ export function LoginForm({ next }: { next: string }) {
             <GoogleSignInButton next={next} onError={onError} />
           </FieldGroup>
         </form>
-      </CardContent>
-      <CardFooter>
+      </div>
+      <footer className="border-t pt-6 text-center">
         <p className="text-sm text-muted-foreground">
           No account?{' '}
           <Link href={withNext('/auth/register', next)} className="underline">
             Register
           </Link>
         </p>
-      </CardFooter>
-    </Card>
+      </footer>
+    </div>
   );
 }

@@ -9,9 +9,5 @@ export default async function RegisterPage({
 }) {
   const next = safeNextPath((await searchParams).next);
   await redirectSignedIn(next);
-  return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <RegisterForm next={next} />
-    </main>
-  );
+  return <RegisterForm next={next} />;
 }
