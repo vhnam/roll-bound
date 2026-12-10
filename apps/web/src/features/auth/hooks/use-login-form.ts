@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { loginFormSchema } from '@/features/auth/schema/login-form.schema';
@@ -8,6 +9,8 @@ import { authClient } from '@/shared/lib/auth-client';
 /** `next`: a same-origin path to open after logging in. */
 export function useLoginForm(next: string) {
   const router = useRouter();
+  // Busy until the next page renders, not only until the api answers.
+  const [navigating, startTransition] = useTransition();
   const {
     register,
     handleSubmit,
@@ -29,8 +32,15 @@ export function useLoginForm(next: string) {
   const onSubmit = handleSubmit(async (values) => {
     const { error } = await authClient.signIn.email(values);
     if (error) return onError(error.message ?? 'Could not log in.');
-    router.push(next);
+    startTransition(() => router.push(next));
   });
 
-  return { register, errors, isSubmitting, onSubmit, onChange, onError };
+  return {
+    register,
+    errors,
+    isSubmitting: isSubmitting || navigating,
+    onSubmit,
+    onError,
+    onChange,
+  };
 }
