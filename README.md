@@ -29,6 +29,14 @@ pnpm install
 
 This also installs the git hooks (Lefthook).
 
+Agent skills from [skills.sh](https://skills.sh) are not committed: `skills-lock.json` lists them with their versions, and `.agents/skills/` and `.claude/skills/` are git-ignored. Restore them with:
+
+```bash
+pnpm dlx skills install --frozen-lockfile
+```
+
+Add one with `pnpm dlx skills add <package>`, then commit the updated `skills-lock.json`. The NestJS skills in `apps/api` come from `@nestjs/skills` and stay committed (see `apps/api/AGENTS.md`).
+
 ## Commands
 
 Run from the repository root.
