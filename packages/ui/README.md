@@ -8,7 +8,8 @@ Shared UI for the apps: shadcn/ui components on Base UI, the Tailwind CSS theme 
 | ---------------------------------- | -------------------------------------------------------- |
 | `@roll-bound/ui/globals.css`       | Tailwind CSS, theme tokens (light and dark), base styles |
 | `@roll-bound/ui/postcss.config`    | PostCSS config with Tailwind CSS                         |
-| `@roll-bound/ui/components/<name>` | shadcn components, from `src/components`                 |
+| `@roll-bound/ui/components/<name>` | shadcn components only, from `src/components`            |
+| `@roll-bound/ui/composed/<name>`   | Our own components, from `src/composed`                  |
 | `@roll-bound/ui/providers/<name>`  | React providers, from `src/providers` (`theme-provider`) |
 | `@roll-bound/ui/hooks/<name>`      | Hooks, from `src/hooks`                                  |
 | `@roll-bound/ui/lib/fonts`         | The app fonts (`next/font`) and `fontVariables`          |

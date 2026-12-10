@@ -9,6 +9,12 @@
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "@tabler/icons-react": "catalog:",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extensions": "3.35.2",
+    "@tiptap/markdown": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/react": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
     "class-variance-authority": "0.7.1",
     "cn": "catalog:",
     "shadcn": "4.24.1",
@@ -39,6 +45,7 @@
     "./postcss.config": "./postcss.config.ts",
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
+    "./composed/*": "./src/composed/*.tsx",
     "./providers/*": "./src/providers/*.tsx",
     "./hooks/*": "./src/hooks/*.ts"
   }
