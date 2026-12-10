@@ -6,10 +6,10 @@
     "build": "turbo build",
     "dev": "turbo dev",
     "lint": "oxlint --type-aware .",
-    "format": "oxfmt --check",
-    "type-check": "turbo type-check",
     "lint:fix": "oxlint --type-aware --fix .",
-    "format:fix": "oxfmt ."
+    "format": "oxfmt --check",
+    "format:fix": "oxfmt .",
+    "type-check": "turbo type-check"
   },
   "devDependencies": {
     "@roll-bound/typescript-config": "workspace:*",
