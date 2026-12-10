@@ -2,29 +2,33 @@ import { HttpStatus } from '@nestjs/common';
 
 import type { Transaction } from '@/core/database/database.constants';
 import { ApiError, invalidInput } from '@/core/http/api-error';
-import type { GEAR_COLLECTIONS } from '@/modules/gear/gear.constants';
+import { ERROR_CODES, type GearCollection } from '@roll-bound/contracts';
 
 import { gearIdReservations } from './gear-id-reservations.table';
 
-export type GearCollection = (typeof GEAR_COLLECTIONS)[number];
+export type { GearCollection };
 
-export const GEAR_UNAVAILABLE = 'GEAR_UNAVAILABLE';
+export const GEAR_UNAVAILABLE = ERROR_CODES.GEAR_UNAVAILABLE;
 
 // Missing and foreign IDs answer the same, so nothing reveals another owner's gear.
 export const gearNotFound = () =>
-  new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'This item was not found.');
+  new ApiError(
+    HttpStatus.NOT_FOUND,
+    ERROR_CODES.NOT_FOUND,
+    'This item was not found.'
+  );
 
 export const staleVersion = () =>
   new ApiError(
     HttpStatus.CONFLICT,
-    'STALE_VERSION',
+    ERROR_CODES.STALE_VERSION,
     'This item was changed since you opened it.'
   );
 
 export const gearHasHistory = () =>
   new ApiError(
     HttpStatus.CONFLICT,
-    'GEAR_HAS_HISTORY',
+    ERROR_CODES.GEAR_HAS_HISTORY,
     "This item has been used on a roll, so it can't be deleted."
   );
 
@@ -53,13 +57,13 @@ export async function reserveGearId(
   if (await itemExists()) {
     throw new ApiError(
       HttpStatus.CONFLICT,
-      'ID_IN_USE',
+      ERROR_CODES.ID_IN_USE,
       'An item with this ID already exists.'
     );
   }
   throw new ApiError(
     HttpStatus.CONFLICT,
-    'ITEM_DELETED',
+    ERROR_CODES.ITEM_DELETED,
     'This item was saved and then deleted.'
   );
 }

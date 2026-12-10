@@ -9,9 +9,9 @@ import {
   reserveGearId,
 } from '@/modules/gear/common/gear-write';
 import { MountsService } from '@/modules/gear/mounts/mounts.service';
+import type { CreateLens, Lens, UpdateLens } from '@roll-bound/contracts';
 
 import { LensesRepository, LensRow, LensValues } from './lenses.repository';
-import { CreateLens, UpdateLens } from './lenses.schema';
 
 function toValues({
   purchasePrice,
@@ -24,13 +24,13 @@ function toValues({
   };
 }
 
-// The wire shape. Never send rows: the owner and the roll flag stay inside.
+// The wire shape (the contract's Lens). Never send rows: the owner and the roll flag stay inside.
 function toResponse({
   purchasePriceAmount,
   purchasePriceCurrency,
   everUsedOnRoll,
   ...lens
-}: LensRow) {
+}: LensRow): Lens {
   return {
     ...lens,
     purchasePrice:
@@ -41,7 +41,7 @@ function toResponse({
   };
 }
 
-export type LensResponse = ReturnType<typeof toResponse>;
+export type LensResponse = Lens;
 
 @Injectable()
 export class LensesService {

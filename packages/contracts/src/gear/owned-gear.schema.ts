@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CONDITIONS, OWNERSHIPS } from '@/modules/gear/gear.constants';
+import { CONDITIONS, OWNERSHIPS } from './gear.constants';
 
 export type WriteMode = 'create' | 'update';
 
@@ -43,6 +43,17 @@ const purchasePrice = z.strictObject({
     .regex(/^[A-Z]{3}$/, 'Enter a three-letter currency code such as EUR.'),
 });
 
+// The latest purchase date the api accepts: tomorrow in UTC. Where the day starts
+// first (UTC+14), the photographer's today is at most UTC's tomorrow.
+const latestPurchaseDate = () =>
+  new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+const purchaseDate = z.iso
+  .date()
+  .refine((value) => value <= latestPurchaseDate(), {
+    message: "The purchase date can't be in the future.",
+  });
+
 // The fields a camera and a standalone lens share.
 export function ownedGearFields(mode: WriteMode) {
   return {
@@ -51,8 +62,8 @@ export function ownedGearFields(mode: WriteMode) {
     nickname: optionalText(),
     serialNumber: omittableOnCreate(mode, optionalText(), null),
     ownership: omittableOnCreate(mode, z.enum(OWNERSHIPS), 'owned'),
-    favourite: omittableOnCreate(mode, z.boolean(), false),
-    purchaseDate: omittableOnCreate(mode, z.iso.date().nullable(), null),
+    favorite: omittableOnCreate(mode, z.boolean(), false),
+    purchaseDate: omittableOnCreate(mode, purchaseDate.nullable(), null),
     purchasePrice: omittableOnCreate(mode, purchasePrice.nullable(), null),
     condition: omittableOnCreate(mode, z.enum(CONDITIONS).nullable(), null),
     // The Markdown text that the notes editor writes. Stored as text, never parsed.

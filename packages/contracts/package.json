@@ -1,0 +1,30 @@
+{
+  "name": "@roll-bound/contracts",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "swc src -d dist --strip-leading-paths --ignore '**/*.test.ts' --delete-dir-on-start && tsc -p tsconfig.build.json",
+    "dev": "swc src -d dist --strip-leading-paths --ignore '**/*.test.ts' --watch & tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@roll-bound/typescript-config": "workspace:*",
+    "@swc/cli": "catalog:",
+    "@swc/core": "catalog:",
+    "@types/node": "catalog:",
+    "chokidar": "5.0.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

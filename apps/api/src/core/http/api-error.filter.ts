@@ -9,13 +9,13 @@ import {
 import { DrizzleQueryError } from 'drizzle-orm';
 import type { Response } from 'express';
 
-import type { ApiErrorBody } from './api-error';
+import { type ApiErrorBody, ERROR_CODES } from '@roll-bound/contracts';
 
 const CODES: Partial<Record<HttpStatus, string>> = {
-  [HttpStatus.BAD_REQUEST]: 'INVALID_INPUT',
-  [HttpStatus.UNAUTHORIZED]: 'UNAUTHENTICATED',
-  [HttpStatus.FORBIDDEN]: 'FORBIDDEN',
-  [HttpStatus.NOT_FOUND]: 'NOT_FOUND',
+  [HttpStatus.BAD_REQUEST]: ERROR_CODES.INVALID_INPUT,
+  [HttpStatus.UNAUTHORIZED]: ERROR_CODES.UNAUTHENTICATED,
+  [HttpStatus.FORBIDDEN]: ERROR_CODES.FORBIDDEN,
+  [HttpStatus.NOT_FOUND]: ERROR_CODES.NOT_FOUND,
 };
 
 // A failed query, or a connection error from the pool (ECONNREFUSED, pg codes).
@@ -62,7 +62,7 @@ export class ApiErrorFilter implements ExceptionFilter {
       return;
     }
     response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
-      code: 'INTERNAL_ERROR',
+      code: ERROR_CODES.INTERNAL_ERROR,
       message: 'Something went wrong.',
     } satisfies ApiErrorBody);
   }

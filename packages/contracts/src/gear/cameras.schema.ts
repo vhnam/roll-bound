@@ -1,10 +1,7 @@
 import { z } from 'zod';
 
-import {
-  apertures,
-  checkOptics,
-  opticsFields,
-} from '@/modules/gear/common/optics.schema';
+import { FILM_FORMATS } from './gear.constants';
+import { apertures, checkOptics, opticsFields } from './optics.schema';
 import {
   createKey,
   omittableOnCreate,
@@ -12,9 +9,8 @@ import {
   ownedGearFields,
   requiredText,
   updateKey,
-  WriteMode,
-} from '@/modules/gear/common/owned-gear.schema';
-import { FILM_FORMATS } from '@/modules/gear/gear.constants';
+  type WriteMode,
+} from './owned-gear.schema';
 
 const SHUTTER_SPEED = /^([1-9]\d{0,5})\/([1-9]\d{0,5})$/;
 
@@ -81,9 +77,13 @@ function builtInLensSchema(mode: WriteMode) {
     .superRefine(checkOptics);
 }
 
-function cameraSchema<Key extends z.ZodRawShape>(mode: WriteMode, key: Key) {
+// `extra` is the create key, the update key, or the read-only fields of a response.
+function cameraUnion<Extra extends z.ZodRawShape>(
+  mode: WriteMode,
+  extra: Extra
+) {
   const fields = {
-    ...key,
+    ...extra,
     ...ownedGearFields(mode),
     format: z.enum(FILM_FORMATS),
     shutterSpeeds: omittableOnCreate(mode, shutterSpeeds, []),
@@ -110,9 +110,32 @@ function cameraSchema<Key extends z.ZodRawShape>(mode: WriteMode, key: Key) {
 }
 
 // POST /api/gear/cameras
-export const createCameraSchema = cameraSchema('create', createKey);
+export const createCameraSchema = cameraUnion('create', createKey);
 // PUT /api/gear/cameras/{id}
-export const updateCameraSchema = cameraSchema('update', updateKey);
+export const updateCameraSchema = cameraUnion('update', updateKey);
 
 export type CreateCamera = z.output<typeof createCameraSchema>;
 export type UpdateCamera = z.output<typeof updateCameraSchema>;
+/** The body a client sends to PUT /api/gear/cameras/{id}. */
+export type UpdateCameraBody = z.input<typeof updateCameraSchema>;
+
+// GET /api/gear/cameras and /api/gear/cameras/{id}: the writable fields of either lens
+// type plus the read-only ones, so every response carries what a complete update needs.
+export const cameraSchema = cameraUnion('update', {
+  id: z.uuid(),
+  version: z.int().positive(),
+  // False once the camera was used on a roll.
+  canDelete: z.boolean(),
+  // The mount's current name; null for Other and for a built-in lens.
+  mountName: z.string().nullable(),
+});
+
+export type Camera = z.output<typeof cameraSchema>;
+
+/** The writable fields of a camera (the same for both lens types), besides expectedVersion. */
+export const CAMERA_WRITABLE_FIELDS = Object.keys(
+  updateCameraSchema.options[0].shape
+).filter((field) => field !== 'expectedVersion') as Exclude<
+  keyof UpdateCameraBody,
+  'expectedVersion'
+>[];

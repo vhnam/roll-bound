@@ -131,7 +131,7 @@ describe('/api/gear/cameras (e2e)', () => {
       builtInLens: { ...builtInLens, apertures: [], serialNumber: null },
       serialNumber: null,
       ownership: 'owned',
-      favourite: false,
+      favorite: false,
       purchaseDate: null,
       purchasePrice: null,
       condition: null,

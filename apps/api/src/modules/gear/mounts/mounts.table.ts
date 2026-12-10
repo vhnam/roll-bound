@@ -11,7 +11,7 @@ import {
 
 import { timestamps } from '@/core/database/timestamps';
 import { oneOf } from '@/modules/gear/common/gear-columns';
-import { MOUNT_FORMATS, MOUNT_STATUSES } from '@/modules/gear/gear.constants';
+import { MOUNT_FORMATS, MOUNT_STATUSES } from '@roll-bound/contracts';
 
 // Shared by every photographer. Mounts are retired, never deleted.
 export const mounts = pgTable(

@@ -6,6 +6,8 @@ saveExact: true
 
 catalog:
   '@playwright/test': '1.65.2'
+  '@swc/cli': '0.8.2'
+  '@swc/core': '1.16.30'
   '@t3-oss/env-core': '0.13.11'
   '@tabler/icons-react': '3.56.0'
   '@tailwindcss/postcss': '4.3.5'

@@ -13,13 +13,13 @@ import { z } from 'zod';
 
 import { PrivateApi } from '@/core/http/private-api.decorator';
 import { GEAR_UNAVAILABLE } from '@/modules/gear/common/gear-write';
-
 import {
   type CreateCamera,
   createCameraSchema,
   type UpdateCamera,
   updateCameraSchema,
-} from './cameras.schema';
+} from '@roll-bound/contracts';
+
 import { CamerasService } from './cameras.service';
 
 const itemId = z.uuid();

@@ -11,6 +11,11 @@ Read `README.md` for the repository layout, setup, commands and git hooks. Each 
 - oxlint's `unicorn/filename-case` rule checks file names. No tool checks folder names, so check them yourself.
 - Keep a name that a tool requires: `README.md`, `AGENTS.md`, `SKILL.md`, Next.js `[...path]` and `(app)`.
 
+## API contract
+
+- Put every request and response shape, value list and error code that `apps/api` and `apps/web` share in `@roll-bound/contracts` (zod schemas, with types inferred from them). Do not write these types by hand in either app.
+- Keep Drizzle tables, Nest code and UI text out of the package. Write relative imports without a file extension, as in the api; swc adds `.js` when it builds `dist/`, which the api runs.
+
 ## Tooling
 
 - Use pnpm only. Do not use npm, npx or yarn. For a one-off CLI, use `pnpm dlx`. Do not commit a lockfile from a different package manager.

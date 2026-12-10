@@ -15,8 +15,8 @@ import {
   ownedGearChecks,
   ownedGearColumns,
 } from '@/modules/gear/common/gear-columns';
-import { FILM_FORMATS, LENS_TYPES } from '@/modules/gear/gear.constants';
 import { mounts } from '@/modules/gear/mounts/mounts.table';
+import { FILM_FORMATS, LENS_TYPES } from '@roll-bound/contracts';
 
 const builtInLens = opticsColumns('built_in_');
 
