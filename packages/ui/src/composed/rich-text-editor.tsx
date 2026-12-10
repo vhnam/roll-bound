@@ -141,6 +141,10 @@ function applyLink(editor: Editor, url: string) {
   chain.setLink({ href }).run();
 }
 
+// How the Markdown blocks look, in the editor and in the view.
+const CONTENT_STYLES =
+  '[&_.ProseMirror>*+*]:mt-2 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:pl-2.5 [&_blockquote]:text-muted-foreground [&_code]:bg-muted [&_code]:font-mono [&_h1]:text-lg [&_h1,&_h2,&_h3]:font-medium [&_h2]:text-base [&_h3]:text-sm [&_hr]:border-border [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:bg-muted [&_pre]:p-2 [&_pre_code]:bg-transparent [&_ul]:list-disc [&_ul]:pl-5';
+
 // An empty document serializes to a non-empty string, which would pass "required" checks.
 const toMarkdown = (editor: Editor) =>
   editor.isEmpty ? '' : editor.getMarkdown().trimEnd();
@@ -243,7 +247,7 @@ function RichTextEditor({
         'w-full min-w-0 rounded-none border border-input bg-transparent text-xs transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring has-aria-disabled:bg-input/50 has-aria-disabled:opacity-50 has-aria-invalid:border-destructive has-aria-invalid:ring-1 has-aria-invalid:ring-destructive/20 dark:bg-input/30',
         // The placeholder must not match the disabled and invalid selectors above.
         '[&_.is-editor-empty]:before:pointer-events-none [&_.is-editor-empty]:before:float-left [&_.is-editor-empty]:before:h-0 [&_.is-editor-empty]:before:text-muted-foreground [&_.is-editor-empty]:before:content-[attr(data-placeholder)]',
-        '[&_.ProseMirror>*+*]:mt-2 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:pl-2.5 [&_blockquote]:text-muted-foreground [&_code]:bg-muted [&_code]:font-mono [&_h1]:text-lg [&_h1,&_h2,&_h3]:font-medium [&_h2]:text-base [&_h3]:text-sm [&_hr]:border-border [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:bg-muted [&_pre]:p-2 [&_pre_code]:bg-transparent [&_ul]:list-disc [&_ul]:pl-5',
+        CONTENT_STYLES,
         className
       )}
     >
@@ -328,4 +332,44 @@ function RichTextEditor({
   );
 }
 
-export { RichTextEditor };
+type RichTextViewProps = {
+  /** Markdown. */
+  value: string;
+  className?: string;
+};
+
+/** Markdown from RichTextEditor, shown read-only: no toolbar, no border. */
+function RichTextView({ value, className }: RichTextViewProps) {
+  const editor = useEditor({
+    extensions: [
+      StarterKit.configure({ underline: false, link: { openOnClick: true } }),
+      Markdown,
+    ],
+    content: value,
+    contentType: 'markdown',
+    editable: false,
+    immediatelyRender: false,
+  });
+
+  useEffect(() => {
+    editor?.commands.setContent(value, {
+      contentType: 'markdown',
+      emitUpdate: false,
+    });
+  }, [editor, value]);
+
+  return (
+    <div
+      data-slot="rich-text-view"
+      className={cn(
+        'text-xs [&_.ProseMirror]:outline-none',
+        CONTENT_STYLES,
+        className
+      )}
+    >
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
+
+export { RichTextEditor, RichTextView };
