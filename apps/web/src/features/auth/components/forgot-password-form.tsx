@@ -38,6 +38,7 @@ export function ForgotPasswordForm() {
                   <FieldLabel htmlFor="email">Email</FieldLabel>
                   <Input
                     id="email"
+                    autoFocus
                     placeholder="you@example.com"
                     type="email"
                     autoComplete="email"

@@ -49,6 +49,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                   <FieldLabel htmlFor="password">New password</FieldLabel>
                   <Input
                     id="password"
+                    autoFocus
                     placeholder="Create a new password"
                     type="password"
                     autoComplete="new-password"

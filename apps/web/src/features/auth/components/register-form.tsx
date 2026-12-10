@@ -36,6 +36,7 @@ export function RegisterForm({ next }: { next: string }) {
               <FieldLabel htmlFor="name">Name</FieldLabel>
               <Input
                 id="name"
+                autoFocus
                 placeholder="Vivian Maier"
                 autoComplete="name"
                 aria-invalid={!!errors.name}
