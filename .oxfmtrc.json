@@ -30,6 +30,7 @@
     "pnpm-lock.yaml",
     ".pnpm-store/",
     ".agents/",
-    ".claude/"
+    ".claude/",
+    "apps/api/migrations/"
   ]
 }
