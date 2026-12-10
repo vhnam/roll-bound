@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { describe, expect, it } from 'vitest';
+
 import { createLensSchema, updateLensSchema } from './lenses.schema';
 
 const lens = (values: Record<string, unknown> = {}) => ({
@@ -26,7 +28,7 @@ describe('createLensSchema', () => {
       brand: 'Nikon',
       serialNumber: null,
       ownership: 'owned',
-      favourite: false,
+      favorite: false,
       purchaseDate: null,
       purchasePrice: null,
       condition: null,
@@ -107,6 +109,24 @@ describe('createLensSchema', () => {
   });
 });
 
+describe('purchaseDate', () => {
+  const daysFromNow = (days: number) =>
+    new Date(Date.now() + days * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10);
+
+  it('accepts today, and tomorrow in UTC for time zones ahead of it', () => {
+    expect(issuePaths(lens({ purchaseDate: daysFromNow(0) }))).toBeUndefined();
+    expect(issuePaths(lens({ purchaseDate: daysFromNow(1) }))).toBeUndefined();
+  });
+
+  it('refuses a later day', () => {
+    expect(issuePaths(lens({ purchaseDate: daysFromNow(2) }))).toEqual([
+      'purchaseDate',
+    ]);
+  });
+});
+
 describe('updateLensSchema', () => {
   it('needs every writable field and the expected version', () => {
     const { id: _, ...withoutId } = lens();
@@ -118,7 +138,7 @@ describe('updateLensSchema', () => {
     expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
       'serialNumber',
       'ownership',
-      'favourite',
+      'favorite',
       'purchaseDate',
       'purchasePrice',
       'condition',

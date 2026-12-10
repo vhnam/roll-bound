@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 // Validates the environment when dev or build starts, not on first use.
-import './src/shared/lib/env';
+import './src/server/env';
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@roll-bound/ui'],

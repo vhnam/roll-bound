@@ -1,0 +1,12 @@
+{
+  // The api's module settings: extensionless relative imports; swc adds ".js" on build.
+  "extends": "@roll-bound/typescript-config/base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["es2023"],
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["src"]
+}

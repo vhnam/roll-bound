@@ -26,7 +26,7 @@ Lint and format run from the repository root.
 
 ## Structure
 
-The app follows a feature-driven layout: code is grouped by business area (feature), not by file type. Route files stay thin and only put features on the page.
+The app is grouped by business domain, in four layers. `features/` holds what the photographer does (screens, forms, row actions) and the data behind it. Gear code that the gear features share, such as the mount list and ownership, lives in `features/gear/common` and `features/gear/mounts`. Route files stay thin and only put features on the page.
 
 ```
 apps/web/
@@ -37,45 +37,59 @@ apps/web/
     ├── app/                            # Next.js routes only
     │   ├── layout.tsx                  # root layout, app-wide providers and the tab icons (public/favicon-*.png)
     │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
-    │   │   └── page.tsx                # home
-    │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts
+    │   │   ├── page.tsx                # home
+    │   │   └── gear/lenses/            # page.tsx <LensList />, new/ <AddLensForm />, [id]/ <LensDetails />, [id]/edit/ <EditLensForm />
+    │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports server/auth/auth-proxy.ts
+    │   ├── api/[...path]/route.ts      # every other api route: re-exports server/api/api-proxy.ts, which keeps the allowlist
     │   └── auth/                       # sign-in, sign-up, forgot-password, reset-password; layout.tsx: brand panel + form
     │       └── sign-in/page.tsx        # renders <SignInForm next={…} />; a signed-in visitor goes to next
     ├── proxy.ts                        # passes the requested path to pages, for the sign-in redirect's ?next=
-    ├── features/
+    ├── features/                       # user workflows
     │   ├── auth/
     │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, password-input.tsx, auth-brand-panel.tsx, sidebar-account.tsx (markup only)
     │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-sign-out.ts, use-session-sync.ts
     │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by sign-up and reset
     │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel and SidebarAccount
+    │   ├── gear/
+    │   │   ├── lenses/                 # list, add, details and edit: components/ (lens-form.tsx shared by add and edit), hooks/, queries/, schema/, lib/, constants/
+    │   │   ├── mounts/                 # mounts.api.ts (mount list query; Mount from @roll-bound/contracts), index.ts
+    │   │   └── common/                 # gear.constants.ts (ownership), gear-inventory.ts (title, search, short IDs, order), optics.ts
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
-    │       ├── hooks/                  # the logic: form state, validation, api calls, redirects (use-*.ts)
-    │       ├── api/                    # requests to @roll-bound/api for this feature
+    │       ├── hooks/                  # the logic: form state, validation, mutations, redirects (use-*.ts)
+    │       ├── lib/                    # pure rules of this workflow (no React)
     │       ├── schema/                 # zod schemas; forms use <name>-form.schema.ts
-    │       ├── constants/              # enums and constants of this domain
+    │       ├── constants/              # constants of this workflow
     │       └── index.ts
-    └── shared/                         # code several features use, same inner folders as a feature
+    ├── server/                         # server-only: imported from app/ only
+    │   ├── api/api-proxy.ts            # relays the allowed api routes, same-origin for the browser
+    │   ├── auth/                       # auth-proxy.ts, session.ts (requireSessionUser)
+    │   └── env.ts                      # validates the environment
+    └── shared/                         # code with no business domain
         ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): app-shell.tsx
-        ├── hooks/
-        ├── constants/                  # request-headers.constants.ts
-        └── lib/                        # code with no domain: env.ts, auth-client.ts, auth-proxy.ts, session.ts, next-path.ts
+        ├── hooks/                      # use-list-message.ts (one toast at a time)
+        ├── providers/                  # query-provider.tsx (TanStack Query)
+        ├── constants/                  # app, HTTP status and request header constants
+        └── lib/                        # api-client.ts (browser requests), auth-client.ts (+ SessionUser), next-path.ts
 ```
 
 ### Rules
 
-- **Imports go one way:** `app/` → `features/` → `shared/` → `@roll-bound/ui`. Nothing imports from `app/`.
-- **A feature is closed.** `app/` imports a feature only through its `index.ts` (`@/features/auth`), never a file inside it. Features do not import from each other. When two features need the same code, move it to `shared/`.
+- **Imports go one way:** `app/` → `features/` → `shared/` → `@roll-bound/ui`. Types and codes of the api come from `@roll-bound/contracts`: `features/gear/common` and `features/gear/mounts` re-export the ones the gear features need (`Mount`, `Ownership`), and hooks may use `ERROR_CODES` directly. `server/` is imported only by `app/` (pages, layouts, route handlers) and imports only `shared/`. Nothing imports from `app/`.
+- **A module is closed.** Import a feature or a shared gear module only through its `index.ts` (`@/features/gear/lenses`, `@/features/gear/common`). Inside a module, import its own files with `./` or its full `@/` path.
+- **Features don't import each other.** Code with no domain that two features need goes to `shared/`. Inside `features/gear/`, `lenses` and later `cameras` share code through `features/gear/common` and `features/gear/mounts`, which never import the gear features themselves. Logic that combines several kinds of gear, such as matching a lens to a camera's mount, goes in the feature that needs it.
 - **Pages have no logic.** No forms, requests or state in `app/`: a page lays out what features export. Route-level files Next.js needs (`layout.tsx`, `loading.tsx`, `error.tsx`) follow the same rule.
 - **Components are pure UI.** A component renders and wires events to its hook; the hook in `hooks/` owns the logic (form state, the schema, api calls, redirects).
-- **Constants belong to their domain.** Put them in the feature's `constants/`; move them to `shared/constants/` only when several features use them.
+- **Constants belong to their domain.** A workflow's constants stay in its feature, a gear business value (such as ownership) goes to `features/gear/common`, and only domain-free values go to `shared/constants/`.
 - **Names:** files and folders in kebab-case (`sign-in-form.tsx`, export `SignInForm`). Import with `@/`, not `../`.
+
+`pnpm lint` checks the layer and module rules (`no-restricted-imports`, one override per layer in `.oxlintrc.json`) and import cycles (`import/no-cycle`). `server-only` in the server files also stops the build if a client component imports them.
 
 ### Adding a feature
 
-1. Create `src/features/<feature>/` with the folders it needs.
-2. Export what pages use from `src/features/<feature>/index.ts`.
-3. Add the route under `src/app/` and render the exported component.
+1. Create `src/features/<feature>/` (or `src/features/<domain>/<feature>/`) with the folders it needs, and export what pages use from its `index.ts`.
+2. Add the route under `src/app/` and render the exported component. Add the api paths it calls to the allowlist in `src/server/api/api-proxy.ts`.
+3. Add the new folders to the `no-restricted-imports` overrides in `.oxlintrc.json`.
 
 ## Fonts
 
@@ -99,11 +113,11 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in every value. `src/shared/lib/env.ts` validates them, and the app stops on a missing or invalid one. All of them are server-only: `API_URL` is where the auth proxy reaches the api, `WEB_URL` is this app's public origin.
+Copy `.env.example` to `.env.local` and fill in every value. `src/server/env.ts` validates them, and the app stops on a missing or invalid one. All of them are server-only: `API_URL` is where the auth proxy reaches the api, `WEB_URL` is this app's public origin.
 
 ## Auth proxy
 
-The browser never calls the api for auth. `authClient` posts to this app's own `/api/auth/*`, and `src/shared/lib/auth-proxy.ts` relays the request to the api. It:
+The browser never calls the api for auth. `authClient` posts to this app's own `/api/auth/*`, and `src/server/auth/auth-proxy.ts` relays the request to the api. It:
 
 - forwards only the routes in `ALLOWED_ROUTES` (others answer 404), and only `cookie`, `content-type`, `origin`, `user-agent` and `x-forwarded-for`;
 - refuses a POST whose `Origin` is not `WEB_URL` (403);
@@ -114,7 +128,7 @@ It keeps no session of its own: Better Auth in the api creates, checks and revok
 
 ## Sessions
 
-- **Private pages** call `requireSessionUser()` from `src/shared/lib/session.ts` (see `src/app/page.tsx`): it reads the session from the api with the request's cookies, or redirects to `/auth/sign-in`. The lookup is read-only (`disableRefresh=true`), because a Server Component cannot set cookies. If the api can't be reached it throws (error page) instead of treating the visitor as signed out.
+- **Private pages** call `requireSessionUser()` from `src/server/auth/session.ts` (see `src/app/(app)/layout.tsx`): it reads the session from the api with the request's cookies, or redirects to `/auth/sign-in`. The lookup is read-only (`disableRefresh=true`), because a Server Component cannot set cookies. If the api can't be reached it throws (error page) instead of treating the visitor as signed out.
 - **Renewal and other tabs:** `useSessionSync` (in `AccountCard`) runs Better Auth's `useSession` through the proxy. That request renews the cookie, and it runs again when the tab comes back into view and when another tab signs out. When the session no longer belongs to the user on the page (signed out, revoked, expired, another account), the page reloads.
 - **Sign-out** revokes the session in the api, clears the cookies, then loads `/auth/sign-in` as a full page, so no in-memory data of the previous user survives.
 - Better Auth puts a `better-auth.message` entry in localStorage to signal other tabs. It holds an event name and a timestamp, never a credential.

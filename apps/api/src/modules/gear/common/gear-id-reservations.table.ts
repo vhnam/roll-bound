@@ -2,7 +2,7 @@ import { pgTable, primaryKey, text, uuid, check } from 'drizzle-orm/pg-core';
 
 import { createdAt } from '@/core/database/timestamps';
 import { oneOf } from '@/modules/gear/common/gear-columns';
-import { GEAR_COLLECTIONS } from '@/modules/gear/gear.constants';
+import { GEAR_COLLECTIONS } from '@roll-bound/contracts';
 
 // Inserted in the same transaction as the item and kept after it is deleted, so a
 // retried create of a deleted item fails on this key instead of restoring it.

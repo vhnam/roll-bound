@@ -4,7 +4,7 @@ import { IconLogout, IconSelector } from '@tabler/icons-react';
 
 import { useSessionSync } from '@/features/auth/hooks/use-session-sync';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
-import type { SessionUser } from '@/shared/lib/session';
+import type { SessionUser } from '@/shared/lib/auth-client';
 import {
   Avatar,
   AvatarFallback,

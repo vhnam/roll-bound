@@ -9,13 +9,13 @@ import {
   reserveGearId,
 } from '@/modules/gear/common/gear-write';
 import { MountsService } from '@/modules/gear/mounts/mounts.service';
+import type { Camera, CreateCamera, UpdateCamera } from '@roll-bound/contracts';
 
 import {
   CameraRow,
   CamerasRepository,
   CameraValues,
 } from './cameras.repository';
-import { CreateCamera, UpdateCamera } from './cameras.schema';
 
 type CameraInput =
   | Omit<CreateCamera, 'id'>
@@ -42,7 +42,7 @@ function toValues({
   };
 }
 
-// The wire shape. Never send rows: the owner and the roll flag stay inside.
+// The wire shape (the contract's Camera). Never send rows: the owner and the roll flag stay inside.
 function toResponse({
   purchasePriceAmount,
   purchasePriceCurrency,
@@ -54,32 +54,40 @@ function toResponse({
   builtInMaxApertureTele,
   builtInApertures,
   builtInSerialNumber,
+  lensType,
+  mountId,
   ...camera
-}: CameraRow) {
-  return {
+}: CameraRow): Camera {
+  const common = {
     ...camera,
-    // The table's check makes every required built-in column set on a fixed camera.
-    builtInLens:
-      camera.lensType === 'fixed'
-        ? {
-            name: builtInLensName!,
-            focalMinMm: builtInFocalMinMm!,
-            focalMaxMm: builtInFocalMaxMm!,
-            maxApertureWide: builtInMaxApertureWide!,
-            maxApertureTele: builtInMaxApertureTele,
-            apertures: builtInApertures!,
-            serialNumber: builtInSerialNumber,
-          }
-        : null,
     purchasePrice:
       purchasePriceAmount === null || purchasePriceCurrency === null
         ? null
         : { amount: purchasePriceAmount, currency: purchasePriceCurrency },
     canDelete: !everUsedOnRoll,
   };
+  if (lensType === 'interchangeable') {
+    return { ...common, lensType, mountId, builtInLens: null };
+  }
+  // The table's check makes every required built-in column set on a fixed camera,
+  // and saving one clears its mount.
+  return {
+    ...common,
+    lensType,
+    mountId: null,
+    builtInLens: {
+      name: builtInLensName!,
+      focalMinMm: builtInFocalMinMm!,
+      focalMaxMm: builtInFocalMaxMm!,
+      maxApertureWide: builtInMaxApertureWide!,
+      maxApertureTele: builtInMaxApertureTele,
+      apertures: builtInApertures!,
+      serialNumber: builtInSerialNumber,
+    },
+  };
 }
 
-export type CameraResponse = ReturnType<typeof toResponse>;
+export type CameraResponse = Camera;
 
 @Injectable()
 export class CamerasService {

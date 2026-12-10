@@ -12,6 +12,8 @@ pre-commit:
     - name: format
       run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
+    - name: spell
+      run: pnpm exec cspell --no-progress --no-must-find-files --show-suggestions {staged_files}
 
 pre-push:
   jobs:

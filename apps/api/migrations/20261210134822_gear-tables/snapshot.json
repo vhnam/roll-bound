@@ -337,7 +337,7 @@
     {
       "schema": "public",
       "table": "cameras",
-      "name": "favourite",
+      "name": "favorite",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,
@@ -792,7 +792,7 @@
     {
       "schema": "public",
       "table": "lenses",
-      "name": "favourite",
+      "name": "favorite",
       "type": "boolean",
       "typeSchema": null,
       "notNull": true,

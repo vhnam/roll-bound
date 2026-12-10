@@ -102,7 +102,7 @@ describe('/api/gear/lenses (e2e)', () => {
       apertures: [],
       serialNumber: null,
       ownership: 'owned',
-      favourite: false,
+      favorite: false,
       purchaseDate: null,
       purchasePrice: null,
       condition: null,
@@ -159,7 +159,7 @@ describe('/api/gear/lenses (e2e)', () => {
           model: 'Renamed',
           serialNumber: null,
           ownership: 'owned',
-          favourite: false,
+          favorite: false,
           purchaseDate: null,
           purchasePrice: null,
           condition: null,
@@ -209,12 +209,12 @@ describe('/api/gear/lenses (e2e)', () => {
         .send({ ...fields, ...values, expectedVersion });
 
     const updated = await put(1, {
-      favourite: true,
+      favorite: true,
       purchasePrice: { amount: '120.50', currency: 'EUR' },
     }).expect(200);
     expect(updated.body).toMatchObject({
       version: 2,
-      favourite: true,
+      favorite: true,
       purchasePrice: { amount: '120.50', currency: 'EUR' },
     });
 

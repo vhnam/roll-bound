@@ -1,6 +1,6 @@
 # roll-bound
 
-A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a NestJS API, a shared shadcn/ui component package and a Storybook for it.
+A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a NestJS API, the API contract they share, a shared shadcn/ui component package and a Storybook for it.
 
 | Path                         | Package                         | What it is                                   |
 | ---------------------------- | ------------------------------- | -------------------------------------------- |
@@ -8,6 +8,7 @@ A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a Ne
 | `apps/landing`               | `@roll-bound/landing`           | Next.js landing page                         |
 | `apps/api`                   | `@roll-bound/api`               | NestJS API                                   |
 | `apps/storybook`             | `@roll-bound/storybook`         | Storybook for the UI components              |
+| `packages/contracts`         | `@roll-bound/contracts`         | API contract: zod schemas, types, codes      |
 | `packages/ui`                | `@roll-bound/ui`                | shadcn/ui components, `globals.css`, PostCSS |
 | `packages/typescript-config` | `@roll-bound/typescript-config` | Shared `tsconfig` presets                    |
 
@@ -41,19 +42,29 @@ Add one with `pnpm dlx skills add <package>`, then commit the updated `skills-lo
 
 Run from the repository root.
 
-| Command                           | Does                              |
-| --------------------------------- | --------------------------------- |
-| `pnpm dev`                        | Run every app in development mode |
-| `pnpm build`                      | Build every app                   |
-| `pnpm lint` / `pnpm lint:fix`     | Lint with oxlint (type-aware)     |
-| `pnpm format` / `pnpm format:fix` | Check / fix formatting with oxfmt |
-| `pnpm type-check`                 | Type-check every package          |
+| Command                           | Does                               |
+| --------------------------------- | ---------------------------------- |
+| `pnpm dev`                        | Run every app in development mode  |
+| `pnpm build`                      | Build every app                    |
+| `pnpm lint` / `pnpm lint:fix`     | Lint with oxlint (type-aware)      |
+| `pnpm format` / `pnpm format:fix` | Check / fix formatting with oxfmt  |
+| `pnpm spell`                      | Check spelling (en-US) with cspell |
+| `pnpm type-check`                 | Type-check every package           |
 
-API tests: `pnpm --filter @roll-bound/api test` (unit) and `pnpm --filter @roll-bound/api test:e2e`.
+API tests: `pnpm --filter @roll-bound/api test` (unit) and `pnpm --filter @roll-bound/api test:e2e`. Contract tests: `pnpm --filter @roll-bound/contracts test`.
+
+## API contract
+
+`@roll-bound/contracts` holds what `apps/api` and `apps/web` must agree on: the zod schemas of request and response bodies, the types inferred from them, the value lists (film formats, ownership, conditions…) and the error codes. The api validates requests with these schemas and checks its responses against them at compile time (`toResponse(): Lens`); the web uses the same types and codes.
+
+- Put only the wire contract there: no Drizzle tables, Nest code or UI text.
+- The package is built to `dist/` because the api runs compiled JavaScript (`node dist/main`). swc writes the JavaScript and adds the `.js` endings that Node needs, as the api's Nest build does, so relative imports in the source have no extension. `tsc --emitDeclarationOnly` writes the `.d.ts` files.
+- `pnpm dev` and `pnpm type-check` build it first (turbo `^build`), and `pnpm dev` keeps it rebuilding (`swc --watch` for the JavaScript, `tsc --watch` for the types). The api restarts in watch mode when it is rebuilt: `nest-cli.json` copies its `dist/*.js` into `apps/api/dist/contracts-reload/`, which the Nest watcher sees. The unit tests of both apps read its source directly (a `resolve.alias` in their `vitest.config.ts`), so they don't need a build.
+- Running one app's `type-check` alone needs the package built once: `pnpm --filter @roll-bound/contracts build`.
 
 ## Git hooks
 
-- **On commit:** gitleaks checks the staged changes for secrets, then oxlint and oxfmt fix the staged files.
+- **On commit:** gitleaks checks the staged changes for secrets, then oxlint and oxfmt fix the staged files, and cspell checks their spelling.
 - **On push:** type-check, the api unit tests when the push changes api files, then trivy checks `pnpm-lock.yaml` for HIGH and CRITICAL vulnerabilities that have a fix.
 
 ## Dependencies

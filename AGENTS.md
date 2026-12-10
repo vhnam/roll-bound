@@ -11,14 +11,20 @@ Read `README.md` for the repository layout, setup, commands and git hooks. Each 
 - oxlint's `unicorn/filename-case` rule checks file names. No tool checks folder names, so check them yourself.
 - Keep a name that a tool requires: `README.md`, `AGENTS.md`, `SKILL.md`, Next.js `[...path]` and `(app)`.
 
+## API contract
+
+- Put every request and response shape, value list and error code that `apps/api` and `apps/web` share in `@roll-bound/contracts` (zod schemas, with types inferred from them). Do not write these types by hand in either app.
+- Keep Drizzle tables, Nest code and UI text out of the package. Write relative imports without a file extension, as in the api; swc adds `.js` when it builds `dist/`, which the api runs.
+
 ## Tooling
 
 - Use pnpm only. Do not use npm, npx or yarn. For a one-off CLI, use `pnpm dlx`. Do not commit a lockfile from a different package manager.
 - Use oxlint and oxfmt. Do not use ESLint or Prettier.
+- Write US English (en-US). `pnpm spell` runs cspell with `cspell.config.yaml`. Add a real word that cspell does not know (a brand, a tool) to `words` there. Do not add a British spelling.
 - The config files are `.oxlintrc.json` and `.oxfmtrc.json` at the root. `apps/api/.oxlintrc.json` contains the api's rules.
 - Do not add ESLint or Prettier packages, configs or editor settings. One exception: oxlint loads `eslint-plugin-better-tailwindcss` through `jsPlugins` to fix legacy Tailwind classes.
 - Use TypeScript 6, one version for all of the repository. Do not upgrade to TypeScript 7. The NestJS build uses the JavaScript compiler API of TypeScript, and TypeScript 7 does not have that API.
-- Write all code in TypeScript, config files too (for example `postcss.config.ts`).
+- Write all code in TypeScript, config files too (for example `postcss.config.ts`). One exception: the cspell config is `cspell.config.yaml`.
 
 ## Environment variables
 

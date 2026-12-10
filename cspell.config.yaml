@@ -1,0 +1,66 @@
+version: '0.2'
+language: en-US
+useGitignore: true
+ignorePaths:
+  - pnpm-lock.yaml
+  - skills-lock.json
+  - graphify-out/**
+  - .claude/**
+  - '**/*.svg'
+# Percent-encoded characters in URLs, such as %3Ffrom.
+ignoreRegExpList:
+  - /%[0-9A-F]{2}/gi
+words:
+  # Product and photography
+  - Rollbound
+  - autofocus
+  - tele
+  - unstarred
+  - Portra
+  # Camera and lens makers and models
+  - Bronica
+  - Canonet
+  - Contax
+  - Exakta
+  - Hasselblad
+  - Konica
+  - Mamiya
+  - Nikkor
+  - Summicron
+  - Yashica
+  # People and fonts
+  - Grotesk
+  - Maier
+  # Tools and libraries
+  - autodocs
+  - axllent
+  - bullmq
+  - dbaeumer
+  - dotenv
+  - esbenp
+  - esbuild
+  - googleusercontent
+  - graphify
+  - hookform
+  - lefthook
+  - mailpit
+  - shadcn
+  - tabler
+  - thallesp
+  - tsgolint
+  - vite
+  - vitest
+  # Postgres and networking
+  - btrim
+  - fkey
+  - healthcheck
+  - isready
+  - opclass
+  - pkey
+  - smtps
+  # Code terms
+  - extensionless
+  - frontmost
+  - inlines
+  - omittable
+  - unawaited

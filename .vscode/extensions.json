@@ -1,5 +1,8 @@
 {
-  "recommendations": ["oxc.oxc-vscode"],
+  "recommendations": [
+    "oxc.oxc-vscode",
+    "streetsidesoftware.code-spell-checker"
+  ],
   "unwantedRecommendations": [
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint"

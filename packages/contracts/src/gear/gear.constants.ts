@@ -26,3 +26,11 @@ export const CONDITIONS = [
 ] as const;
 
 export const GEAR_COLLECTIONS = ['cameras', 'lenses'] as const;
+
+export type FilmFormat = (typeof FILM_FORMATS)[number];
+export type MountFormat = (typeof MOUNT_FORMATS)[number];
+export type MountStatus = (typeof MOUNT_STATUSES)[number];
+export type LensType = (typeof LENS_TYPES)[number];
+export type Ownership = (typeof OWNERSHIPS)[number];
+export type Condition = (typeof CONDITIONS)[number];
+export type GearCollection = (typeof GEAR_COLLECTIONS)[number];

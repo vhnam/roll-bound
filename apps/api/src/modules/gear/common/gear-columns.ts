@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { timestamps } from '@/core/database/timestamps';
-import { CONDITIONS, OWNERSHIPS } from '@/modules/gear/gear.constants';
+import { CONDITIONS, OWNERSHIPS } from '@roll-bound/contracts';
 
 // A CHECK constraint is DDL and can't take parameters, so the values are inlined.
 // They come from the constants in this module, never from input.
@@ -35,7 +35,7 @@ export function ownedGearColumns() {
     ownership: text('ownership', { enum: OWNERSHIPS })
       .notNull()
       .default('owned'),
-    favourite: boolean('favourite').notNull().default(false),
+    favorite: boolean('favorite').notNull().default(false),
     purchaseDate: date('purchase_date', { mode: 'string' }),
     // numeric reaches JavaScript as a string, which keeps the decimal exact.
     purchasePriceAmount: numeric('purchase_price_amount'),

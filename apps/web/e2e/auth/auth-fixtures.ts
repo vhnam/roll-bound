@@ -7,7 +7,7 @@ import {
   type PlaywrightWorkerArgs,
 } from '@playwright/test';
 
-import { env } from '../../src/shared/lib/env';
+import { env } from '../../src/server/env';
 import { deleteMailsTo } from '../support/mailpit';
 
 export type TestUser = { name: string; email: string; password: string };

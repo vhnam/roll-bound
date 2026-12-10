@@ -7,6 +7,7 @@ import {
 import type { Request } from 'express';
 
 import { env } from '@/core/config/env';
+import { ERROR_CODES } from '@roll-bound/contracts';
 
 import { ApiError } from './api-error';
 
@@ -27,7 +28,7 @@ export class TrustedOriginGuard implements CanActivate {
     }
     throw new ApiError(
       HttpStatus.FORBIDDEN,
-      'ORIGIN_DENIED',
+      ERROR_CODES.ORIGIN_DENIED,
       'This request did not come from a trusted origin.'
     );
   }

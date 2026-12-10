@@ -1,3 +1,3 @@
-import { proxyAuth } from '@/shared/lib/auth-proxy';
+import { proxyAuth } from '@/server/auth/auth-proxy';
 
 export { proxyAuth as GET, proxyAuth as POST };

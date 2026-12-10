@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type { Executor } from '@/core/database/database.constants';
 import { invalidInput } from '@/core/http/api-error';
 import { unknownMount } from '@/modules/gear/common/gear-write';
-import { FILM_FORMATS, MOUNT_FORMATS } from '@/modules/gear/gear.constants';
+import { FILM_FORMATS, MOUNT_FORMATS, type Mount } from '@roll-bound/contracts';
 
 import { MountsRepository } from './mounts.repository';
 
@@ -20,7 +20,7 @@ export class MountsService {
 
   // The picker shows the active mounts; retired ones are returned so that saved gear
   // can still show its mount. Other is added by the form and is not a mount.
-  list() {
+  list(): Promise<Mount[]> {
     return this.mounts.findAll();
   }
 

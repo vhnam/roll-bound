@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import { Button } from '@roll-bound/ui/components/button';
-import { RichTextEditor } from '@roll-bound/ui/composed/rich-text-editor';
+import {
+  RichTextEditor,
+  RichTextView,
+} from '@roll-bound/ui/composed/rich-text-editor';
 
 import preview from '../../.storybook/preview';
 
@@ -158,3 +161,21 @@ export const Disabled = meta.story({
 });
 
 export const Invalid = meta.story({ render: () => <Demo aria-invalid /> });
+
+/** The read-only view of saved notes. */
+export const View = meta.story({
+  render: () => (
+    <div className="w-96">
+      <RichTextView value={sample} />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole('heading', { name: 'Push to 1600' })
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('group', { name: 'Formatting' })
+    ).toBeNull();
+    await expect(canvas.getByText('EI 1600').tagName).toBe('STRONG');
+  },
+});
