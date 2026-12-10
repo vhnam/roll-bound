@@ -15,6 +15,7 @@ import {
 import { Input } from '@roll-bound/ui/components/input';
 
 import { GoogleSignInButton } from './google-sign-in-button';
+import { PasswordInput } from './password-input';
 
 export function LoginForm({ next }: { next: string }) {
   const { register, errors, isSubmitting, onSubmit, onError, onChange } =
@@ -54,10 +55,9 @@ export function LoginForm({ next }: { next: string }) {
                   Forgot password?
                 </Link>
               </div>
-              <Input
+              <PasswordInput
                 id="password"
                 placeholder="Your password"
-                type="password"
                 autoComplete="current-password"
                 aria-invalid={!!errors.password}
                 {...register('password')}

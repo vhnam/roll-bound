@@ -16,6 +16,7 @@ import {
 import { Input } from '@roll-bound/ui/components/input';
 
 import { GoogleSignInButton } from './google-sign-in-button';
+import { PasswordInput } from './password-input';
 
 export function RegisterForm({ next }: { next: string }) {
   const { register, errors, isSubmitting, onSubmit, onError, onChange } =
@@ -58,10 +59,9 @@ export function RegisterForm({ next }: { next: string }) {
             </Field>
             <Field data-invalid={!!errors.password}>
               <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Input
+              <PasswordInput
                 id="password"
                 placeholder="Create a password"
-                type="password"
                 autoComplete="new-password"
                 aria-invalid={!!errors.password}
                 {...register('password')}
@@ -73,10 +73,9 @@ export function RegisterForm({ next }: { next: string }) {
               <FieldLabel htmlFor="confirmPassword">
                 Confirm password
               </FieldLabel>
-              <Input
+              <PasswordInput
                 id="confirmPassword"
                 placeholder="Repeat the password"
-                type="password"
                 autoComplete="new-password"
                 aria-invalid={!!errors.confirmPassword}
                 {...register('confirmPassword')}

@@ -44,7 +44,7 @@ apps/web/
     ├── proxy.ts                        # passes the requested path to pages, for the login redirect's ?next=
     ├── features/
     │   ├── auth/
-    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, auth-brand-panel.tsx, sidebar-account.tsx (markup only)
+    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, password-input.tsx, auth-brand-panel.tsx, sidebar-account.tsx (markup only)
     │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-sign-out.ts, use-session-sync.ts
     │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by register and reset
     │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel and SidebarAccount

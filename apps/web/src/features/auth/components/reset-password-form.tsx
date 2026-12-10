@@ -11,9 +11,10 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@roll-bound/ui/components/field';
-import { Input } from '@roll-bound/ui/components/input';
 
 /** `token` is missing when the api redirected here with `?error=INVALID_TOKEN`. */
+import { PasswordInput } from './password-input';
+
 export function ResetPasswordForm({ token }: { token?: string }) {
   const { register, errors, isSubmitting, onSubmit, done, onChange } =
     useResetPasswordForm(token);
@@ -52,11 +53,10 @@ export function ResetPasswordForm({ token }: { token?: string }) {
               <>
                 <Field data-invalid={!!errors.password}>
                   <FieldLabel htmlFor="password">New password</FieldLabel>
-                  <Input
+                  <PasswordInput
                     id="password"
                     autoFocus
                     placeholder="Create a new password"
-                    type="password"
                     autoComplete="new-password"
                     aria-invalid={!!errors.password}
                     {...register('password')}
@@ -68,10 +68,9 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                   <FieldLabel htmlFor="confirmPassword">
                     Confirm password
                   </FieldLabel>
-                  <Input
+                  <PasswordInput
                     id="confirmPassword"
                     placeholder="Repeat the password"
-                    type="password"
                     autoComplete="new-password"
                     aria-invalid={!!errors.confirmPassword}
                     {...register('confirmPassword')}
