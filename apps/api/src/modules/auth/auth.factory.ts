@@ -1,9 +1,10 @@
-import { Logger } from '@nestjs/common';
 import type { Mailer } from '@nestjs/mail';
 import { betterAuth } from 'better-auth';
 import type { Pool } from 'pg';
 
 import { env } from '@/core/config/env';
+
+import { ResetPasswordMail } from './mails/reset-password.mail';
 
 export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {
   return betterAuth({
@@ -15,22 +16,19 @@ export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {
       enabled: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }) => {
-        // Not awaited: waiting would make known emails answer slower than unknown ones.
-        void mailer
-          .send({
-            to: user.email,
-            subject: 'Reset your Roll Bound password',
-            text: `Open this link to choose a new password:\n\n${url}\n\nThe link works for one hour. If you did not ask for this, ignore this email.`,
-          })
-          .catch((error: Error) =>
-            new Logger('Auth').error(
-              `Password reset email failed: ${error.message}`
-            )
-          );
+        await mailer.send(ResetPasswordMail, {
+          to: user.email,
+          data: { url },
+        });
       },
     },
     // POST /api/auth/delete-user; a user with a password must send it.
     user: { deleteUser: { enabled: true } },
+    advanced: {
+      // Better Auth hands slow work such as the reset email here instead of awaiting it,
+      // so known and unknown emails answer equally fast. It logs a failed task itself.
+      backgroundTasks: { handler: (task) => void task },
+    },
     socialProviders: {
       google: {
         clientId: env.GOOGLE_CLIENT_ID,
