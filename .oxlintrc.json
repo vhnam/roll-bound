@@ -7,7 +7,8 @@
   "rules": {
     "react/rules-of-hooks": "warn",
     "react/exhaustive-deps": "warn",
-    "typescript/consistent-type-imports": "warn"
+    "typescript/consistent-type-imports": "warn",
+    "unicorn/filename-case": ["warn", { "case": "kebabCase" }]
   },
   "overrides": [
     {
