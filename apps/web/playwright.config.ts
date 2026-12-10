@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { env } from './src/shared/lib/env';
+import { env } from './src/server/env';
 
 // Needs Postgres and Mailpit from the api: `pnpm --filter @roll-bound/api db:up`.
 export default defineConfig({
