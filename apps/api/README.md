@@ -7,6 +7,8 @@ The NestJS API. ESM only, tested with Vitest.
 From this folder, or from the repository root with `pnpm --filter @roll-bound/api <script>`:
 
 ```bash
+pnpm db:up         # Postgres and Mailpit in Docker (compose.yaml)
+pnpm auth:migrate  # create or update the Better Auth tables
 pnpm start:dev
 ```
 
@@ -21,13 +23,16 @@ It listens on `PORT` from `.env`. `pnpm dev` at the root does not start the api,
 | `pnpm test:e2e`                            | End-to-end tests (`test/`)                   |
 | `pnpm test:cov`                            | Unit tests with coverage                     |
 | `pnpm type-check`                          | `tsc --noEmit`                               |
+| `pnpm db:up` / `db:down`                   | Start / stop Postgres and Mailpit            |
+| `pnpm auth:migrate`                        | Apply the Better Auth schema to the database |
 
 Lint and format run from the repository root. `.oxlintrc.json` here holds this app's lint rules: unawaited promises are errors (`typescript/no-floating-promises`).
 
 ## Code
 
-- `src/main.ts` creates the app; `src/app.module.ts` is the root module. `AppController` and `AppService` are samples.
-- Relative imports end in `.js`, and `import.meta.dirname` replaces `__dirname`.
+- `src/main.ts` creates the app; `src/app.module.ts` is the root module. `src/modules/health` (`HealthModule`) serves the public probes: `GET /health` (process up) and `GET /ready` (Postgres answers, via `@nestjs/terminus`; 503 otherwise and while shutting down).
+- `src/core/database/database.module.ts` provides the `pg` pool (inject it with `@Inject(PG_POOL)`) and closes it on shutdown. `src/modules/auth/auth.ts` builds Better Auth from it; `auth.cli.ts` is the entry for `pnpm auth:migrate`. Every route needs a session unless it is marked `@AllowAnonymous()`. `test/authorization.e2e-spec.ts` checks this with a test-only route: no session or a forged cookie gets 401, a signed-out session too. `test/session.e2e-spec.ts` moves a session's expiry to check renewal (a new cookie, unless `disableRefresh=true`) and expiry, and `auth.spec.ts` checks the session cookie flags on https (`Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/`, no `Domain`). There are no user-owned resources or admin role yet: the first resource endpoint must check ownership in its service and test that another user gets 403 or 404, and admin routes need Better Auth's admin plugin and `@Roles()`, with a test for a non-admin user.
+- Relative imports have no extension (the SWC builder adds `.js`), and `import.meta.dirname` replaces `__dirname`.
 - TypeScript stays on version 6: `nest build` needs the TypeScript compiler API, which version 7 does not have.
 
 ## Resources
@@ -38,3 +43,5 @@ Lint and format run from the repository root. `.oxlintrc.json` here holds this a
 ## Environment variables
 
 Copy `.env.example` to `.env` and fill in every value. `src/core/config/env.ts` validates them, and the app stops on a missing or invalid one.
+
+Browsers reach Better Auth only through the web app's auth proxy (`apps/web/src/shared/lib/auth-proxy.ts`), so `BETTER_AUTH_URL` is the **web app's** origin (locally `http://localhost:3000`), not the api's. Email links, OAuth callbacks and cookies then all belong to the web host. The Google OAuth client's redirect URI is `<web origin>/api/auth/callback/google`. In production `BETTER_AUTH_URL` must be https, or the app stops at start-up: Better Auth marks cookies `Secure` only on https.

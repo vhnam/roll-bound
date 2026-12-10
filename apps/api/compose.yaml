@@ -1,0 +1,28 @@
+# Local services. Dev-only credentials; DATABASE_URL and SMTP_URL in .env point here.
+name: roll-bound-api
+
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: roll_bound
+      POSTGRES_PASSWORD: roll_bound
+      POSTGRES_DB: roll_bound
+    ports:
+      - '5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U roll_bound -d roll_bound']
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  mail:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # inbox at http://localhost:8025
+
+volumes:
+  db-data:

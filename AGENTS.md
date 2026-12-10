@@ -7,6 +7,7 @@ Read `README.md` for the repository layout, setup, commands and git hooks. Each 
 - New internal packages use the `@roll-bound/` scope, and the folder name matches the part after the scope.
 - Lint and format run only from the repository root, through Turbo root tasks (`//#lint`, `//#format`, …). Do not add `lint` or `format` scripts to packages.
 - The type-check script is named `type-check` everywhere, not `typecheck`.
+- File and folder names are kebab-case (`login-form.tsx`, `alert-dialog.stories.tsx`). oxlint's `unicorn/filename-case` checks file names; folder names are up to you. Names a tool requires stay as they are (`README.md`, `AGENTS.md`, `SKILL.md`, Next.js `[...path]` and `(app)`).
 
 ## Tooling
 
@@ -36,3 +37,7 @@ Read `README.md` for the repository layout, setup, commands and git hooks. Each 
 
 - Do not add a `Co-Authored-By` trailer (or any other Claude attribution) to commit messages. Write the subject and body only.
 - Write each commit message to the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification) specification.
+
+## Naming
+
+- Do not use single-character names, including callback parameters, loop indices and destructured values. Name the thing it holds: `roll`, `stock`, `index`, `event`, not `r`, `s`, `i`, `e`. `pnpm lint` enforces it (oxlint's `eslint/id-length`, in both `.oxlintrc.json` and `apps/api/.oxlintrc.json`); `_` for an unused parameter and `z` for the zod import are allowed. Generated shadcn files in `@roll-bound/ui` follow it too: rename after `shadcn add`.

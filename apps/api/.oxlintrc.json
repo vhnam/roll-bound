@@ -2,7 +2,10 @@
   "$schema": "../../node_modules/oxlint/configuration_schema.json",
   "rules": {
     "typescript/no-explicit-any": "off",
-    "typescript/no-floating-promises": "error"
+    "typescript/no-floating-promises": "error",
+    "typescript/consistent-type-imports": "off",
+    "unicorn/filename-case": ["warn", { "case": "kebabCase" }],
+    "eslint/id-length": ["warn", { "min": 2, "exceptions": ["_", "z"] }]
   },
   "env": {
     "node": true

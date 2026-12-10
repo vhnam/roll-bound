@@ -6,7 +6,10 @@
   },
   "rules": {
     "react/rules-of-hooks": "warn",
-    "react/exhaustive-deps": "warn"
+    "react/exhaustive-deps": "warn",
+    "typescript/consistent-type-imports": "warn",
+    "unicorn/filename-case": ["warn", { "case": "kebabCase" }],
+    "eslint/id-length": ["warn", { "min": 2, "exceptions": ["_", "z"] }]
   },
   "overrides": [
     {
@@ -22,13 +25,20 @@
         "better-tailwindcss/enforce-consistent-variable-syntax": "warn",
         "better-tailwindcss/enforce-consistent-important-position": "warn"
       }
+    },
+    {
+      "files": ["apps/web/e2e/**"],
+      "rules": {
+        "react/rules-of-hooks": "off"
+      }
     }
   ],
   "ignorePatterns": ["**/next-env.d.ts"],
   "settings": {
     "better-tailwindcss": {
       "cwd": "packages/ui",
-      "entryPoint": "src/styles/globals.css"
+      "entryPoint": "src/styles/globals.css",
+      "rootFontSize": 16
     }
   }
 }

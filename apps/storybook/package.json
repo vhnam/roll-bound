@@ -27,7 +27,7 @@
     "@vitest/browser-playwright": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "next-themes": "catalog:",
-    "playwright": "1.65.2",
+    "playwright": "catalog:",
     "storybook": "11.0.3",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",

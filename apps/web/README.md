@@ -18,12 +18,68 @@ The app runs at [http://localhost:3000](http://localhost:3000). `pnpm dev` at th
 | `pnpm build`      | Production build (includes type-check) |
 | `pnpm start`      | Serve the production build             |
 | `pnpm type-check` | `tsc --noEmit`                         |
+| `pnpm test:e2e`   | Playwright end-to-end tests (`e2e/`)   |
+
+`pnpm test:e2e` starts the api and the web app when they are not already running. It needs Postgres and Mailpit first: `pnpm --filter @roll-bound/api db:up`, then `pnpm --filter @roll-bound/api auth:migrate` once. Install the browser once with `pnpm exec playwright install chromium`. Each test deletes its user through the api, and that user's mail in Mailpit (`MAILPIT_URL`, read only by the tests).
 
 Lint and format run from the repository root.
 
+## Structure
+
+The app follows a feature-driven layout: code is grouped by business area (feature), not by file type. Route files stay thin and only put features on the page.
+
+```
+apps/web/
+├── e2e/                                # Playwright tests
+│   ├── <feature>/                      # specs per feature with its own fixtures and page actions (auth/: auth-fixtures.ts, auth-actions.ts)
+│   └── support/                        # shared by features: Mailpit client, e2e-only env
+└── src/
+    ├── app/                            # Next.js routes only
+    │   ├── layout.tsx                  # root layout, app-wide providers and the tab icons (public/favicon-*.png)
+    │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
+    │   │   └── page.tsx                # home
+    │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts
+    │   └── auth/                       # login, register, forgot-password, reset-password; layout.tsx: brand panel + form
+    │       └── login/page.tsx          # renders <LoginForm next={…} />; a signed-in visitor goes to next
+    ├── proxy.ts                        # passes the requested path to pages, for the login redirect's ?next=
+    ├── features/
+    │   ├── auth/
+    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, password-input.tsx, auth-brand-panel.tsx, sidebar-account.tsx (markup only)
+    │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-sign-out.ts, use-session-sync.ts
+    │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by register and reset
+    │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel and SidebarAccount
+    │   └── <feature>/                  # every feature has the same shape; add folders only when needed
+    │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
+    │       ├── hooks/                  # the logic: form state, validation, api calls, redirects (use-*.ts)
+    │       ├── api/                    # requests to @roll-bound/api for this feature
+    │       ├── schema/                 # zod schemas; forms use <name>-form.schema.ts
+    │       ├── constants/              # enums and constants of this domain
+    │       └── index.ts
+    └── shared/                         # code several features use, same inner folders as a feature
+        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): app-shell.tsx
+        ├── hooks/
+        ├── constants/                  # request-headers.constants.ts
+        └── lib/                        # code with no domain: env.ts, auth-client.ts, auth-proxy.ts, session.ts, next-path.ts
+```
+
+### Rules
+
+- **Imports go one way:** `app/` → `features/` → `shared/` → `@roll-bound/ui`. Nothing imports from `app/`.
+- **A feature is closed.** `app/` imports a feature only through its `index.ts` (`@/features/auth`), never a file inside it. Features do not import from each other. When two features need the same code, move it to `shared/`.
+- **Pages have no logic.** No forms, requests or state in `app/`: a page lays out what features export. Route-level files Next.js needs (`layout.tsx`, `loading.tsx`, `error.tsx`) follow the same rule.
+- **Components are pure UI.** A component renders and wires events to its hook; the hook in `hooks/` owns the logic (form state, the schema, api calls, redirects).
+- **Constants belong to their domain.** Put them in the feature's `constants/`; move them to `shared/constants/` only when several features use them.
+- **Names:** files and folders in kebab-case (`login-form.tsx`, export `LoginForm`). Import with `@/`, not `../`.
+
+### Adding a feature
+
+1. Create `src/features/<feature>/` with the folders it needs.
+2. Export what pages use from `src/features/<feature>/index.ts`.
+3. Add the route under `src/app/` and render the exported component.
+
 ## Fonts
 
-Fonts come from `@roll-bound/ui/lib/fonts` (shared with Storybook). `app/layout.tsx` puts `fontVariables` on `<html>`:
+Fonts come from `@roll-bound/ui/lib/fonts` (shared with Storybook). `src/app/layout.tsx` puts `fontVariables` on `<html>`:
 
 | Variable         | Font           | Used for                     |
 | ---------------- | -------------- | ---------------------------- |
@@ -43,4 +99,28 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in every value. `lib/env.ts` validates them, and the app stops on a missing or invalid one.
+Copy `.env.example` to `.env.local` and fill in every value. `src/shared/lib/env.ts` validates them, and the app stops on a missing or invalid one. All of them are server-only: `API_URL` is where the auth proxy reaches the api, `WEB_URL` is this app's public origin.
+
+## Auth proxy
+
+The browser never calls the api for auth. `authClient` posts to this app's own `/api/auth/*`, and `src/shared/lib/auth-proxy.ts` relays the request to the api. It:
+
+- forwards only the routes in `ALLOWED_ROUTES` (others answer 404), and only `cookie`, `content-type`, `origin`, `user-agent` and `x-forwarded-for`;
+- refuses a POST whose `Origin` is not `WEB_URL` (403);
+- passes every `Set-Cookie` and redirect on to the browser, so the session cookie is HttpOnly and host-only on the web app;
+- removes every `token` field from JSON bodies and sends `Cache-Control: private, no-store`.
+
+It keeps no session of its own: Better Auth in the api creates, checks and revokes sessions. When the web app needs a new Better Auth route, add it to `ALLOWED_ROUTES`. `e2e/auth/auth-proxy.spec.ts` tests these rules.
+
+## Sessions
+
+- **Private pages** call `requireSessionUser()` from `src/shared/lib/session.ts` (see `src/app/page.tsx`): it reads the session from the api with the request's cookies, or redirects to `/auth/login`. The lookup is read-only (`disableRefresh=true`), because a Server Component cannot set cookies. If the api can't be reached it throws (error page) instead of treating the visitor as signed out.
+- **Renewal and other tabs:** `useSessionSync` (in `AccountCard`) runs Better Auth's `useSession` through the proxy. That request renews the cookie, and it runs again when the tab comes back into view and when another tab signs out. When the session no longer belongs to the user on the page (signed out, revoked, expired, another account), the page reloads.
+- **Sign-out** revokes the session in the api, clears the cookies, then loads `/auth/login` as a full page, so no in-memory data of the previous user survives.
+- Better Auth puts a `better-auth.message` entry in localStorage to signal other tabs. It holds an event name and a timestamp, never a credential.
+
+### Known limits
+
+- A tab in the background notices a **sign-in** of another account only when it comes back into view: Better Auth signals sign-out to other tabs at once, sign-in only on focus. Until then it shows the previous account's page, but every request it makes carries the new account's cookie.
+- There is no TanStack Query yet. When it arrives, key private queries by user and clear the client on sign-out and account changes. The full page loads above already drop it today.
+- `x-forwarded-for` is trusted from the hosting proxy (a `shortcut:` in `auth-proxy.ts`), and the api is still reachable at its own URL. In production, let only the web app reach it.

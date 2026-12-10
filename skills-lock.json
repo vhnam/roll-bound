@@ -1,10 +1,24 @@
 {
   "skills": {
+    "microinteractions": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "b700f050fe93f71f4588d0a8ec9992c5d7476128b16fcd011268f884010d6292",
+      "skillPath": "microinteractions/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
     "turborepo": {
       "commit": "e3830da0fa9e16189981e5e2b030c0909ecead2e",
       "computedHash": "49bb6427015253ce5d93f15dfa6c9ade3f8528f0fbe54769b6da1e1458f058d4",
       "skillPath": "skills/turborepo/SKILL.md",
       "source": "vercel/turborepo",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "7a2be2524d438f1b9518172cdefcafde63d8ef9a",
+      "computedHash": "8f5a8f23ba055c8e8b8eb3a01d4e8104c24541a1ddd0513421ad4894e65c6dcf",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github"
     }
   },
