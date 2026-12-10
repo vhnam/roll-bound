@@ -6,6 +6,7 @@ import './src/shared/lib/env';
 const nextConfig: NextConfig = {
   transpilePackages: ['@roll-bound/ui'],
   devIndicators: false,
+  poweredByHeader: false,
 };
 
 export default nextConfig;
