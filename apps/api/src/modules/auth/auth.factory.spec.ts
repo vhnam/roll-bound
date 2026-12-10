@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 
-import { createAuth } from './auth';
+import { createAuth } from './auth.factory';
 
 // Production-like env: Better Auth derives the cookie flags from an https URL.
 vi.mock('@/core/config/env', () => ({
