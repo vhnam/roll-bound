@@ -36,6 +36,7 @@ export function RegisterForm({ next }: { next: string }) {
               <FieldLabel htmlFor="name">Name</FieldLabel>
               <Input
                 id="name"
+                placeholder="Vivian Maier"
                 autoComplete="name"
                 aria-invalid={!!errors.name}
                 {...register('name')}
@@ -46,6 +47,7 @@ export function RegisterForm({ next }: { next: string }) {
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
                 id="email"
+                placeholder="you@example.com"
                 type="email"
                 autoComplete="email"
                 aria-invalid={!!errors.email}
@@ -57,6 +59,7 @@ export function RegisterForm({ next }: { next: string }) {
               <FieldLabel htmlFor="password">Password</FieldLabel>
               <Input
                 id="password"
+                placeholder="Create a password"
                 type="password"
                 autoComplete="new-password"
                 aria-invalid={!!errors.password}
@@ -71,6 +74,7 @@ export function RegisterForm({ next }: { next: string }) {
               </FieldLabel>
               <Input
                 id="confirmPassword"
+                placeholder="Repeat the password"
                 type="password"
                 autoComplete="new-password"
                 aria-invalid={!!errors.confirmPassword}

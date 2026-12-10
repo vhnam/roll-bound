@@ -38,6 +38,7 @@ export function ForgotPasswordForm() {
                   <FieldLabel htmlFor="email">Email</FieldLabel>
                   <Input
                     id="email"
+                    placeholder="you@example.com"
                     type="email"
                     autoComplete="email"
                     aria-invalid={!!errors.email}

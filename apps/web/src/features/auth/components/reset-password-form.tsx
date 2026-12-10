@@ -49,6 +49,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                   <FieldLabel htmlFor="password">New password</FieldLabel>
                   <Input
                     id="password"
+                    placeholder="Create a new password"
                     type="password"
                     autoComplete="new-password"
                     aria-invalid={!!errors.password}
@@ -63,6 +64,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                   </FieldLabel>
                   <Input
                     id="confirmPassword"
+                    placeholder="Repeat the password"
                     type="password"
                     autoComplete="new-password"
                     aria-invalid={!!errors.confirmPassword}

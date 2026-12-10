@@ -35,6 +35,7 @@ export function LoginForm({ next }: { next: string }) {
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
                 id="email"
+                placeholder="you@example.com"
                 type="email"
                 autoComplete="email"
                 aria-invalid={!!errors.email}
@@ -54,6 +55,7 @@ export function LoginForm({ next }: { next: string }) {
               </div>
               <Input
                 id="password"
+                placeholder="Your password"
                 type="password"
                 autoComplete="current-password"
                 aria-invalid={!!errors.password}
