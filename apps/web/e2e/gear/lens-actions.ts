@@ -15,7 +15,20 @@ export async function signInTo(page: Page, user: TestUser) {
 /** Adds a 50mm f/1.8 lens through the web app's api proxy, as the signed-in user. */
 export async function addLens(
   page: Page,
-  fields: Partial<Pick<CreateLensBody, 'brand' | 'model'>> = {}
+  fields: Partial<
+    Pick<
+      CreateLensBody,
+      | 'brand'
+      | 'model'
+      | 'nickname'
+      | 'serialNumber'
+      | 'apertures'
+      | 'condition'
+      | 'purchaseDate'
+      | 'purchasePrice'
+      | 'notes'
+    >
+  > = {}
 ) {
   const body = {
     id: randomUUID(),
