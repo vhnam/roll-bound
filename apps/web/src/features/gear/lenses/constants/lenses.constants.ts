@@ -10,5 +10,6 @@ export const ADD_LENS_ID = 'add-lens';
 export const lensNameId = (id: string) => `lens-name-${id}`;
 
 export const NEW_LENS_PATH = `${LENSES_PATH}/new`;
-export const lensEditPath = (id: string) =>
+export const lensDetailsPath = (id: string) =>
   `${LENSES_PATH}/${encodeURIComponent(id)}`;
+export const lensEditPath = (id: string) => `${lensDetailsPath(id)}/edit`;

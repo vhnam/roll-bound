@@ -16,7 +16,7 @@ export type DeletePhase = 'confirm' | 'deleting' | 'checking' | 'notConfirmed';
 
 type DeleteOptions = { onDeleted: (lens: Lens) => void };
 
-/** The delete dialog of a list row (spec: Deleting gear). */
+/** The delete dialog of a lens (spec: Deleting gear). */
 export function useDeleteLens({ onDeleted }: DeleteOptions) {
   const { mutateAsync: deleteLens } = useDeleteLensMutation();
   const queryClient = useQueryClient();
@@ -116,3 +116,5 @@ export function useDeleteLens({ onDeleted }: DeleteOptions) {
     checkAgain,
   };
 }
+
+export type LensDeletion = ReturnType<typeof useDeleteLens>;

@@ -48,6 +48,27 @@ const breadcrumbs: Record<string, Crumb[]> = {
   ],
 };
 
+// One lens: the shell can't know its name, so the trail says "Lens".
+const LENS_PATH = /^\/gear\/lenses\/([^/]+)(\/edit)?$/;
+
+function crumbsFor(pathname: string): Crumb[] | undefined {
+  if (breadcrumbs[pathname]) return breadcrumbs[pathname];
+  const match = LENS_PATH.exec(pathname);
+  if (!match) return undefined;
+  const [lensPath, , edit] = match;
+  const trail: Crumb[] = [
+    { title: 'Gear' },
+    { title: 'Lenses', href: '/gear/lenses' },
+  ];
+  return edit
+    ? [
+        ...trail,
+        { title: 'Lens', href: lensPath.slice(0, -edit.length) },
+        { title: 'Edit' },
+      ]
+    : [...trail, { title: 'Lens' }];
+}
+
 // A section link stays active on its Add and Edit screens.
 const isActiveLink = (pathname: string, href: string) =>
   href === '/'
@@ -121,7 +142,7 @@ export function AppShell({ defaultOpen, account, children }: AppShellProps) {
       <SidebarInset>
         <header className="flex h-12 items-center border-b px-4">
           <SidebarTrigger />
-          <AppBreadcrumb crumbs={breadcrumbs[pathname]} />
+          <AppBreadcrumb crumbs={crumbsFor(pathname)} />
         </header>
         {children}
       </SidebarInset>

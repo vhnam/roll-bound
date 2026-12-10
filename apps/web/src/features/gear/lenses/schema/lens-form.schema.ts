@@ -6,8 +6,11 @@ import {
   parseMaxAperture,
 } from '@/features/gear/common';
 import { OTHER_MOUNT } from '@/features/gear/lenses/constants/lenses.constants';
-import { STOP_SPACINGS } from '@/features/gear/lenses/lib/aperture-markings';
-import type { CreateLensBody } from '@/features/gear/lenses/queries';
+import {
+  presetSettingsOf,
+  STOP_SPACINGS,
+} from '@/features/gear/lenses/lib/aperture-markings';
+import type { CreateLensBody, Lens } from '@/features/gear/lenses/queries';
 import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
 
 // The contract's limit for brand, model, nickname and serial number.
@@ -154,10 +157,8 @@ export const EMPTY_LENS_FORM: LensFormValues = {
 };
 
 /** The create body for valid form values; `id` is the draft's client-generated ID. */
-export function toCreateLensBody(
-  id: string,
-  values: LensFormValues
-): CreateLensBody {
+// `satisfies`, not a return type: the concrete type also fits a Lens, for Edit.
+export function toCreateLensBody(id: string, values: LensFormValues) {
   return {
     id,
     brand: values.brand.trim(),
@@ -179,6 +180,37 @@ export function toCreateLensBody(
       : null,
     condition: values.condition || null,
     notes: values.notes.trim() || null,
+  } satisfies CreateLensBody;
+}
+
+/** The form values of a saved lens, as the photographer would type them. */
+export function toLensFormValues(lens: Lens): LensFormValues {
+  const widest = Math.min(
+    lens.maxApertureWide,
+    lens.maxApertureTele ?? lens.maxApertureWide
+  );
+  return {
+    brand: lens.brand,
+    model: lens.model,
+    nickname: lens.nickname ?? '',
+    focalLength:
+      lens.focalMinMm === lens.focalMaxMm
+        ? String(lens.focalMinMm)
+        : `${lens.focalMinMm}-${lens.focalMaxMm}`,
+    maxAperture:
+      lens.maxApertureTele === null
+        ? String(lens.maxApertureWide)
+        : `${lens.maxApertureWide}-${lens.maxApertureTele}`,
+    mountId: lens.mountId ?? OTHER_MOUNT,
+    serialNumber: lens.serialNumber ?? '',
+    ...presetSettingsOf(lens.apertures, widest),
+    apertures: lens.apertures,
+    condition: lens.condition ?? '',
+    purchaseDate: lens.purchaseDate ?? '',
+    purchaseAmount: lens.purchasePrice?.amount ?? '',
+    purchaseCurrency: lens.purchasePrice?.currency ?? '',
+    notes: lens.notes ?? '',
+    previouslyOwned: lens.ownership === 'previouslyOwned',
   };
 }
 
@@ -203,3 +235,10 @@ const FORM_FIELD_OF: Record<string, LensFormField> = {
 
 export const formFieldOf = (contractField: string): LensFormField | undefined =>
   FORM_FIELD_OF[contractField] ?? FORM_FIELD_OF[contractField.split('.')[0]!];
+
+/** The api's field errors, by form field; fields the form doesn't have are left out. */
+export const fieldErrorsOf = (fields: Record<string, string> = {}) =>
+  Object.entries(fields).flatMap(([contractField, reason]) => {
+    const field = formFieldOf(contractField);
+    return field ? [{ field, reason }] : [];
+  });

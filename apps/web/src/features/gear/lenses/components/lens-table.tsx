@@ -3,8 +3,6 @@ import {
   IconArrowUp,
   IconArrowsSort,
   IconDots,
-  IconStar,
-  IconStarFilled,
 } from '@tabler/icons-react';
 import { cn } from 'cn';
 import Link from 'next/link';
@@ -14,8 +12,9 @@ import {
   formatMaxAperture,
   gearTitle,
 } from '@/features/gear/common';
+import { FavoriteButton } from '@/features/gear/lenses/components/favorite-button';
 import {
-  lensEditPath,
+  lensDetailsPath,
   lensNameId,
 } from '@/features/gear/lenses/constants/lenses.constants';
 import type { LensList } from '@/features/gear/lenses/hooks/use-lens-list';
@@ -121,8 +120,6 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
   const title = gearTitle(lens);
   const pending = list.pending.get(lens.id);
   const shortId = list.shortIdById.get(lens.id);
-  // Shows the new value while it saves; a failed save puts the saved one back.
-  const favorite = pending === 'favorite' ? !lens.favorite : lens.favorite;
 
   return (
     <TableRow
@@ -135,38 +132,16 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
       }}
     >
       <TableCell className="w-12">
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(
-            'size-11',
-            favorite
-              ? 'text-primary hover:text-primary'
-              : 'text-muted-foreground'
-          )}
-          aria-label={`Favorite, ${title}`}
-          aria-pressed={favorite}
-          // Stays focusable while saving, so a keyboard user keeps their place.
-          focusableWhenDisabled
-          disabled={pending !== undefined}
-          onClick={() => list.toggleFavorite(lens)}
-        >
-          {favorite ? (
-            <IconStarFilled
-              className={cn(
-                pending === 'favorite' &&
-                  'motion-safe:animate-in motion-safe:duration-200 motion-safe:zoom-in-50'
-              )}
-            />
-          ) : (
-            <IconStar />
-          )}
-        </Button>
+        <FavoriteButton
+          lens={lens}
+          pending={pending}
+          onToggle={() => list.toggleFavorite(lens)}
+        />
       </TableCell>
       <TableCell className="whitespace-normal">
         <Link
           id={lensNameId(lens.id)}
-          href={lensEditPath(lens.id)}
+          href={lensDetailsPath(lens.id)}
           className="flex min-h-11 flex-col justify-center py-1 font-medium hover:underline focus-visible:underline focus-visible:outline-none"
         >
           {title}
@@ -207,7 +182,7 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
             <IconDots />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => list.openLens(lens.id)}>
+            <DropdownMenuItem onClick={() => list.editLens(lens.id)}>
               Edit
             </DropdownMenuItem>
             <DropdownMenuItem

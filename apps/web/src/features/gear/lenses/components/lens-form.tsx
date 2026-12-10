@@ -1,15 +1,16 @@
 'use client';
 
 import { cn } from 'cn';
+import Link from 'next/link';
 import { Controller } from 'react-hook-form';
 
 import { ApertureMarkingsSection } from '@/features/gear/lenses/components/aperture-markings-section';
 import { OwnershipSection } from '@/features/gear/lenses/components/ownership-section';
 import { OTHER_MOUNT } from '@/features/gear/lenses/constants/lenses.constants';
-import { useAddLensForm } from '@/features/gear/lenses/hooks/use-add-lens-form';
+import type { useAddLensForm } from '@/features/gear/lenses/hooks/use-add-lens-form';
 import type { LensFormField } from '@/features/gear/lenses/schema/lens-form.schema';
 import { LeaveGuard } from '@/shared/components/leave-guard';
-import { Button } from '@roll-bound/ui/components/button';
+import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import {
   Field,
@@ -34,7 +35,22 @@ type TextFieldName = Extract<
   'brand' | 'model' | 'nickname' | 'focalLength' | 'maxAperture'
 >;
 
-export function AddLensForm() {
+/** What useAddLensForm and useEditLensForm both return. */
+export type LensFormController = ReturnType<typeof useAddLensForm>;
+
+type LensFormScreenProps = {
+  heading: string;
+  controller: LensFormController;
+  /** Where Cancel goes; no Cancel button without it. */
+  cancelHref?: string;
+};
+
+/** The Add lens and Edit lens screens: the same form, saved differently. */
+export function LensFormScreen({
+  heading,
+  controller,
+  cancelHref,
+}: LensFormScreenProps) {
   const {
     form,
     mounts,
@@ -43,7 +59,7 @@ export function AddLensForm() {
     isSaving,
     onSubmit,
     onChange,
-  } = useAddLensForm();
+  } = controller;
   const {
     register,
     control,
@@ -100,7 +116,7 @@ export function AddLensForm() {
       noValidate
     >
       <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background px-8 py-3">
-        <h1 className="truncate font-heading text-2xl">Add lens</h1>
+        <h1 className="truncate font-heading text-2xl">{heading}</h1>
         <div className="flex items-center gap-3">
           <p
             role="status"
@@ -111,6 +127,14 @@ export function AddLensForm() {
           >
             {status?.text}
           </p>
+          {cancelHref && (
+            <Link
+              href={cancelHref}
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              Cancel
+            </Link>
+          )}
           <Button type="submit" disabled={isSaving}>
             {isSaving && <Spinner aria-hidden data-icon="inline-start" />}
             {isSaving ? 'Saving…' : 'Save'}

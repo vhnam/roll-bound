@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { gearTitle } from '@/features/gear/common';
-import { LENSES_PATH } from '@/features/gear/lenses/constants/lenses.constants';
-import { mountsQuery } from '@/features/gear/lenses/mounts';
+import { lensDetailsPath } from '@/features/gear/lenses/constants/lenses.constants';
+import { useLensMounts } from '@/features/gear/lenses/hooks/use-lens-mounts';
 import {
   type Lens,
   lensQuery,
@@ -14,7 +14,7 @@ import {
 } from '@/features/gear/lenses/queries';
 import {
   EMPTY_LENS_FORM,
-  formFieldOf,
+  fieldErrorsOf,
   lensFormSchema,
   toCreateLensBody,
 } from '@/features/gear/lenses/schema/lens-form.schema';
@@ -40,13 +40,7 @@ export function useAddLensForm() {
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
   const { mutateAsync: create } = useCreateLensMutation();
   const queryClient = useQueryClient();
-  const mounts = useQuery({
-    ...mountsQuery,
-    select: (list) =>
-      list
-        .filter((mount) => mount.status === 'active')
-        .sort((left, right) => left.position - right.position),
-  });
+  const mounts = useLensMounts();
 
   const form = useForm({
     resolver: zodResolver(lensFormSchema),
@@ -54,14 +48,13 @@ export function useAddLensForm() {
   });
   const { isDirty, isSubmitting } = form.formState;
 
-  // Shown in the list's toast, because Edit lens doesn't exist yet.
-  // shortcut: goes back to the list; open the Edit screen once it exists (spec: after a successful add).
+  // Opens the new lens (spec: after a successful add).
   function added(lens: Lens) {
     toast.add({
       title: `${gearTitle(lens)} was added to your lenses.`,
       type: 'success',
     });
-    startTransition(() => router.replace(LENSES_PATH));
+    startTransition(() => router.replace(lensDetailsPath(lens.id)));
   }
 
   function notConfirmed(title: string) {
@@ -94,12 +87,7 @@ export function useAddLensForm() {
       });
       return;
     }
-    const fields = Object.entries(error.fields ?? {}).flatMap(
-      ([contractField, reason]) => {
-        const field = formFieldOf(contractField);
-        return field ? [{ field, reason }] : [];
-      }
-    );
+    const fields = fieldErrorsOf(error.fields);
     fields.forEach(({ field, reason }, index) =>
       form.setError(field, { message: reason }, { shouldFocus: index === 0 })
     );

@@ -47,6 +47,22 @@ function widestOf(maxAperture: string) {
     : null;
 }
 
+/** The preset for the range and spacing in the form, or none while they aren't set. */
+function presetOf({
+  maxAperture,
+  smallestAperture,
+  stopSpacing,
+}: {
+  maxAperture: string;
+  smallestAperture: string;
+  stopSpacing: StopSpacing;
+}) {
+  const widest = widestOf(maxAperture);
+  return widest === null || smallestAperture === ''
+    ? null
+    : presetMarkings(widest, Number(smallestAperture), stopSpacing);
+}
+
 type ApertureMarkingsSectionProps = {
   form: LensForm;
   /** Called after a change the form's change event doesn't see (a click). */
@@ -81,7 +97,9 @@ export function ApertureMarkingsSection({
   const [addText, setAddText] = useState('');
   const [addError, setAddError] = useState<string | null>(null);
   // The last preset applied: values outside it are the photographer's own additions.
-  const lastPreset = useRef<number[]>([]);
+  // A saved lens starts from the preset its markings came from.
+  const [initialPreset] = useState(() => presetOf(getValues()) ?? []);
+  const lastPreset = useRef<number[]>(initialPreset);
   // After a chip is removed: the index of the chip to focus, or the add field.
   const focusIndex = useRef<number | null>(null);
   const chipList = useRef<HTMLUListElement>(null);
@@ -96,13 +114,8 @@ export function ApertureMarkingsSection({
   /** Builds the preset from the current range and spacing; with keepAdded, keeps additions that fit. */
   function applyPreset(keepAdded: boolean) {
     const values = getValues();
-    const widestNow = widestOf(values.maxAperture);
-    if (widestNow === null || values.smallestAperture === '') return;
-    const preset = presetMarkings(
-      widestNow,
-      Number(values.smallestAperture),
-      values.stopSpacing
-    );
+    const preset = presetOf(values);
+    if (!preset) return;
     setMarkings(
       keepAdded
         ? rebuildMarkings(values.apertures, lastPreset.current, preset)

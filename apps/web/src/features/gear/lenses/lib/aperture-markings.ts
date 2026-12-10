@@ -64,6 +64,33 @@ export function rebuildMarkings(
   ]);
 }
 
+/**
+ * The smallest aperture and spacing whose preset gives exactly these saved markings,
+ * so editing them carries on from that preset. None fits (edited markings, or none):
+ * no smallest aperture, and full stops.
+ */
+export function presetSettingsOf(
+  markings: readonly number[],
+  widest: number
+): { smallestAperture: string; stopSpacing: StopSpacing } {
+  const smallest = markings.at(-1);
+  if (
+    smallest !== undefined &&
+    smallestApertureChoices(widest).includes(smallest as never)
+  ) {
+    const spacing = STOP_SPACINGS.find((choice) => {
+      const preset = presetMarkings(widest, smallest, choice);
+      return (
+        preset.length === markings.length &&
+        preset.every((value, index) => value === markings[index])
+      );
+    });
+    if (spacing)
+      return { smallestAperture: String(smallest), stopSpacing: spacing };
+  }
+  return { smallestAperture: '', stopSpacing: 'full' };
+}
+
 /** Ascending, each value once: the order the contract requires. */
 export const sortMarkings = (values: readonly number[]) =>
   [...new Set(values)].sort((left, right) => left - right);

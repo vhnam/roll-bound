@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 import { gearTitle } from '@/features/gear/common';
-import type { LensList } from '@/features/gear/lenses/hooks/use-lens-list';
+import type { LensDeletion } from '@/features/gear/lenses/hooks/use-delete-lens';
+import type { Lens } from '@/features/gear/lenses/queries';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -14,12 +15,16 @@ import {
 import { Button } from '@roll-bound/ui/components/button';
 
 type DeleteLensDialogProps = {
-  list: LensList;
+  deletion: LensDeletion;
+  /** The way out when a lens can't be deleted. */
+  onMarkNoLongerOwned: (lens: Lens) => void;
 };
 
-/** Delete confirmation for a list row, and its "can't be deleted" version. */
-export function DeleteLensDialog({ list }: DeleteLensDialogProps) {
-  const { deletion } = list;
+/** Delete confirmation for a lens, and its "can't be deleted" version. */
+export function DeleteLensDialog({
+  deletion,
+  onMarkNoLongerOwned,
+}: DeleteLensDialogProps) {
   const { target: lens, phase, isBlocked, notice } = deletion;
   const checkAgainRef = useRef<HTMLButtonElement>(null);
   const title = lens ? gearTitle(lens) : '';
@@ -75,7 +80,7 @@ export function DeleteLensDialog({ list }: DeleteLensDialogProps) {
                 <Button
                   onClick={() => {
                     deletion.close();
-                    list.changeOwnership(lens);
+                    onMarkNoLongerOwned(lens);
                   }}
                 >
                   Mark as no longer owned

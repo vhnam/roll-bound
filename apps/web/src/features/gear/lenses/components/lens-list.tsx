@@ -78,7 +78,10 @@ export function LensList() {
         </>
       )}
 
-      <DeleteLensDialog list={list} />
+      <DeleteLensDialog
+        deletion={list.deletion}
+        onMarkNoLongerOwned={list.changeOwnership}
+      />
     </div>
   );
 }

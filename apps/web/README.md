@@ -38,7 +38,7 @@ apps/web/
     │   ├── layout.tsx                  # root layout, app-wide providers and the tab icons (public/favicon-*.png)
     │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
     │   │   ├── page.tsx                # home
-    │   │   └── gear/lenses/page.tsx    # renders <LensList /> from features/gear/lenses
+    │   │   └── gear/lenses/            # page.tsx <LensList />, new/ <AddLensForm />, [id]/ <LensDetails />, [id]/edit/ <EditLensForm />
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports server/auth/auth-proxy.ts
     │   ├── api/[...path]/route.ts      # every other api route: re-exports server/api/api-proxy.ts, which keeps the allowlist
     │   └── auth/                       # sign-in, sign-up, forgot-password, reset-password; layout.tsx: brand panel + form
@@ -51,7 +51,7 @@ apps/web/
     │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by sign-up and reset
     │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel and SidebarAccount
     │   ├── gear/
-    │   │   ├── lenses/                 # the lens list: components/, hooks/ (list, row actions, delete), lib/, constants/
+    │   │   ├── lenses/                 # list, add, details and edit: components/ (lens-form.tsx shared by add and edit), hooks/, queries/, schema/, lib/, constants/
     │   │   ├── mounts/                 # mounts.api.ts (mount list query; Mount from @roll-bound/contracts), index.ts
     │   │   └── common/                 # gear.constants.ts (ownership), gear-inventory.ts (title, search, short IDs, order), optics.ts
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed

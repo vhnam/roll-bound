@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  presetSettingsOf,
   isOpticsComplete,
   parseFStop,
   presetMarkings,
@@ -104,5 +105,32 @@ describe('isOpticsComplete', () => {
   it('refuses the pairs the form refuses', () => {
     expect(isOpticsComplete('70-35', '2.8')).toBe(false);
     expect(isOpticsComplete('50', '3.5-4.5')).toBe(false);
+  });
+});
+
+describe('presetSettingsOf', () => {
+  it('finds the range and spacing a preset came from', () => {
+    expect(presetSettingsOf(presetMarkings(1.8, 16, 'half'), 1.8)).toEqual({
+      smallestAperture: '16',
+      stopSpacing: 'half',
+    });
+    expect(presetSettingsOf(presetMarkings(2, 22, 'full'), 2)).toEqual({
+      smallestAperture: '22',
+      stopSpacing: 'full',
+    });
+  });
+
+  it('gives no preset for edited markings or none', () => {
+    const edited = presetMarkings(1.8, 16, 'full').filter(
+      (value) => value !== 4
+    );
+    expect(presetSettingsOf(edited, 1.8)).toEqual({
+      smallestAperture: '',
+      stopSpacing: 'full',
+    });
+    expect(presetSettingsOf([], 1.8)).toEqual({
+      smallestAperture: '',
+      stopSpacing: 'full',
+    });
   });
 });

@@ -21,6 +21,7 @@ import { type Ownership, OWNERSHIP_LABELS } from '@/features/gear/common';
 import {
   ADD_LENS_ID,
   ALL_MOUNTS,
+  lensDetailsPath,
   lensEditPath,
   lensNameId,
   OTHER_MOUNT,
@@ -273,7 +274,8 @@ export function useLensList() {
     changeOwnership: (lens: Lens) =>
       rowActions.changeOwnership(lens, nextFocusId(lens.id)),
     deletion,
-    openLens: (id: string) => router.push(lensEditPath(id)),
+    openLens: (id: string) => router.push(lensDetailsPath(id)),
+    editLens: (id: string) => router.push(lensEditPath(id)),
   };
 }
 
