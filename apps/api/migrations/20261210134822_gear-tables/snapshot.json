@@ -1,0 +1,1506 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "15add0db-f0e6-4086-af1c-5ea8bf950a48",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "cameras"
+      ],
+      "writes": [
+        "s|tbl|public.cameras",
+        "n|tbl|public.cameras",
+        "e|tbl|public.cameras",
+        "n|rel|public.cameras",
+        "n|type|public.cameras",
+        "n|rel|public.cameras_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "gear_id_reservations"
+      ],
+      "writes": [
+        "s|tbl|public.gear_id_reservations",
+        "n|tbl|public.gear_id_reservations",
+        "e|tbl|public.gear_id_reservations",
+        "n|rel|public.gear_id_reservations",
+        "n|type|public.gear_id_reservations",
+        "n|rel|public.gear_id_reservations_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "lenses"
+      ],
+      "writes": [
+        "s|tbl|public.lenses",
+        "n|tbl|public.lenses",
+        "e|tbl|public.lenses",
+        "n|rel|public.lenses",
+        "n|type|public.lenses",
+        "n|rel|public.lenses_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "mount_names"
+      ],
+      "writes": [
+        "s|tbl|public.mount_names",
+        "n|tbl|public.mount_names",
+        "e|tbl|public.mount_names",
+        "n|rel|public.mount_names",
+        "n|type|public.mount_names",
+        "n|rel|public.mount_names_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "mounts"
+      ],
+      "writes": [
+        "s|tbl|public.mounts",
+        "n|tbl|public.mounts",
+        "e|tbl|public.mounts",
+        "n|rel|public.mounts",
+        "n|type|public.mounts",
+        "n|rel|public.mounts_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "mount_names",
+        "mount_names_normalized_name_index"
+      ],
+      "writes": [
+        "s|idx|public.mount_names_normalized_name_index",
+        "n|idx|public.mount_names_normalized_name_index",
+        "e|idx|public.mount_names_normalized_name_index",
+        "n|rel|public.mount_names_normalized_name_index"
+      ],
+      "reads": [
+        "n|tbl|public.mount_names",
+        "n|sch|public",
+        "n|col|public.mount_names.normalized_name"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "mount_names",
+        "mount_names_one_primary_index"
+      ],
+      "writes": [
+        "s|idx|public.mount_names_one_primary_index",
+        "n|idx|public.mount_names_one_primary_index",
+        "e|idx|public.mount_names_one_primary_index",
+        "n|rel|public.mount_names_one_primary_index"
+      ],
+      "reads": [
+        "n|tbl|public.mount_names",
+        "n|sch|public",
+        "n|col|public.mount_names.mount_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "cameras"
+      ],
+      "writes": [
+        "s|fk|public.cameras.cameras_mount_id_mounts_id_fkey",
+        "n|fk|public.cameras.cameras_mount_id_mounts_id_fkey",
+        "e|fk|public.cameras.cameras_mount_id_mounts_id_fkey",
+        "n|con|public.cameras.cameras_mount_id_mounts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.cameras",
+        "n|sch|public",
+        "n|tbl|public.mounts",
+        "n|sch|public",
+        "n|col|public.cameras.mount_id",
+        "n|col|public.mounts.id",
+        "e|uniqueness|public.mounts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "lenses"
+      ],
+      "writes": [
+        "s|fk|public.lenses.lenses_mount_id_mounts_id_fkey",
+        "n|fk|public.lenses.lenses_mount_id_mounts_id_fkey",
+        "e|fk|public.lenses.lenses_mount_id_mounts_id_fkey",
+        "n|con|public.lenses.lenses_mount_id_mounts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.lenses",
+        "n|sch|public",
+        "n|tbl|public.mounts",
+        "n|sch|public",
+        "n|col|public.lenses.mount_id",
+        "n|col|public.mounts.id",
+        "e|uniqueness|public.mounts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "mount_names"
+      ],
+      "writes": [
+        "s|fk|public.mount_names.mount_names_mount_id_mounts_id_fkey",
+        "n|fk|public.mount_names.mount_names_mount_id_mounts_id_fkey",
+        "e|fk|public.mount_names.mount_names_mount_id_mounts_id_fkey",
+        "n|con|public.mount_names.mount_names_mount_id_mounts_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.mount_names",
+        "n|sch|public",
+        "n|tbl|public.mounts",
+        "n|sch|public",
+        "n|col|public.mount_names.mount_id",
+        "n|col|public.mounts.id",
+        "e|uniqueness|public.mounts.id"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "schema": "public",
+      "name": "cameras",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "gear_id_reservations",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "lenses",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "mount_names",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "name": "mounts",
+      "isRlsEnabled": false,
+      "entityType": "tables"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "owner_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "brand",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "model",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "nickname",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "serial_number",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "ownership",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'owned'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "favourite",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "purchase_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "purchase_price_amount",
+      "type": "numeric",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "purchase_price_currency",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "condition",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "notes",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "ever_used_on_roll",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "version",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "format",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "lens_type",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "mount_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "built_in_lens_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "built_in_focal_min_mm",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "built_in_focal_max_mm",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "built_in_max_aperture_wide",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "built_in_max_aperture_tele",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "built_in_apertures",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 1,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "built_in_serial_number",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "shutter_speeds",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "has_bulb",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "has_time",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "gear_id_reservations",
+      "name": "owner_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "gear_id_reservations",
+      "name": "collection",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "gear_id_reservations",
+      "name": "item_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "gear_id_reservations",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "owner_id",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "brand",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "model",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "nickname",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "serial_number",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "ownership",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'owned'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "favourite",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "purchase_date",
+      "type": "date",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "purchase_price_amount",
+      "type": "numeric",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "purchase_price_currency",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "condition",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "notes",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "ever_used_on_roll",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "version",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "mount_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "focal_min_mm",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "focal_max_mm",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "max_aperture_wide",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "max_aperture_tele",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "apertures",
+      "type": "double precision",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": "'{}'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "normalized_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "display_name",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "mount_id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "is_primary",
+      "type": "boolean",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "false",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "id",
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "gen_random_uuid()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "description",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "formats",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 1,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "position",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "status",
+      "type": "text",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "'active'",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "version",
+      "type": "integer",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "1",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "deleted_at",
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "mount_names_normalized_name_index",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "normalized_name",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "mount_names_one_primary_index",
+      "nameExplicit": true,
+      "columns": [
+        {
+          "value": "mount_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": true,
+      "where": "\"is_primary\" and \"deleted_at\" is null",
+      "with": "",
+      "method": "btree",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_mount_id_mounts_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "mount_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "mounts",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "lenses_mount_id_mounts_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "mount_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "mounts",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "mount_names_mount_id_mounts_id_fkey",
+      "nameExplicit": false,
+      "columns": [
+        "mount_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "mounts",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_pkey",
+      "columns": [
+        "owner_id",
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "gear_id_reservations",
+      "name": "gear_id_reservations_pkey",
+      "columns": [
+        "owner_id",
+        "collection",
+        "item_id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "lenses_pkey",
+      "columns": [
+        "owner_id",
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "mount_names_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "mounts_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_ownership_check",
+      "value": "\"ownership\" in ('owned', 'previouslyOwned')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_condition_check",
+      "value": "\"condition\" is null or \"condition\" in ('mint', 'excellent', 'good', 'fair', 'poor')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_purchase_price_check",
+      "value": "(\"purchase_price_amount\" is null and \"purchase_price_currency\" is null)\n        or (\"purchase_price_amount\" is not null and \"purchase_price_currency\" is not null\n          and \"purchase_price_amount\" >= 0 and \"purchase_price_currency\" ~ '^[A-Z]{3}$')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_version_check",
+      "value": "\"version\" >= 1",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_format_check",
+      "value": "\"format\" in ('35mm', '120', '110', '127', 'sheet', 'perBack', 'other')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_lens_type_check",
+      "value": "(\"lens_type\" = 'fixed'\n          and \"mount_id\" is null\n          and \"built_in_lens_name\" is not null\n          and \"built_in_focal_min_mm\" is not null\n          and \"built_in_focal_max_mm\" is not null\n          and \"built_in_max_aperture_wide\" is not null\n          and \"built_in_apertures\" is not null)\n        or (\"lens_type\" = 'interchangeable'\n          and \"built_in_lens_name\" is null\n          and \"built_in_focal_min_mm\" is null\n          and \"built_in_focal_max_mm\" is null\n          and \"built_in_max_aperture_wide\" is null\n          and \"built_in_max_aperture_tele\" is null\n          and \"built_in_apertures\" is null\n          and \"built_in_serial_number\" is null)",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "cameras",
+      "name": "cameras_built_in_optics_check",
+      "value": "\"built_in_focal_min_mm\" is null or (\n      \"built_in_focal_min_mm\" > 0\n      and \"built_in_focal_max_mm\" >= \"built_in_focal_min_mm\"\n      and \"built_in_max_aperture_wide\" > 0\n      and (\"built_in_max_aperture_tele\" is null\n        or (\"built_in_max_aperture_tele\" > 0 and \"built_in_focal_max_mm\" > \"built_in_focal_min_mm\"))\n    )",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "gear_id_reservations",
+      "name": "gear_id_reservations_collection_check",
+      "value": "\"collection\" in ('cameras', 'lenses')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "lenses_ownership_check",
+      "value": "\"ownership\" in ('owned', 'previouslyOwned')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "lenses_condition_check",
+      "value": "\"condition\" is null or \"condition\" in ('mint', 'excellent', 'good', 'fair', 'poor')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "lenses_purchase_price_check",
+      "value": "(\"purchase_price_amount\" is null and \"purchase_price_currency\" is null)\n        or (\"purchase_price_amount\" is not null and \"purchase_price_currency\" is not null\n          and \"purchase_price_amount\" >= 0 and \"purchase_price_currency\" ~ '^[A-Z]{3}$')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "lenses_version_check",
+      "value": "\"version\" >= 1",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "lenses",
+      "name": "lenses_optics_check",
+      "value": "\"focal_min_mm\" is null or (\n      \"focal_min_mm\" > 0\n      and \"focal_max_mm\" >= \"focal_min_mm\"\n      and \"max_aperture_wide\" > 0\n      and (\"max_aperture_tele\" is null\n        or (\"max_aperture_tele\" > 0 and \"focal_max_mm\" > \"focal_min_mm\"))\n    )",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "mount_names",
+      "name": "mount_names_normalized_check",
+      "value": "\"normalized_name\" = lower(regexp_replace(btrim(\"display_name\"), '\\s+', ' ', 'g'))",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "mounts_formats_check",
+      "value": "cardinality(\"formats\") > 0\n        and \"formats\" <@ array['35mm', '120', '110', '127', 'sheet']::text[]",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "mounts_position_check",
+      "value": "\"position\" >= 0",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "mounts_status_check",
+      "value": "\"status\" in ('active', 'retired')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "public",
+      "table": "mounts",
+      "name": "mounts_version_check",
+      "value": "\"version\" >= 1",
+      "entityType": "checks"
+    }
+  ]
+}
