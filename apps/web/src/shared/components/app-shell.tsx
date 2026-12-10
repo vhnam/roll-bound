@@ -1,12 +1,20 @@
 'use client';
 
-import { IconHome } from '@tabler/icons-react';
+import { IconAperture, IconHome } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { PropsWithChildren, ReactNode } from 'react';
+import { Fragment, type PropsWithChildren, type ReactNode } from 'react';
 
 import { APP_NAME } from '@/shared/constants/app.constants';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@roll-bound/ui/components/breadcrumb';
 import {
   Sidebar,
   SidebarContent,
@@ -23,7 +31,28 @@ import {
   SidebarTrigger,
 } from '@roll-bound/ui/components/sidebar';
 
-const navItems = [{ title: 'Home', href: '/', icon: IconHome }];
+const navItems = [
+  { title: 'Home', href: '/', icon: IconHome },
+  { title: 'Lenses', href: '/gear/lenses', icon: IconAperture },
+];
+
+type Crumb = { title: string; href?: string };
+
+// The trail for each screen; the last crumb is the screen itself. Crumbs with an href lead back.
+const breadcrumbs: Record<string, Crumb[]> = {
+  '/gear/lenses': [{ title: 'Gear' }, { title: 'Lenses' }],
+  '/gear/lenses/new': [
+    { title: 'Gear' },
+    { title: 'Lenses', href: '/gear/lenses' },
+    { title: 'Add lens' },
+  ],
+};
+
+// A section link stays active on its Add and Edit screens.
+const isActiveLink = (pathname: string, href: string) =>
+  href === '/'
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 
 type AppShellProps = PropsWithChildren<{
   defaultOpen: boolean;
@@ -71,7 +100,7 @@ export function AppShell({ defaultOpen, account, children }: AppShellProps) {
                 {navItems.map(({ title, href, icon: Icon }) => (
                   <SidebarMenuItem key={href}>
                     <SidebarMenuButton
-                      isActive={pathname === href}
+                      isActive={isActiveLink(pathname, href)}
                       tooltip={title}
                       render={<Link href={href} />}
                     >
@@ -92,9 +121,41 @@ export function AppShell({ defaultOpen, account, children }: AppShellProps) {
       <SidebarInset>
         <header className="flex h-12 items-center border-b px-4">
           <SidebarTrigger />
+          <AppBreadcrumb crumbs={breadcrumbs[pathname]} />
         </header>
         {children}
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+type AppBreadcrumbProps = { crumbs?: Crumb[] };
+
+function AppBreadcrumb({ crumbs }: AppBreadcrumbProps) {
+  if (!crumbs) return null;
+  return (
+    <Breadcrumb className="ml-3">
+      <BreadcrumbList>
+        {crumbs.map((crumb, index) => (
+          <Fragment key={crumb.title}>
+            {index > 0 && <BreadcrumbSeparator>/</BreadcrumbSeparator>}
+            <BreadcrumbItem>
+              {index === crumbs.length - 1 ? (
+                <BreadcrumbPage>{crumb.title}</BreadcrumbPage>
+              ) : crumb.href ? (
+                <BreadcrumbLink
+                  className="inline-flex items-center gap-1"
+                  render={<Link href={crumb.href} />}
+                >
+                  {crumb.title}
+                </BreadcrumbLink>
+              ) : (
+                crumb.title
+              )}
+            </BreadcrumbItem>
+          </Fragment>
+        ))}
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }

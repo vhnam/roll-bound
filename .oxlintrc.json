@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react"],
+  "plugins": ["typescript", "unicorn", "oxc", "react", "import"],
   "categories": {
     "correctness": "warn"
   },
@@ -8,13 +8,27 @@
     "react/rules-of-hooks": "warn",
     "react/exhaustive-deps": "warn",
     "typescript/consistent-type-imports": "warn",
-    "unicorn/filename-case": ["warn", { "case": "kebabCase" }],
-    "eslint/id-length": ["warn", { "min": 2, "exceptions": ["_", "z"] }]
+    "unicorn/filename-case": [
+      "warn",
+      {
+        "case": "kebabCase"
+      }
+    ],
+    "eslint/id-length": [
+      "warn",
+      {
+        "min": 2,
+        "exceptions": ["_", "z"]
+      }
+    ]
   },
   "overrides": [
     {
       "files": ["apps/web/**"],
-      "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs"]
+      "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs"],
+      "rules": {
+        "import/no-cycle": "warn"
+      }
     },
     {
       "files": ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
@@ -30,6 +44,204 @@
       "files": ["apps/web/e2e/**"],
       "rules": {
         "react/rules-of-hooks": "off"
+      }
+    },
+    {
+      "files": ["apps/web/src/shared/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["@/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              },
+              {
+                "group": ["@/features/**"],
+                "message": "Only app/ imports features."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/server/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["@/features/**"],
+                "message": "Only app/ imports features."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/features/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["@/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/features/auth/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["@/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              },
+              {
+                "group": ["@/features/gear", "@/features/gear/**"],
+                "message": "Features don't import each other; move shared code to shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/features/gear/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["@/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              },
+              {
+                "group": ["@/features/auth", "@/features/auth/**"],
+                "message": "Features don't import each other; move shared code to shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/web/src/features/gear/common/**",
+        "apps/web/src/features/gear/mounts/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["@/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              },
+              {
+                "group": [
+                  "@/features/auth",
+                  "@/features/auth/**",
+                  "@/features/gear/lenses",
+                  "@/features/gear/lenses/**",
+                  "@/features/gear/cameras",
+                  "@/features/gear/cameras/**"
+                ],
+                "message": "gear/common and gear/mounts serve the gear features; they don't import them."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/features/gear/lenses/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["@/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              },
+              {
+                "group": [
+                  "@/features/auth",
+                  "@/features/auth/**",
+                  "@/features/gear/cameras",
+                  "@/features/gear/cameras/**"
+                ],
+                "message": "Features don't import each other; shared gear list code goes in features/gear/common."
+              },
+              {
+                "group": [
+                  "@/features/gear/common/**",
+                  "@/features/gear/mounts/**"
+                ],
+                "message": "Import gear/common and gear/mounts through their index.ts (@/features/gear/common)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/app/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["@/features/auth/**", "@/features/gear/*/**"],
+                "message": "Import a feature through its index.ts (for example @/features/gear/lenses)."
+              }
+            ]
+          }
+        ]
       }
     }
   ],

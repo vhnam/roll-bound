@@ -8,13 +8,18 @@
     "build": "next build",
     "start": "dotenv -e .env.local -- sh -c 'next start -p \"$PORT\"'",
     "type-check": "tsc --noEmit",
-    "test:e2e": "dotenv -e .env.local -- playwright test"
+    "test:e2e": "dotenv -e .env.local -- playwright test",
+    "test": "vitest run"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.12",
+    "@roll-bound/contracts": "workspace:*",
     "@roll-bound/ui": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "@tabler/icons-react": "catalog:",
+    "@tanstack/react-query": "5.108.7",
+    "@tanstack/react-table": "9.3.1",
+    "axios": "1.22.0",
     "better-auth": "catalog:",
     "cn": "catalog:",
     "next": "catalog:",
@@ -33,6 +38,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "dotenv-cli": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }
