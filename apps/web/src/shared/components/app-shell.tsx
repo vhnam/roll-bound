@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { PropsWithChildren, ReactNode } from 'react';
 
+import { APP_NAME } from '@/shared/constants/app.constants';
 import {
   Sidebar,
   SidebarContent,
@@ -46,14 +47,14 @@ export function AppShell({ defaultOpen, account, children }: AppShellProps) {
               >
                 <Image
                   src="/logo.png"
-                  alt="Rollbound logo"
+                  alt={`${APP_NAME} logo`}
                   width={32}
                   height={32}
                   className="shrink-0 rounded-md shadow-sm"
                 />
                 <span className="grid flex-1 text-left group-data-[collapsible=icon]:hidden">
                   <span className="truncate font-heading text-sm font-bold tracking-wider uppercase">
-                    Rollbound
+                    {APP_NAME}
                   </span>
                   <span className="truncate text-xs font-semibold text-muted-foreground">
                     Analog film log
