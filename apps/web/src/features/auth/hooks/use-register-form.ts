@@ -12,6 +12,7 @@ export function useRegisterForm(next: string) {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerFormSchema),
@@ -20,11 +21,16 @@ export function useRegisterForm(next: string) {
 
   const onError = (message: string) => setError('root', { message });
 
+  // A server error describes the last attempt: drop it once the user edits.
+  const onChange = () => {
+    if (errors.root) clearErrors('root');
+  };
+
   const onSubmit = handleSubmit(async ({ name, email, password }) => {
     const { error } = await authClient.signUp.email({ name, email, password });
     if (error) return onError(error.message ?? 'Could not register.');
     router.push(next);
   });
 
-  return { register, errors, isSubmitting, onSubmit, onError };
+  return { register, errors, isSubmitting, onSubmit, onChange, onError };
 }

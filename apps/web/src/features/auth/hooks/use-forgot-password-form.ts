@@ -9,11 +9,17 @@ export function useForgotPasswordForm() {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm({
     resolver: zodResolver(forgotPasswordFormSchema),
     defaultValues: { email: '' },
   });
+
+  // A server error describes the last attempt: drop it once the user edits.
+  const onChange = () => {
+    if (errors.root) clearErrors('root');
+  };
 
   const onSubmit = handleSubmit(async ({ email }) => {
     const { error } = await authClient.requestPasswordReset({
@@ -31,5 +37,5 @@ export function useForgotPasswordForm() {
   // The api answers the same whether or not the email has an account.
   const sent = isSubmitSuccessful && !errors.root;
 
-  return { register, errors, isSubmitting, onSubmit, sent };
+  return { register, errors, isSubmitting, onSubmit, onChange, sent };
 }

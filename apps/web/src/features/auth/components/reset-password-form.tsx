@@ -15,7 +15,7 @@ import { Input } from '@roll-bound/ui/components/input';
 
 /** `token` is missing when the api redirected here with `?error=INVALID_TOKEN`. */
 export function ResetPasswordForm({ token }: { token?: string }) {
-  const { register, errors, isSubmitting, onSubmit, done } =
+  const { register, errors, isSubmitting, onSubmit, done, onChange } =
     useResetPasswordForm(token);
 
   return (
@@ -27,7 +27,7 @@ export function ResetPasswordForm({ token }: { token?: string }) {
         </p>
       </header>
       <div>
-        <form onSubmit={onSubmit} noValidate>
+        <form onSubmit={onSubmit} onChange={onChange} noValidate>
           <FieldGroup>
             {!token ? (
               <p className="text-sm">

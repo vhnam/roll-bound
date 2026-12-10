@@ -9,11 +9,17 @@ export function useResetPasswordForm(token: string | undefined) {
     register,
     handleSubmit,
     setError,
+    clearErrors,
     formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm({
     resolver: zodResolver(resetPasswordFormSchema),
     defaultValues: { password: '', confirmPassword: '' },
   });
+
+  // A server error describes the last attempt: drop it once the user edits.
+  const onChange = () => {
+    if (errors.root) clearErrors('root');
+  };
 
   const onSubmit = handleSubmit(async ({ password }) => {
     const { error } = await authClient.resetPassword({
@@ -29,5 +35,5 @@ export function useResetPasswordForm(token: string | undefined) {
 
   const done = isSubmitSuccessful && !errors.root;
 
-  return { register, errors, isSubmitting, onSubmit, done };
+  return { register, errors, isSubmitting, onSubmit, onChange, done };
 }

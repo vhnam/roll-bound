@@ -13,7 +13,7 @@ import {
 import { Input } from '@roll-bound/ui/components/input';
 
 export function ForgotPasswordForm() {
-  const { register, errors, isSubmitting, onSubmit, sent } =
+  const { register, errors, isSubmitting, onSubmit, sent, onChange } =
     useForgotPasswordForm();
 
   return (
@@ -25,7 +25,7 @@ export function ForgotPasswordForm() {
         </p>
       </header>
       <div>
-        <form onSubmit={onSubmit} noValidate>
+        <form onSubmit={onSubmit} onChange={onChange} noValidate>
           <FieldGroup>
             {sent ? (
               <p className="text-sm">

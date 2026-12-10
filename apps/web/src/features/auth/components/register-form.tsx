@@ -18,7 +18,7 @@ import { Input } from '@roll-bound/ui/components/input';
 import { GoogleSignInButton } from './google-sign-in-button';
 
 export function RegisterForm({ next }: { next: string }) {
-  const { register, errors, isSubmitting, onSubmit, onError } =
+  const { register, errors, isSubmitting, onSubmit, onError, onChange } =
     useRegisterForm(next);
 
   return (
@@ -30,7 +30,7 @@ export function RegisterForm({ next }: { next: string }) {
         </p>
       </header>
       <div>
-        <form onSubmit={onSubmit} noValidate>
+        <form onSubmit={onSubmit} onChange={onChange} noValidate>
           <FieldGroup>
             <Field data-invalid={!!errors.name}>
               <FieldLabel htmlFor="name">Name</FieldLabel>
