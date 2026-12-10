@@ -45,8 +45,8 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                 className="text-sm outline-none"
               >
                 Your password is changed, and every other session is signed out.{' '}
-                <Link href="/auth/login" className="underline">
-                  Log in
+                <Link href="/auth/sign-in" className="underline">
+                  Sign in
                 </Link>
               </p>
             ) : (

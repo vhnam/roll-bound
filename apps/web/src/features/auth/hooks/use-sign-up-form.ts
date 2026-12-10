@@ -3,11 +3,11 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { loginFormSchema } from '@/features/auth/schema/login-form.schema';
+import { signUpFormSchema } from '@/features/auth/schema/sign-up-form.schema';
 import { authClient } from '@/shared/lib/auth-client';
 
-/** `next`: a same-origin path to open after logging in. */
-export function useLoginForm(next: string) {
+/** `next`: a same-origin path to open after signing up. */
+export function useSignUpForm(next: string) {
   const router = useRouter();
   // Busy until the next page renders, not only until the api answers.
   const [navigating, startTransition] = useTransition();
@@ -18,8 +18,8 @@ export function useLoginForm(next: string) {
     clearErrors,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(loginFormSchema),
-    defaultValues: { email: '', password: '' },
+    resolver: zodResolver(signUpFormSchema),
+    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
 
   const onError = (message: string) => setError('root', { message });
@@ -29,9 +29,9 @@ export function useLoginForm(next: string) {
     if (errors.root) clearErrors('root');
   };
 
-  const onSubmit = handleSubmit(async (values) => {
-    const { error } = await authClient.signIn.email(values);
-    if (error) return onError(error.message ?? 'Could not log in.');
+  const onSubmit = handleSubmit(async ({ name, email, password }) => {
+    const { error } = await authClient.signUp.email({ name, email, password });
+    if (error) return onError(error.message ?? 'Could not sign up.');
     startTransition(() => router.push(next));
   });
 

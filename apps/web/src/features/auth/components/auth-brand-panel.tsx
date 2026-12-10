@@ -1,5 +1,7 @@
 import Image from 'next/image';
 
+import { APP_NAME } from '@/shared/constants/app.constants';
+
 const FRAMES = [1, 2, 3, 4, 5, 6];
 const SPROCKETS_PER_FRAME = 6;
 
@@ -11,7 +13,7 @@ export function AuthBrandPanel() {
       <div className="flex items-center gap-3">
         <Image src="/logo.png" alt="" width={32} height={32} />
         <span className="font-heading text-base font-semibold tracking-wider uppercase">
-          Rollbound
+          {APP_NAME}
         </span>
       </div>
 

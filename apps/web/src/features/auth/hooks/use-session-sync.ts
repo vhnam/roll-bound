@@ -14,7 +14,7 @@ export function useSessionSync(userId: string) {
   useEffect(() => {
     // A failed check (offline, api down) is not a sign-out: keep the page.
     if (isPending || error) return;
-    // The server renders the page again: the login redirect, or the other account.
+    // The server renders the page again: the sign-in redirect, or the other account.
     if (data?.user.id !== userId) window.location.reload();
   }, [data, isPending, error, userId]);
 }

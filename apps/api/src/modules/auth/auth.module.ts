@@ -5,7 +5,7 @@ import { Pool } from 'pg';
 
 import { PG_POOL } from '@/core/database/database.constants';
 
-import { createAuth } from './auth';
+import { createAuth } from './auth.factory';
 
 @Module({
   imports: [

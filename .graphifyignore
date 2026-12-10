@@ -1,0 +1,23 @@
+# graphify also reads .gitignore: list here only what git tracks but the graph should skip.
+
+# graphify's own output
+graphify-out/
+
+# Lockfiles: generated, no relationships worth graphing
+pnpm-lock.yaml
+skills-lock.json
+
+# Agent configuration and vendored agent skills (root and apps/api)
+.agents/
+.claude/
+.codex/
+
+# Secrets
+.env
+.env.*
+.npmrc
+*.pem
+
+# Images: logo and favicons cost a vision pass each and add nothing to the code graph
+*.png
+*.ico

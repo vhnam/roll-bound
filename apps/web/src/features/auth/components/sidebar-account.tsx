@@ -64,12 +64,20 @@ export function SidebarAccount({ user }: { user: SessionUser }) {
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
-          <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
+          <DropdownMenuTrigger
+            render={
+              <SidebarMenuButton
+                size="lg"
+                className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
+              />
+            }
+          >
             <UserSummary user={user} />
             <IconSelector className="ml-auto" />
           </DropdownMenuTrigger>
-          {/* min-w-56: as wide as the folded sidebar's avatar trigger otherwise. */}
-          <DropdownMenuContent side="top" className="min-w-56">
+          {/* Beside the sidebar, bottom edges aligned: same place folded or not, nav stays visible.
+              min-w-56: as wide as the folded sidebar's avatar trigger otherwise. */}
+          <DropdownMenuContent side="right" align="end" className="min-w-56">
             {/* Base UI requires a label inside a group. */}
             <DropdownMenuGroup>
               <DropdownMenuLabel className="flex items-center gap-2">

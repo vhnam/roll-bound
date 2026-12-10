@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 
-import { createAuth } from './auth';
+import { createAuth } from './auth.factory';
 
 // Production-like env: Better Auth derives the cookie flags from an https URL.
 vi.mock('@/core/config/env', () => ({
@@ -28,5 +28,18 @@ describe('createAuth session cookie on https', () => {
       path: '/',
     });
     expect(attributes.domain).toBeUndefined();
+  });
+});
+
+describe('createAuth background tasks', () => {
+  it('does not wait for them, so the reset email cannot slow the response', async () => {
+    const auth = createAuth(new Pool(), { send: vi.fn() });
+    const context = await auth.$context;
+
+    // A task that never settles: awaiting it would time the test out.
+    const neverSettles = new Promise<void>(() => {});
+    await expect(
+      context.runInBackgroundOrAwait(neverSettles)
+    ).resolves.toBeUndefined();
   });
 });

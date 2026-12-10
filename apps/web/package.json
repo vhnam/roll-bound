@@ -22,6 +22,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "8.0.0-beta.5",
+    "server-only": "0.0.1",
     "zod": "catalog:"
   },
   "devDependencies": {

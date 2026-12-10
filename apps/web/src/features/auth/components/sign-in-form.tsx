@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 
-import { useRegisterForm } from '@/features/auth/hooks/use-register-form';
+import { useSignInForm } from '@/features/auth/hooks/use-sign-in-form';
 import { withNext } from '@/shared/lib/next-path';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -18,37 +17,26 @@ import { Input } from '@roll-bound/ui/components/input';
 import { GoogleSignInButton } from './google-sign-in-button';
 import { PasswordInput } from './password-input';
 
-export function RegisterForm({ next }: { next: string }) {
+export function SignInForm({ next }: { next: string }) {
   const { register, errors, isSubmitting, onSubmit, onError, onChange } =
-    useRegisterForm(next);
+    useSignInForm(next);
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold">Register</h1>
+        <h1 className="font-heading text-2xl font-semibold">Sign in</h1>
         <p className="text-sm text-muted-foreground">
-          Start logging your rolls and lab runs.
+          Welcome back. Sign in to your film log.
         </p>
       </header>
       <div>
         <form onSubmit={onSubmit} onChange={onChange} noValidate>
           <FieldGroup>
-            <Field data-invalid={!!errors.name}>
-              <FieldLabel htmlFor="name">Name</FieldLabel>
-              <Input
-                id="name"
-                autoFocus
-                placeholder="Vivian Maier"
-                autoComplete="name"
-                aria-invalid={!!errors.name}
-                {...register('name')}
-              />
-              <FieldError errors={[errors.name]} />
-            </Field>
             <Field data-invalid={!!errors.email}>
               <FieldLabel htmlFor="email">Email</FieldLabel>
               <Input
                 id="email"
+                autoFocus
                 placeholder="you@example.com"
                 type="email"
                 autoComplete="email"
@@ -58,33 +46,27 @@ export function RegisterForm({ next }: { next: string }) {
               <FieldError errors={[errors.email]} />
             </Field>
             <Field data-invalid={!!errors.password}>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <div className="flex items-center justify-between">
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Link
+                  href="/auth/forgot-password"
+                  className="text-sm text-muted-foreground underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <PasswordInput
                 id="password"
-                placeholder="Create a password"
-                autoComplete="new-password"
+                placeholder="Your password"
+                autoComplete="current-password"
                 aria-invalid={!!errors.password}
                 {...register('password')}
               />
-              <FieldDescription>At least 8 characters.</FieldDescription>
               <FieldError errors={[errors.password]} />
-            </Field>
-            <Field data-invalid={!!errors.confirmPassword}>
-              <FieldLabel htmlFor="confirmPassword">
-                Confirm password
-              </FieldLabel>
-              <PasswordInput
-                id="confirmPassword"
-                placeholder="Repeat the password"
-                autoComplete="new-password"
-                aria-invalid={!!errors.confirmPassword}
-                {...register('confirmPassword')}
-              />
-              <FieldError errors={[errors.confirmPassword]} />
             </Field>
             <FieldError errors={[errors.root]} />
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Registering…' : 'Register'}
+              {isSubmitting ? 'Signing in…' : 'Sign in'}
             </Button>
             <FieldSeparator>Or</FieldSeparator>
             <GoogleSignInButton next={next} onError={onError} />
@@ -93,9 +75,9 @@ export function RegisterForm({ next }: { next: string }) {
       </div>
       <footer className="border-t pt-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Have an account?{' '}
-          <Link href={withNext('/auth/login', next)} className="underline">
-            Log in
+          No account?{' '}
+          <Link href={withNext('/auth/sign-up', next)} className="underline">
+            Sign up
           </Link>
         </p>
       </footer>

@@ -1,5 +1,5 @@
-export { LoginForm } from './components/login-form';
-export { RegisterForm } from './components/register-form';
+export { SignInForm } from './components/sign-in-form';
+export { SignUpForm } from './components/sign-up-form';
 export { ForgotPasswordForm } from './components/forgot-password-form';
 export { ResetPasswordForm } from './components/reset-password-form';
 export { SidebarAccount } from './components/sidebar-account';

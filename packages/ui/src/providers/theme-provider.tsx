@@ -13,6 +13,11 @@ function ThemeProvider({
       defaultTheme="system"
       enableSystem
       disableTransitionOnChange
+      // The theme script only has to run from the server HTML. On the client a
+      // non-JS type makes React treat it as a data block instead of warning.
+      scriptProps={
+        typeof window === 'undefined' ? undefined : { type: 'text/plain' }
+      }
       {...props}
     >
       <ThemeHotkey />
