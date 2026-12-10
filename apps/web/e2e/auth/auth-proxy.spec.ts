@@ -46,7 +46,7 @@ test('the auth proxy forwards every cookie the api sets on sign-out', async ({
     headers
       .filter(({ name }) => name.toLowerCase() === 'set-cookie')
       .map(({ value }) => value.slice(0, value.indexOf('=')))
-      .sort((a, b) => a.localeCompare(b));
+      .sort((first, second) => first.localeCompare(second));
   const origin = { Origin: baseURL! };
 
   // Straight to the api, for the reference list.

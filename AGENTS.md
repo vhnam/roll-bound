@@ -37,3 +37,7 @@ Read `README.md` for the repository layout, setup, commands and git hooks. Each 
 
 - Do not add a `Co-Authored-By` trailer (or any other Claude attribution) to commit messages. Write the subject and body only.
 - Write each commit message to the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification) specification.
+
+## Naming
+
+- Do not use single-character names, including callback parameters, loop indices and destructured values. Name the thing it holds: `roll`, `stock`, `index`, `event`, not `r`, `s`, `i`, `e`. `pnpm lint` enforces it (oxlint's `eslint/id-length`, in both `.oxlintrc.json` and `apps/api/.oxlintrc.json`); `_` for an unused parameter and `z` for the zod import are allowed. Generated shadcn files in `@roll-bound/ui` follow it too: rename after `shadcn add`.

@@ -36,7 +36,7 @@ describe('Session renewal and expiry (e2e)', () => {
     ]);
   const sessionCookie = (res: request.Response) =>
     ((res.headers['set-cookie'] as unknown as string[] | undefined) ?? []).find(
-      (c) => c.includes('session_token=')
+      (cookie) => cookie.includes('session_token=')
     );
   const inOneHour = () => new Date(Date.now() + 60 * 60 * 1000);
 

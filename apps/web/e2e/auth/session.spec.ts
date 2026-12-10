@@ -21,7 +21,9 @@ test('the session survives a reload, and sign-out ends it', async ({
   await signOut(page, user.email);
   await expect(page).toHaveURL('/auth/login');
   const cookies = await context.cookies();
-  expect(cookies.some((c) => c.name.includes('session_token'))).toBe(false);
+  expect(cookies.some((cookie) => cookie.name.includes('session_token'))).toBe(
+    false
+  );
   expect(await sessionEmail(page)).toBeNull();
 
   await page.goto('/');
