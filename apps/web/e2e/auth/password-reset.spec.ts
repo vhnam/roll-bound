@@ -1,12 +1,12 @@
 import { readLinkFromMail } from '../support/mailpit';
-import { logIn } from './auth-actions';
+import { signIn } from './auth-actions';
 import { expect, test } from './auth-fixtures';
 
 test('forgot and reset password', async ({ page, registeredUser: user }) => {
   const oldPassword = user.password;
   const newPassword = 'second-password';
 
-  await page.goto('/auth/login');
+  await page.goto('/auth/sign-in');
   await page.getByRole('link', { name: 'Forgot password?' }).click();
   await expect(page).toHaveURL('/auth/forgot-password');
   await page.getByLabel('Email').fill(user.email);
@@ -28,9 +28,9 @@ test('forgot and reset password', async ({ page, registeredUser: user }) => {
   await expect(page.getByText('Your password is changed')).toBeVisible();
   user.password = newPassword;
 
-  await logIn(page, user.email, oldPassword);
+  await signIn(page, user.email, oldPassword);
   await expect(page.getByRole('alert')).toBeVisible();
-  await logIn(page, user.email, newPassword);
+  await signIn(page, user.email, newPassword);
   await expect(page).toHaveURL('/');
 });
 

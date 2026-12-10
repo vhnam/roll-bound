@@ -4,7 +4,7 @@ import { REQUEST_PATH_HEADER } from '@/shared/constants/request-headers.constant
 
 /**
  * Tells Server Components which path was requested, so requireSessionUser can
- * send the visitor back to it after logging in. No auth check here: the pages
+ * send the visitor back to it after signing in. No auth check here: the pages
  * check the session themselves.
  */
 export function proxy(request: NextRequest) {

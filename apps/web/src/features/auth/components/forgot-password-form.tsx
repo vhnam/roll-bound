@@ -64,8 +64,8 @@ export function ForgotPasswordForm() {
       </div>
       <footer className="border-t pt-6 text-center">
         <p className="text-sm text-muted-foreground">
-          <Link href="/auth/login" className="underline">
-            Back to log in
+          <Link href="/auth/sign-in" className="underline">
+            Back to sign in
           </Link>
         </p>
       </footer>

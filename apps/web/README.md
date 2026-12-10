@@ -39,14 +39,14 @@ apps/web/
     │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
     │   │   └── page.tsx                # home
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports shared/lib/auth-proxy.ts
-    │   └── auth/                       # login, register, forgot-password, reset-password; layout.tsx: brand panel + form
-    │       └── login/page.tsx          # renders <LoginForm next={…} />; a signed-in visitor goes to next
-    ├── proxy.ts                        # passes the requested path to pages, for the login redirect's ?next=
+    │   └── auth/                       # sign-in, sign-up, forgot-password, reset-password; layout.tsx: brand panel + form
+    │       └── sign-in/page.tsx        # renders <SignInForm next={…} />; a signed-in visitor goes to next
+    ├── proxy.ts                        # passes the requested path to pages, for the sign-in redirect's ?next=
     ├── features/
     │   ├── auth/
     │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, password-input.tsx, auth-brand-panel.tsx, sidebar-account.tsx (markup only)
     │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-sign-out.ts, use-session-sync.ts
-    │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by register and reset
+    │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by sign-up and reset
     │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel and SidebarAccount
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
@@ -69,7 +69,7 @@ apps/web/
 - **Pages have no logic.** No forms, requests or state in `app/`: a page lays out what features export. Route-level files Next.js needs (`layout.tsx`, `loading.tsx`, `error.tsx`) follow the same rule.
 - **Components are pure UI.** A component renders and wires events to its hook; the hook in `hooks/` owns the logic (form state, the schema, api calls, redirects).
 - **Constants belong to their domain.** Put them in the feature's `constants/`; move them to `shared/constants/` only when several features use them.
-- **Names:** files and folders in kebab-case (`login-form.tsx`, export `LoginForm`). Import with `@/`, not `../`.
+- **Names:** files and folders in kebab-case (`sign-in-form.tsx`, export `SignInForm`). Import with `@/`, not `../`.
 
 ### Adding a feature
 
@@ -114,9 +114,9 @@ It keeps no session of its own: Better Auth in the api creates, checks and revok
 
 ## Sessions
 
-- **Private pages** call `requireSessionUser()` from `src/shared/lib/session.ts` (see `src/app/page.tsx`): it reads the session from the api with the request's cookies, or redirects to `/auth/login`. The lookup is read-only (`disableRefresh=true`), because a Server Component cannot set cookies. If the api can't be reached it throws (error page) instead of treating the visitor as signed out.
+- **Private pages** call `requireSessionUser()` from `src/shared/lib/session.ts` (see `src/app/page.tsx`): it reads the session from the api with the request's cookies, or redirects to `/auth/sign-in`. The lookup is read-only (`disableRefresh=true`), because a Server Component cannot set cookies. If the api can't be reached it throws (error page) instead of treating the visitor as signed out.
 - **Renewal and other tabs:** `useSessionSync` (in `AccountCard`) runs Better Auth's `useSession` through the proxy. That request renews the cookie, and it runs again when the tab comes back into view and when another tab signs out. When the session no longer belongs to the user on the page (signed out, revoked, expired, another account), the page reloads.
-- **Sign-out** revokes the session in the api, clears the cookies, then loads `/auth/login` as a full page, so no in-memory data of the previous user survives.
+- **Sign-out** revokes the session in the api, clears the cookies, then loads `/auth/sign-in` as a full page, so no in-memory data of the previous user survives.
 - Better Auth puts a `better-auth.message` entry in localStorage to signal other tabs. It holds an event name and a timestamp, never a credential.
 
 ### Known limits

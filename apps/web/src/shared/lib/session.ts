@@ -31,17 +31,17 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return body?.user ?? null;
 }
 
-/** The signed-in user, or a redirect to the login page that comes back here. */
+/** The signed-in user, or a redirect to the sign-in page that comes back here. */
 export async function requireSessionUser(): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) {
     const path = (await headers()).get(REQUEST_PATH_HEADER) ?? '/';
-    redirect(withNext('/auth/login', path));
+    redirect(withNext('/auth/sign-in', path));
   }
   return user;
 }
 
-/** For the login and register pages: a signed-in visitor goes to `to` instead. */
+/** For the sign-in and sign-up pages: a signed-in visitor goes to `to` instead. */
 export async function redirectSignedIn(to = '/') {
   if (await getSessionUser()) redirect(to);
 }

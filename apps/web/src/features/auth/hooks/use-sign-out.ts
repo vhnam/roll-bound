@@ -15,7 +15,7 @@ export function useSignOut() {
       return;
     }
     // A full page load, not router.push: it drops every in-memory cache of the previous user.
-    window.location.assign('/auth/login');
+    window.location.assign('/auth/sign-in');
   }
 
   return { pending, error, signOut };

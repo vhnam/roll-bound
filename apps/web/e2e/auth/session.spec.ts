@@ -1,10 +1,10 @@
 import { env } from '../../src/shared/lib/env';
-import { logIn, sessionEmail, signOut } from './auth-actions';
+import { signIn, sessionEmail, signOut } from './auth-actions';
 import { expect, test } from './auth-fixtures';
 
-test('a visitor without a session is sent to log in', async ({ page }) => {
+test('a visitor without a session is sent to sign in', async ({ page }) => {
   await page.goto('/');
-  await expect(page).toHaveURL('/auth/login');
+  await expect(page).toHaveURL('/auth/sign-in');
 });
 
 test('the session survives a reload, and sign-out ends it', async ({
@@ -12,14 +12,14 @@ test('the session survives a reload, and sign-out ends it', async ({
   context,
   registeredUser: user,
 }) => {
-  await logIn(page, user.email, user.password);
+  await signIn(page, user.email, user.password);
   await expect(page.getByText(user.email)).toBeVisible();
 
   await page.reload();
   await expect(page.getByText(user.email)).toBeVisible();
 
   await signOut(page, user.email);
-  await expect(page).toHaveURL('/auth/login');
+  await expect(page).toHaveURL('/auth/sign-in');
   const cookies = await context.cookies();
   expect(cookies.some((cookie) => cookie.name.includes('session_token'))).toBe(
     false
@@ -27,7 +27,7 @@ test('the session survives a reload, and sign-out ends it', async ({
   expect(await sessionEmail(page)).toBeNull();
 
   await page.goto('/');
-  await expect(page).toHaveURL('/auth/login');
+  await expect(page).toHaveURL('/auth/sign-in');
 });
 
 test('a session revoked elsewhere signs the page out on focus', async ({
@@ -36,7 +36,7 @@ test('a session revoked elsewhere signs the page out on focus', async ({
   baseURL,
   registeredUser: user,
 }) => {
-  await logIn(page, user.email, user.password);
+  await signIn(page, user.email, user.password);
   await expect(page.getByText(user.email)).toBeVisible();
 
   // Another device signs in and revokes every session of the user.
@@ -56,7 +56,7 @@ test('a session revoked elsewhere signs the page out on focus', async ({
   await page.evaluate(() => {
     document.dispatchEvent(new Event('visibilitychange'));
   });
-  await expect(page).toHaveURL('/auth/login');
+  await expect(page).toHaveURL('/auth/sign-in');
 });
 
 test('signing out in one tab signs out the other', async ({
@@ -64,15 +64,15 @@ test('signing out in one tab signs out the other', async ({
   context,
   registeredUser: user,
 }) => {
-  await logIn(page, user.email, user.password);
+  await signIn(page, user.email, user.password);
   await expect(page.getByText(user.email)).toBeVisible();
   const other = await context.newPage();
   await other.goto('/');
   await expect(other.getByText(user.email)).toBeVisible();
 
   await signOut(other, user.email);
-  await expect(other).toHaveURL('/auth/login');
-  await expect(page).toHaveURL('/auth/login');
+  await expect(other).toHaveURL('/auth/sign-in');
+  await expect(page).toHaveURL('/auth/sign-in');
 });
 
 test('a session switched to another account switches the page when shown', async ({
@@ -81,10 +81,10 @@ test('a session switched to another account switches the page when shown', async
   registeredUser: first,
   otherRegisteredUser: second,
 }) => {
-  await logIn(page, first.email, first.password);
+  await signIn(page, first.email, first.password);
   await expect(page.getByText(first.email)).toBeVisible();
 
-  // Another tab signs in as someone else. The login page now sends signed-in
+  // Another tab signs in as someone else. The sign-in page now sends signed-in
   // visitors home, so it signs in through the auth proxy, sharing the cookies.
   const res = await page.request.post('/api/auth/sign-in/email', {
     data: { email: second.email, password: second.password },
