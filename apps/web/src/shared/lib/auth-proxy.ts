@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 
+import { HTTP_STATUS } from '@/shared/constants/http-status.constants';
 import { env } from '@/shared/lib/env';
 
 // The Better Auth routes the web app uses; anything else answers 404 without reaching the api.
@@ -67,10 +68,11 @@ export async function proxyAuth(request: NextRequest) {
   const { method } = request;
   const path = request.nextUrl.pathname.slice('/api/auth'.length);
 
-  if (!isAllowed(method, path)) return replyJson(404, 'Not found.');
+  if (!isAllowed(method, path))
+    return replyJson(HTTP_STATUS.NOT_FOUND, 'Not found.');
   // Covers sign-in and sign-up too, which Better Auth only checks when a cookie is sent.
   if (method !== 'GET' && request.headers.get('origin') !== webOrigin) {
-    return replyJson(403, 'Untrusted origin.');
+    return replyJson(HTTP_STATUS.FORBIDDEN, 'Untrusted origin.');
   }
 
   const headers = new Headers();
@@ -93,7 +95,10 @@ export async function proxyAuth(request: NextRequest) {
       }
     );
   } catch {
-    return replyJson(502, 'The auth service is unreachable.');
+    return replyJson(
+      HTTP_STATUS.BAD_GATEWAY,
+      'The auth service is unreachable.'
+    );
   }
 
   const responseHeaders = new Headers();
