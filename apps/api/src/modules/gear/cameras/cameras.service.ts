@@ -1,0 +1,148 @@
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+
+import type { Database } from '@/core/database/database.constants';
+import {
+  assertVersion,
+  gearHasHistory,
+  gearNotFound,
+  reserveGearId,
+} from '@/modules/gear/common/gear-write';
+import { MountsService } from '@/modules/gear/mounts/mounts.service';
+
+import {
+  CameraRow,
+  CamerasRepository,
+  CameraValues,
+} from './cameras.repository';
+import { CreateCamera, UpdateCamera } from './cameras.schema';
+
+type CameraInput =
+  | Omit<CreateCamera, 'id'>
+  | Omit<UpdateCamera, 'expectedVersion'>;
+
+// The built-in lens arrives nested and is stored as columns on the camera. Saving an
+// interchangeable camera clears every built-in column, as the lens type change needs.
+function toValues({
+  purchasePrice,
+  builtInLens,
+  ...fields
+}: CameraInput): CameraValues {
+  return {
+    ...fields,
+    purchasePriceAmount: purchasePrice?.amount ?? null,
+    purchasePriceCurrency: purchasePrice?.currency ?? null,
+    builtInLensName: builtInLens?.name ?? null,
+    builtInFocalMinMm: builtInLens?.focalMinMm ?? null,
+    builtInFocalMaxMm: builtInLens?.focalMaxMm ?? null,
+    builtInMaxApertureWide: builtInLens?.maxApertureWide ?? null,
+    builtInMaxApertureTele: builtInLens?.maxApertureTele ?? null,
+    builtInApertures: builtInLens?.apertures ?? null,
+    builtInSerialNumber: builtInLens?.serialNumber ?? null,
+  };
+}
+
+// The wire shape. Never send rows: the owner and the roll flag stay inside.
+function toResponse({
+  purchasePriceAmount,
+  purchasePriceCurrency,
+  everUsedOnRoll,
+  builtInLensName,
+  builtInFocalMinMm,
+  builtInFocalMaxMm,
+  builtInMaxApertureWide,
+  builtInMaxApertureTele,
+  builtInApertures,
+  builtInSerialNumber,
+  ...camera
+}: CameraRow) {
+  return {
+    ...camera,
+    // The table's check makes every required built-in column set on a fixed camera.
+    builtInLens:
+      camera.lensType === 'fixed'
+        ? {
+            name: builtInLensName!,
+            focalMinMm: builtInFocalMinMm!,
+            focalMaxMm: builtInFocalMaxMm!,
+            maxApertureWide: builtInMaxApertureWide!,
+            maxApertureTele: builtInMaxApertureTele,
+            apertures: builtInApertures!,
+            serialNumber: builtInSerialNumber,
+          }
+        : null,
+    purchasePrice:
+      purchasePriceAmount === null || purchasePriceCurrency === null
+        ? null
+        : { amount: purchasePriceAmount, currency: purchasePriceCurrency },
+    canDelete: !everUsedOnRoll,
+  };
+}
+
+export type CameraResponse = ReturnType<typeof toResponse>;
+
+@Injectable()
+export class CamerasService {
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly cameras: CamerasRepository,
+    private readonly mounts: MountsService
+  ) {}
+
+  async list(ownerId: string) {
+    return (await this.cameras.findAll(ownerId)).map(toResponse);
+  }
+
+  async findOne(ownerId: string, id: string) {
+    const camera = await this.cameras.findOne(ownerId, id);
+    if (!camera) {
+      throw gearNotFound();
+    }
+    return toResponse(camera);
+  }
+
+  async create(ownerId: string, { id, ...input }: CreateCamera) {
+    const camera = await this.db.transaction(async (tx) => {
+      await reserveGearId(tx, ownerId, 'cameras', id, () =>
+        this.cameras.exists(tx, ownerId, id)
+      );
+      await this.mounts.assertSelectable(tx, input.mountId, null, input.format);
+      await this.cameras.insert(tx, ownerId, id, toValues(input));
+      return this.cameras.findOne(ownerId, id, tx);
+    });
+    return toResponse(camera!);
+  }
+
+  async update(
+    ownerId: string,
+    id: string,
+    { expectedVersion, ...input }: UpdateCamera
+  ) {
+    const camera = await this.db.transaction(async (tx) => {
+      const current = await this.cameras.lock(tx, ownerId, id);
+      assertVersion(current, expectedVersion);
+      await this.mounts.assertSelectable(
+        tx,
+        input.mountId,
+        current,
+        input.format
+      );
+      await this.cameras.update(tx, ownerId, id, toValues(input));
+      return this.cameras.findOne(ownerId, id, tx);
+    });
+    return toResponse(camera!);
+  }
+
+  // Roll history wins over a stale version: the photographer can't delete it either way.
+  async delete(ownerId: string, id: string, expectedVersion: number) {
+    await this.db.transaction(async (tx) => {
+      const current = await this.cameras.lock(tx, ownerId, id);
+      if (current?.everUsedOnRoll) {
+        throw gearHasHistory();
+      }
+      assertVersion(current, expectedVersion);
+      await this.cameras.delete(tx, ownerId, id);
+    });
+    return { id };
+  }
+}

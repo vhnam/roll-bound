@@ -1,0 +1,78 @@
+import { HttpStatus } from '@nestjs/common';
+
+import type { Transaction } from '@/core/database/database.constants';
+import { ApiError, invalidInput } from '@/core/http/api-error';
+import type { GEAR_COLLECTIONS } from '@/modules/gear/gear.constants';
+
+import { gearIdReservations } from './gear-id-reservations.table';
+
+export type GearCollection = (typeof GEAR_COLLECTIONS)[number];
+
+export const GEAR_UNAVAILABLE = 'GEAR_UNAVAILABLE';
+
+// Missing and foreign IDs answer the same, so nothing reveals another owner's gear.
+export const gearNotFound = () =>
+  new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'This item was not found.');
+
+export const staleVersion = () =>
+  new ApiError(
+    HttpStatus.CONFLICT,
+    'STALE_VERSION',
+    'This item was changed since you opened it.'
+  );
+
+export const gearHasHistory = () =>
+  new ApiError(
+    HttpStatus.CONFLICT,
+    'GEAR_HAS_HISTORY',
+    "This item has been used on a roll, so it can't be deleted."
+  );
+
+export const unknownMount = () =>
+  invalidInput({ mountId: 'Choose a mount from the list, or Other.' });
+
+// Claims a client-generated ID inside the create's transaction. The reservation
+// outlives the item, so a retried create after a deletion can't restore it: the
+// unique key decides, not an earlier read. A concurrent create of the same ID
+// waits here for the first transaction, then sees the conflict.
+export async function reserveGearId(
+  tx: Transaction,
+  ownerId: string,
+  collection: GearCollection,
+  itemId: string,
+  itemExists: () => Promise<boolean>
+) {
+  const reserved = await tx
+    .insert(gearIdReservations)
+    .values({ ownerId, collection, itemId })
+    .onConflictDoNothing()
+    .returning({ itemId: gearIdReservations.itemId });
+  if (reserved.length > 0) {
+    return;
+  }
+  if (await itemExists()) {
+    throw new ApiError(
+      HttpStatus.CONFLICT,
+      'ID_IN_USE',
+      'An item with this ID already exists.'
+    );
+  }
+  throw new ApiError(
+    HttpStatus.CONFLICT,
+    'ITEM_DELETED',
+    'This item was saved and then deleted.'
+  );
+}
+
+// The checks an update or a deletion makes on the row it locked.
+export function assertVersion<Row extends { version: number }>(
+  current: Row | undefined,
+  expectedVersion: number
+): asserts current is Row {
+  if (!current) {
+    throw gearNotFound();
+  }
+  if (current.version !== expectedVersion) {
+    throw staleVersion();
+  }
+}
