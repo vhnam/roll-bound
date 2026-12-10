@@ -17,7 +17,7 @@ export function GoogleSignInButton({
   return (
     <Button type="button" variant="outline" disabled={pending} onClick={signIn}>
       <IconBrandGoogle />
-      Continue with Google
+      {pending ? 'Redirecting to Google…' : 'Continue with Google'}
     </Button>
   );
 }
