@@ -37,7 +37,12 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                 </Link>
               </p>
             ) : done ? (
-              <p className="text-sm">
+              <p
+                role="status"
+                tabIndex={-1}
+                ref={(node) => node?.focus()}
+                className="text-sm outline-none"
+              >
                 Your password is changed, and every other session is signed out.{' '}
                 <Link href="/auth/login" className="underline">
                   Log in

@@ -13,7 +13,7 @@ import {
 import { Input } from '@roll-bound/ui/components/input';
 
 export function ForgotPasswordForm() {
-  const { register, errors, isSubmitting, onSubmit, sent, onChange } =
+  const { register, errors, isSubmitting, onSubmit, sent, onChange, email } =
     useForgotPasswordForm();
 
   return (
@@ -28,8 +28,14 @@ export function ForgotPasswordForm() {
         <form onSubmit={onSubmit} onChange={onChange} noValidate>
           <FieldGroup>
             {sent ? (
-              <p className="text-sm">
-                If an account exists for that email, we sent a link to reset the
+              <p
+                role="status"
+                tabIndex={-1}
+                // Focus the message that replaced the form, so it is read out.
+                ref={(node) => node?.focus()}
+                className="text-sm outline-none"
+              >
+                If an account exists for {email}, we sent a link to reset the
                 password. The link works for one hour.
               </p>
             ) : (

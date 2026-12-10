@@ -12,7 +12,7 @@ test('forgot and reset password', async ({ page, registeredUser: user }) => {
   await page.getByLabel('Email').fill(user.email);
   await page.getByRole('button', { name: 'Send reset link' }).click();
   await expect(
-    page.getByText('If an account exists for that email')
+    page.getByText(`If an account exists for ${user.email}`)
   ).toBeVisible();
 
   // The emailed link goes through the auth proxy to the api, which redirects back with a token.

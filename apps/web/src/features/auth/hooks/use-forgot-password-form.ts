@@ -8,6 +8,7 @@ export function useForgotPasswordForm() {
   const {
     register,
     handleSubmit,
+    getValues,
     setError,
     clearErrors,
     formState: { errors, isSubmitting, isSubmitSuccessful },
@@ -37,5 +38,13 @@ export function useForgotPasswordForm() {
   // The api answers the same whether or not the email has an account.
   const sent = isSubmitSuccessful && !errors.root;
 
-  return { register, errors, isSubmitting, onSubmit, onChange, sent };
+  return {
+    register,
+    errors,
+    isSubmitting,
+    onSubmit,
+    onChange,
+    sent,
+    email: getValues('email'),
+  };
 }
