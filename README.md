@@ -42,13 +42,14 @@ Add one with `pnpm dlx skills add <package>`, then commit the updated `skills-lo
 
 Run from the repository root.
 
-| Command                           | Does                              |
-| --------------------------------- | --------------------------------- |
-| `pnpm dev`                        | Run every app in development mode |
-| `pnpm build`                      | Build every app                   |
-| `pnpm lint` / `pnpm lint:fix`     | Lint with oxlint (type-aware)     |
-| `pnpm format` / `pnpm format:fix` | Check / fix formatting with oxfmt |
-| `pnpm type-check`                 | Type-check every package          |
+| Command                           | Does                               |
+| --------------------------------- | ---------------------------------- |
+| `pnpm dev`                        | Run every app in development mode  |
+| `pnpm build`                      | Build every app                    |
+| `pnpm lint` / `pnpm lint:fix`     | Lint with oxlint (type-aware)      |
+| `pnpm format` / `pnpm format:fix` | Check / fix formatting with oxfmt  |
+| `pnpm spell`                      | Check spelling (en-US) with cspell |
+| `pnpm type-check`                 | Type-check every package           |
 
 API tests: `pnpm --filter @roll-bound/api test` (unit) and `pnpm --filter @roll-bound/api test:e2e`. Contract tests: `pnpm --filter @roll-bound/contracts test`.
 
@@ -63,7 +64,7 @@ API tests: `pnpm --filter @roll-bound/api test` (unit) and `pnpm --filter @roll-
 
 ## Git hooks
 
-- **On commit:** gitleaks checks the staged changes for secrets, then oxlint and oxfmt fix the staged files.
+- **On commit:** gitleaks checks the staged changes for secrets, then oxlint and oxfmt fix the staged files, and cspell checks their spelling.
 - **On push:** type-check, the api unit tests when the push changes api files, then trivy checks `pnpm-lock.yaml` for HIGH and CRITICAL vulnerabilities that have a fix.
 
 ## Dependencies

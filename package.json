@@ -9,10 +9,12 @@
     "lint:fix": "oxlint --type-aware --fix .",
     "format": "oxfmt --check",
     "format:fix": "oxfmt .",
+    "spell": "cspell --no-progress --show-suggestions .",
     "type-check": "turbo type-check"
   },
   "devDependencies": {
     "@roll-bound/typescript-config": "workspace:*",
+    "cspell": "10.7.0",
     "eslint-plugin-better-tailwindcss": "4.12.0",
     "lefthook": "2.3.2",
     "oxfmt": "0.82.0",

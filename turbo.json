@@ -20,6 +20,7 @@
       "cache": false
     },
     "//#format": {},
+    "//#spell": {},
     "//#format:fix": {
       "dependsOn": ["//#lint:fix"],
       "cache": false

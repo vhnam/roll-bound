@@ -20,10 +20,11 @@ Read `README.md` for the repository layout, setup, commands and git hooks. Each 
 
 - Use pnpm only. Do not use npm, npx or yarn. For a one-off CLI, use `pnpm dlx`. Do not commit a lockfile from a different package manager.
 - Use oxlint and oxfmt. Do not use ESLint or Prettier.
+- Write US English (en-US). `pnpm spell` runs cspell with `cspell.config.yaml`. Add a real word that cspell does not know (a brand, a tool) to `words` there. Do not add a British spelling.
 - The config files are `.oxlintrc.json` and `.oxfmtrc.json` at the root. `apps/api/.oxlintrc.json` contains the api's rules.
 - Do not add ESLint or Prettier packages, configs or editor settings. One exception: oxlint loads `eslint-plugin-better-tailwindcss` through `jsPlugins` to fix legacy Tailwind classes.
 - Use TypeScript 6, one version for all of the repository. Do not upgrade to TypeScript 7. The NestJS build uses the JavaScript compiler API of TypeScript, and TypeScript 7 does not have that API.
-- Write all code in TypeScript, config files too (for example `postcss.config.ts`).
+- Write all code in TypeScript, config files too (for example `postcss.config.ts`). One exception: the cspell config is `cspell.config.yaml`.
 
 ## Environment variables
 
