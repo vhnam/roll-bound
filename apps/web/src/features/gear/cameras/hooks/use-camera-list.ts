@@ -62,6 +62,7 @@ export function useCameraList() {
     columns,
     filter: {
       label: 'Format',
+      param: 'format',
       valueOf: (camera) => camera.format,
       options: formatChoices,
     },

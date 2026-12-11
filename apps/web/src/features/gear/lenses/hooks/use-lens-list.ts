@@ -70,6 +70,7 @@ export function useLensList() {
     columns,
     filter: {
       label: 'Mount',
+      param: 'mount',
       valueOf: (lens) => lens.mountId ?? OTHER_MOUNT,
       options: (lenses) => mountChoices(lenses, mounts.data, OTHER_MOUNT),
     },

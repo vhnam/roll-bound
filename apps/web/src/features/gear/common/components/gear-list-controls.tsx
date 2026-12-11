@@ -14,11 +14,8 @@ import { Input } from '@roll-bound/ui/components/input';
 
 import { type GearItem } from '../gear-inventory';
 import { type GearNoun, OWNERSHIP_LABELS, OWNERSHIPS } from '../gear.constants';
-import {
-  ALL_VALUES,
-  type GearList,
-  type OwnershipFilter,
-} from '../hooks/use-gear-list';
+import type { GearList } from '../hooks/use-gear-list';
+import { ALL_VALUES, type OwnershipFilter } from '../list-view';
 
 const OWNERSHIP_FILTERS = [ALL_VALUES, ...OWNERSHIPS] as const;
 const OWNERSHIP_FILTER_LABELS = { ...OWNERSHIP_LABELS, all: 'All' } as const;

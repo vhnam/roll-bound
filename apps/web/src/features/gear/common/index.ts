@@ -16,4 +16,5 @@ export * from './hooks/gear-writes';
 export * from './hooks/use-delete-gear';
 export * from './hooks/use-gear-list';
 export * from './hooks/use-gear-row-actions';
+export * from './list-view';
 export * from './optics';

@@ -10,10 +10,11 @@ import {
   type Updater,
   useTable,
 } from '@tanstack/react-table';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useListMessage } from '@/shared/hooks/use-list-message';
+import { rememberListQuery } from '@/shared/lib/list-query';
 
 import {
   type GearItem,
@@ -27,15 +28,16 @@ import {
   type Ownership,
   OWNERSHIP_LABELS,
 } from '../gear.constants';
+import {
+  ALL_VALUES,
+  type ListView,
+  type OwnershipFilter,
+  readListView,
+  writeListView,
+} from '../list-view';
 import type { GearWrites } from './gear-writes';
 import { useDeleteGear } from './use-delete-gear';
 import { useGearRowActions } from './use-gear-row-actions';
-
-/** The filter value that shows every item: Ownership, Mount or Format. */
-export const ALL_VALUES = 'all';
-
-/** An ownership, or All. */
-export type OwnershipFilter = Ownership | typeof ALL_VALUES;
 
 const features = tableFeatures({
   columnVisibilityFeature,
@@ -58,6 +60,8 @@ type GearListConfig<Item extends GearItem> = {
   /** The filter after Ownership: Mount for lenses, Format for cameras. */
   filter: {
     label: string;
+    /** Its query parameter: "mount" or "format". */
+    param: string;
     /** The filter value of an item. */
     valueOf: (item: Item) => string;
     /** Only values some item has, in their set order. */
@@ -92,12 +96,25 @@ export function useGearList<Item extends GearItem>({
   const items = useMemo(() => result.data ?? [], [result.data]);
   const pluralize = (count: number) => (count === 1 ? noun.one : noun.many);
 
-  const [searchText, setSearchText] = useState('');
-  const [appliedSearch, setAppliedSearch] = useState('');
-  const [ownership, setOwnership] = useState<OwnershipFilter>('owned');
-  const [filterValue, setFilterValue] = useState(ALL_VALUES);
-  const [favoritesOnly, setFavoritesOnly] = useState(false);
-  const [sorting, setSorting] = useState<SortingState>([]);
+  // The applied search, filters and order live in the query string, so Back, a reload and a link keep them.
+  const viewParams = {
+    filterParam: filter.param,
+    sortableIds: new Set(
+      columns.flatMap((column) =>
+        column.id && column.sortFn ? [column.id] : []
+      )
+    ),
+  };
+  const view = readListView(useSearchParams(), viewParams);
+  const {
+    search: appliedSearch,
+    ownership,
+    filterValue,
+    favoritesOnly,
+    sorting,
+  } = view;
+  // The text being typed; it applies only on Search.
+  const [searchText, setSearchText] = useState(appliedSearch);
   // Unstarred under Favorites only: kept in place until the list changes, so a second tap undoes it.
   const [keptIds, setKeptIds] = useState(NO_IDS);
   // An element ID to focus after the next render, once the list shows the change.
@@ -160,10 +177,10 @@ export function useGearList<Item extends GearItem>({
   // The Ownership column tells the rows apart only when All mixes them.
   const showOwnershipColumn = ownership === ALL_VALUES;
 
-  const onSortingChange = (updater: Updater<SortingState>) => {
-    setSorting(updater);
-    setKeptIds(NO_IDS);
-  };
+  const onSortingChange = (updater: Updater<SortingState>) =>
+    changeView({
+      sorting: typeof updater === 'function' ? updater(sorting) : updater,
+    });
   const table = useTable({
     features,
     columns,
@@ -191,12 +208,18 @@ export function useGearList<Item extends GearItem>({
           (other) =>
             other.id !== item.id && filter.valueOf(other) === filterValue
         );
-      if (leftFilter) setFilterValue(ALL_VALUES);
+      if (leftFilter) changeView({ filterValue: ALL_VALUES });
       messages.show({
         title: `${gearTitle(item)} was deleted${leftFilter ? `. The ${filter.label.toLowerCase()} filter now shows all ${noun.many}.` : ''}`,
       });
     },
   });
+
+  // For the breadcrumb on this list's item screens.
+  const viewQuery = writeListView(view, filter.param);
+  useEffect(() => {
+    rememberListQuery(window.location.pathname, viewQuery);
+  }, [viewQuery]);
 
   // No dependencies: runs after every render, and acts only when a target is set.
   useEffect(() => {
@@ -211,36 +234,51 @@ export function useGearList<Item extends GearItem>({
     return (sortedRows[index + 1] ?? sortedRows[index - 1])?.id ?? null;
   }
 
+  /** Writes a change to the query string. Replaces the history entry, so Back leaves the list. */
+  function changeView(change: Partial<ListView>) {
+    // Read the URL now, not the render's view: a delete can finish after other changes.
+    const current = readListView(
+      new URLSearchParams(window.location.search),
+      viewParams
+    );
+    const query = writeListView({ ...current, ...change }, filter.param);
+    const { pathname } = window.location;
+    // Next.js syncs useSearchParams with replaceState, without a server request.
+    window.history.replaceState(
+      null,
+      '',
+      query ? `${pathname}?${query}` : pathname
+    );
+    setKeptIds(NO_IDS);
+  }
+
   function applySearch() {
     const query = searchText.trim();
     setSearchText(query);
-    setAppliedSearch(query);
-    setKeptIds(NO_IDS);
+    changeView({ search: query });
   }
 
   function changeOwnership(value: OwnershipFilter) {
-    setOwnership(value);
-    setKeptIds(NO_IDS);
+    changeView({ ownership: value });
   }
 
   function changeFilter(value: string) {
-    setFilterValue(value);
-    setKeptIds(NO_IDS);
+    changeView({ filterValue: value });
   }
 
   function toggleFavoritesOnly() {
-    setFavoritesOnly((value) => !value);
-    setKeptIds(NO_IDS);
+    changeView({ favoritesOnly: !favoritesOnly });
   }
 
   /** Resets the search and every filter; keeps the order. */
   function clear() {
     setSearchText('');
-    setAppliedSearch('');
-    setOwnership('owned');
-    setFilterValue(ALL_VALUES);
-    setFavoritesOnly(false);
-    setKeptIds(NO_IDS);
+    changeView({
+      search: '',
+      ownership: 'owned',
+      filterValue: ALL_VALUES,
+      favoritesOnly: false,
+    });
   }
 
   function toggleFavorite(item: Item) {

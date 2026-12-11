@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { Fragment, type PropsWithChildren, type ReactNode } from 'react';
 
 import { APP_NAME } from '@/shared/constants/app.constants';
+import { withListQuery } from '@/shared/lib/list-query';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -178,7 +179,7 @@ function AppBreadcrumb({ crumbs }: AppBreadcrumbProps) {
               ) : crumb.href ? (
                 <BreadcrumbLink
                   className="inline-flex items-center gap-1"
-                  render={<Link href={crumb.href} />}
+                  render={<Link href={withListQuery(crumb.href)} />}
                 >
                   {crumb.title}
                 </BreadcrumbLink>

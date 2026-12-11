@@ -208,3 +208,40 @@ test('the ownership filter starts at Owned, and All shows every camera with its 
     'Owned'
   );
 });
+
+test('the ownership filter is in the URL, so Back, the breadcrumb and a reload keep it', async ({
+  page,
+}) => {
+  await addCamera(page, { ...CANONET, ownership: 'previouslyOwned' });
+  await addCamera(page);
+  await page.goto('/gear/cameras');
+  await page.getByRole('button', { name: /Ownership: Owned/ }).click();
+  await page.getByRole('menuitemradio', { name: /Previously owned/ }).click();
+  // A radio choice leaves the menu open.
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Canon Canonet QL17' }).click();
+  await expect(page).toHaveURL(/\/gear\/cameras\/[^/]+$/);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/gear\/cameras\?ownership=previouslyOwned$/);
+  await expect(page.getByText('1 previously owned camera')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Canon Canonet QL17' })
+  ).toBeVisible();
+
+  // The breadcrumb back to the list keeps it too.
+  await page.getByRole('link', { name: 'Canon Canonet QL17' }).click();
+  await page
+    .getByRole('navigation', { name: 'breadcrumb' })
+    .getByRole('link', { name: 'Cameras' })
+    .click();
+  await expect(page).toHaveURL(/\/gear\/cameras\?ownership=previouslyOwned$/);
+  await expect(page.getByText('1 previously owned camera')).toBeVisible();
+
+  // The query string keeps it through a reload too, and Clear removes it.
+  await page.reload();
+  await expect(page.getByText('1 previously owned camera')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search and filters' }).click();
+  await expect(page).toHaveURL(/\/gear\/cameras$/);
+  await expect(page.getByText('1 owned camera')).toBeVisible();
+});
