@@ -1,0 +1,122 @@
+import type { ReactNode } from 'react';
+import { type FieldValues, useController } from 'react-hook-form';
+
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from '@roll-bound/ui/components/field';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@roll-bound/ui/components/select';
+
+import type { FieldControlProps } from './field-props';
+
+export type SelectOption = {
+  /** null clears the value, such as "Not recorded". */
+  value: string | null;
+  label: string;
+  /** What the open list shows, when more than the label. */
+  content?: ReactNode;
+};
+
+type SelectFieldProps<Values extends FieldValues, Output> = FieldControlProps<
+  Values,
+  string,
+  Output
+> & {
+  label: string;
+  options: readonly SelectOption[];
+  placeholder?: string;
+  description?: ReactNode;
+  descriptionClassName?: string;
+  /** Replaces the form's own error. */
+  error?: string;
+  disabled?: boolean;
+  required?: boolean;
+  /** For the trigger. */
+  className?: string;
+  itemClassName?: string;
+  /** Called after the form holds the new value. */
+  onValueChange?: () => void;
+};
+
+/** A labeled select controlled by React Hook Form. */
+export function SelectField<Values extends FieldValues, Output>({
+  control,
+  name,
+  label,
+  options,
+  placeholder,
+  description,
+  descriptionClassName,
+  error,
+  disabled,
+  required,
+  className,
+  itemClassName,
+  onValueChange,
+}: SelectFieldProps<Values, Output>) {
+  const { field, fieldState } = useController({ control, name });
+  const message = error ?? fieldState.error?.message;
+  // The trigger's labels by value; a null value shows the placeholder.
+  const items = Object.fromEntries(
+    options.flatMap((option) =>
+      option.value === null ? [] : [[option.value, option.label]]
+    )
+  );
+
+  return (
+    <Field data-invalid={!!message}>
+      <FieldLabel htmlFor={name}>{label}</FieldLabel>
+      <Select
+        items={items}
+        value={field.value || null}
+        disabled={disabled}
+        onValueChange={(value) => {
+          field.onChange(value ?? '');
+          onValueChange?.();
+        }}
+      >
+        <SelectTrigger
+          id={name}
+          ref={field.ref}
+          className={className ?? 'w-full'}
+          aria-invalid={!!message}
+          aria-required={required}
+          onBlur={field.onBlur}
+        >
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem
+              key={option.value ?? ''}
+              value={option.value}
+              className={itemClassName}
+            >
+              {option.content ?? option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {description && (
+        <FieldDescription className={descriptionClassName}>
+          {description}
+        </FieldDescription>
+      )}
+      {message && <FieldError>{message}</FieldError>}
+    </Field>
+  );
+}
+
+/** Options from the values and their labels. */
+export const selectOptions = <Value extends string>(
+  values: readonly Value[],
+  labels: Record<Value, string>
+): SelectOption[] => values.map((value) => ({ value, label: labels[value] }));

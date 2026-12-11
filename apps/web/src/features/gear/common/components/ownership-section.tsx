@@ -1,24 +1,8 @@
-import { cn } from 'cn';
 import { useState } from 'react';
-import { Controller, type UseFormReturn } from 'react-hook-form';
+import { type UseFormReturn } from 'react-hook-form';
 
 import { Button } from '@roll-bound/ui/components/button';
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from '@roll-bound/ui/components/field';
-import { Input } from '@roll-bound/ui/components/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@roll-bound/ui/components/select';
-import { DatePicker } from '@roll-bound/ui/composed/date-picker';
-import { RichTextEditor } from '@roll-bound/ui/composed/rich-text-editor';
+import { FieldDescription } from '@roll-bound/ui/components/field';
 import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
 
 import {
@@ -29,6 +13,13 @@ import {
   CONDITION_LABELS,
   CONDITIONS,
 } from '#/features/gear/common/gear.constants';
+import { DatePickerField } from '#/shared/components/form/date-picker-field';
+import { InputField } from '#/shared/components/form/input-field';
+import { RichTextField } from '#/shared/components/form/rich-text-field';
+import {
+  SelectField,
+  selectOptions,
+} from '#/shared/components/form/select-field';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 
 import { FormSection } from './form-section';
@@ -67,7 +58,6 @@ export function OwnershipSection<
     ? ['serialNumber', ...DETAIL_FIELDS]
     : DETAIL_FIELDS;
   const {
-    register,
     control,
     watch,
     setValue,
@@ -120,111 +110,58 @@ export function OwnershipSection<
   return (
     <FormSection title={title} summary={summary} hasError={hasError}>
       {includeSerialNumber && (
-        <Field data-invalid={!!errors.serialNumber}>
-          <FieldLabel htmlFor="serialNumber">Serial number</FieldLabel>
-          <Input
-            id="serialNumber"
-            placeholder="e.g. 008412"
-            className="font-mono"
-            aria-invalid={!!errors.serialNumber}
-            {...register('serialNumber')}
-          />
-          <FieldDescription>
-            Saved as typed, leading zeros included, to tell copies apart.
-          </FieldDescription>
-          <FieldError errors={[errors.serialNumber]} />
-        </Field>
+        <InputField
+          control={control}
+          name="serialNumber"
+          label="Serial number"
+          placeholder="e.g. 008412"
+          className="font-mono"
+          description="Saved as typed, leading zeros included, to tell copies apart."
+        />
       )}
 
-      <Field data-invalid={!!errors.condition}>
-        <FieldLabel htmlFor="condition">Condition</FieldLabel>
-        <Controller
-          name="condition"
-          control={control}
-          render={({ field }) => (
-            <Select
-              items={CONDITION_LABELS}
-              value={field.value || null}
-              onValueChange={(value) => {
-                field.onChange(value ?? '');
-                onEdit();
-              }}
-            >
-              <SelectTrigger
-                id="condition"
-                ref={field.ref}
-                className="w-full"
-                aria-invalid={!!errors.condition}
-                onBlur={field.onBlur}
-              >
-                <SelectValue placeholder="Not recorded" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={null}>Not recorded</SelectItem>
-                {CONDITIONS.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {CONDITION_LABELS[value]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        <FieldDescription>Physical and optical grade.</FieldDescription>
-        <FieldError errors={[errors.condition]} />
-      </Field>
+      <SelectField
+        control={control}
+        name="condition"
+        label="Condition"
+        options={[
+          { value: null, label: 'Not recorded' },
+          ...selectOptions(CONDITIONS, CONDITION_LABELS),
+        ]}
+        placeholder="Not recorded"
+        description="Physical and optical grade."
+        onValueChange={onEdit}
+      />
 
-      <Field data-invalid={!!errors.purchaseDate}>
-        <FieldLabel htmlFor="purchaseDate">Purchase date</FieldLabel>
-        <Controller
-          name="purchaseDate"
-          control={control}
-          render={({ field }) => (
-            <DatePicker
-              id="purchaseDate"
-              buttonRef={field.ref}
-              value={field.value}
-              maxDate={today}
-              isInvalid={!!errors.purchaseDate}
-              onChange={(value) => {
-                field.onChange(value);
-                onEdit();
-              }}
-            />
-          )}
-        />
-        <FieldError errors={[errors.purchaseDate]} />
-      </Field>
+      <DatePickerField
+        control={control}
+        name="purchaseDate"
+        label="Purchase date"
+        maxDate={today}
+        onValueChange={onEdit}
+      />
 
       <div className="flex flex-col gap-2">
         <div className="grid grid-cols-[1fr_10rem] gap-2">
-          <Field data-invalid={!!errors.purchaseAmount}>
-            <FieldLabel htmlFor="purchaseAmount">Purchase price</FieldLabel>
-            <Input
-              id="purchaseAmount"
-              inputMode="decimal"
-              placeholder="e.g. 420.00"
-              className="font-mono"
-              aria-invalid={!!errors.purchaseAmount}
-              aria-describedby="purchasePriceHint"
-              {...register('purchaseAmount')}
-            />
-            <FieldError errors={[errors.purchaseAmount]} />
-          </Field>
-          <Field data-invalid={!!errors.purchaseCurrency}>
-            <FieldLabel htmlFor="purchaseCurrency">Currency</FieldLabel>
-            <Input
-              id="purchaseCurrency"
-              placeholder="USD"
-              maxLength={3}
-              autoCapitalize="characters"
-              className="font-mono uppercase"
-              aria-invalid={!!errors.purchaseCurrency}
-              aria-describedby="purchasePriceHint"
-              {...register('purchaseCurrency')}
-            />
-            <FieldError errors={[errors.purchaseCurrency]} />
-          </Field>
+          <InputField
+            control={control}
+            name="purchaseAmount"
+            label="Purchase price"
+            inputMode="decimal"
+            placeholder="e.g. 420.00"
+            className="font-mono"
+            aria-describedby="purchasePriceHint"
+          />
+          <InputField
+            control={control}
+            name="purchaseCurrency"
+            label="Currency"
+            placeholder="USD"
+            maxLength={3}
+            autoCapitalize="characters"
+            className="font-mono uppercase"
+            aria-describedby="purchasePriceHint"
+          />
         </div>
         <FieldDescription id="purchasePriceHint">
           Enter the amount and a three-letter currency code, or leave both
@@ -232,46 +169,15 @@ export function OwnershipSection<
         </FieldDescription>
       </div>
 
-      <Field data-invalid={!!errors.notes}>
-        <div className="flex items-baseline justify-between gap-4">
-          <FieldLabel id="notesLabel" htmlFor="notes">
-            Notes
-          </FieldLabel>
-          <span
-            id="notesCount"
-            className={cn(
-              'font-mono text-xs text-muted-foreground',
-              notes.length > NOTES_MAX_LENGTH && 'text-destructive'
-            )}
-          >
-            {notes.length.toLocaleString('en')} /{' '}
-            {NOTES_MAX_LENGTH.toLocaleString('en')}
-          </span>
-        </div>
-        <Controller
-          name="notes"
-          control={control}
-          render={({ field }) => (
-            <RichTextEditor
-              id="notes"
-              aria-labelledby="notesLabel"
-              placeholder="e.g. Clean glass, no haze or fungus. Comes with the original hood."
-              aria-describedby="notesCount notesHint"
-              aria-invalid={!!errors.notes}
-              value={field.value}
-              onChange={(markdown) => {
-                field.onChange(markdown);
-                onEdit();
-              }}
-              onBlur={field.onBlur}
-            />
-          )}
-        />
-        <FieldDescription id="notesHint">
-          Kept private to your inventory.
-        </FieldDescription>
-        <FieldError errors={[errors.notes]} />
-      </Field>
+      <RichTextField
+        control={control}
+        name="notes"
+        label="Notes"
+        placeholder="e.g. Clean glass, no haze or fungus. Comes with the original hood."
+        description="Kept private to your inventory."
+        maxLength={NOTES_MAX_LENGTH}
+        onValueChange={onEdit}
+      />
 
       <div className="flex justify-end border-t pt-4">
         <Button

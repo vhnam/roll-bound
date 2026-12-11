@@ -1,6 +1,6 @@
 import { IconX } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
-import { Controller, type UseFormReturn } from 'react-hook-form';
+import { type UseFormReturn } from 'react-hook-form';
 
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -10,13 +10,6 @@ import {
   FieldLabel,
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@roll-bound/ui/components/select';
 
 import {
   isOpticsComplete,
@@ -34,6 +27,10 @@ import {
   parseFocalLength,
   parseMaxAperture,
 } from '#/features/gear/common/optics';
+import {
+  SelectField,
+  selectOptions,
+} from '#/shared/components/form/select-field';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 
 import { FormSection } from './form-section';
@@ -109,13 +106,9 @@ export function ApertureMarkingsSection<
   const widest = widestOf(maxAperture);
   const smallest = watch('smallestAperture');
   const apertures = watch('apertures');
-  // The select's labels by value: "16" → "f/16".
-  const smallestItems = Object.fromEntries(
-    (widest === null ? [] : smallestApertureChoices(widest)).map((value) => [
-      String(value),
-      `f/${value}`,
-    ])
-  );
+  const smallestOptions = (
+    widest === null ? [] : smallestApertureChoices(widest)
+  ).map((value) => ({ value: String(value), label: `f/${value}` }));
 
   const messages = useListMessage();
   const [addText, setAddText] = useState('');
@@ -273,76 +266,26 @@ export function ApertureMarkingsSection<
         <FieldDescription>From the maximum aperture.</FieldDescription>
       </Field>
 
-      <Field>
-        <FieldLabel htmlFor="smallestAperture">Smallest aperture</FieldLabel>
-        <Controller
-          name="smallestAperture"
-          control={control}
-          render={({ field }) => (
-            <Select
-              items={smallestItems}
-              value={field.value || null}
-              onValueChange={(value) => {
-                field.onChange(value ?? '');
-                onEdit();
-              }}
-            >
-              <SelectTrigger
-                id="smallestAperture"
-                ref={field.ref}
-                className="w-full font-mono"
-                onBlur={field.onBlur}
-              >
-                <SelectValue placeholder="e.g. f/16" />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(smallestItems).map(([value, label]) => (
-                  <SelectItem key={value} value={value} className="font-mono">
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        <FieldDescription>The largest f-number on the ring.</FieldDescription>
-      </Field>
+      <SelectField
+        control={control}
+        name="smallestAperture"
+        label="Smallest aperture"
+        options={smallestOptions}
+        placeholder="e.g. f/16"
+        className="w-full font-mono"
+        itemClassName="font-mono"
+        description="The largest f-number on the ring."
+        onValueChange={onEdit}
+      />
 
-      <Field>
-        <FieldLabel htmlFor="stopSpacing">Stop spacing</FieldLabel>
-        <Controller
-          name="stopSpacing"
-          control={control}
-          render={({ field }) => (
-            <Select
-              items={STOP_SPACING_LABELS}
-              value={field.value}
-              onValueChange={(value) => {
-                if (!value) return;
-                field.onChange(value);
-                onEdit();
-              }}
-            >
-              <SelectTrigger
-                id="stopSpacing"
-                ref={field.ref}
-                className="w-full"
-                onBlur={field.onBlur}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STOP_SPACINGS.map((spacing) => (
-                  <SelectItem key={spacing} value={spacing}>
-                    {STOP_SPACING_LABELS[spacing]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        <FieldDescription>The ring's click stops.</FieldDescription>
-      </Field>
+      <SelectField
+        control={control}
+        name="stopSpacing"
+        label="Stop spacing"
+        options={selectOptions(STOP_SPACINGS, STOP_SPACING_LABELS)}
+        description="The ring's click stops."
+        onValueChange={onEdit}
+      />
 
       <Field data-invalid={!!markingsError}>
         <FieldLabel id="recordedMarkings">Recorded markings</FieldLabel>

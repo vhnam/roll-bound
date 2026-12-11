@@ -1,22 +1,8 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Controller } from 'react-hook-form';
 
 import { Badge } from '@roll-bound/ui/components/badge';
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from '@roll-bound/ui/components/field';
-import { Input } from '@roll-bound/ui/components/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@roll-bound/ui/components/select';
+import { FieldDescription } from '@roll-bound/ui/components/field';
 
 import {
   LENS_TYPE_LABELS,
@@ -38,6 +24,9 @@ import {
   readOpticsFromName,
 } from '#/features/gear/common';
 import { type Mount } from '#/features/gear/mounts';
+import { InputField } from '#/shared/components/form/input-field';
+import { RadioCardField } from '#/shared/components/form/radio-card-field';
+import { SelectField } from '#/shared/components/form/select-field';
 
 const LENS_TYPE_HINTS = {
   interchangeable: 'Records the body mount; lenses are chosen on rolls.',
@@ -59,11 +48,7 @@ export function LensTypeFields({
   savedCamera,
   onEdit,
 }: LensTypeFieldsProps) {
-  const {
-    register,
-    watch,
-    formState: { errors },
-  } = form;
+  const { control, watch } = form;
   const lensType = watch('lensType');
 
   // A saved camera loses the other type's details on save (AC4).
@@ -76,48 +61,22 @@ export function LensTypeFields({
 
   return (
     <>
-      <fieldset
-        className="flex flex-col gap-2"
-        aria-invalid={!!errors.lensType}
-        aria-describedby="lensTypeMessage"
-      >
-        <legend className="mb-2 text-xs font-medium">Lens type</legend>
-        <div className="grid grid-cols-2 gap-4">
-          {(['interchangeable', 'fixed'] as const).map((type) => (
-            <label
-              key={type}
-              className="flex cursor-pointer items-start gap-3 border p-3 transition-colors has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-2 has-focus-visible:ring-ring"
-            >
-              <input
-                type="radio"
-                value={type}
-                // Named by the title alone; the hint describes it.
-                aria-labelledby={`lensType-${type}`}
-                aria-describedby={`lensType-${type}-hint`}
-                className="mt-0.5 size-4 accent-primary"
-                {...register('lensType', { onChange: onEdit })}
-              />
-              <span className="flex flex-col gap-0.5">
-                <span id={`lensType-${type}`} className="text-xs font-medium">
-                  {LENS_TYPE_LABELS[type]}
-                </span>
-                <span
-                  id={`lensType-${type}-hint`}
-                  className="text-xs text-muted-foreground"
-                >
-                  {LENS_TYPE_HINTS[type]}
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
-        <div id="lensTypeMessage" aria-live="polite">
-          {typeWarning && (
+      <RadioCardField
+        control={control}
+        name="lensType"
+        label="Lens type"
+        options={(['interchangeable', 'fixed'] as const).map((type) => ({
+          value: type,
+          label: LENS_TYPE_LABELS[type],
+          hint: LENS_TYPE_HINTS[type],
+        }))}
+        notice={
+          typeWarning && (
             <p className="text-xs text-destructive">{typeWarning}</p>
-          )}
-          <FieldError errors={[errors.lensType]} />
-        </div>
-      </fieldset>
+          )
+        }
+        onValueChange={onEdit}
+      />
 
       {lensType === 'interchangeable' && (
         <MountField form={form} mounts={mounts} onEdit={onEdit} />
@@ -148,87 +107,76 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
   // The chosen mount stays listed when it doesn't fit, so the select still shows it.
   const listed =
     current && !offered.includes(current) ? [current, ...offered] : offered;
-  const items: Record<string, string> = {
-    ...Object.fromEntries(listed.map((mount) => [mount.id, mount.name])),
-    ...(format && { [OTHER_MOUNT]: 'Other' }),
-  };
+  const options = [
+    ...listed.map((mount) => ({
+      value: mount.id,
+      label: mount.name,
+      content: (
+        <>
+          <span className="font-mono">{mount.name}</span>
+          {mount.description && (
+            <span className="ml-auto pl-4 text-muted-foreground">
+              {mount.description}
+            </span>
+          )}
+        </>
+      ),
+    })),
+    {
+      value: OTHER_MOUNT,
+      label: 'Other',
+      content: (
+        <>
+          Other
+          <span className="ml-auto pl-4 text-muted-foreground">
+            Mount not listed
+          </span>
+        </>
+      ),
+    },
+  ];
   const error =
-    errors.mountId?.message ?? mountFormatError(mounts.data, mountId, format);
+    errors.mountId?.message ??
+    mountFormatError(mounts.data, mountId, format) ??
+    undefined;
 
   return (
     <div className="border bg-muted/50 p-4">
-      <Field data-invalid={!!error}>
-        <FieldLabel htmlFor="mountId">Mount</FieldLabel>
-        <Controller
-          name="mountId"
-          control={control}
-          render={({ field }) => (
-            <Select
-              items={items}
-              value={field.value || null}
-              disabled={!mounts.data || !format}
-              onValueChange={(value) => {
-                field.onChange(value ?? '');
-                onEdit();
-              }}
-            >
-              <SelectTrigger
-                id="mountId"
-                ref={field.ref}
-                className="w-full bg-background"
-                aria-invalid={!!error}
-                aria-required
-                onBlur={field.onBlur}
+      <SelectField
+        control={control}
+        name="mountId"
+        label="Mount"
+        options={options}
+        placeholder={
+          !format
+            ? 'Choose a film format first'
+            : mounts.isPending
+              ? 'Loading mounts…'
+              : 'e.g. M, LTM, Nikon F…'
+        }
+        disabled={!mounts.data || !format}
+        required
+        className="w-full bg-background"
+        error={error}
+        onValueChange={onEdit}
+        descriptionClassName={mounts.isError ? 'text-destructive' : undefined}
+        description={
+          mounts.isError ? (
+            <>
+              Couldn't load the mounts.{' '}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => void mounts.refetch()}
               >
-                <SelectValue
-                  placeholder={
-                    !format
-                      ? 'Choose a film format first'
-                      : mounts.isPending
-                        ? 'Loading mounts…'
-                        : 'e.g. M, LTM, Nikon F…'
-                  }
-                />
-              </SelectTrigger>
-              <SelectContent>
-                {listed.map((mount) => (
-                  <SelectItem key={mount.id} value={mount.id}>
-                    <span className="font-mono">{mount.name}</span>
-                    {mount.description && (
-                      <span className="ml-auto pl-4 text-muted-foreground">
-                        {mount.description}
-                      </span>
-                    )}
-                  </SelectItem>
-                ))}
-                <SelectItem value={OTHER_MOUNT}>
-                  Other
-                  <span className="ml-auto pl-4 text-muted-foreground">
-                    Mount not listed
-                  </span>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          )}
-        />
-        {mounts.isError ? (
-          <FieldDescription className="text-destructive">
-            Couldn't load the mounts.{' '}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => void mounts.refetch()}
-            >
-              Retry
-            </button>
-          </FieldDescription>
-        ) : (
-          <FieldDescription>
-            If yours is missing, choose Other.
-          </FieldDescription>
-        )}
-        {error && <FieldError>{error}</FieldError>}
-      </Field>
+                Retry
+              </button>
+            </>
+          ) : (
+            'If yours is missing, choose Other.'
+          )
+        }
+      />
     </div>
   );
 }
@@ -247,7 +195,7 @@ function BuiltInLensFields({
   onEdit,
 }: BuiltInLensFieldsProps) {
   const {
-    register,
+    control,
     watch,
     setValue,
     getValues,
@@ -300,32 +248,30 @@ function BuiltInLensFields({
     placeholder: string,
     hint: string
   ) => (
-    <Field data-invalid={!!errors[field]}>
-      <div className="flex items-baseline justify-between gap-2">
-        <FieldLabel htmlFor={field}>{label}</FieldLabel>
-        {filled[field] !== undefined && (
+    <InputField
+      control={control}
+      name={field}
+      label={label}
+      labelAside={
+        filled[field] !== undefined && (
           <Badge id={`${field}-filled`} variant="secondary" aria-live="polite">
             Filled from the name
           </Badge>
-        )}
-      </div>
-      <Input
-        id={field}
-        placeholder={placeholder}
-        className="bg-background font-mono"
-        aria-invalid={!!errors[field]}
-        aria-required
-        aria-describedby={
-          filled[field] !== undefined ? `${field}-filled` : undefined
-        }
-        {...register(field, { onChange: markEdited(field) })}
-      />
-      <FieldDescription>{hint}</FieldDescription>
+        )
+      }
+      placeholder={placeholder}
+      className="bg-background font-mono"
+      aria-required
+      aria-describedby={
+        filled[field] !== undefined ? `${field}-filled` : undefined
+      }
+      onChange={markEdited(field)}
+      description={hint}
+    >
       {!errors[field] && readings[field] && (
         <FieldDescription>{readings[field]}</FieldDescription>
       )}
-      <FieldError errors={[errors[field]]} />
-    </Field>
+    </InputField>
   );
 
   return (
@@ -337,27 +283,23 @@ function BuiltInLensFields({
         </p>
       </div>
 
-      <Field data-invalid={!!errors.builtInLensName}>
-        <FieldLabel htmlFor="builtInLensName">Built-in lens name</FieldLabel>
-        <Input
-          id="builtInLensName"
-          placeholder="e.g. Canon Lens 40mm f/1.7"
-          className="bg-background"
-          aria-invalid={!!errors.builtInLensName}
-          aria-required
-          {...register('builtInLensName', { onBlur: fillFromName })}
-          onKeyDown={(event) => {
-            // Enter saves: read the name first, as leaving the field would.
-            if (event.key === 'Enter') fillFromName();
-          }}
-        />
-        {fillsFromName && (
-          <FieldDescription>
-            Leaving this field fills the focal length and maximum aperture.
-          </FieldDescription>
-        )}
-        <FieldError errors={[errors.builtInLensName]} />
-      </Field>
+      <InputField
+        control={control}
+        name="builtInLensName"
+        label="Built-in lens name"
+        placeholder="e.g. Canon Lens 40mm f/1.7"
+        className="bg-background"
+        aria-required
+        onBlur={fillFromName}
+        onKeyDown={(event) => {
+          // Enter saves: read the name first, as leaving the field would.
+          if (event.key === 'Enter') fillFromName();
+        }}
+        description={
+          fillsFromName &&
+          'Leaving this field fills the focal length and maximum aperture.'
+        }
+      />
 
       <div className="grid grid-cols-2 gap-4">
         {opticsField(
@@ -374,22 +316,14 @@ function BuiltInLensFields({
         )}
       </div>
 
-      <Field data-invalid={!!errors.lensSerialNumber}>
-        <FieldLabel htmlFor="lensSerialNumber">
-          Lens serial number (optional)
-        </FieldLabel>
-        <Input
-          id="lensSerialNumber"
-          placeholder="e.g. 209481"
-          className="bg-background font-mono"
-          aria-invalid={!!errors.lensSerialNumber}
-          {...register('lensSerialNumber')}
-        />
-        <FieldDescription>
-          Separate from the camera serial number.
-        </FieldDescription>
-        <FieldError errors={[errors.lensSerialNumber]} />
-      </Field>
+      <InputField
+        control={control}
+        name="lensSerialNumber"
+        label="Lens serial number (optional)"
+        placeholder="e.g. 209481"
+        className="bg-background font-mono"
+        description="Separate from the camera serial number."
+      />
 
       <ApertureMarkingsSection form={form} onEdit={onEdit} />
     </div>

@@ -3,21 +3,16 @@
 import Link from 'next/link';
 
 import { Button } from '@roll-bound/ui/components/button';
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@roll-bound/ui/components/field';
+import { FieldError, FieldGroup } from '@roll-bound/ui/components/field';
 
 import { useResetPasswordForm } from '#/features/auth/hooks/use-reset-password-form';
+import { InputField } from '#/shared/components/form/input-field';
 
 /** `token` is missing when the api redirected here with `?error=INVALID_TOKEN`. */
 import { PasswordInput } from './password-input';
 
 export function ResetPasswordForm({ token }: { token?: string }) {
-  const { register, errors, isSubmitting, onSubmit, done, onChange } =
+  const { control, errors, isSubmitting, onSubmit, done, onChange } =
     useResetPasswordForm(token);
 
   return (
@@ -52,32 +47,24 @@ export function ResetPasswordForm({ token }: { token?: string }) {
               </p>
             ) : (
               <>
-                <Field data-invalid={!!errors.password}>
-                  <FieldLabel htmlFor="password">New password</FieldLabel>
-                  <PasswordInput
-                    id="password"
-                    autoFocus
-                    placeholder="Create a new password"
-                    autoComplete="new-password"
-                    aria-invalid={!!errors.password}
-                    {...register('password')}
-                  />
-                  <FieldDescription>At least 8 characters.</FieldDescription>
-                  <FieldError errors={[errors.password]} />
-                </Field>
-                <Field data-invalid={!!errors.confirmPassword}>
-                  <FieldLabel htmlFor="confirmPassword">
-                    Confirm password
-                  </FieldLabel>
-                  <PasswordInput
-                    id="confirmPassword"
-                    placeholder="Repeat the password"
-                    autoComplete="new-password"
-                    aria-invalid={!!errors.confirmPassword}
-                    {...register('confirmPassword')}
-                  />
-                  <FieldError errors={[errors.confirmPassword]} />
-                </Field>
+                <InputField
+                  control={control}
+                  name="password"
+                  label="New password"
+                  as={PasswordInput}
+                  description="At least 8 characters."
+                  autoFocus
+                  placeholder="Create a new password"
+                  autoComplete="new-password"
+                />
+                <InputField
+                  control={control}
+                  name="confirmPassword"
+                  label="Confirm password"
+                  as={PasswordInput}
+                  placeholder="Repeat the password"
+                  autoComplete="new-password"
+                />
                 <FieldError errors={[errors.root]} />
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? 'Saving…' : 'Set new password'}

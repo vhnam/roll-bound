@@ -3,18 +3,13 @@
 import Link from 'next/link';
 
 import { Button } from '@roll-bound/ui/components/button';
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@roll-bound/ui/components/field';
-import { Input } from '@roll-bound/ui/components/input';
+import { FieldError, FieldGroup } from '@roll-bound/ui/components/field';
 
 import { useForgotPasswordForm } from '#/features/auth/hooks/use-forgot-password-form';
+import { InputField } from '#/shared/components/form/input-field';
 
 export function ForgotPasswordForm() {
-  const { register, errors, isSubmitting, onSubmit, sent, onChange, email } =
+  const { control, errors, isSubmitting, onSubmit, sent, onChange, email } =
     useForgotPasswordForm();
 
   return (
@@ -41,19 +36,15 @@ export function ForgotPasswordForm() {
               </p>
             ) : (
               <>
-                <Field data-invalid={!!errors.email}>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
-                  <Input
-                    id="email"
-                    autoFocus
-                    placeholder="you@example.com"
-                    type="email"
-                    autoComplete="email"
-                    aria-invalid={!!errors.email}
-                    {...register('email')}
-                  />
-                  <FieldError errors={[errors.email]} />
-                </Field>
+                <InputField
+                  control={control}
+                  name="email"
+                  label="Email"
+                  autoFocus
+                  placeholder="you@example.com"
+                  type="email"
+                  autoComplete="email"
+                />
                 <FieldError errors={[errors.root]} />
                 <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? 'Sending…' : 'Send reset link'}
