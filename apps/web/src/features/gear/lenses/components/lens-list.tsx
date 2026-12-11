@@ -21,7 +21,6 @@ import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 const PLACEHOLDER_ROWS = 5;
 
-/** The Lenses screen: the photographer's standalone lenses. */
 export function LensList() {
   const list = useLensList();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -34,7 +33,6 @@ export function LensList() {
     <div className="flex flex-col gap-4 p-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-lg">Lenses</h1>
-        {/* With no lenses, the empty state holds the add button instead. */}
         {!(list.status === 'ready' && !list.hasGear) && <AddLensButton />}
       </div>
 

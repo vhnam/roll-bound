@@ -25,6 +25,7 @@ export function useLensDetails(id: string) {
   const query = useQuery(lensQuery(id));
   const messages = useListMessage();
   const writes = useLensWrites();
+
   // The lens stays on screen after an action, so focus has nowhere to move.
   const actions = useGearRowActions({
     writes,

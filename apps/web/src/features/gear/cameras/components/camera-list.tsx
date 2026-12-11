@@ -21,7 +21,6 @@ import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 const PLACEHOLDER_ROWS = 5;
 
-/** The Cameras screen: the photographer's cameras. */
 export function CameraList() {
   const list = useCameraList();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -34,7 +33,6 @@ export function CameraList() {
     <div className="flex flex-col gap-4 p-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-lg">Cameras</h1>
-        {/* With no cameras, the empty state holds the add button instead. */}
         {!(list.status === 'ready' && !list.hasGear) && <AddCameraButton />}
       </div>
 

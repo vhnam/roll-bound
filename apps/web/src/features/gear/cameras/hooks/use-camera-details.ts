@@ -25,6 +25,7 @@ export function useCameraDetails(id: string) {
   const query = useQuery(cameraQuery(id));
   const messages = useListMessage();
   const writes = useCameraWrites();
+
   // The camera stays on screen after an action, so focus has nowhere to move.
   const actions = useGearRowActions({
     writes,
