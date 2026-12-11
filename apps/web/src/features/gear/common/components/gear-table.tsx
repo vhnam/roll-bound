@@ -10,6 +10,7 @@ import {
 
 import { type GearItem } from '#/features/gear/common/gear-inventory';
 import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
+import { ListPagination } from '#/shared/components/list-pagination';
 
 type GearTableProps<Item extends GearItem> = {
   list: GearList<Item>;
@@ -25,23 +26,26 @@ export function GearTable<Item extends GearItem>({
   const { table } = list;
 
   return (
-    <Table>
-      <TableHeader className="sr-only">
-        {table.getHeaderGroups().map((group) => (
-          <TableRow key={group.id}>
-            {group.headers.map((header) => (
-              <TableHead key={header.id}>
-                <table.FlexRender header={header} />
-              </TableHead>
-            ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {list.rows.map((item) => (
-          <Fragment key={item.id}>{renderRow(item)}</Fragment>
-        ))}
-      </TableBody>
-    </Table>
+    <>
+      <Table>
+        <TableHeader className="sr-only">
+          {table.getHeaderGroups().map((group) => (
+            <TableRow key={group.id}>
+              {group.headers.map((header) => (
+                <TableHead key={header.id}>
+                  <table.FlexRender header={header} />
+                </TableHead>
+              ))}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {list.paging.pageRows.map((item) => (
+            <Fragment key={item.id}>{renderRow(item)}</Fragment>
+          ))}
+        </TableBody>
+      </Table>
+      <ListPagination paging={list.paging} />
+    </>
   );
 }

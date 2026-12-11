@@ -37,7 +37,7 @@ Each screen has one title and one main action, in the same header row. The title
 
 - The list title is the same as its sidebar link and breadcrumb. The Add title is the same as the button that opens it.
 - No screen has an introduction below the title. On an Edit screen, the brand and model are below the title when the item has its own name.
-- The main actions have the same size, style and right edge on all six screens. The header row of a list scrolls with the page. The header row of an Add or Edit screen stays below the top bar, because the form holds unsaved work.
+- The main actions have the same size, style and right edge on all six screens. The header row of every screen, list or form, stays below the top bar, so the main action stays in reach. The controls below a list's header row scroll with the page.
 - The add action is available in every state of the list, including loading, empty and load failure. It is the only add button on the screen.
 - While an Edit screen loads, its title is “Edit camera” or “Edit lens”, and Save is unavailable. If the item cannot be loaded or is not found, keep that title and leave Save out.
 - The browser tab title uses the screen’s title.
@@ -343,6 +343,7 @@ Use this order on screen, for the keyboard and for screen readers:
 - Reserve the space for Clear, so that the list does not move when it appears. If a filter is hidden because it has one value, close its gap.
 - Give the search field the accessible name “Search cameras” or “Search lenses” and a visible hint, “Name, brand, model or serial number”. If the hint is too long for a phone, shorten it to “Search cameras” or “Search lenses”.
 - The controls scroll with the page.
+- A list shows 10 rows a page, and the photographer can choose 10, 20 or 50. When the rows fill more than one page, “Rows per page”, Previous, “Page 2 of 3” and Next appear under the rows, inside the list frame. The page and the size are in the address, as the search and filters are, so Back, a reload and a link keep them; the defaults (page 1, 10 rows) are left out. A new search, filter or order returns to page 1, and a size change does too. A page past the end shows the last page. A list of 10 rows or fewer shows no pagination, unless another size than 10 is chosen, so the choice can be undone.
 
 _Search and filters_
 

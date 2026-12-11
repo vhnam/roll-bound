@@ -24,10 +24,12 @@ describe('list view in the query string', () => {
       filterValue: '120',
       favoritesOnly: true,
       sorting: [{ id: 'camera', desc: true }],
+      page: 3,
+      pageSize: 20,
     };
     const query = writeListView(view, 'format');
     expect(query).toBe(
-      'q=S2+%26+co&ownership=previouslyOwned&format=120&favorites=1&sort=camera&dir=desc'
+      'q=S2+%26+co&ownership=previouslyOwned&format=120&favorites=1&sort=camera&dir=desc&page=3&size=20'
     );
     expect(read(query)).toEqual(view);
   });
