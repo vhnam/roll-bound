@@ -7,3 +7,4 @@ export * from './gear/lenses.schema';
 export * from './gear/mounts.schema';
 export * from './gear/optics.schema';
 export * from './gear/owned-gear.schema';
+export * from './roles';

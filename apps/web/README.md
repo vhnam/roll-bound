@@ -36,10 +36,11 @@ apps/web/
 └── src/
     ├── app/                            # Next.js routes only
     │   ├── layout.tsx                  # root layout, app-wide providers and the tab icons (public/favicon-*.png)
-    │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
+    │   ├── (user)/                     # User Workspace: layout.tsx checks the session and renders UserShell
     │   │   ├── page.tsx                # home
     │   │   ├── gear/cameras/           # page.tsx <CameraList />, new/ <AddCameraForm />, [id]/ <CameraDetails />, [id]/edit/ <EditCameraForm />
     │   │   └── gear/lenses/            # page.tsx <LensList />, new/ <AddLensForm />, [id]/ <LensDetails />, [id]/edit/ <EditLensForm />
+    │   ├── admin/                      # Admin Workspace: layout.tsx calls requireAdmin() ("not found" for a user) and renders AdminShell
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports server/auth/auth-proxy.ts
     │   ├── api/[...path]/route.ts      # every other api route: re-exports server/api/api-proxy.ts, which keeps the allowlist
     │   └── auth/                       # sign-in, sign-up, forgot-password, reset-password; layout.tsx: brand panel + form
@@ -56,6 +57,7 @@ apps/web/
     │   │   ├── lenses/                 # list, add, details and edit: components/ (lens-form.tsx shared by add and edit), hooks/, queries/, schema/, lib/, constants/
     │   │   ├── mounts/                 # mounts.api.ts (mount list query; Mount from @roll-bound/contracts), use-active-mounts.ts, index.ts
     │   │   └── common/                 # shared by cameras and lenses: gear.constants.ts, gear-inventory.ts, optics.ts, gear-form.ts (form rules), aperture-markings.ts, components/ (list controls, table, row menu, star, delete dialog, form sections), hooks/ (use-gear-list, row actions, delete)
+    │   ├── workspaces/                 # components/: user-shell.tsx and admin-shell.tsx, the nav and breadcrumbs of each workspace
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
     │       ├── hooks/                  # the logic: form state, validation, mutations, redirects (use-*.ts)
@@ -68,7 +70,7 @@ apps/web/
     │   ├── auth/                       # auth-proxy.ts, session.ts (requireSessionUser)
     │   └── env.ts                      # validates the environment
     └── shared/                         # code with no business domain
-        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): app-shell.tsx
+        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): app-shell.tsx (the frame), workspace-header.tsx (tagline or switcher)
         ├── hooks/                      # use-list-message.ts (one toast at a time)
         ├── providers/                  # query-provider.tsx (TanStack Query)
         ├── constants/                  # app, HTTP status and request header constants
