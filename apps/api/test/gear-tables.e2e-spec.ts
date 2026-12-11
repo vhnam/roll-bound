@@ -55,8 +55,8 @@ describe('Gear tables (e2e)', () => {
     client = await pool.connect();
     await client.query('BEGIN');
     await client.query(
-      `INSERT INTO "user" (id, name, email, "emailVerified", "createdAt", "updatedAt")
-       VALUES ($1, 'Gear test', $2, false, now(), now())`,
+      `INSERT INTO "user" (id, name, email, "emailVerified", role, "createdAt", "updatedAt")
+       VALUES ($1, 'Gear test', $2, false, 'user', now(), now())`,
       [ownerId, `${ownerId}@example.com`]
     );
     db = drizzle({ client });

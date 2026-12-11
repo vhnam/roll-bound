@@ -7,7 +7,7 @@ import { signInTo } from '../gear/lens-actions';
 const setRole = (email: string, role: 'user' | 'admin') =>
   execFileSync(
     'pnpm',
-    ['--filter', '@roll-bound/api', 'user:set-role', email, role],
+    ['--filter', '@roll-bound/api', 'user:set-role:e2e', email, role],
     { stdio: 'ignore' }
   );
 

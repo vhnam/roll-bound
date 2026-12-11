@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 import { env } from './src/server/env';
 
-// Needs Postgres and Mailpit from the api: `pnpm --filter @roll-bound/api db:up`.
+// Needs Postgres and Mailpit from the api: `pnpm --filter @roll-bound/api db:up`. Stop the dev api first: its port is the one the tests start the api on.
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -16,11 +16,13 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
-      command: 'pnpm --filter @roll-bound/api start',
+      // Against the e2e database (`pnpm --filter @roll-bound/api db:e2e:setup` makes it).
+      command: 'pnpm --filter @roll-bound/api start:e2e',
       url: `${env.API_URL}/health`,
       // The web's PORT is in this process's env and would win over the api's .env.
       env: { PORT: new URL(env.API_URL).port },
-      reuseExistingServer: !process.env.CI,
+      // Never reuse a running api: it may be the dev one, and the tests would write into the dev database.
+      reuseExistingServer: false,
       timeout: 120_000,
     },
     {

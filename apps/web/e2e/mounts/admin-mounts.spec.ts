@@ -9,7 +9,7 @@ import { signInTo } from '../gear/lens-actions';
 const makeAdmin = (email: string) =>
   execFileSync(
     'pnpm',
-    ['--filter', '@roll-bound/api', 'user:set-role', email, 'admin'],
+    ['--filter', '@roll-bound/api', 'user:set-role:e2e', email, 'admin'],
     { stdio: 'ignore' }
   );
 
@@ -106,4 +106,20 @@ test('MT6: a mount that gear uses shows its count and cannot be deleted', async 
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('link', { name })).toBeVisible();
+});
+
+test('the page size and page are in the address, and the size can go back to the default', async ({
+  page,
+}) => {
+  await page.goto('/admin/mounts?page=999');
+  // More mounts than one page of 10: a page past the end shows the last one.
+  await expect(page.getByText(/^Page \d+ of \d+$/)).toBeVisible();
+  await page.getByRole('combobox', { name: 'Rows per page' }).click();
+  await page.getByRole('option', { name: '20' }).click();
+  await expect(page).toHaveURL(/size=20/);
+  await expect(page).not.toHaveURL(/page=/);
+
+  await page.getByRole('combobox', { name: 'Rows per page' }).click();
+  await page.getByRole('option', { name: '10' }).click();
+  await expect(page).not.toHaveURL(/size=/);
 });
