@@ -275,7 +275,7 @@ export function useGearList<Item extends GearItem>({
     setSearchText('');
     changeView({
       search: '',
-      ownership: 'owned',
+      ownership: ALL_VALUES,
       filterValue: ALL_VALUES,
       favoritesOnly: false,
     });
@@ -334,7 +334,7 @@ export function useGearList<Item extends GearItem>({
     },
     favoritesOnly: { value: favoritesOnly, toggle: toggleFavoritesOnly },
     isFiltered,
-    showClear: isFiltered || ownership !== 'owned' || searchText !== '',
+    showClear: isFiltered || ownership !== ALL_VALUES || searchText !== '',
     clear,
     resultsLine,
     totalInOwnership: total,

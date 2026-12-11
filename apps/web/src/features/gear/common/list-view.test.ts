@@ -32,13 +32,14 @@ describe('list view in the query string', () => {
     expect(read(query)).toEqual(view);
   });
 
-  it('keeps All in the query string, because Owned is the default', () => {
+  it('starts at All, and keeps Owned in the query string', () => {
+    expect(DEFAULT_LIST_VIEW.ownership).toBe('all');
     const query = writeListView(
-      { ...DEFAULT_LIST_VIEW, ownership: 'all' },
+      { ...DEFAULT_LIST_VIEW, ownership: 'owned' },
       'format'
     );
-    expect(query).toBe('ownership=all');
-    expect(read(query).ownership).toBe('all');
+    expect(query).toBe('ownership=owned');
+    expect(read(query).ownership).toBe('owned');
   });
 
   it('falls back to the default for unknown or empty values', () => {

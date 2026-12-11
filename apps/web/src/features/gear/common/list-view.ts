@@ -19,7 +19,8 @@ export type ListView = {
 
 export const DEFAULT_LIST_VIEW: ListView = {
   search: '',
-  ownership: 'owned',
+  // Every item at first (Nam, 2026-12-11).
+  ownership: ALL_VALUES,
   filterValue: ALL_VALUES,
   favoritesOnly: false,
   sorting: [],
@@ -45,7 +46,7 @@ export function readListView(
     search: params.get('q')?.trim() ?? '',
     ownership: OWNERSHIP_FILTERS.includes(ownership)
       ? (ownership as OwnershipFilter)
-      : 'owned',
+      : ALL_VALUES,
     // A value no item has counts as All, in the list.
     filterValue: params.get(filterParam) || ALL_VALUES,
     favoritesOnly: params.get('favorites') === '1',
@@ -59,7 +60,9 @@ export function readListView(
 export function writeListView(view: ListView, filterParam: string): string {
   const params = new URLSearchParams();
   if (view.search) params.set('q', view.search);
-  if (view.ownership !== 'owned') params.set('ownership', view.ownership);
+  if (view.ownership !== ALL_VALUES) {
+    params.set('ownership', view.ownership);
+  }
   if (view.filterValue !== ALL_VALUES) {
     params.set(filterParam, view.filterValue);
   }
