@@ -1,3 +1,22 @@
+# AGENTS.md
+
+The root `AGENTS.md` rules apply here too.
+
+## Tech stack
+
+- Storybook on the Next.js (Vite) framework
+- Tailwind CSS and `@roll-bound/ui`
+- Vitest with Playwright, which runs stories as tests
+
+## Layout
+
+Follow the Stories and tests section in `README.md`. The components are in `packages/ui`.
+
+| Folder        | Holds                           |
+| ------------- | ------------------------------- |
+| `.storybook/` | Configuration and preview setup |
+| `src/`        | Stories and docs pages          |
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

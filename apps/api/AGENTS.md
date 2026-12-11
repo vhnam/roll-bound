@@ -1,50 +1,41 @@
 # AGENTS.md
 
-## In this monorepo
+The root `AGENTS.md` rules apply here too. Before you add a route, table or controller, read the Code section of `README.md`.
 
-This app is `@roll-bound/api` in the roll-bound monorepo: the root `AGENTS.md` rules apply here too. In short:
+## Tech stack
 
-- Use pnpm, never npm or npx (`pnpm dlx` for one-off CLIs).
-- Lint, format and type-check run from the repository root (`pnpm lint`, `pnpm format`, `pnpm type-check`); this app has no `lint` or `format` script. `.oxlintrc.json` here holds the app's lint rules, including `typescript/no-floating-promises` as an error: await every promise, or mark it with `void`.
-- TypeScript is 6, shared with the whole repo. Do not upgrade it to 7: `nest build` needs the TypeScript compiler API.
-- Dependencies use exact versions. One used by another package too goes in the root catalog (`pnpm-workspace.yaml`).
+- NestJS (ESM) on Express, built with SWC
+- PostgreSQL with Drizzle
+- Better Auth
+- `@nestjs/mail` and `@nestjs/terminus`
+- zod and `@roll-bound/contracts`
+- Vitest and Supertest
 
 ## NestJS
 
-This app's version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation, with a markdown page per chapter.
+This version of NestJS is likely newer than what you know. https://docs.nestjs.com/llms.txt indexes its documentation. Before you add a library or write your own, check for a first-party `@nestjs/*` package there.
 
-The official NestJS agent skills are installed with `pnpm dlx @nestjs/skills add --agent all` (run in `apps/api`), which also updates them: the mistakes agents make in Nest apps, with recipes checked on the released packages. An agent loads a skill when a task matches it.
+The official NestJS agent skills are installed, and updated, with `pnpm dlx @nestjs/skills add --agent all`, run in `apps/api`.
 
-Nest has first-party packages for these, so check them before adding another library or writing your own:
+## Code
 
-- Databases: [`@nestjs/typeorm`](https://docs.nestjs.com/data/typeorm.md), [`@nestjs/drizzle`](https://docs.nestjs.com/data/drizzle.md), [`@nestjs/mongoose`](https://docs.nestjs.com/data/mongodb.md), [`@nestjs/sequelize`](https://docs.nestjs.com/data/sequelize.md).
-- OpenAPI: [`@nestjs/swagger`](https://docs.nestjs.com/openapi/introduction.md). GraphQL: [`@nestjs/graphql`](https://docs.nestjs.com/graphql/quick-start.md). WebSockets: [`@nestjs/websockets`](https://docs.nestjs.com/websockets/gateways.md). Microservices: [`@nestjs/microservices`](https://docs.nestjs.com/microservices/basics.md).
-- Sign-in: [`@nestjs/authentication`](https://docs.nestjs.com/security/authentication.md). Permissions: [`@nestjs/authorization`](https://docs.nestjs.com/security/authorization.md). Rate limiting: [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting.md).
-- Configuration: [`@nestjs/config`](https://docs.nestjs.com/application/configuration.md). Caching: [`@nestjs/cache-manager`](https://docs.nestjs.com/data/caching.md). Health checks: [`@nestjs/terminus`](https://docs.nestjs.com/reliability/terminus.md). Events inside the app: [`@nestjs/event-emitter`](https://docs.nestjs.com/application/events.md).
-- Email: [`@nestjs/mail`](https://docs.nestjs.com/application/mail.md). Files, S3 included: [`@nestjs/storage`](https://docs.nestjs.com/application/file-storage.md). Translations: [`@nestjs/i18n`](https://docs.nestjs.com/application/i18n.md).
-- Retries, timeouts and circuit breakers: [`@nestjs/resilience`](https://docs.nestjs.com/reliability/resilience.md).
-- Idempotency keys: [`@nestjs/idempotency`](https://docs.nestjs.com/reliability/idempotency.md). Transactional outbox: [`@nestjs/outbox`](https://docs.nestjs.com/reliability/outbox.md). Sending and receiving webhooks: [`@nestjs/webhooks`](https://docs.nestjs.com/http/webhooks.md).
-- Queues: [`@nestjs/bullmq`](https://docs.nestjs.com/application/queues.md). Scheduled jobs: [`@nestjs/schedule`](https://docs.nestjs.com/application/task-scheduling.md).
-- Running a scheduled job on one instance, and locks: [`@nestjs/locks`](https://docs.nestjs.com/reliability/locks.md). Processes that take days: [`@nestjs/workflows`](https://docs.nestjs.com/reliability/workflows.md).
-- Language models, tools and agents: [`@nestjs/ai`](https://docs.nestjs.com/ai/overview.md). MCP servers: [`@nestjs/mcp`](https://docs.nestjs.com/mcp/overview.md).
+- The app is ESM. Import across folders with `#/` (`#/core/config/env`), never `../`. Same-folder imports stay relative (`./auth.factory`). Write imports without an extension.
+- Use `import.meta.dirname`, not `__dirname`, and `vi.fn()`, not `jest.fn()`.
+- Await every promise, or mark it with `void`.
+- Inject the `pg` pool as `PG_POOL`, or Drizzle with `@InjectDrizzle()`. Never create another pool.
+- Every route needs a session unless it is marked `@AllowAnonymous()`.
+- Keep each feature's mail classes in its own `mails/` folder.
 
-Validation works with Zod, Valibot, ArkType or any other Standard Schema library, with no classes or decorator metadata: `StandardSchemaValidationPipe` with `@Body({ schema })` or `@Param('id', { schema })` (https://docs.nestjs.com/application/validation.md). `class-validator` still works, through `ValidationPipe`.
+## Database
 
-`NodeAdapter` from `@nestjs/platform-node` is the fastest HTTP adapter, ahead of Fastify (https://docs.nestjs.com/http/performance.md).
+- Declare the app's tables in `<feature>/*.table.ts`, then run `pnpm db:generate --name=<change>` and `pnpm db:migrate`. Never run `drizzle-kit push`: it offers to drop the Better Auth tables.
+- Delete softly: set `deleted_at`, and filter `deleted_at IS NULL` in every read, lock and update.
+- Run `pnpm auth:migrate` after you change the auth config.
 
-A route handler can return a web `Response`, a `ReadableStream` or an async generator, and Nest streams it as it's produced (https://docs.nestjs.com/http/streaming-responses.md).
+## Tests
 
-Nest's packages are ESM only, and this project is ESM too: import across folders with `@/` (`@/core/config/env`, for `src/`; tests too), never `../`, and only same-folder imports stay relative (`./auth.factory`); imports have no extension (the SWC builder turns `@/` into relative paths and adds `.js` on build, see `nest-cli.json` and `paths` in `tsconfig.json`), `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
+Do what the task says about testing. When it says nothing, cover the behavior you change with focused tests rather than broad e2e suites.
 
-In this project, `src/main.ts` creates the app and listens on `PORT`, `src/core/config/env.ts` validates the environment (every variable required, no defaults; see the root `AGENTS.md`), `src/app.module.ts` is the root module that imports the others, `src/core/mail/mail.module.ts` (`MailModule`) sets up `@nestjs/mail` so `Mailer` is injectable everywhere (each feature keeps its mail classes in its own `mails/` folder, such as `src/modules/auth/mails/`), `src/modules/auth/auth.factory.ts` builds Better Auth (`createAuth(pool, mailer)`; `src/modules/auth/auth.module.ts` passes it to the library module, imported as `BetterAuthModule`) on the `pg` pool that the global `DatabaseModule` provides as `PG_POOL` (inject it, never create another; the app's own tables use Drizzle on that same pool: inject `@InjectDrizzle() db: Database`, declare tables in `<feature>/*.table.ts`, migrate with `pnpm db:generate --name=<change>` and `pnpm db:migrate`, never `drizzle-kit push`; Postgres from `compose.yaml`; run `pnpm auth:migrate` after changing the auth config; it reads `auth.cli.ts`), mounted at `/api/auth` by `@thallesp/nestjs-better-auth` (its global guard protects every route: mark public ones with `@AllowAnonymous()`), and `src/modules/health` (`HealthModule`) serves the public probes `GET /health` (liveness) and `GET /ready` (`@nestjs/terminus` with a Postgres check). Unit tests sit beside the code as `*.spec.ts` and the e2e tests are in `test/`; Vitest runs them (`pnpm test`, `pnpm test:e2e` in `apps/api`, or `pnpm --filter @roll-bound/api test` from the root).
+## Production data
 
-When a task says how to test, follow it. When it says nothing, cover the behavior you change with focused tests rather than adding broad e2e suites.
-
-## Production data: NestJS Observe
-
-This app's production telemetry - traces, errors, logs and metrics - goes to [NestJS Observe](https://observe.nestjs.com). Until `ObserveModule` is registered in `src/app.module.ts`, nothing is sent: `pnpm dlx @nestjs/observe link` sets it up in one step - it installs `@nestjs/observe`, wires it into the app, and writes the key pair (`OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`) to `.env`.
-
-When a task depends on how the app behaves in production - an error users hit, a slow endpoint, a failing job, whether a release made things worse - work from that data, not from the code alone:
-
-- The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
-- Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+Telemetry through [NestJS Observe](https://observe.nestjs.com) is not set up. `pnpm dlx @nestjs/observe link` sets it up.
