@@ -147,7 +147,7 @@ test('search finds a camera by its lens serial number, and the format filter nar
   await expect(page.getByText('3 owned cameras')).toBeVisible();
 
   await page.getByLabel('Search cameras').fill('987654');
-  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(
     page.getByText('1 of 3 owned cameras for “987654”')
   ).toBeVisible();
