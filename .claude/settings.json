@@ -3,6 +3,7 @@
   "model": "sonnet",
   "effortLevel": "medium",
   "maxEffortLevel": "medium",
+  "outputStyle": "Concise",
   "attribution": {
     "commit": "",
     "pr": "",
