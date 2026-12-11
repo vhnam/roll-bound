@@ -18,7 +18,7 @@ const form = (values: Partial<typeof EMPTY_LENS_FORM>) => ({
   model: 'Nikkor 50mm f/1.8',
   focalLength: '50',
   maxAperture: '1.8',
-  mountId: 'other',
+  mountId: 'unknown',
   ...values,
 });
 
@@ -72,7 +72,7 @@ describe('toLensFormValues', () => {
     expect(toLensFormValues(savedLens)).toMatchObject({
       focalLength: '35-70',
       maxAperture: '3.5-4.5',
-      mountId: 'other',
+      mountId: 'unknown',
       smallestAperture: '22',
       stopSpacing: 'full',
       purchaseAmount: '120.50',

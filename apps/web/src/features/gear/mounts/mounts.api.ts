@@ -9,5 +9,4 @@ export type { Mount } from '@roll-bound/contracts';
 export const mountsQuery = queryOptions({
   queryKey: ['mounts'],
   queryFn: ({ signal }) => apiRequest<Mount[]>('/api/mounts', { signal }),
-  staleTime: Infinity,
 });

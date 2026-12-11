@@ -14,12 +14,12 @@ import {
   DeleteGearDialog,
   EmptyResult,
   GearListControls,
-  ListSkeleton,
 } from '#/features/gear/common';
 import { AddLensButton } from '#/features/gear/lenses/components/add-lens-button';
 import { LensTable } from '#/features/gear/lenses/components/lens-table';
 import { NoLenses } from '#/features/gear/lenses/components/no-lenses';
 import { useLensList } from '#/features/gear/lenses/hooks/use-lens-list';
+import { ListSkeleton } from '#/shared/components/list-skeleton';
 
 export function LensList() {
   const list = useLensList();

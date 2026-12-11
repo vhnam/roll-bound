@@ -76,12 +76,12 @@ describe('toCreateCameraBody', () => {
     expect(createCameraSchema.safeParse(body).success).toBe(true);
   });
 
-  it('sends an interchangeable camera without its built-in lens, Other as null', () => {
+  it('sends an interchangeable camera without its built-in lens, Unknown mount as null', () => {
     const body = toCreateCameraBody(ID, {
       ...EMPTY_CAMERA_FORM,
       ...fixed,
       lensType: 'interchangeable',
-      mountId: 'other',
+      mountId: 'unknown',
       shutterSpeeds: ['1/1', '1/2'],
       hasBulb: true,
     });

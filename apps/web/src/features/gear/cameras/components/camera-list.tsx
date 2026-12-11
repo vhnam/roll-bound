@@ -18,8 +18,8 @@ import {
   DeleteGearDialog,
   EmptyResult,
   GearListControls,
-  ListSkeleton,
 } from '#/features/gear/common';
+import { ListSkeleton } from '#/shared/components/list-skeleton';
 
 export function CameraList() {
   const list = useCameraList();

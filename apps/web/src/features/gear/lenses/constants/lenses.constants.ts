@@ -1,5 +1,5 @@
-// The filter value of a lens with the mount Other.
-export const OTHER_MOUNT = 'other';
+// The mount select's and filter's value for Unknown mount; the lens saves it as a null mount.
+export const UNKNOWN_MOUNT = 'unknown';
 
 export const LENSES_PATH = '/gear/lenses';
 

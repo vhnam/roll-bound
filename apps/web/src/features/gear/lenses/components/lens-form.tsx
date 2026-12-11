@@ -10,14 +10,14 @@ import { FieldGroup } from '@roll-bound/ui/components/field';
 import {
   ApertureMarkingsSection,
   OwnershipSection,
-  SubmitButton,
 } from '#/features/gear/common';
-import { OTHER_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
+import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
 import type { useAddLensForm } from '#/features/gear/lenses/hooks/use-add-lens-form';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
 import { SwitchField } from '#/shared/components/form/switch-field';
 import { LeaveGuard } from '#/shared/components/leave-guard';
+import { SubmitButton } from '#/shared/components/submit-button';
 
 /** What useAddLensForm and useEditLensForm both return. */
 export type LensFormController = ReturnType<typeof useAddLensForm>;
@@ -48,13 +48,13 @@ export function LensFormScreen({
     onChange,
   } = controller;
   const { control } = form;
-  // Other last.
+  // Unknown mount last.
   const mountOptions = [
     ...(mounts.data ?? []).map((mount) => ({
       value: mount.id,
       label: mount.name,
     })),
-    { value: OTHER_MOUNT, label: 'Other' },
+    { value: UNKNOWN_MOUNT, label: 'Unknown mount' },
   ];
 
   return (
@@ -168,7 +168,7 @@ export function LensFormScreen({
                       </button>
                     </>
                   ) : (
-                    'If yours is missing, choose Other.'
+                    'Not listed? Choose Unknown mount. Your administrator can add it.'
                   )
                 }
               />

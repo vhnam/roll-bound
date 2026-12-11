@@ -6,14 +6,10 @@ import { FieldDescription } from '@roll-bound/ui/components/field';
 
 import {
   LENS_TYPE_LABELS,
-  OTHER_MOUNT,
+  UNKNOWN_MOUNT,
 } from '#/features/gear/cameras/constants/cameras.constants';
 import type { CameraForm } from '#/features/gear/cameras/hooks/use-camera-form-save';
-import {
-  lensLabel,
-  mountFormatError,
-  mountsForFormat,
-} from '#/features/gear/cameras/lib/camera-inventory';
+import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
 import type { Camera } from '#/features/gear/cameras/queries';
 import {
   ApertureMarkingsSection,
@@ -98,17 +94,10 @@ type MountFieldProps = Omit<LensTypeFieldsProps, 'savedCamera'>;
 function MountField({ form, mounts, onEdit }: MountFieldProps) {
   const {
     control,
-    watch,
     formState: { errors },
   } = form;
-  const [format, mountId] = watch(['format', 'mountId']);
-  const offered = mountsForFormat(mounts.data ?? [], format);
-  const current = mounts.data?.find((mount) => mount.id === mountId);
-  // The chosen mount stays listed when it doesn't fit, so the select still shows it.
-  const listed =
-    current && !offered.includes(current) ? [current, ...offered] : offered;
   const options = [
-    ...listed.map((mount) => ({
+    ...(mounts.data ?? []).map((mount) => ({
       value: mount.id,
       label: mount.name,
       content: (
@@ -123,22 +112,17 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
       ),
     })),
     {
-      value: OTHER_MOUNT,
-      label: 'Other',
+      value: UNKNOWN_MOUNT,
+      label: 'Unknown mount',
       content: (
         <>
-          Other
-          <span className="ml-auto pl-4 text-muted-foreground">
-            Mount not listed
-          </span>
+          Unknown mount
+          <span className="ml-auto pl-4 text-muted-foreground">Not listed</span>
         </>
       ),
     },
   ];
-  const error =
-    errors.mountId?.message ??
-    mountFormatError(mounts.data, mountId, format) ??
-    undefined;
+  const error = errors.mountId?.message;
 
   return (
     <div className="border border-primary/30 bg-primary/5 p-4">
@@ -148,13 +132,9 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
         label="Mount"
         options={options}
         placeholder={
-          !format
-            ? 'Choose a film format first'
-            : mounts.isPending
-              ? 'Loading mounts…'
-              : 'e.g. M, LTM, Nikon F…'
+          mounts.isPending ? 'Loading mounts…' : 'e.g. M, LTM, Nikon F…'
         }
-        disabled={!mounts.data || !format}
+        disabled={!mounts.data}
         required
         className="w-full bg-background"
         error={error}
@@ -173,7 +153,7 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
               </button>
             </>
           ) : (
-            'If yours is missing, choose Other.'
+            'Not listed? Choose Unknown mount. Your administrator can add it.'
           )
         }
       />

@@ -4,7 +4,7 @@ import type { Lens } from '#/features/gear/lenses/queries';
 import { type Mount } from '#/features/gear/mounts';
 
 export const mountLabel = (lens: Lens) =>
-  lens.mountId === null ? 'Other' : (lens.mountName ?? 'Unknown mount');
+  lens.mountId === null ? 'Unknown mount' : (lens.mountName ?? 'Unknown mount');
 
 // Ascending comparators; the table reverses them for descending order.
 export const compareFocalLength = (left: Lens, right: Lens) =>

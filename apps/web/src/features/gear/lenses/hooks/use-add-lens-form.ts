@@ -20,7 +20,7 @@ import {
   lensFormSchema,
   toCreateLensBody,
 } from '#/features/gear/lenses/schema/lens-form.schema';
-import { useActiveMounts } from '#/features/gear/mounts';
+import { useMounts } from '#/features/gear/mounts';
 import { ApiError } from '#/shared/lib/api-client';
 
 export type SaveMessage = { text: string; isError: boolean };
@@ -41,7 +41,7 @@ export function useAddLensForm() {
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
   const { mutateAsync: create } = useCreateLensMutation();
   const queryClient = useQueryClient();
-  const mounts = useActiveMounts();
+  const mounts = useMounts();
 
   const form = useForm({
     resolver: zodResolver(lensFormSchema),

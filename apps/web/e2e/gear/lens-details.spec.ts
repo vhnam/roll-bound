@@ -141,7 +141,7 @@ test('adding a lens opens its details', async ({ page }) => {
   await page.getByLabel('Focal length (mm)').fill('35');
   await page.getByLabel('Maximum aperture').fill('2');
   await page.getByRole('combobox', { name: 'Mount' }).click();
-  await page.getByRole('option', { name: 'Other' }).click();
+  await page.getByRole('option', { name: 'Unknown mount' }).click();
   await page.getByRole('button', { name: 'Add lens' }).click();
 
   await expect(page).toHaveURL(/\/gear\/lenses\/[\w-]+$/);

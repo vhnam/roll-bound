@@ -77,7 +77,7 @@ test('adds a camera with a built-in lens, its markings and its shutter speeds', 
   await expect(row).toContainText('Lens 987654');
 });
 
-test('the mount list follows the film format, and a mount that no longer fits blocks the save', async ({
+test('the mount list is the same for every film format, and any mount saves', async ({
   page,
 }) => {
   await page.goto('/gear/cameras/new');
@@ -85,21 +85,11 @@ test('the mount list follows the film format, and a mount that no longer fits bl
   await page.getByLabel('Model').fill('500C/M');
   await page.getByLabel('Interchangeable lens').check();
 
-  await choose(page, 'Film format', '120');
+  await choose(page, 'Film format', '35mm');
   await page.getByLabel('Mount').click();
-  await expect(page.getByRole('option', { name: /^S / })).toHaveCount(0);
+  await expect(page.getByRole('option', { name: /^S / })).toHaveCount(1);
   await page.getByRole('option', { name: /Hasselblad V/ }).click();
 
-  await choose(page, 'Film format', '35mm');
-  await expect(
-    page.getByText('Hasselblad V is not used with 35mm. Choose another mount.')
-  ).toBeVisible();
-  await page.getByRole('button', { name: 'Add camera' }).click();
-  await expect(
-    page.getByText('Not saved. Check the marked fields.')
-  ).toBeVisible();
-
-  await choose(page, 'Film format', '120');
   await page.getByRole('button', { name: 'Add camera' }).click();
   await expect(page).toHaveURL(/\/gear\/cameras\/[\w-]+$/);
   await expect(page.getByText('Hasselblad V mount')).toBeVisible();
@@ -159,7 +149,7 @@ test('search finds a camera by its lens serial number, and the format filter nar
   await expect(page.getByText('1 of 3 cameras')).toBeVisible();
   await expect(
     page.getByRole('row', { name: /Hasselblad 500C\/M/ })
-  ).toContainText('Other mount');
+  ).toContainText('Unknown mount');
 });
 
 test('deleting from the camera goes back to the list', async ({ page }) => {

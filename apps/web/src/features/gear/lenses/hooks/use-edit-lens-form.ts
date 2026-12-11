@@ -19,7 +19,7 @@ import {
   toCreateLensBody,
   toLensFormValues,
 } from '#/features/gear/lenses/schema/lens-form.schema';
-import { useActiveMounts } from '#/features/gear/mounts';
+import { useMounts } from '#/features/gear/mounts';
 import { ApiError, isNotFound } from '#/shared/lib/api-client';
 
 const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
@@ -31,7 +31,7 @@ export function useEditLensForm(lens: Lens) {
   const [navigating, startTransition] = useTransition();
   const [message, setMessage] = useState<SaveMessage | null>(null);
   const { mutateAsync: update } = useUpdateLensMutation();
-  const mounts = useActiveMounts(lens.mountId);
+  const mounts = useMounts();
   const title = gearTitle(lens);
 
   const form = useForm({

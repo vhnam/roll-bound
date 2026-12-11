@@ -61,15 +61,15 @@ const fixed = (fields: Partial<Camera> = {}): Camera =>
   }) as Camera;
 
 describe('camera list rules', () => {
-  it('labels the mount, Other and a built-in lens', () => {
+  it('labels the mount, Unknown mount and a built-in lens', () => {
     expect(lensLabel(interchangeable())).toBe('S mount');
     expect(lensLabel(interchangeable({ mountId: null, mountName: null }))).toBe(
-      'Other mount'
+      'Unknown mount'
     );
     expect(lensLabel(fixed())).toBe('Built-in 40 mm f/1.7');
   });
 
-  it('orders mounts, then Other, then built-in lenses', () => {
+  it('orders mounts, then Unknown mount, then built-in lenses', () => {
     const other = interchangeable({ id: 'c', mountId: null, mountName: null });
     const sMount = interchangeable();
     const builtIn = fixed();

@@ -35,7 +35,7 @@ export function useAddCameraForm() {
   const queryClient = useQueryClient();
 
   const { form, mounts, message, setMessage, showRefusal, onSubmit, onChange } =
-    useCameraFormSave(EMPTY_CAMERA_FORM, null, async (values) => {
+    useCameraFormSave(EMPTY_CAMERA_FORM, async (values) => {
       const body = toCreateCameraBody(draftId, values);
       const title = gearTitle(body);
       try {

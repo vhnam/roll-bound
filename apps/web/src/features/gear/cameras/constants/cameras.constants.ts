@@ -1,7 +1,7 @@
 import type { FilmFormat } from '@roll-bound/contracts';
 
-// The mount select's value for Other; the camera saves it as a null mount.
-export const OTHER_MOUNT = 'other';
+// The mount select's value for Unknown mount; the camera saves it as a null mount.
+export const UNKNOWN_MOUNT = 'unknown';
 
 export const CAMERAS_PATH = '/gear/cameras';
 

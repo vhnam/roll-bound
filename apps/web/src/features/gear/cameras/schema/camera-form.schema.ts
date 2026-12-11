@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { FILM_FORMATS, LENS_TYPES } from '@roll-bound/contracts';
 
-import { OTHER_MOUNT } from '#/features/gear/cameras/constants/cameras.constants';
+import { UNKNOWN_MOUNT } from '#/features/gear/cameras/constants/cameras.constants';
 import {
   isRangeInOrder,
   SPEED_STEPS,
@@ -37,7 +37,7 @@ export const cameraFormSchema = z
     nickname: optionalText,
     format: z.enum(FILM_FORMATS).or(z.literal('')),
     lensType: z.enum(LENS_TYPES).or(z.literal('')),
-    // A mount ID or OTHER_MOUNT; empty until one is chosen.
+    // A mount ID or UNKNOWN_MOUNT; empty until one is chosen.
     mountId: z.string(),
     builtInLensName: z.string(),
     focalLength: z.string(),
@@ -65,7 +65,8 @@ export const cameraFormSchema = z
     require('lensType', values.lensType === '', 'Choose the lens type.');
 
     if (values.lensType === 'interchangeable') {
-      require('mountId', values.mountId === '', 'Choose a mount, or Other.');
+      require('mountId', values.mountId ===
+        '', 'Choose a mount, or Unknown mount.');
     }
     if (values.lensType === 'fixed') {
       const name = requiredText('Enter the lens name.').safeParse(
@@ -165,7 +166,7 @@ export function toCreateCameraBody(id: string, values: CameraFormValues) {
       : {
           ...common,
           lensType: 'interchangeable',
-          mountId: values.mountId === OTHER_MOUNT ? null : values.mountId,
+          mountId: values.mountId === UNKNOWN_MOUNT ? null : values.mountId,
           builtInLens: null,
         }
   ) satisfies CreateCameraBody;
@@ -189,7 +190,7 @@ export function toCameraFormValues(camera: Camera): CameraFormValues {
     lensType: camera.lensType,
     mountId:
       camera.lensType === 'interchangeable'
-        ? (camera.mountId ?? OTHER_MOUNT)
+        ? (camera.mountId ?? UNKNOWN_MOUNT)
         : '',
     ...(lens && {
       builtInLensName: lens.name,
