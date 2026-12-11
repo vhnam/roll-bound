@@ -9,7 +9,7 @@ Rollbound tracks analog film photography. This repository is a pnpm and Turborep
 - `packages/contracts` - API contract shared by the web app and the API
 - `packages/ui` - shared UI components
 
-These rules apply to all of them. Read `docs/assistant-rules.md` before you work. Before you work in an app or package, read its `AGENTS.md` if it has one. Read `README.md` for setup, `docs/architecture.md` when the task touches boundaries or key decisions, and `docs/specs/` when it touches their features. Do not load documentation that the task does not need.
+These rules apply to all of them. Read `docs/rules/assistant.md` before you work, and `docs/rules/design.md` before you change UI. Before you work in an app or package, read its `AGENTS.md` if it has one. Read `README.md` for setup, `docs/architecture.md` when the task touches boundaries or key decisions, and `docs/specs/` when it touches their features. Do not load documentation that the task does not need.
 
 ## General guidelines
 

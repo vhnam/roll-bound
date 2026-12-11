@@ -10,4 +10,6 @@ The root `AGENTS.md` rules apply here too.
 
 ## Rules
 
+- `src/components/` holds only the components that `shadcn add` generates. Do not write your own there.
+- `src/composed/` holds the shared components that we write, built from shadcn or Base UI parts.
 - Generated shadcn files follow the naming rules. After `shadcn add`, rename their single-character values.

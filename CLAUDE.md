@@ -1,3 +1,3 @@
 @AGENTS.md
 
-@docs/assistant-rules.md
+@docs/rules/assistant.md
