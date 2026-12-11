@@ -1,6 +1,5 @@
 import { IconX } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
-import { Controller } from 'react-hook-form';
 
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -10,13 +9,6 @@ import {
   FieldLabel,
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@roll-bound/ui/components/select';
 
 import type { CameraForm } from '#/features/gear/cameras/hooks/use-camera-form-save';
 import {
@@ -34,11 +26,14 @@ import {
   summarizeSpeeds,
 } from '#/features/gear/cameras/lib/shutter-speeds';
 import { FormSection } from '#/features/gear/common';
+import { CheckboxField } from '#/shared/components/form/checkbox-field';
+import {
+  SelectField,
+  selectOptions,
+} from '#/shared/components/form/select-field';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 
 const ADD_INPUT_ID = 'addSpeed';
-
-type RangeField = 'slowestSpeed' | 'fastestSpeed' | 'speedSteps';
 
 type ShutterSpeedsSectionProps = {
   form: CameraForm;
@@ -53,7 +48,6 @@ export function ShutterSpeedsSection({
 }: ShutterSpeedsSectionProps) {
   const {
     control,
-    register,
     watch,
     setValue,
     getValues,
@@ -98,11 +92,10 @@ export function ShutterSpeedsSection({
 
   // The range selects offer the chosen steps' values, plus the current endpoints.
   const scale = presetSpeeds(steps === 'custom' ? 'full' : steps);
-  const rangeItems = Object.fromEntries(
-    sortSpeeds([...scale, ...[slowest, fastest].filter(Boolean)]).map(
-      (speed) => [speed, formatSpeed(speed)]
-    )
-  );
+  const rangeOptions = sortSpeeds([
+    ...scale,
+    ...[slowest, fastest].filter(Boolean),
+  ]).map((speed) => ({ value: speed, label: formatSpeed(speed) }));
   const isReversed =
     !!slowest && !!fastest && !isRangeInOrder(slowest, fastest);
   const rangeError = isReversed
@@ -139,11 +132,7 @@ export function ShutterSpeedsSection({
     lastPreset.current = preset;
   }
 
-  function changeRange(field: RangeField, value: string) {
-    setValue(field, value as never, {
-      shouldDirty: true,
-      shouldValidate: form.formState.isSubmitted,
-    });
+  function changeRange() {
     applyPreset(true);
     onEdit();
   }
@@ -243,41 +232,19 @@ export function ShutterSpeedsSection({
     label: string,
     hint: string
   ) => (
-    <Field data-invalid={field === 'fastestSpeed' && !!rangeError}>
-      <FieldLabel htmlFor={field}>{label}</FieldLabel>
-      <Controller
-        name={field}
-        control={control}
-        render={({ field: input }) => (
-          <Select
-            items={rangeItems}
-            value={input.value || null}
-            onValueChange={(value) => changeRange(field, value ?? '')}
-          >
-            <SelectTrigger
-              id={field}
-              ref={input.ref}
-              className="w-full font-mono"
-              aria-invalid={field === 'fastestSpeed' && !!rangeError}
-              onBlur={input.onBlur}
-            >
-              <SelectValue placeholder="Choose a speed" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(rangeItems).map(([value, text]) => (
-                <SelectItem key={value} value={value} className="font-mono">
-                  {text}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-      />
-      <FieldDescription>{hint}</FieldDescription>
-      {field === 'fastestSpeed' && rangeError && (
-        <FieldError>{rangeError}</FieldError>
-      )}
-    </Field>
+    <SelectField
+      control={control}
+      name={field}
+      label={label}
+      options={rangeOptions}
+      placeholder="Choose a speed"
+      className="w-full font-mono"
+      itemClassName="font-mono"
+      // A reversed range shows on the fastest speed.
+      error={field === 'fastestSpeed' ? rangeError : ''}
+      description={hint}
+      onValueChange={changeRange}
+    />
   );
 
   return (
@@ -299,61 +266,32 @@ export function ShutterSpeedsSection({
         )}
       </div>
 
-      <Field>
-        <FieldLabel htmlFor="speedSteps">Dial steps</FieldLabel>
-        <Controller
-          name="speedSteps"
-          control={control}
-          render={({ field }) => (
-            <Select
-              items={SPEED_STEPS_LABELS}
-              value={field.value}
-              onValueChange={(value) => {
-                if (value) changeRange('speedSteps', value);
-              }}
-            >
-              <SelectTrigger
-                id="speedSteps"
-                ref={field.ref}
-                className="w-full"
-                onBlur={field.onBlur}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SPEED_STEPS.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {SPEED_STEPS_LABELS[value]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-        />
-        <FieldDescription>
-          {steps === 'custom'
+      <SelectField
+        control={control}
+        name="speedSteps"
+        label="Dial steps"
+        options={selectOptions(SPEED_STEPS, SPEED_STEPS_LABELS)}
+        onValueChange={changeRange}
+        description={
+          steps === 'custom'
             ? 'This list matches no preset. Choose steps to rebuild it; speeds you added stay.'
-            : 'The spacing of the dial’s click stops.'}
-        </FieldDescription>
-      </Field>
+            : 'The spacing of the dial’s click stops.'
+        }
+      />
 
       <div className="flex gap-6">
-        <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            {...register('hasBulb', { onChange: onEdit })}
-          />
-          Include Bulb (B)
-        </label>
-        <label className="flex items-center gap-2 text-xs">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            {...register('hasTime', { onChange: onEdit })}
-          />
-          Include Time (T)
-        </label>
+        <CheckboxField
+          control={control}
+          name="hasBulb"
+          label="Include Bulb (B)"
+          onValueChange={onEdit}
+        />
+        <CheckboxField
+          control={control}
+          name="hasTime"
+          label="Include Time (T)"
+          onValueChange={onEdit}
+        />
       </div>
 
       <Field data-invalid={!!listError}>

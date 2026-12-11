@@ -2,19 +2,16 @@ import { IconAperture } from '@tabler/icons-react';
 
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 
-import { AddLensButton } from '#/features/gear/lenses/components/add-lens-button';
-
-/** First use: no lenses at all, so search and filters have nothing to act on. */
+/** First use: no lenses at all, shown inside the list frame. */
 export function NoLenses() {
   return (
-    <Empty className="border">
+    <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <IconAperture aria-hidden />
@@ -24,9 +21,6 @@ export function NoLenses() {
           Add the lenses you shoot with to track them alongside your cameras.
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
-        <AddLensButton />
-      </EmptyContent>
     </Empty>
   );
 }

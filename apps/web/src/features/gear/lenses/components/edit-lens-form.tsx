@@ -86,6 +86,7 @@ function EditLoadedLens({ lens }: EditLoadedLensProps) {
   return (
     <LensFormScreen
       heading={`Edit ${gearTitle(lens)}`}
+      submitLabel="Save changes"
       controller={useEditLensForm(lens)}
       cancelHref={lensDetailsPath(lens.id)}
     />

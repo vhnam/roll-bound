@@ -6,7 +6,7 @@ import { authClient } from '#/shared/lib/auth-client';
 
 export function useForgotPasswordForm() {
   const {
-    register,
+    control,
     handleSubmit,
     getValues,
     setError,
@@ -39,7 +39,7 @@ export function useForgotPasswordForm() {
   const sent = isSubmitSuccessful && !errors.root;
 
   return {
-    register,
+    control,
     errors,
     isSubmitting,
     onSubmit,

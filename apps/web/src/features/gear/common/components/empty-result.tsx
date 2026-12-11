@@ -32,7 +32,7 @@ export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
 
   if (!list.isFiltered && list.totalInOwnership === 0) {
     return ownership.value === 'owned' ? (
-      <Empty className="border bg-card">
+      <Empty>
         <EmptyHeader>
           {media}
           <EmptyTitle>No owned {plural}</EmptyTitle>
@@ -48,7 +48,7 @@ export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
         </EmptyContent>
       </Empty>
     ) : (
-      <Empty className="border bg-card">
+      <Empty>
         <EmptyHeader>
           {media}
           <EmptyTitle>No previously owned {plural}</EmptyTitle>
@@ -64,7 +64,7 @@ export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
   const otherMatches = other ? ownership.counts[other].matches : 0;
 
   return (
-    <Empty className="border bg-card">
+    <Empty>
       <EmptyHeader>
         {media}
         <EmptyTitle>No matches</EmptyTitle>

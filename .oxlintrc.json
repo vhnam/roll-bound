@@ -7,6 +7,7 @@
   "rules": {
     "react/rules-of-hooks": "warn",
     "react/exhaustive-deps": "warn",
+    "react/no-array-index-key": "error",
     "typescript/consistent-type-imports": "warn",
     "unicorn/filename-case": [
       "warn",

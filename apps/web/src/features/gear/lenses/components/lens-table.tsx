@@ -3,13 +3,13 @@ import Link from 'next/link';
 import { TableCell, TableRow } from '@roll-bound/ui/components/table';
 
 import {
-  OWNERSHIP_LABELS,
   FavoriteButton,
   formatFocalLength,
   formatMaxAperture,
   GearRowMenu,
   GearTable,
   gearTitle,
+  OwnershipBadge,
 } from '#/features/gear/common';
 import {
   lensDetailsPath,
@@ -39,7 +39,7 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
 
   return (
     <TableRow
-      className="cursor-pointer focus-within:bg-muted/50 hover:bg-muted/50"
+      className="cursor-pointer even:bg-muted/50 focus-within:bg-primary/5 hover:bg-primary/5"
       onClick={(event) => {
         // The star, the link and the menu (portaled, but its events bubble here) act on their own.
         if ((event.target as Element).closest('button, a, [role="menu"]'))
@@ -72,7 +72,8 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
             </span>
           )}
         </Link>
-        {pending === 'ownership' && (
+        {/* The Ownership column shows it in its badge. */}
+        {pending === 'ownership' && !list.ownership.showColumn && (
           <span className="text-muted-foreground">Moving…</span>
         )}
       </TableCell>
@@ -80,10 +81,20 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
       <TableCell>{formatMaxAperture(lens)}</TableCell>
       <TableCell>{mountLabel(lens)}</TableCell>
       <TableCell>
-        {lens.serialNumber ?? <span className="text-muted-foreground">—</span>}
+        {lens.serialNumber ? (
+          `S/N ${lens.serialNumber}`
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
       </TableCell>
+      {/* One width for every badge, so "Moving…" shifts no column. */}
       {list.ownership.showColumn && (
-        <TableCell>{OWNERSHIP_LABELS[lens.ownership]}</TableCell>
+        <TableCell className="w-36 min-w-36">
+          <OwnershipBadge
+            ownership={lens.ownership}
+            isMoving={pending === 'ownership'}
+          />
+        </TableCell>
       )}
       <TableCell className="w-12 text-right">
         <GearRowMenu item={lens} list={list} />

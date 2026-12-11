@@ -86,6 +86,7 @@ function EditLoadedCamera({ camera }: EditLoadedCameraProps) {
   return (
     <CameraFormScreen
       heading={`Edit ${gearTitle(camera)}`}
+      submitLabel="Save changes"
       controller={useEditCameraForm(camera)}
       cancelHref={cameraDetailsPath(camera.id)}
     />

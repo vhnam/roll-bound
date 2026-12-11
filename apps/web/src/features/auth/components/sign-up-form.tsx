@@ -4,23 +4,20 @@ import Link from 'next/link';
 
 import { Button } from '@roll-bound/ui/components/button';
 import {
-  Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
-  FieldLabel,
   FieldSeparator,
 } from '@roll-bound/ui/components/field';
-import { Input } from '@roll-bound/ui/components/input';
 
 import { useSignUpForm } from '#/features/auth/hooks/use-sign-up-form';
+import { InputField } from '#/shared/components/form/input-field';
 import { withNext } from '#/shared/lib/next-path';
 
 import { GoogleSignInButton } from './google-sign-in-button';
 import { PasswordInput } from './password-input';
 
 export function SignUpForm({ next }: { next: string }) {
-  const { register, errors, isSubmitting, onSubmit, onError, onChange } =
+  const { control, errors, isSubmitting, onSubmit, onError, onChange } =
     useSignUpForm(next);
 
   return (
@@ -34,55 +31,39 @@ export function SignUpForm({ next }: { next: string }) {
       <div>
         <form onSubmit={onSubmit} onChange={onChange} noValidate>
           <FieldGroup>
-            <Field data-invalid={!!errors.name}>
-              <FieldLabel htmlFor="name">Name</FieldLabel>
-              <Input
-                id="name"
-                autoFocus
-                placeholder="Vivian Maier"
-                autoComplete="name"
-                aria-invalid={!!errors.name}
-                {...register('name')}
-              />
-              <FieldError errors={[errors.name]} />
-            </Field>
-            <Field data-invalid={!!errors.email}>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                id="email"
-                placeholder="you@example.com"
-                type="email"
-                autoComplete="email"
-                aria-invalid={!!errors.email}
-                {...register('email')}
-              />
-              <FieldError errors={[errors.email]} />
-            </Field>
-            <Field data-invalid={!!errors.password}>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
-              <PasswordInput
-                id="password"
-                placeholder="Create a password"
-                autoComplete="new-password"
-                aria-invalid={!!errors.password}
-                {...register('password')}
-              />
-              <FieldDescription>At least 8 characters.</FieldDescription>
-              <FieldError errors={[errors.password]} />
-            </Field>
-            <Field data-invalid={!!errors.confirmPassword}>
-              <FieldLabel htmlFor="confirmPassword">
-                Confirm password
-              </FieldLabel>
-              <PasswordInput
-                id="confirmPassword"
-                placeholder="Repeat the password"
-                autoComplete="new-password"
-                aria-invalid={!!errors.confirmPassword}
-                {...register('confirmPassword')}
-              />
-              <FieldError errors={[errors.confirmPassword]} />
-            </Field>
+            <InputField
+              control={control}
+              name="name"
+              label="Name"
+              autoFocus
+              placeholder="Vivian Maier"
+              autoComplete="name"
+            />
+            <InputField
+              control={control}
+              name="email"
+              label="Email"
+              placeholder="you@example.com"
+              type="email"
+              autoComplete="email"
+            />
+            <InputField
+              control={control}
+              name="password"
+              label="Password"
+              as={PasswordInput}
+              description="At least 8 characters."
+              placeholder="Create a password"
+              autoComplete="new-password"
+            />
+            <InputField
+              control={control}
+              name="confirmPassword"
+              label="Confirm password"
+              as={PasswordInput}
+              placeholder="Repeat the password"
+              autoComplete="new-password"
+            />
             <FieldError errors={[errors.root]} />
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Signing up…' : 'Sign up'}

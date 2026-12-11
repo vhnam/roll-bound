@@ -6,6 +6,10 @@ Full-Track blueprint for Nam’s review. The first delivery covers the authentic
 
 **Ownership: All (Nam, 2026-12-11).** The Ownership filter also offers All, which shows owned and previously owned gear together. Ownership starts at All, and Clear returns it to All. The list keeps its applied search, filters and order in the query string, such as `?ownership=owned&format=120`, so Back, a reload and a link keep them, and the breadcrumb back to the list opens it as the photographer left it. Under All, the list adds an Ownership column, so the rows can be told apart. Claude Opus 5.5 changed Camera list, Lens list, AC16, AC21, List controls, Row actions, the empty states and verification case 24 at Nam's request in chat.
 
+**List frame (Nam, 2026-12-11).** The camera and lens lists follow a pull-request list layout: search on its own row, then the results line, then one frame. The frame header holds Ownership as tabs with their counts at the left, and Format or Mount and Favorites only at the right. The table or empty message sits inside the frame. The table shows no visible column headings; a Sort menu at the end of the frame header chooses the value and the direction. Format and Mount open a list with a field that narrows the choices. With no gear, the search, the tabs (all 0) and the frame stay, and the header row keeps the add action. This replaces the Ownership dropdown, the one-row arrangement and the rule that hides search and filters when there is no gear.
+
+**Submit button names (Nam, 2026-12-11).** The button in the header row names what it does: “Add camera” or “Add lens” on the Add screens, and “Save changes” on the Edit screens. While saving it shows a spinner and “Saving…”, and keeps its width. Where this document says Save for that button, it means this button.
+
 **35mm by default (Nam, 2026-12-11).** On Add camera, the film format starts at 35mm, because most cameras photographers log are 35mm. The lens type still starts with nothing selected. Claude Opus 5.5 changed AC1 and verification cases 2 and 4 at Nam's request in chat.
 
 **Desktop first (Nam, 2026-12-04).** Phone layouts and phone checks in this document, including the 320-pixel check, are deferred to a later design pass. Do not plan, build or test them in the first delivery. The app shell specification, which is not in this repository, defines the Gear navigation.
@@ -33,11 +37,11 @@ Each screen has one title and one main action, in the same header row. The title
 | Screen      | Breadcrumb                    | Title            | Main action                      |
 | ----------- | ----------------------------- | ---------------- | -------------------------------- |
 | Camera list | Gear / Cameras                | Cameras          | **Add camera**, with a plus icon |
-| Add Camera  | Gear / ← Cameras / Add camera | Add camera       | **Save**                         |
-| Edit Camera | Gear / ← Cameras / Nikon S2   | Edit Nikon S2    | **Save**                         |
+| Add Camera  | Gear / ← Cameras / Add camera | Add camera       | **Add camera**                   |
+| Edit Camera | Gear / ← Cameras / Nikon S2   | Edit Nikon S2    | **Save changes**                 |
 | Lens list   | Gear / Lenses                 | Lenses           | **Add lens**, with a plus icon   |
-| Add Lens    | Gear / ← Lenses / Add lens    | Add lens         | **Save**                         |
-| Edit Lens   | Gear / ← Lenses / Dad’s fifty | Edit Dad’s fifty | **Save**                         |
+| Add Lens    | Gear / ← Lenses / Add lens    | Add lens         | **Add lens**                     |
+| Edit Lens   | Gear / ← Lenses / Dad’s fifty | Edit Dad’s fifty | **Save changes**                 |
 
 - The list title is the same as its sidebar link and breadcrumb. The Add title is the same as the button that opens it.
 - No screen has an introduction below the title. On an Edit screen, the brand and model are below the title when the item has its own name.
@@ -219,7 +223,7 @@ The controls are the same, with a **Mount** filter instead of Format. Select the
 3. Move to the next field by pressing Tab, or by clicking or tapping elsewhere. Focal length and maximum aperture fill in from the name. Check them, or type over them. For a zoom, type a range in the same fields: “35-70” and “3.5-4.5”.
 4. Choose a mount from the list. If it is missing, choose **Other**.
 5. Optionally, enter your own name for the lens, such as “Dad’s fifty”, and its serial number.
-6. Select **Save**. The app then shows the Edit Lens screen for the new lens.
+6. Select **Add lens**. The app then shows the Edit Lens screen for the new lens.
 
 Smallest aperture, aperture steps and purchase, condition and notes are optional and stay closed until opened.
 
@@ -340,8 +344,8 @@ Use this order on screen, for the keyboard and for screen readers:
 | 4     | Results line | Number of items, the applied search, and Clear at the end                   |
 | 5     | List         | Table or stacked rows                                                       |
 
-- Ownership is a dropdown at the same level as the other filters. It comes first because it decides which gear the other filters apply to.
-- On wide screens, put search and filters on one row. Search takes the remaining width, up to a comfortable reading width. If they do not fit, move the filters as a group to a second row.
+- Ownership is a row of tabs in the frame header, each with its count. It comes first because it decides which gear the other filters apply to.
+- Search takes its own row at full width. The filters sit in the frame header and wrap if they do not fit.
 - On phones, use one row for search and put the filters below it. Let the filters wrap. Do not hide them behind a Filters button, because the Ownership choice must stay visible. All controls are at least 44 pixels high, with at least 8 pixels between them.
 - Always show the results line, and name the ownership in it, such as “3 owned cameras” or “1 previously owned camera”. Under All, name no ownership: “4 cameras”. With a search or another filter, show “1 of 3 owned cameras” and, if a search is applied, “1 of 3 owned cameras for “S2””. The second number is the total for the selected ownership.
 - Reserve the space for Clear, so that the list does not move when it appears. If a filter is hidden because it has one value, close its gap.
@@ -350,20 +354,20 @@ Use this order on screen, for the keyboard and for screen readers:
 
 _Search and filters_
 
-- Keep the search and filters in one bar above the list, not in the column headings. Headings only change the order.
+- Keep the search and filters in one bar above the list, not in the column headings.
 - Run the search on Enter or the Search button. Typing alone never changes the list, the counts or the previous results. Do not run it on an Enter that only confirms text in an input method editor.
 - While a search is applied, show it in the results line, so that it is clear which text produced the list when the field contains newer text.
 - After a search, keep focus where it is, and close the on-screen keyboard on phones. Trim the text. Running an empty search removes the applied search. The field has no separate clear button.
-- Apply each filter immediately, without an Apply button, together with the applied search. Text that has not been searched stays in the field and has no effect. Format and Mount are single choices that start at “All”, for example “Format: All”. Ownership is a single choice between All, Owned and Previously owned, for example “Ownership: All”. All comes first and Ownership starts there, as in the other filters. Under All, the list mixes both, and an Ownership column says which each item is.
+- Apply each filter immediately, without an Apply button, together with the applied search. Text that has not been searched stays in the field and has no effect. Format and Mount are single choices that start at “All”, for example “Format: All”. Ownership is a single choice between the All, Owned and Previously owned tabs. All comes first and Ownership starts there, as in the other filters. Under All, the list mixes both, and an Ownership column says which each item is.
 - Show **Clear** at the end of the results line when a search is applied, Ownership or another filter is not All, Favorites only is on, or the field contains text. Its accessible name is “Clear search and filters”. It empties the field, removes the applied search, returns Ownership and the other filters to All, turns off Favorites only, and moves focus to the search field. It keeps the order.
 - List only values present in the whole inventory of that gear type, in the order of the format list or mount list. Include retired mounts that gear still has, and put Other last. Show Format or Mount only when it has at least two values. Always show Ownership when there is gear of this type.
 - If an edit or removal leaves the selected value with no items in the inventory, return that filter to All and say so.
-- Hide search and all filters when there is no gear of this type, owned or previously owned. Show the header row, with its add action, and the empty message only.
-- Show a number beside each choice in the open Ownership dropdown. It is the total, or the number of matches with a search or another filter, for example “All (1)”, “Owned (0)” and “Previously owned (1)”. Announce the results line after a search, a filter change or Clear. Changing Ownership keeps the search and the other filters.
+- When there is no gear of this type, keep search and the filters, show every count as 0, and show the empty message inside the frame.
+- Show a number on each Ownership tab. It is the total, or the number of matches with a search or another filter, for example All 1, Owned 0 and Previously owned 1. Announce the results line after a search, a filter change or Clear. Changing Ownership keeps the search and the other filters.
 
 _Order_
 
-- On wide screens, each heading except Favorite, Serial number and Actions is a button. The first selection orders ascending and the next one descending. Show the direction with an icon and expose it to assistive technology.
+- The Sort menu offers each column except Favorite, Serial number and Actions, then Ascending or Descending. Column headings are for screen readers only.
 - The Camera and Lens name columns order by brand and model, also when a nickname is the title. Format follows the format list. Focal length orders by the short end, then the long end. Max aperture orders by the f-number at the short end, then the long end. Mount orders by name, with Other last. In the camera list’s Lens column, order mounts by name, then Other, then built-in lenses by focal length. Break ties by brand, model and ID.
 - Phones have no headings and always use brand and model order. There is no favorites-first order in these lists.
 
@@ -429,15 +433,15 @@ _Moving between the list and a form_
 - Add and Edit screens have the same actions: the breadcrumb link in the app top bar, and Save in the header row. There is no separate Back link above the heading. Neither has Cancel. After an add, Cancel would look as if it removes the item, and different actions on each screen would move Save. The breadcrumb link restores the list in the same way as browser Back. Unsaved changes still require confirmation (AC23).
 - Show one message at a time in the header row, beside Save. Announce it without moving focus to it.
 
-  | State                                  | Message                                                                                                                                |
-  | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-  | The form differs from the saved values | “Unsaved changes”. Remove it if the photographer restores the saved values. On an Add screen, compare with the empty form.             |
-  | After an add                           | “Nikon S2 was added to your cameras.” or “… to your lenses.”, using the item’s title.                                                  |
-  | After an edit                          | “Nikon S2 saved”. If ownership changed, also say which list the item is now in.                                                        |
-  | Save with no changes on an Edit screen | “No changes to save”. Send no request.                                                                                                 |
-  | Invalid fields                         | “Not saved. Check the marked fields.” Each field shows its own error, and focus moves to the first one (AC12).                         |
-  | Other rejection by the server          | “Not saved”, with the reason.                                                                                                          |
-  | The result cannot be confirmed         | “Couldn’t confirm whether Nikon S2 was saved. It may still be saved. Press Save to try again.” On an Add screen, use the entered name. |
+  | State                                  | Message                                                                                                                                                                                                              |
+  | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | The form differs from the saved values | “Unsaved changes”. Remove it if the photographer restores the saved values. On an Add screen, compare with the empty form.                                                                                           |
+  | After an add                           | “Nikon S2 was added to your cameras.” or “… to your lenses.”, using the item’s title.                                                                                                                                |
+  | After an edit                          | “Nikon S2 saved”. If ownership changed, also say which list the item is now in.                                                                                                                                      |
+  | Save with no changes on an Edit screen | “No changes to save”. Send no request.                                                                                                                                                                               |
+  | Invalid fields                         | “Not saved. Check the marked fields.” Each field shows its own error, and focus moves to the first one (AC12).                                                                                                       |
+  | Other rejection by the server          | “Not saved”, with the reason.                                                                                                                                                                                        |
+  | The result cannot be confirmed         | “Couldn’t confirm whether Nikon S2 was saved. It may still be saved. Press Save changes again.” On an Add screen, use the entered name and say “It may still be saved. Press Add camera to try again.”, or Add lens. |
 
 - A message stays until the next change, the next save or leaving. It has no time limit. After a failure, editing a field shows “Unsaved changes” again. Field errors follow their own rules.
 - After a successful edit, stay on the Edit screen with the saved values and the new version. The form is clean again.

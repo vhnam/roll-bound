@@ -6,7 +6,7 @@ import { authClient } from '#/shared/lib/auth-client';
 
 export function useResetPasswordForm(token: string | undefined) {
   const {
-    register,
+    control,
     handleSubmit,
     setError,
     clearErrors,
@@ -35,5 +35,5 @@ export function useResetPasswordForm(token: string | undefined) {
 
   const done = isSubmitSuccessful && !errors.root;
 
-  return { register, errors, isSubmitting, onSubmit, onChange, done };
+  return { control, errors, isSubmitting, onSubmit, onChange, done };
 }

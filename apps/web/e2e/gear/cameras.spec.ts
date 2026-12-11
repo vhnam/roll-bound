@@ -60,7 +60,7 @@ test('adds a camera with a built-in lens, its markings and its shutter speeds', 
     page.getByRole('button', { name: /Shutter speeds/ })
   ).toContainText('1s to 1/1000, 11 speeds, B');
 
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Add camera' }).click();
   await expect(page).toHaveURL(/\/gear\/cameras\/[\w-]+$/);
   await expect(
     page.getByText('Canon Canonet QL17 was added to your cameras.')
@@ -94,13 +94,13 @@ test('the mount list follows the film format, and a mount that no longer fits bl
   await expect(
     page.getByText('Hasselblad V is not used with 35mm. Choose another mount.')
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Add camera' }).click();
   await expect(
     page.getByText('Not saved. Check the marked fields.')
   ).toBeVisible();
 
   await choose(page, 'Film format', '120');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Add camera' }).click();
   await expect(page).toHaveURL(/\/gear\/cameras\/[\w-]+$/);
   await expect(page.getByText('Hasselblad V mount')).toBeVisible();
 });
@@ -125,7 +125,7 @@ test('changing a saved camera to a built-in lens warns, then saves without the m
   await page.getByLabel('Built-in lens', { exact: true }).check();
 
   await page.getByLabel('Built-in lens name').fill('Nikkor 50mm f/1.4');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page).toHaveURL(/\/gear\/cameras\/[\w-]+$/);
   await expect(page.getByText('Nikon S2 was saved.')).toBeVisible();
   await expect(page.getByText('Nikkor 50mm f/1.4')).toBeVisible();
@@ -154,8 +154,8 @@ test('search finds a camera by its lens serial number, and the format filter nar
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'Clear search and filters' }).click();
-  await page.getByRole('button', { name: /Format: All/ }).click();
-  await page.getByRole('menuitemradio', { name: '120' }).click();
+  await page.getByRole('combobox', { name: /Format: All/ }).click();
+  await page.getByRole('option', { name: '120' }).click();
   await expect(page.getByText('1 of 3 cameras')).toBeVisible();
   await expect(
     page.getByRole('row', { name: /Hasselblad 500C\/M/ })
@@ -195,10 +195,7 @@ test('the ownership filter starts at All, with an Ownership column, and Owned na
     'Owned'
   );
 
-  await page.getByRole('button', { name: /Ownership: All/ }).click();
-  await page
-    .getByRole('menuitemradio', { name: 'Owned (1)', exact: true })
-    .click();
+  await page.getByRole('button', { name: /^Owned\s*1$/ }).click();
   await expect(page.getByText('1 owned camera')).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Canon Canonet QL17' })
@@ -214,8 +211,7 @@ test('the ownership filter is in the URL, so Back, the breadcrumb and a reload k
   await addCamera(page, { ...CANONET, ownership: 'previouslyOwned' });
   await addCamera(page);
   await page.goto('/gear/cameras');
-  await page.getByRole('button', { name: /Ownership: All/ }).click();
-  await page.getByRole('menuitemradio', { name: /Previously owned/ }).click();
+  await page.getByRole('button', { name: /^Previously owned/ }).click();
   // A radio choice leaves the menu open.
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Canon Canonet QL17' }).click();

@@ -21,6 +21,10 @@ Follow the Structure section in `README.md`. The code is feature-driven:
 | `src/server/`             | Server-only code |
 | `src/shared/`             | Common code      |
 
+## Forms
+
+Bind each form value through an `<X>Field` in `src/shared/components/form/`, which wraps a controlled input in React Hook Form. Add a new field component there instead of using `register` or `Controller` in a form.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

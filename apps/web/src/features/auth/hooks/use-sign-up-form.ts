@@ -12,7 +12,7 @@ export function useSignUpForm(next: string) {
   // Busy until the next page renders, not only until the api answers.
   const [navigating, startTransition] = useTransition();
   const {
-    register,
+    control,
     handleSubmit,
     setError,
     clearErrors,
@@ -36,7 +36,7 @@ export function useSignUpForm(next: string) {
   });
 
   return {
-    register,
+    control,
     errors,
     isSubmitting: isSubmitting || navigating,
     onSubmit,

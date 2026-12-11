@@ -46,7 +46,7 @@ export function FormSection({
       {/* aria-disabled, not disabled: the header stays focusable, so the hint is read out. */}
       <CollapsibleTrigger
         aria-disabled={isLocked || undefined}
-        className="group/trigger flex w-full cursor-pointer items-center justify-between gap-4 bg-muted/50 px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:bg-transparent data-panel-open:border-b"
+        className="group/trigger flex w-full cursor-pointer items-center justify-between gap-4 border-l-2 border-l-primary bg-primary/10 px-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring aria-disabled:cursor-default aria-disabled:border-l-transparent aria-disabled:bg-transparent data-panel-open:border-b"
       >
         <span className="flex items-center gap-2 font-heading text-sm font-medium group-aria-disabled/trigger:text-muted-foreground">
           <IconChevronDown
@@ -55,7 +55,7 @@ export function FormSection({
           />
           {title}
         </span>
-        <span className="truncate font-mono text-xs text-muted-foreground">
+        <span className="truncate font-mono text-xs text-foreground/70 group-aria-disabled/trigger:text-muted-foreground">
           {lockedHint ?? summary ?? 'Not set'}
         </span>
       </CollapsibleTrigger>

@@ -68,7 +68,7 @@ export function useAddCameraForm() {
     } catch {
       setIsUnconfirmed(true);
       setMessage({
-        text: `Couldn't confirm whether ${title} was saved. It may still be saved. Press Save to try again.`,
+        text: `Couldn't confirm whether ${title} was saved. It may still be saved. Press Add camera to try again.`,
         isError: true,
       });
     }
@@ -80,7 +80,7 @@ export function useAddCameraForm() {
       setDraftId(crypto.randomUUID());
       setIsUnconfirmed(false);
       setMessage({
-        text: `${title} was saved and then deleted on another device. Press Save to add it again.`,
+        text: `${title} was saved and then deleted on another device. Press Add camera to add it again.`,
         isError: true,
       });
       return;

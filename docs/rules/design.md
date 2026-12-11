@@ -1,0 +1,37 @@
+# Design rules
+
+For `apps/web` and `packages/ui`. Read this before you change how a screen looks or behaves.
+
+## Components
+
+Where a shared component goes is in `packages/ui/AGENTS.md`.
+
+## Color
+
+- Use theme tokens (`primary`, `muted`, `secondary`, `destructive`). Do not write raw color values.
+- A light `primary` tint with a `primary` left edge marks a form section header or a list's filter bar: `border-l-2 border-l-primary bg-primary/10`.
+- On that tint, use `text-foreground/70` for quiet text. `text-muted-foreground` is too faint there.
+- Keep the `.dark` tokens and `dark:` utilities, although dark mode is not built yet.
+
+## Lists
+
+- Order: heading with the add action, search, results line, then one frame.
+- The frame header holds the ownership tabs with counts, then the filters and Sort. The table or empty message sits inside the frame.
+- Column headings are for screen readers only. The Sort menu changes the order.
+- Stripe even rows with `bg-muted/50`. Hover and keyboard focus use `bg-primary/5`.
+- Give a column a fixed width when its content changes in place.
+
+## Status
+
+- Show a short status as a badge with text. Color is never the only cue.
+- Show a pending change inside the control or badge that it changes, with a spinner.
+
+## Buttons
+
+- Name the result: “Add camera”, “Save changes”.
+- Use text. Add an icon only when it adds meaning, such as the plus on an add action. Use an icon alone only for a familiar control with an accessible name.
+- Keep a button's width the same while it is busy.
+
+## Platform
+
+- Design for desktop. Phone and narrow-window layouts are deferred.
