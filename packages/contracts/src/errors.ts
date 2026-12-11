@@ -18,6 +18,9 @@ export const ERROR_CODES = {
   ITEM_DELETED: 'ITEM_DELETED',
   STALE_VERSION: 'STALE_VERSION',
   GEAR_HAS_HISTORY: 'GEAR_HAS_HISTORY',
+  // Mount management.
+  MOUNT_NAME_IN_USE: 'MOUNT_NAME_IN_USE',
+  MOUNT_IN_USE: 'MOUNT_IN_USE',
   // A storage failure: the write may still have happened.
   GEAR_UNAVAILABLE: 'GEAR_UNAVAILABLE',
 } as const;

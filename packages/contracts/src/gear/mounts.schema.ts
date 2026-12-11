@@ -1,18 +1,48 @@
 import { z } from 'zod';
 
-import { MOUNT_FORMATS, MOUNT_STATUSES } from './gear.constants';
+import { optionalText, requiredText } from './owned-gear.schema';
 
-// GET /api/mounts: every mount, active and retired, by position, name and ID.
-// The picker offers active mounts; Other is added by the form and is not a mount.
+const DESCRIPTION_MAX_LENGTH = 2000;
+
+function mountFields() {
+  return {
+    name: requiredText,
+    // The Markdown text that the description editor writes, as for gear notes.
+    description: optionalText(DESCRIPTION_MAX_LENGTH),
+  };
+}
+
+// POST /api/admin/mounts
+export const createMountSchema = z.strictObject({
+  id: z.uuid(),
+  ...mountFields(),
+});
+// PUT /api/admin/mounts/{id}
+export const updateMountSchema = z.strictObject({
+  ...mountFields(),
+  expectedVersion: z.int().positive(),
+});
+
+export type CreateMount = z.output<typeof createMountSchema>;
+export type CreateMountBody = z.input<typeof createMountSchema>;
+export type UpdateMount = z.output<typeof updateMountSchema>;
+export type UpdateMountBody = z.input<typeof updateMountSchema>;
+
+// GET /api/mounts: every mount that isn't deleted, by name then ID.
 export const mountSchema = z.strictObject({
   id: z.uuid(),
   name: z.string(),
   description: z.string().nullable(),
-  aliases: z.array(z.string()),
-  formats: z.array(z.enum(MOUNT_FORMATS)).min(1),
-  position: z.int().nonnegative(),
-  status: z.enum(MOUNT_STATUSES),
-  version: z.int().positive(),
 });
 
 export type Mount = z.output<typeof mountSchema>;
+
+// GET /api/admin/mounts and /api/admin/mounts/{id}: a mount plus what only an
+// administrator sees. `gearCount` is a number only: the cameras and lenses of every
+// account that have the mount.
+export const adminMountSchema = mountSchema.extend({
+  version: z.int().positive(),
+  gearCount: z.int().nonnegative(),
+});
+
+export type AdminMount = z.output<typeof adminMountSchema>;

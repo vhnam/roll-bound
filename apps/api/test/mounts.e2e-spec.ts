@@ -42,27 +42,41 @@ describe('GET /api/mounts (e2e)', () => {
     return request(app.getHttpServer()).get('/api/mounts').expect(401);
   });
 
-  it('lists the mounts in their set order, uncached', async () => {
+  it('lists the mounts by name, uncached, with only an ID, a name and a description', async () => {
     const res = await request(app.getHttpServer())
       .get('/api/mounts')
       .set('Cookie', cookie)
       .expect(200)
       .expect('Cache-Control', 'no-store');
 
-    expect(res.body).toHaveLength(22);
-    expect(
-      res.body.map((mount: { name: string }) => mount.name).slice(0, 4)
-    ).toEqual(['M', 'S', 'M42', 'LTM']);
-    expect(res.body[3]).toEqual({
+    // The 22 seeded mounts, and any that an admin test holds for a moment.
+    expect(res.body.length).toBeGreaterThanOrEqual(22);
+    expect(res.body[0]).toEqual({
+      id: expect.any(String),
+      name: 'Bronica ETR',
+      description: null,
+    });
+    const names: string[] = res.body.map(
+      (mount: { name: string }) => mount.name
+    );
+    expect(names).toEqual(
+      [...names].sort((left, right) =>
+        left.toLowerCase().localeCompare(right.toLowerCase())
+      )
+    );
+    expect(res.body).toContainEqual({
       id: expect.any(String),
       name: 'LTM',
       description: 'Leica screw mount',
-      aliases: ['L39', 'M39'],
-      formats: ['35mm'],
-      position: 3,
-      status: 'active',
-      version: 1,
     });
-    expect(res.body[6]).toMatchObject({ name: 'Canon EF', aliases: [] });
+  });
+
+  it('has no write route for a photographer', async () => {
+    await request(app.getHttpServer())
+      .post('/api/mounts')
+      .set('Origin', env.BETTER_AUTH_TRUSTED_ORIGINS[0]!)
+      .set('Cookie', cookie)
+      .send({ id: randomUUID(), name: 'Mine', description: null })
+      .expect(404);
   });
 });

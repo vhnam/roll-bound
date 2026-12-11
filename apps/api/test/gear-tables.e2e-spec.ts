@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { asc, eq, inArray } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool, PoolClient } from 'pg';
 
@@ -8,7 +8,7 @@ import { createPool } from '#/core/database/pool.factory';
 import { cameras } from '#/modules/gear/cameras/cameras.table';
 import { gearIdReservations } from '#/modules/gear/common/gear-id-reservations.table';
 import { lenses } from '#/modules/gear/lenses/lenses.table';
-import { mountNames, mounts } from '#/modules/gear/mounts/mounts.table';
+import { mounts } from '#/modules/gear/mounts/mounts.table';
 
 // Needs `pnpm db:migrate`. Each test runs in a transaction that is rolled back.
 describe('Gear tables (e2e)', () => {
@@ -66,68 +66,38 @@ describe('Gear tables (e2e)', () => {
     client.release();
   });
 
-  it('seeds the 22 approved mounts in order', async () => {
+  it('seeds the 22 approved mounts, ordered by name', async () => {
     const rows = await db
-      .select({ name: mountNames.displayName, formats: mounts.formats })
+      .select({ name: mounts.name })
       .from(mounts)
-      .innerJoin(mountNames, eq(mountNames.mountId, mounts.id))
-      .where(eq(mountNames.isPrimary, true))
-      .orderBy(asc(mounts.position));
+      .orderBy(asc(sql`lower(${mounts.name})`));
 
-    expect(rows).toHaveLength(22);
-    expect(rows[0]).toEqual({ name: 'M', formats: ['35mm'] });
-    expect(rows.at(-1)).toEqual({ name: 'Bronica SQ', formats: ['120'] });
-    expect(rows.filter((row) => row.formats.includes('120'))).toHaveLength(7);
-  });
-
-  it('finds LTM by its aliases', async () => {
-    const rows = await db
-      .select({ name: mountNames.displayName, mountId: mountNames.mountId })
-      .from(mountNames)
-      .where(inArray(mountNames.normalizedName, ['ltm', 'm39', 'l39']));
-
-    expect(rows).toHaveLength(3);
-    expect(new Set(rows.map((row) => row.mountId)).size).toBe(1);
-    expect(new Set(rows.map((row) => row.name))).toEqual(
-      new Set(['LTM', 'M39', 'L39'])
+    expect(rows.length).toBeGreaterThanOrEqual(22);
+    expect(rows.map((row) => row.name)).toEqual(
+      expect.arrayContaining(['M', 'LTM', 'Hasselblad V', 'Bronica SQ'])
     );
   });
 
-  it('refuses a name that another mount already has', async () => {
-    const [ltm] = await db
-      .select({ mountId: mountNames.mountId })
-      .from(mountNames)
-      .where(eq(mountNames.normalizedName, 'ltm'));
-
+  it('refuses a name that another mount has, ignoring case and spacing', async () => {
     await expect(
-      db.insert(mountNames).values({
-        normalizedName: 'm42',
-        displayName: 'M42',
-        mountId: ltm!.mountId,
-      })
-    ).rejects.toMatchObject(violates('mount_names_normalized_name_index'));
+      db.insert(mounts).values({ name: '  hasselblad   V ' })
+    ).rejects.toMatchObject(violates('mounts_name_index'));
   });
 
-  it('lets a deleted name be used again', async () => {
-    const [m42] = await db
-      .update(mountNames)
+  it('lets the name of a deleted mount be used again', async () => {
+    await db
+      .update(mounts)
       .set({ deletedAt: new Date() })
-      .where(eq(mountNames.normalizedName, 'm42'))
-      .returning({ mountId: mountNames.mountId });
+      .where(eq(mounts.name, 'Exakta'));
 
-    await db.insert(mountNames).values({
-      normalizedName: 'm42',
-      displayName: 'M42',
-      mountId: m42!.mountId,
-      isPrimary: true,
-    });
+    await db.insert(mounts).values({ name: 'Exakta' });
   });
 
   it('saves a fixed-lens camera, an interchangeable camera and a zoom', async () => {
     const [nikonS] = await db
-      .select({ mountId: mountNames.mountId })
-      .from(mountNames)
-      .where(eq(mountNames.normalizedName, 'nikon s'));
+      .select({ mountId: mounts.id })
+      .from(mounts)
+      .where(eq(mounts.name, 'S'));
 
     await db.insert(cameras).values(fixedCamera());
     await db.insert(cameras).values({

@@ -1,65 +1,117 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { DrizzleQueryError } from 'drizzle-orm';
 
-import { FILM_FORMATS, MOUNT_FORMATS, type Mount } from '@roll-bound/contracts';
+import {
+  type AdminMount,
+  type CreateMount,
+  ERROR_CODES,
+  type Mount,
+  type UpdateMount,
+} from '@roll-bound/contracts';
 
-import type { Executor } from '#/core/database/database.constants';
-import { invalidInput } from '#/core/http/api-error';
-import { unknownMount } from '#/modules/gear/common/gear-write';
+import type { Database, Executor } from '#/core/database/database.constants';
+import { ApiError } from '#/core/http/api-error';
+import {
+  assertVersion,
+  gearNotFound,
+  mountInUse,
+  mountNameInUse,
+  unknownMount,
+} from '#/modules/gear/common/gear-write';
 
 import { MountsRepository } from './mounts.repository';
 
-type Format = (typeof FILM_FORMATS)[number];
-type MountFormat = (typeof MOUNT_FORMATS)[number];
+const UNIQUE_VIOLATION = '23505';
 
-function isMountFormat(format: Format): format is MountFormat {
-  return (MOUNT_FORMATS as readonly string[]).includes(format);
+// A repeated name or ID is a unique violation; which one is told by the index.
+function asConflict(error: unknown): unknown {
+  if (
+    error instanceof DrizzleQueryError &&
+    (error.cause as { code?: string } | undefined)?.code === UNIQUE_VIOLATION
+  ) {
+    const { constraint } = error.cause as { constraint?: string };
+    if (constraint === 'mounts_name_index') {
+      return mountNameInUse();
+    }
+    if (constraint === 'mounts_pkey') {
+      return new ApiError(
+        HttpStatus.CONFLICT,
+        ERROR_CODES.ID_IN_USE,
+        'A mount with this ID already exists.'
+      );
+    }
+  }
+  return error;
 }
 
 @Injectable()
 export class MountsService {
-  constructor(private readonly mounts: MountsRepository) {}
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly mounts: MountsRepository
+  ) {}
 
-  // The picker shows the active mounts; retired ones are returned so that saved gear
-  // can still show its mount. Other is added by the form and is not a mount.
+  // Every photographer chooses from this list. Unknown mount is added by the form
+  // and is not a mount.
   list(): Promise<Mount[]> {
     return this.mounts.findAll();
   }
 
-  // Null is Other. A retired mount stays valid only on gear that already has it.
-  // With a camera's format, a mount must list it, except for "perBack" and "other".
-  // That check is skipped on an edit that changes neither the format nor the mount,
-  // so a later change to the mount list never blocks other edits.
-  async assertSelectable(
-    executor: Executor,
-    mountId: string | null,
-    current: { mountId: string | null; format?: Format } | null,
-    format?: Format
-  ) {
-    if (mountId === null) {
-      return;
+  listAdmin(): Promise<AdminMount[]> {
+    return this.mounts.findAllAdmin();
+  }
+
+  async findOneAdmin(id: string): Promise<AdminMount> {
+    const mount = await this.mounts.findOneAdmin(id);
+    if (!mount) {
+      throw gearNotFound();
     }
-    const mount = await this.mounts.findForWrite(executor, mountId);
-    if (
-      !mount ||
-      (mount.status === 'retired' && mountId !== current?.mountId)
-    ) {
+    return mount;
+  }
+
+  async create({ id, ...values }: CreateMount): Promise<AdminMount> {
+    try {
+      await this.db.transaction((tx) => this.mounts.insert(tx, id, values));
+    } catch (error) {
+      throw asConflict(error);
+    }
+    return this.findOneAdmin(id);
+  }
+
+  async update(
+    id: string,
+    { expectedVersion, ...values }: UpdateMount
+  ): Promise<AdminMount> {
+    try {
+      await this.db.transaction(async (tx) => {
+        assertVersion(await this.mounts.lock(tx, id), expectedVersion);
+        await this.mounts.update(tx, id, values);
+      });
+    } catch (error) {
+      throw asConflict(error);
+    }
+    return this.findOneAdmin(id);
+  }
+
+  // The mount is locked first, and gear writes share-lock it, so a save that is
+  // under way finishes before the count is read.
+  async delete(id: string, expectedVersion: number) {
+    await this.db.transaction(async (tx) => {
+      assertVersion(await this.mounts.lock(tx, id), expectedVersion);
+      const count = await this.mounts.countGear(tx, id);
+      if (count > 0) {
+        throw mountInUse(count);
+      }
+      await this.mounts.softDelete(tx, id);
+    });
+    return { id };
+  }
+
+  // Null is Unknown mount. Any other ID must be a mount that isn't deleted.
+  async assertSelectable(executor: Executor, mountId: string | null) {
+    if (mountId !== null && !(await this.mounts.exists(executor, mountId))) {
       throw unknownMount();
     }
-
-    const unchanged =
-      current !== null &&
-      mountId === current.mountId &&
-      format === current.format;
-    if (
-      format === undefined ||
-      unchanged ||
-      !isMountFormat(format) ||
-      mount.formats.includes(format)
-    ) {
-      return;
-    }
-    throw invalidInput({
-      mountId: `This mount is not used with ${format}. Choose another mount.`,
-    });
   }
 }

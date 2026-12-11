@@ -1,0 +1,298 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "55c8cbf1-7a13-4527-9988-0ebef1b1da57",
+  "prevIds": [
+    "fa441533-8bbc-4577-b7e0-98bd978edb7c"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "mount_names"
+      ],
+      "writes": [
+        "s|tbl|public.mount_names",
+        "n|tbl|public.mount_names",
+        "e|tbl|public.mount_names",
+        "n|rel|public.mount_names",
+        "n|type|public.mount_names"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "mounts"
+      ],
+      "writes": [
+        "s|ck|public.mounts.mounts_formats_check",
+        "n|ck|public.mounts.mounts_formats_check",
+        "e|ck|public.mounts.mounts_formats_check",
+        "n|con|public.mounts.mounts_formats_check"
+      ],
+      "reads": [
+        "n|tbl|public.mounts",
+        "n|sch|public",
+        "e|col|public.mounts.formats"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "mounts"
+      ],
+      "writes": [
+        "s|ck|public.mounts.mounts_position_check",
+        "n|ck|public.mounts.mounts_position_check",
+        "e|ck|public.mounts.mounts_position_check",
+        "n|con|public.mounts.mounts_position_check"
+      ],
+      "reads": [
+        "n|tbl|public.mounts",
+        "n|sch|public",
+        "e|col|public.mounts.position"
+      ]
+    },
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "mounts"
+      ],
+      "writes": [
+        "s|ck|public.mounts.mounts_status_check",
+        "n|ck|public.mounts.mounts_status_check",
+        "e|ck|public.mounts.mounts_status_check",
+        "n|con|public.mounts.mounts_status_check"
+      ],
+      "reads": [
+        "n|tbl|public.mounts",
+        "n|sch|public",
+        "e|col|public.mounts.status"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mounts",
+        "name"
+      ],
+      "writes": [
+        "s|col|public.mounts.name",
+        "n|col|public.mounts.name",
+        "e|col|public.mounts.name"
+      ],
+      "reads": [
+        "n|tbl|public.mounts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mounts",
+        "formats"
+      ],
+      "writes": [
+        "s|col|public.mounts.formats",
+        "n|col|public.mounts.formats",
+        "e|col|public.mounts.formats"
+      ],
+      "reads": [
+        "n|tbl|public.mounts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mounts",
+        "position"
+      ],
+      "writes": [
+        "s|col|public.mounts.position",
+        "n|col|public.mounts.position",
+        "e|col|public.mounts.position"
+      ],
+      "reads": [
+        "n|tbl|public.mounts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "mounts",
+        "status"
+      ],
+      "writes": [
+        "s|col|public.mounts.status",
+        "n|col|public.mounts.status",
+        "e|col|public.mounts.status"
+      ],
+      "reads": [
+        "n|tbl|public.mounts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "mounts",
+        "mounts_name_index"
+      ],
+      "writes": [
+        "s|idx|public.mounts_name_index",
+        "n|idx|public.mounts_name_index",
+        "e|idx|public.mounts_name_index",
+        "n|rel|public.mounts_name_index"
+      ],
+      "reads": [
+        "n|tbl|public.mounts",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mounts",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mounts",
+        "name": "mounts_name_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "lower(regexp_replace(btrim(\"name\"), '\\s+', ' ', 'g'))",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"deleted_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "tables\u0000[\"public\",\"mount_names\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mount_names\",\"id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mount_names\",\"normalized_name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mount_names\",\"display_name\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mount_names\",\"mount_id\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mount_names\",\"is_primary\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mount_names\",\"created_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mount_names\",\"updated_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mount_names\",\"deleted_at\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mounts\",\"formats\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mounts\",\"position\"]"
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"mounts\",\"status\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"mount_names_normalized_name_index\"]"
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"mount_names_one_primary_index\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"mount_names\",\"mount_names_mount_id_mounts_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "pks\u0000[\"public\",\"mount_names\",\"mount_names_pkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"mount_names\",\"mount_names_normalized_check\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"mounts\",\"mounts_formats_check\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"mounts\",\"mounts_position_check\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"mounts\",\"mounts_status_check\"]"
+    }
+  ]
+}

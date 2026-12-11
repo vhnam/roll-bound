@@ -50,7 +50,7 @@ describe('/api/gear/cameras (e2e)', () => {
     nickname: null,
     format: '35mm',
     lensType: 'interchangeable',
-    mountId: mountIds['nikon s'],
+    mountId: mountIds['s'],
     builtInLens: null,
     ...values,
   });
@@ -104,15 +104,12 @@ describe('/api/gear/cameras (e2e)', () => {
 
     owner = await signUp(emails[0]!);
     stranger = await signUp(emails[1]!);
-    const { rows } = await pool.query<{
-      normalized_name: string;
-      mount_id: string;
-    }>(
-      `SELECT normalized_name, mount_id FROM mount_names
-       WHERE normalized_name IN ('nikon s', 'hasselblad v', 'leica m')`
+    const { rows } = await pool.query<{ name: string; id: string }>(
+      `SELECT lower(name) AS name, id FROM mounts
+       WHERE lower(name) IN ('s', 'hasselblad v', 'm')`
     );
     for (const row of rows) {
-      mountIds[row.normalized_name] = row.mount_id;
+      mountIds[row.name] = row.id;
     }
   });
 
@@ -163,45 +160,22 @@ describe('/api/gear/cameras (e2e)', () => {
     expect(res.body).toMatchObject({ shutterSpeeds, hasBulb: true });
   });
 
-  it('refuses a mount that is not used with the format', async () => {
+  it('accepts any listed mount for any film format', async () => {
+    for (const format of ['35mm', '120', 'perBack'] as const) {
+      await create(
+        interchangeableCamera({ format, mountId: mountIds['hasselblad v'] })
+      ).expect(201);
+    }
+  });
+
+  it('refuses a mount that is not in the list', async () => {
     const res = await create(
-      interchangeableCamera({ mountId: mountIds['hasselblad v'] })
+      interchangeableCamera({ mountId: randomUUID() })
     ).expect(400);
     expect(res.body).toMatchObject({
       code: 'INVALID_INPUT',
-      fields: { mountId: expect.stringContaining('35mm') },
+      fields: { mountId: expect.any(String) },
     });
-
-    await create(
-      interchangeableCamera({
-        format: '120',
-        mountId: mountIds['hasselblad v'],
-      })
-    ).expect(201);
-    await create(
-      interchangeableCamera({
-        format: 'perBack',
-        mountId: mountIds['hasselblad v'],
-      })
-    ).expect(201);
-  });
-
-  it('checks the format on an edit only when the format or mount changes', async () => {
-    const created = await create(
-      interchangeableCamera({ mountId: mountIds['leica m'] })
-    ).expect(201);
-    await pool.query(`UPDATE mounts SET formats = '{120}' WHERE id = $1`, [
-      mountIds['leica m'],
-    ]);
-    try {
-      const renamed = await update(created.body, { model: 'M3' }).expect(200);
-      const changed = await update(renamed.body, { format: '127' }).expect(400);
-      expect(changed.body.fields).toEqual({ mountId: expect.any(String) });
-    } finally {
-      await pool.query(`UPDATE mounts SET formats = '{35mm}' WHERE id = $1`, [
-        mountIds['leica m'],
-      ]);
-    }
   });
 
   it('clears the other lens type on save', async () => {
@@ -211,7 +185,7 @@ describe('/api/gear/cameras (e2e)', () => {
 
     const switched = await update(created.body, {
       lensType: 'interchangeable',
-      mountId: mountIds['nikon s'],
+      mountId: mountIds['s'],
       builtInLens: null,
     }).expect(200);
     expect(switched.body).toMatchObject({
@@ -237,9 +211,9 @@ describe('/api/gear/cameras (e2e)', () => {
   });
 
   it('refuses a contradictory lens type', async () => {
-    const res = await create(
-      fixedCamera({ mountId: mountIds['nikon s'] })
-    ).expect(400);
+    const res = await create(fixedCamera({ mountId: mountIds['s'] })).expect(
+      400
+    );
     expect(res.body.fields).toEqual({ mountId: expect.any(String) });
   });
 
