@@ -20,6 +20,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -33,10 +34,15 @@ import {
 import { APP_NAME } from '#/shared/constants/app.constants';
 import { withListQuery } from '#/shared/lib/list-query';
 
-const navItems = [
-  { title: 'Home', href: '/', icon: IconHome },
-  { title: 'Cameras', href: '/gear/cameras', icon: IconCamera },
-  { title: 'Lenses', href: '/gear/lenses', icon: IconAperture },
+const navGroups = [
+  { items: [{ title: 'Home', href: '/', icon: IconHome }] },
+  {
+    label: 'Gear',
+    items: [
+      { title: 'Cameras', href: '/gear/cameras', icon: IconCamera },
+      { title: 'Lenses', href: '/gear/lenses', icon: IconAperture },
+    ],
+  },
 ];
 
 type Crumb = { title: string; href?: string };
@@ -129,24 +135,27 @@ export function AppShell({ defaultOpen, account, children }: AppShellProps) {
           </SidebarMenu>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navItems.map(({ title, href, icon: Icon }) => (
-                  <SidebarMenuItem key={href}>
-                    <SidebarMenuButton
-                      isActive={isActiveLink(pathname, href)}
-                      tooltip={title}
-                      render={<Link href={href} />}
-                    >
-                      <Icon />
-                      <span>{title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          {navGroups.map(({ label, items }) => (
+            <SidebarGroup key={label ?? 'main'}>
+              {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {items.map(({ title, href, icon: Icon }) => (
+                    <SidebarMenuItem key={href}>
+                      <SidebarMenuButton
+                        isActive={isActiveLink(pathname, href)}
+                        tooltip={title}
+                        render={<Link href={href} />}
+                      >
+                        <Icon />
+                        <span>{title}</span>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarFooter className="border-t border-sidebar-border">
           {account}
