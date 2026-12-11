@@ -1,6 +1,6 @@
 'use client';
 
-import { IconAperture, IconHome } from '@tabler/icons-react';
+import { IconAperture, IconCamera, IconHome } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -33,6 +33,7 @@ import {
 
 const navItems = [
   { title: 'Home', href: '/', icon: IconHome },
+  { title: 'Cameras', href: '/gear/cameras', icon: IconCamera },
   { title: 'Lenses', href: '/gear/lenses', icon: IconAperture },
 ];
 
@@ -40,6 +41,12 @@ type Crumb = { title: string; href?: string };
 
 // The trail for each screen; the last crumb is the screen itself. Crumbs with an href lead back.
 const breadcrumbs: Record<string, Crumb[]> = {
+  '/gear/cameras': [{ title: 'Gear' }, { title: 'Cameras' }],
+  '/gear/cameras/new': [
+    { title: 'Gear' },
+    { title: 'Cameras', href: '/gear/cameras' },
+    { title: 'Add camera' },
+  ],
   '/gear/lenses': [{ title: 'Gear' }, { title: 'Lenses' }],
   '/gear/lenses/new': [
     { title: 'Gear' },
@@ -48,25 +55,30 @@ const breadcrumbs: Record<string, Crumb[]> = {
   ],
 };
 
-// One lens: the shell can't know its name, so the trail says "Lens".
-const LENS_PATH = /^\/gear\/lenses\/([^/]+)(\/edit)?$/;
+// One item: the shell can't know its name, so the trail says "Camera" or "Lens".
+const ITEM_PATH = /^\/gear\/(cameras|lenses)\/([^/]+)(\/edit)?$/;
+const SECTIONS = {
+  cameras: { list: 'Cameras', item: 'Camera' },
+  lenses: { list: 'Lenses', item: 'Lens' },
+} as const;
 
 function crumbsFor(pathname: string): Crumb[] | undefined {
   if (breadcrumbs[pathname]) return breadcrumbs[pathname];
-  const match = LENS_PATH.exec(pathname);
+  const match = ITEM_PATH.exec(pathname);
   if (!match) return undefined;
-  const [lensPath, , edit] = match;
+  const [itemPath, section, , edit] = match;
+  const { list, item } = SECTIONS[section as keyof typeof SECTIONS];
   const trail: Crumb[] = [
     { title: 'Gear' },
-    { title: 'Lenses', href: '/gear/lenses' },
+    { title: list, href: `/gear/${section}` },
   ];
   return edit
     ? [
         ...trail,
-        { title: 'Lens', href: lensPath.slice(0, -edit.length) },
+        { title: item, href: itemPath.slice(0, -edit.length) },
         { title: 'Edit' },
       ]
-    : [...trail, { title: 'Lens' }];
+    : [...trail, { title: item }];
 }
 
 // A section link stays active on its Add and Edit screens.
