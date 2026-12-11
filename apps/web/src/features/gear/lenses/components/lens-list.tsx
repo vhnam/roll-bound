@@ -2,10 +2,12 @@
 
 import { useRef } from 'react';
 
+import {
+  DeleteGearDialog,
+  EmptyResult,
+  GearListControls,
+} from '@/features/gear/common';
 import { AddLensButton } from '@/features/gear/lenses/components/add-lens-button';
-import { DeleteLensDialog } from '@/features/gear/lenses/components/delete-lens-dialog';
-import { EmptyResult } from '@/features/gear/lenses/components/empty-result';
-import { LensListControls } from '@/features/gear/lenses/components/lens-list-controls';
 import { LensTable } from '@/features/gear/lenses/components/lens-table';
 import { NoLenses } from '@/features/gear/lenses/components/no-lenses';
 import { useLensList } from '@/features/gear/lenses/hooks/use-lens-list';
@@ -69,17 +71,23 @@ export function LensList() {
 
       {list.status === 'ready' && list.hasGear && (
         <>
-          <LensListControls list={list} searchRef={searchRef} onClear={clear} />
+          <GearListControls
+            list={list}
+            plural="lenses"
+            searchRef={searchRef}
+            onClear={clear}
+          />
           {list.rows.length > 0 ? (
             <LensTable list={list} />
           ) : (
-            <EmptyResult list={list} onClear={clear} />
+            <EmptyResult list={list} plural="lenses" onClear={clear} />
           )}
         </>
       )}
 
-      <DeleteLensDialog
+      <DeleteGearDialog
         deletion={list.deletion}
+        noun="lens"
         onMarkNoLongerOwned={list.changeOwnership}
       />
     </div>

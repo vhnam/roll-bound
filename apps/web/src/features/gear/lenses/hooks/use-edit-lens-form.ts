@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 import { gearTitle } from '@/features/gear/common';
 import { lensDetailsPath } from '@/features/gear/lenses/constants/lenses.constants';
 import type { SaveMessage } from '@/features/gear/lenses/hooks/use-add-lens-form';
-import { useLensMounts } from '@/features/gear/lenses/hooks/use-lens-mounts';
 import {
   type Lens,
   useUpdateLensMutation,
@@ -17,6 +16,7 @@ import {
   toCreateLensBody,
   toLensFormValues,
 } from '@/features/gear/lenses/schema/lens-form.schema';
+import { useActiveMounts } from '@/features/gear/mounts';
 import { ApiError, isNotFound } from '@/shared/lib/api-client';
 import { ERROR_CODES } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
@@ -30,7 +30,7 @@ export function useEditLensForm(lens: Lens) {
   const [navigating, startTransition] = useTransition();
   const [message, setMessage] = useState<SaveMessage | null>(null);
   const { mutateAsync: update } = useUpdateLensMutation();
-  const mounts = useLensMounts(lens.mountId);
+  const mounts = useActiveMounts(lens.mountId);
   const title = gearTitle(lens);
 
   const form = useForm({

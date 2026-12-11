@@ -5,6 +5,7 @@ import {
   formatMaxAperture,
   parseFocalLength,
   parseMaxAperture,
+  readOpticsFromName,
 } from './optics';
 
 describe('optics display', () => {
@@ -65,5 +66,28 @@ describe('optics entry', () => {
       expect(parseFocalLength(text)).toBeNull();
     }
     expect(parseMaxAperture('f/')).toBeNull();
+  });
+});
+
+describe('readOpticsFromName', () => {
+  it('reads a prime and a zoom from the name', () => {
+    expect(readOpticsFromName('Canon Lens 40mm f/1.7')).toEqual({
+      focalLength: '40',
+      maxAperture: '1.7',
+    });
+    expect(readOpticsFromName('Zoom-Nikkor 35–70 mm F3.5-4.5')).toEqual({
+      focalLength: '35-70',
+      maxAperture: '3.5-4.5',
+    });
+  });
+
+  it('reads nothing from a bare number, a repeat or a reversed range', () => {
+    expect(readOpticsFromName('Summicron 50')).toEqual({
+      focalLength: null,
+      maxAperture: null,
+    });
+    expect(readOpticsFromName('Leaf 35mm 50mm f2').focalLength).toBeNull();
+    expect(readOpticsFromName('70-35mm').focalLength).toBeNull();
+    expect(readOpticsFromName('Leaf 2').maxAperture).toBeNull();
   });
 });

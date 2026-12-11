@@ -1,11 +1,7 @@
 import { cn } from 'cn';
 import { useState } from 'react';
-import { Controller } from 'react-hook-form';
+import { Controller, type UseFormReturn } from 'react-hook-form';
 
-import { CONDITION_LABELS, CONDITIONS } from '@/features/gear/common';
-import { FormSection } from '@/features/gear/lenses/components/form-section';
-import type { LensForm } from '@/features/gear/lenses/hooks/use-add-lens-form';
-import { NOTES_MAX_LENGTH } from '@/features/gear/lenses/schema/lens-form.schema';
 import { useListMessage } from '@/shared/hooks/use-list-message';
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -26,8 +22,11 @@ import { DatePicker } from '@roll-bound/ui/composed/date-picker';
 import { RichTextEditor } from '@roll-bound/ui/composed/rich-text-editor';
 import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
 
-const SECTION_FIELDS = [
-  'serialNumber',
+import { type DetailsFields, NOTES_MAX_LENGTH } from '../gear-form';
+import { CONDITION_LABELS, CONDITIONS } from '../gear.constants';
+import { FormSection } from './form-section';
+
+const DETAIL_FIELDS = [
   'condition',
   'purchaseDate',
   'purchaseAmount',
@@ -35,13 +34,31 @@ const SECTION_FIELDS = [
   'notes',
 ] as const;
 
-type OwnershipSectionProps = {
-  form: LensForm;
+type OwnershipSectionProps<Values extends DetailsFields, Context, Output> = {
+  form: UseFormReturn<Values, Context, Output>;
+  title: string;
+  /** False when the form shows the serial number outside this section. */
+  includeSerialNumber?: boolean;
   /** Called after a change the form's change event doesn't see (a click). */
   onEdit: () => void;
 };
 
-export function OwnershipSection({ form, onEdit }: OwnershipSectionProps) {
+/** Condition, purchase and notes, and the serial number if asked: an optional section. */
+export function OwnershipSection<
+  Values extends DetailsFields,
+  Context,
+  Output,
+>({
+  form: anyForm,
+  title,
+  includeSerialNumber = true,
+  onEdit,
+}: OwnershipSectionProps<Values, Context, Output>) {
+  // shortcut: one cast; the constraint guarantees these fields, RHF's types can't express it.
+  const form = anyForm as unknown as UseFormReturn<DetailsFields>;
+  const SECTION_FIELDS: readonly (keyof DetailsFields)[] = includeSerialNumber
+    ? ['serialNumber', ...DETAIL_FIELDS]
+    : DETAIL_FIELDS;
   const {
     register,
     control,
@@ -52,9 +69,12 @@ export function OwnershipSection({ form, onEdit }: OwnershipSectionProps) {
   // A purchase can't be in the future; fixed when the form opens.
   const [today] = useState(() => toIsoDate(new Date()));
   const messages = useListMessage();
-  const values = watch(SECTION_FIELDS);
-  const [serialNumber, condition, , amount, currency, notes] = values;
-  const isEmpty = values.every((value) => value.trim() === '');
+  const [condition, , amount, currency, notes] = watch(DETAIL_FIELDS);
+  const serialNumber = includeSerialNumber ? watch('serialNumber') : '';
+  const isEmpty =
+    [serialNumber, condition, amount, currency, notes].every(
+      (value) => value.trim() === ''
+    ) && !watch('purchaseDate');
   const hasError = SECTION_FIELDS.some((name) => errors[name]);
 
   const summary =
@@ -73,12 +93,12 @@ export function OwnershipSection({ form, onEdit }: OwnershipSectionProps) {
   }
 
   function clearDetails() {
-    const saved = [...values];
+    const saved = SECTION_FIELDS.map((name) => form.getValues(name));
     setDetails([]);
     form.clearErrors([...SECTION_FIELDS]);
     onEdit();
     messages.show({
-      title: 'Ownership & condition details cleared.',
+      title: `${title.replace(' (optional)', '')} cleared.`,
       action: {
         label: 'Undo clear',
         onClick: () => {
@@ -91,25 +111,23 @@ export function OwnershipSection({ form, onEdit }: OwnershipSectionProps) {
   }
 
   return (
-    <FormSection
-      title="Ownership & condition (optional)"
-      summary={summary}
-      hasError={hasError}
-    >
-      <Field data-invalid={!!errors.serialNumber}>
-        <FieldLabel htmlFor="serialNumber">Serial number</FieldLabel>
-        <Input
-          id="serialNumber"
-          placeholder="e.g. 008412"
-          className="font-mono"
-          aria-invalid={!!errors.serialNumber}
-          {...register('serialNumber')}
-        />
-        <FieldDescription>
-          Saved as typed, leading zeros included, to tell copies apart.
-        </FieldDescription>
-        <FieldError errors={[errors.serialNumber]} />
-      </Field>
+    <FormSection title={title} summary={summary} hasError={hasError}>
+      {includeSerialNumber && (
+        <Field data-invalid={!!errors.serialNumber}>
+          <FieldLabel htmlFor="serialNumber">Serial number</FieldLabel>
+          <Input
+            id="serialNumber"
+            placeholder="e.g. 008412"
+            className="font-mono"
+            aria-invalid={!!errors.serialNumber}
+            {...register('serialNumber')}
+          />
+          <FieldDescription>
+            Saved as typed, leading zeros included, to tell copies apart.
+          </FieldDescription>
+          <FieldError errors={[errors.serialNumber]} />
+        </Field>
+      )}
 
       <Field data-invalid={!!errors.condition}>
         <FieldLabel htmlFor="condition">Condition</FieldLabel>

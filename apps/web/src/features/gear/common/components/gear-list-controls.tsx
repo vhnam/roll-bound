@@ -2,16 +2,6 @@ import { IconChevronDown, IconStar, IconStarFilled } from '@tabler/icons-react';
 import { cn } from 'cn';
 import type { RefObject } from 'react';
 
-import {
-  type Ownership,
-  OWNERSHIP_LABELS,
-  OWNERSHIPS,
-} from '@/features/gear/common';
-import {
-  ALL_MOUNTS,
-  OWNERSHIP_FILTER_ID,
-} from '@/features/gear/lenses/constants/lenses.constants';
-import type { LensList } from '@/features/gear/lenses/hooks/use-lens-list';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   DropdownMenu,
@@ -22,21 +12,32 @@ import {
 } from '@roll-bound/ui/components/dropdown-menu';
 import { Input } from '@roll-bound/ui/components/input';
 
-type LensListControlsProps = {
-  list: LensList;
+import { type GearItem } from '../gear-inventory';
+import {
+  type Ownership,
+  OWNERSHIP_LABELS,
+  OWNERSHIPS,
+} from '../gear.constants';
+import { ALL_VALUES, type GearList } from '../hooks/use-gear-list';
+
+type GearListControlsProps<Item extends GearItem> = {
+  list: GearList<Item>;
+  /** "cameras" or "lenses". */
+  plural: string;
   searchRef: RefObject<HTMLInputElement | null>;
   onClear: () => void;
 };
 
-/** Search, filters and the results line above the lens list. */
-export function LensListControls({
+/** Search, filters and the results line above a camera or lens list. */
+export function GearListControls<Item extends GearItem>({
   list,
+  plural,
   searchRef,
   onClear,
-}: LensListControlsProps) {
-  const { search, ownership, mount, favoritesOnly } = list;
-  const mountLabel =
-    mount.options.find((option) => option.value === mount.value)?.label ??
+}: GearListControlsProps<Item>) {
+  const { search, ownership, filter, favoritesOnly } = list;
+  const filterLabel =
+    filter.options.find((option) => option.value === filter.value)?.label ??
     'All';
 
   return (
@@ -52,7 +53,7 @@ export function LensListControls({
         >
           <Input
             ref={searchRef}
-            aria-label="Search lenses"
+            aria-label={`Search ${plural}`}
             placeholder="Name, brand, model or serial number"
             value={search.text}
             onChange={(event) => search.setText(event.target.value)}
@@ -65,7 +66,7 @@ export function LensListControls({
         <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger
-              id={OWNERSHIP_FILTER_ID}
+              id={ownership.filterId}
               render={<Button variant="outline" />}
             >
               Ownership:{' '}
@@ -101,21 +102,21 @@ export function LensListControls({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {mount.isVisible && (
+          {filter.isVisible && (
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" />}>
-                Mount: {mountLabel}
+                {filter.label}: {filterLabel}
                 <IconChevronDown data-icon="inline-end" />
               </DropdownMenuTrigger>
               <DropdownMenuContent>
                 <DropdownMenuRadioGroup
-                  value={mount.value}
-                  onValueChange={(value) => mount.set(value as string)}
+                  value={filter.value}
+                  onValueChange={(value) => filter.set(value as string)}
                 >
-                  <DropdownMenuRadioItem value={ALL_MOUNTS}>
+                  <DropdownMenuRadioItem value={ALL_VALUES}>
                     All
                   </DropdownMenuRadioItem>
-                  {mount.options.map((option) => (
+                  {filter.options.map((option) => (
                     <DropdownMenuRadioItem
                       key={option.value}
                       value={option.value}

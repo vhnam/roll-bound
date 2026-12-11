@@ -2,17 +2,19 @@
 
 import { IconAperture, IconDots, IconPencil } from '@tabler/icons-react';
 import Link from 'next/link';
-import { Fragment, type ReactNode } from 'react';
 
 import {
   CONDITION_LABELS,
+  DeleteGearDialog,
+  DetailsCard,
+  DetailsList,
+  FavoriteButton,
+  formatDate,
   formatFocalLength,
   formatMaxAperture,
   gearTitle,
   OWNERSHIP_LABELS,
 } from '@/features/gear/common';
-import { DeleteLensDialog } from '@/features/gear/lenses/components/delete-lens-dialog';
-import { FavoriteButton } from '@/features/gear/lenses/components/favorite-button';
 import {
   LENSES_PATH,
   lensEditPath,
@@ -27,7 +29,6 @@ import {
 } from '@roll-bound/ui/components/alert';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
-import { Card, CardContent } from '@roll-bound/ui/components/card';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,48 +46,6 @@ import {
 } from '@roll-bound/ui/components/empty';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
-import { fromIsoDate } from '@roll-bound/ui/lib/iso-date';
-
-const formatDate = (isoDate: string) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
-    fromIsoDate(isoDate)
-  );
-
-/** A card with the same tinted heading band as the lens form's sections. */
-function DetailsCard({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <Card className="pt-0">
-      <h2 className="border-b bg-muted/50 px-4 py-3 font-heading text-sm font-medium">
-        {title}
-      </h2>
-      <CardContent>{children}</CardContent>
-    </Card>
-  );
-}
-
-/** Label and value pairs; a missing value reads "Not recorded". */
-function DetailsList({ rows }: { rows: [string, ReactNode][] }) {
-  return (
-    <dl className="grid grid-cols-[12rem_1fr] gap-x-4 gap-y-3">
-      {rows.map(([label, value]) => (
-        <Fragment key={label}>
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="min-w-0 wrap-break-word">
-            {value ?? (
-              <span className="text-muted-foreground">Not recorded</span>
-            )}
-          </dd>
-        </Fragment>
-      ))}
-    </dl>
-  );
-}
 
 /** The Lens details screen. */
 export function LensDetails({ id }: { id: string }) {
@@ -235,8 +194,9 @@ export function LensDetails({ id }: { id: string }) {
         </DetailsCard>
       </div>
 
-      <DeleteLensDialog
+      <DeleteGearDialog
         deletion={details.deletion}
+        noun="lens"
         onMarkNoLongerOwned={details.changeOwnership}
       />
     </div>
@@ -253,7 +213,7 @@ function LensActions({ lens, details }: LensActionsProps) {
   return (
     <div className="flex shrink-0 items-center gap-2">
       <FavoriteButton
-        lens={lens}
+        item={lens}
         pending={pending}
         onToggle={() => details.toggleFavorite(lens)}
       />

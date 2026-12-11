@@ -1,8 +1,5 @@
 import { useEffect, useRef } from 'react';
 
-import { gearTitle } from '@/features/gear/common';
-import type { LensDeletion } from '@/features/gear/lenses/hooks/use-delete-lens';
-import type { Lens } from '@/features/gear/lenses/queries';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -14,21 +11,27 @@ import {
 } from '@roll-bound/ui/components/alert-dialog';
 import { Button } from '@roll-bound/ui/components/button';
 
-type DeleteLensDialogProps = {
-  deletion: LensDeletion;
-  /** The way out when a lens can't be deleted. */
-  onMarkNoLongerOwned: (lens: Lens) => void;
+import { type GearItem, gearTitle } from '../gear-inventory';
+import type { GearDeletion } from '../hooks/use-delete-gear';
+
+type DeleteGearDialogProps<Item extends GearItem> = {
+  deletion: GearDeletion<Item>;
+  /** "camera" or "item". */
+  noun: string;
+  /** The way out when the item can't be deleted. */
+  onMarkNoLongerOwned: (item: Item) => void;
 };
 
-/** Delete confirmation for a lens, and its "can't be deleted" version. */
-export function DeleteLensDialog({
+/** Delete confirmation for a camera or item, and its "can't be deleted" version. */
+export function DeleteGearDialog<Item extends GearItem>({
   deletion,
+  noun,
   onMarkNoLongerOwned,
-}: DeleteLensDialogProps) {
-  const { target: lens, phase, isBlocked, notice } = deletion;
+}: DeleteGearDialogProps<Item>) {
+  const { target: item, phase, isBlocked, notice } = deletion;
   const checkAgainRef = useRef<HTMLButtonElement>(null);
-  const title = lens ? gearTitle(lens) : '';
-  const isOwned = lens?.ownership === 'owned';
+  const title = item ? gearTitle(item) : '';
+  const isOwned = item?.ownership === 'owned';
   const isUnsettled = phase === 'notConfirmed' || phase === 'checking';
 
   useEffect(() => {
@@ -49,8 +52,8 @@ export function DeleteLensDialog({
           </AlertDialogTitle>
           <AlertDialogDescription>
             {isBlocked
-              ? "This lens has been used on a roll, so it can't be deleted."
-              : 'This permanently deletes the lens and its details.'}
+              ? `This ${noun} has been used on a roll, so it can't be deleted.`
+              : `This permanently deletes the ${noun} and its details.`}
             {isBlocked &&
               isOwned &&
               ' If you no longer have it, mark it as no longer owned.'}
@@ -76,11 +79,11 @@ export function DeleteLensDialog({
           ) : isBlocked ? (
             <>
               <AlertDialogCancel>Close</AlertDialogCancel>
-              {isOwned && lens && (
+              {isOwned && item && (
                 <Button
                   onClick={() => {
                     deletion.close();
-                    onMarkNoLongerOwned(lens);
+                    onMarkNoLongerOwned(item);
                   }}
                 >
                   Mark as no longer owned

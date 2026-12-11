@@ -13,6 +13,8 @@ export default defineConfig({
       ),
     },
   },
+  // The tsconfig keeps JSX for Next.js; tests that import the gear index load components.
+  oxc: { jsx: { runtime: 'automatic' } },
   // Unit tests only: e2e/ holds the Playwright specs.
   test: { dir: 'src' },
 });

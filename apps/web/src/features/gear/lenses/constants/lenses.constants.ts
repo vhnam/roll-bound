@@ -1,5 +1,4 @@
-// Filter value for "every mount"; a lens with the mount Other has the value OTHER_MOUNT.
-export const ALL_MOUNTS = 'all';
+// The filter value of a lens with the mount Other.
 export const OTHER_MOUNT = 'other';
 
 export const LENSES_PATH = '/gear/lenses';

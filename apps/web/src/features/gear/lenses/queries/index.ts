@@ -7,5 +7,6 @@ export { lensesQuery, lensQuery } from './lenses.queries';
 export {
   useCreateLensMutation,
   useDeleteLensMutation,
+  useLensWrites,
   useUpdateLensMutation,
 } from './lenses.mutations';

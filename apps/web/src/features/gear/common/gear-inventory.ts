@@ -1,4 +1,6 @@
 // Inventory rules every gear list (lenses, cameras) shares: titles, search, short IDs and the default order.
+import type { Ownership } from './gear.constants';
+
 const SHORT_ID_LENGTH = 4;
 const collator = new Intl.Collator('en', {
   sensitivity: 'base',
@@ -12,6 +14,14 @@ export type OwnedGear = {
   model: string;
   nickname: string | null;
   serialNumber: string | null;
+};
+
+/** What the shared list, row actions and delete flow read of a camera or lens. */
+export type GearItem = OwnedGear & {
+  version: number;
+  canDelete: boolean;
+  favorite: boolean;
+  ownership: Ownership;
 };
 
 export const normalizeText = (text: string) =>

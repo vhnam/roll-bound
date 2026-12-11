@@ -1,4 +1,4 @@
-import { parseFocalLength, parseMaxAperture } from '@/features/gear/common';
+import { parseFocalLength, parseMaxAperture } from './optics';
 
 // The f-numbers engraved on aperture rings, by click-stop spacing.
 const SCALES = {

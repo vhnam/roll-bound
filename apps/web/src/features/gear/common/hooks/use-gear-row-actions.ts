@@ -1,20 +1,20 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { gearTitle } from '@/features/gear/common';
-import { OWNERSHIP_LABELS } from '@/features/gear/common';
-import {
-  type Lens,
-  lensQuery,
-  useUpdateLensMutation,
-} from '@/features/gear/lenses/queries';
 import type { ListMessages } from '@/shared/hooks/use-list-message';
 import { isNotFound, isRefusal } from '@/shared/lib/api-client';
 
-type ChangedField = 'favorite' | 'ownership';
-type Change<Field extends ChangedField> = { field: Field; value: Lens[Field] };
+import { type GearItem, gearTitle } from '../gear-inventory';
+import { OWNERSHIP_LABELS } from '../gear.constants';
+import type { GearWrites } from './gear-writes';
 
-type RowActionsOptions = {
+type ChangedField = 'favorite' | 'ownership';
+type Change<Field extends ChangedField> = {
+  field: Field;
+  value: GearItem[Field];
+};
+
+type RowActionsOptions<Item> = {
+  writes: GearWrites<Item>;
   messages: ListMessages;
   /** Moves focus once the list has rendered: an element ID, or null for none. */
   focusAfterRender: (elementId: string | null) => void;
@@ -23,14 +23,13 @@ type RowActionsOptions = {
 };
 
 /** The star and the ownership action of a row, with Undo and recovery of lost responses. */
-export function useLensRowActions({
+export function useGearRowActions<Item extends GearItem>({
+  writes,
   messages,
   focusAfterRender,
   nameId,
   ownershipFilterId,
-}: RowActionsOptions) {
-  const queryClient = useQueryClient();
-  const { mutateAsync: update } = useUpdateLensMutation();
+}: RowActionsOptions<Item>) {
   const [pending, setPending] = useState<ReadonlyMap<string, ChangedField>>(
     new Map()
   );
@@ -47,18 +46,18 @@ export function useLensRowActions({
   // changed value, because another device may have changed other fields. Never
   // sends the action again.
   async function settle<Field extends ChangedField>(
-    before: Lens,
+    before: Item,
     change: Change<Field>,
-    onSaved: (saved: Lens) => void
+    onSaved: (saved: Item) => void
   ) {
     const title = gearTitle(before);
     const checkAgain = {
       label: 'Check again',
       onClick: () => void settle(before, change, onSaved),
     };
-    let latest: Lens;
+    let latest: Item;
     try {
-      latest = await queryClient.fetchQuery(lensQuery(before.id));
+      latest = await writes.fetchLatest(before.id);
     } catch (error) {
       if (isNotFound(error)) {
         messages.show({ title: `${title} was deleted on another device.` });
@@ -89,33 +88,36 @@ export function useLensRowActions({
   }
 
   async function save<Field extends ChangedField>(
-    lens: Lens,
+    item: Item,
     change: Change<Field>,
-    onSaved: (saved: Lens) => void
+    onSaved: (saved: Item) => void
   ) {
-    setRowPending(lens.id, change.field);
+    setRowPending(item.id, change.field);
     try {
-      const saved = await update({ ...lens, [change.field]: change.value });
+      const saved = await writes.update({
+        ...item,
+        [change.field]: change.value,
+      });
       onSaved(saved);
     } catch (error) {
       if (isRefusal(error)) {
         messages.show({
-          title: `Couldn't change ${gearTitle(lens)}. ${error.message}`,
+          title: `Couldn't change ${gearTitle(item)}. ${error.message}`,
           type: 'error',
         });
       } else {
-        await settle(lens, change, onSaved);
+        await settle(item, change, onSaved);
       }
     } finally {
-      setRowPending(lens.id, null);
+      setRowPending(item.id, null);
     }
   }
 
-  function toggleFavorite(lens: Lens) {
+  function toggleFavorite(item: Item) {
     messages.close();
     void save(
-      lens,
-      { field: 'favorite', value: !lens.favorite },
+      item,
+      { field: 'favorite', value: !item.favorite },
       // No Undo: the star undoes it, and the message closes on its own.
       (saved) =>
         messages.show({
@@ -128,10 +130,10 @@ export function useLensRowActions({
   }
 
   /** Mark as no longer owned, or Restore. `nextFocusId` is the row to focus once this one leaves. */
-  function changeOwnership(lens: Lens, nextFocusId: string | null) {
+  function changeOwnership(item: Item, nextFocusId: string | null) {
     messages.close();
-    const target = lens.ownership === 'owned' ? 'previouslyOwned' : 'owned';
-    void save(lens, { field: 'ownership', value: target }, (saved) => {
+    const target = item.ownership === 'owned' ? 'previouslyOwned' : 'owned';
+    void save(item, { field: 'ownership', value: target }, (saved) => {
       focusAfterRender(nextFocusId ? nameId(nextFocusId) : ownershipFilterId);
       messages.show({
         title: `${gearTitle(saved)} moved to ${OWNERSHIP_LABELS[target]}.`,
@@ -141,11 +143,11 @@ export function useLensRowActions({
     });
   }
 
-  // A new save based on the saved lens; the row comes back and its name takes focus.
-  function undo(lens: Lens) {
+  // A new save based on the saved item; the row comes back and its name takes focus.
+  function undo(item: Item) {
     messages.close();
-    const target = lens.ownership === 'owned' ? 'previouslyOwned' : 'owned';
-    void save(lens, { field: 'ownership', value: target }, (saved) =>
+    const target = item.ownership === 'owned' ? 'previouslyOwned' : 'owned';
+    void save(item, { field: 'ownership', value: target }, (saved) =>
       focusAfterRender(nameId(saved.id))
     );
   }
