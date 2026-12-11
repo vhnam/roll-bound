@@ -4,8 +4,10 @@ import { cn } from 'cn';
 import Link from 'next/link';
 import { Controller } from 'react-hook-form';
 
-import { ApertureMarkingsSection } from '@/features/gear/lenses/components/aperture-markings-section';
-import { OwnershipSection } from '@/features/gear/lenses/components/ownership-section';
+import {
+  ApertureMarkingsSection,
+  OwnershipSection,
+} from '@/features/gear/common';
 import { OTHER_MOUNT } from '@/features/gear/lenses/constants/lenses.constants';
 import type { useAddLensForm } from '@/features/gear/lenses/hooks/use-add-lens-form';
 import type { LensFormField } from '@/features/gear/lenses/schema/lens-form.schema';
@@ -235,7 +237,11 @@ export function LensFormScreen({
               </Field>
 
               <ApertureMarkingsSection form={form} onEdit={onChange} />
-              <OwnershipSection form={form} onEdit={onChange} />
+              <OwnershipSection
+                form={form}
+                title="Ownership & condition (optional)"
+                onEdit={onChange}
+              />
 
               <Field
                 orientation="horizontal"

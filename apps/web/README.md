@@ -38,6 +38,7 @@ apps/web/
     │   ├── layout.tsx                  # root layout, app-wide providers and the tab icons (public/favicon-*.png)
     │   ├── (app)/                      # signed-in routes: layout.tsx checks the session and renders AppShell
     │   │   ├── page.tsx                # home
+    │   │   ├── gear/cameras/           # page.tsx <CameraList />, new/ <AddCameraForm />, [id]/ <CameraDetails />, [id]/edit/ <EditCameraForm />
     │   │   └── gear/lenses/            # page.tsx <LensList />, new/ <AddLensForm />, [id]/ <LensDetails />, [id]/edit/ <EditLensForm />
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports server/auth/auth-proxy.ts
     │   ├── api/[...path]/route.ts      # every other api route: re-exports server/api/api-proxy.ts, which keeps the allowlist
@@ -51,9 +52,10 @@ apps/web/
     │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by sign-up and reset
     │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel and SidebarAccount
     │   ├── gear/
+    │   │   ├── cameras/                # the same shape as lenses/ (camera-form.tsx shared by add and edit); lib/ holds shutter-speeds.ts and camera-inventory.ts
     │   │   ├── lenses/                 # list, add, details and edit: components/ (lens-form.tsx shared by add and edit), hooks/, queries/, schema/, lib/, constants/
-    │   │   ├── mounts/                 # mounts.api.ts (mount list query; Mount from @roll-bound/contracts), index.ts
-    │   │   └── common/                 # gear.constants.ts (ownership), gear-inventory.ts (title, search, short IDs, order), optics.ts
+    │   │   ├── mounts/                 # mounts.api.ts (mount list query; Mount from @roll-bound/contracts), use-active-mounts.ts, index.ts
+    │   │   └── common/                 # shared by cameras and lenses: gear.constants.ts, gear-inventory.ts, optics.ts, gear-form.ts (form rules), aperture-markings.ts, components/ (list controls, table, row menu, star, delete dialog, form sections), hooks/ (use-gear-list, row actions, delete)
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
     │       ├── hooks/                  # the logic: form state, validation, mutations, redirects (use-*.ts)
@@ -77,7 +79,7 @@ apps/web/
 
 - **Imports go one way:** `app/` → `features/` → `shared/` → `@roll-bound/ui`. Types and codes of the api come from `@roll-bound/contracts`: `features/gear/common` and `features/gear/mounts` re-export the ones the gear features need (`Mount`, `Ownership`), and hooks may use `ERROR_CODES` directly. `server/` is imported only by `app/` (pages, layouts, route handlers) and imports only `shared/`. Nothing imports from `app/`.
 - **A module is closed.** Import a feature or a shared gear module only through its `index.ts` (`@/features/gear/lenses`, `@/features/gear/common`). Inside a module, import its own files with `./` or its full `@/` path.
-- **Features don't import each other.** Code with no domain that two features need goes to `shared/`. Inside `features/gear/`, `lenses` and later `cameras` share code through `features/gear/common` and `features/gear/mounts`, which never import the gear features themselves. Logic that combines several kinds of gear, such as matching a lens to a camera's mount, goes in the feature that needs it.
+- **Features don't import each other.** Code with no domain that two features need goes to `shared/`. Inside `features/gear/`, `lenses` and `cameras` share code through `features/gear/common` and `features/gear/mounts`, which never import the gear features themselves. Logic that combines several kinds of gear, such as matching a lens to a camera's mount, goes in the feature that needs it.
 - **Pages have no logic.** No forms, requests or state in `app/`: a page lays out what features export. Route-level files Next.js needs (`layout.tsx`, `loading.tsx`, `error.tsx`) follow the same rule.
 - **Components are pure UI.** A component renders and wires events to its hook; the hook in `hooks/` owns the logic (form state, the schema, api calls, redirects).
 - **Constants belong to their domain.** A workflow's constants stay in its feature, a gear business value (such as ownership) goes to `features/gear/common`, and only domain-free values go to `shared/constants/`.

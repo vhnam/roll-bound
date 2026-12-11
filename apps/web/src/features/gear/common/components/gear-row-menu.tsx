@@ -1,0 +1,62 @@
+import { IconDots } from '@tabler/icons-react';
+
+import { Button } from '@roll-bound/ui/components/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@roll-bound/ui/components/dropdown-menu';
+
+import { type GearItem, gearTitle } from '../gear-inventory';
+import type { GearList } from '../hooks/use-gear-list';
+
+type GearRowMenuProps<Item extends GearItem> = {
+  item: Item;
+  list: GearList<Item>;
+};
+
+/** A row's menu: Edit, Mark as no longer owned or Restore, and Delete. */
+export function GearRowMenu<Item extends GearItem>({
+  item,
+  list,
+}: GearRowMenuProps<Item>) {
+  const pending = list.pending.get(item.id);
+  return (
+    <DropdownMenu>
+      {/* Not disabled while a change saves: that would drop keyboard focus. The changing items are disabled instead. */}
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
+            aria-label={`Actions for ${gearTitle(item)}`}
+          />
+        }
+      >
+        <IconDots />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-30">
+        <DropdownMenuItem onClick={() => list.editItem(item.id)}>
+          Edit
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={pending !== undefined}
+          onClick={() => list.changeOwnership(item)}
+        >
+          {item.ownership === 'owned' ? 'Mark as no longer owned' : 'Restore'}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={pending !== undefined}
+          onClick={() => list.deletion.open(item)}
+        >
+          Delete
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

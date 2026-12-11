@@ -1,14 +1,20 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
-import { gearTitle } from '@/features/gear/common';
+import {
+  gearTitle,
+  useDeleteGear,
+  useGearRowActions,
+} from '@/features/gear/common';
 import {
   LENSES_PATH,
   lensNameId,
 } from '@/features/gear/lenses/constants/lenses.constants';
-import { useDeleteLens } from '@/features/gear/lenses/hooks/use-delete-lens';
-import { useLensRowActions } from '@/features/gear/lenses/hooks/use-lens-row-actions';
-import { type Lens, lensQuery } from '@/features/gear/lenses/queries';
+import {
+  type Lens,
+  lensQuery,
+  useLensWrites,
+} from '@/features/gear/lenses/queries';
 import { useListMessage } from '@/shared/hooks/use-list-message';
 import { isNotFound } from '@/shared/lib/api-client';
 import { toast } from '@roll-bound/ui/components/toast';
@@ -18,14 +24,19 @@ export function useLensDetails(id: string) {
   const router = useRouter();
   const query = useQuery(lensQuery(id));
   const messages = useListMessage();
+  const writes = useLensWrites();
+
   // The lens stays on screen after an action, so focus has nowhere to move.
-  const actions = useLensRowActions({
+  const actions = useGearRowActions({
+    writes,
     messages,
     focusAfterRender: () => undefined,
     nameId: lensNameId,
     ownershipFilterId: '',
   });
-  const deletion = useDeleteLens({
+  const deletion = useDeleteGear({
+    writes,
+    noun: 'lens',
     onDeleted: (lens) => {
       // In the app's toast, not this screen's messages: it outlives the screen.
       toast.add({ title: `${gearTitle(lens)} was deleted.`, type: 'success' });

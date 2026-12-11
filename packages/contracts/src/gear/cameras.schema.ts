@@ -115,6 +115,8 @@ export const createCameraSchema = cameraUnion('create', createKey);
 export const updateCameraSchema = cameraUnion('update', updateKey);
 
 export type CreateCamera = z.output<typeof createCameraSchema>;
+/** The body a client sends to POST /api/gear/cameras: omitted settings take their defaults. */
+export type CreateCameraBody = z.input<typeof createCameraSchema>;
 export type UpdateCamera = z.output<typeof updateCameraSchema>;
 /** The body a client sends to PUT /api/gear/cameras/{id}. */
 export type UpdateCameraBody = z.input<typeof updateCameraSchema>;

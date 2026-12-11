@@ -1,22 +1,7 @@
 import { IconX } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
-import { Controller } from 'react-hook-form';
+import { Controller, type UseFormReturn } from 'react-hook-form';
 
-import { parseFocalLength, parseMaxAperture } from '@/features/gear/common';
-import { FormSection } from '@/features/gear/lenses/components/form-section';
-import type { LensForm } from '@/features/gear/lenses/hooks/use-add-lens-form';
-import {
-  isOpticsComplete,
-  parseFStop,
-  presetMarkings,
-  rebuildMarkings,
-  smallestApertureChoices,
-  sortMarkings,
-  STOP_SPACING_LABELS,
-  type StopSpacing,
-  STOP_SPACINGS,
-  summarizeMarkings,
-} from '@/features/gear/lenses/lib/aperture-markings';
 import { useListMessage } from '@/shared/hooks/use-list-message';
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -33,6 +18,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@roll-bound/ui/components/select';
+
+import {
+  isOpticsComplete,
+  parseFStop,
+  presetMarkings,
+  rebuildMarkings,
+  smallestApertureChoices,
+  sortMarkings,
+  STOP_SPACING_LABELS,
+  type StopSpacing,
+  STOP_SPACINGS,
+  summarizeMarkings,
+} from '../aperture-markings';
+import { parseFocalLength, parseMaxAperture } from '../optics';
+import { FormSection } from './form-section';
 
 const ADD_INPUT_ID = 'addFStop';
 
@@ -63,16 +63,36 @@ function presetOf({
     : presetMarkings(widest, Number(smallestAperture), stopSpacing);
 }
 
-type ApertureMarkingsSectionProps = {
-  form: LensForm;
+/** The fields of a standalone or built-in lens that the markings read and write. */
+export type MarkingsFields = {
+  focalLength: string;
+  maxAperture: string;
+  smallestAperture: string;
+  stopSpacing: StopSpacing;
+  apertures: number[];
+};
+
+type ApertureMarkingsSectionProps<
+  Values extends MarkingsFields,
+  Context,
+  Output,
+> = {
+  form: UseFormReturn<Values, Context, Output>;
   /** Called after a change the form's change event doesn't see (a click). */
   onEdit: () => void;
 };
 
-export function ApertureMarkingsSection({
-  form,
+/** The aperture markings of a standalone lens, or of a camera's built-in lens. */
+export function ApertureMarkingsSection<
+  Values extends MarkingsFields,
+  Context,
+  Output,
+>({
+  form: anyForm,
   onEdit,
-}: ApertureMarkingsSectionProps) {
+}: ApertureMarkingsSectionProps<Values, Context, Output>) {
+  // shortcut: one cast; the constraint guarantees these fields, RHF's types can't express it.
+  const form = anyForm as unknown as UseFormReturn<MarkingsFields>;
   const {
     control,
     watch,

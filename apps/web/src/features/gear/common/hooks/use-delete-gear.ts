@@ -1,37 +1,40 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { gearTitle } from '@/features/gear/common';
-import {
-  type Lens,
-  lensQuery,
-  useDeleteLensMutation,
-} from '@/features/gear/lenses/queries';
 import { ApiError, isNotFound, isRefusal } from '@/shared/lib/api-client';
 import { ERROR_CODES } from '@roll-bound/contracts';
+
+import { type GearItem, gearTitle } from '../gear-inventory';
+import type { GearNoun } from '../gear.constants';
+import type { GearWrites } from './gear-writes';
 
 // deleting: the request and the automatic check after it; the dialog can't close.
 // checking: Check again; the dialog can close.
 export type DeletePhase = 'confirm' | 'deleting' | 'checking' | 'notConfirmed';
 
-type DeleteOptions = { onDeleted: (lens: Lens) => void };
+type DeleteOptions<Item> = {
+  writes: GearWrites<Item>;
+  noun: GearNoun['one'];
+  onDeleted: (item: Item) => void;
+};
 
-/** The delete dialog of a lens (spec: Deleting gear). */
-export function useDeleteLens({ onDeleted }: DeleteOptions) {
-  const { mutateAsync: deleteLens } = useDeleteLensMutation();
-  const queryClient = useQueryClient();
+/** The delete dialog of a camera or lens (spec: Deleting gear). */
+export function useDeleteGear<Item extends GearItem>({
+  writes,
+  noun,
+  onDeleted,
+}: DeleteOptions<Item>) {
   // Kept after closing, so the dialog keeps its text while it animates out.
-  const [target, setTarget] = useState<Lens | null>(null);
+  const [target, setTarget] = useState<Item | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [phase, setPhase] = useState<DeletePhase>('confirm');
   const [isBlocked, setIsBlocked] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  function open(lens: Lens) {
-    setTarget(lens);
+  function open(item: Item) {
+    setTarget(item);
     setIsOpen(true);
     setPhase('confirm');
-    setIsBlocked(!lens.canDelete);
+    setIsBlocked(!item.canDelete);
     setNotice(null);
   }
 
@@ -39,49 +42,49 @@ export function useDeleteLens({ onDeleted }: DeleteOptions) {
     if (phase !== 'deleting') setIsOpen(false);
   }
 
-  function finish(lens: Lens) {
+  function finish(item: Item) {
     setIsOpen(false);
-    onDeleted(lens);
+    onDeleted(item);
   }
 
   // Reads the item: gone is deleted, a newer version is a change on another
   // device, the same version proves nothing.
-  async function check(lens: Lens) {
+  async function check(item: Item) {
     try {
-      const latest = await queryClient.fetchQuery(lensQuery(lens.id));
-      if (latest.version === lens.version) {
+      const latest = await writes.fetchLatest(item.id);
+      if (latest.version === item.version) {
         setPhase('notConfirmed');
         setNotice(
-          `Couldn't confirm whether ${gearTitle(lens)} was deleted. It may still be deleted.`
+          `Couldn't confirm whether ${gearTitle(item)} was deleted. It may still be deleted.`
         );
       } else {
         setTarget(latest);
         setIsBlocked(!latest.canDelete);
         setPhase('confirm');
         setNotice(
-          'This lens was changed on another device. Check it, then press Delete again.'
+          `This ${noun} was changed on another device. Check it, then press Delete again.`
         );
       }
     } catch (error) {
       if (isNotFound(error)) {
-        finish(lens);
+        finish(item);
         return;
       }
       setPhase('notConfirmed');
       setNotice(
-        `Couldn't confirm whether ${gearTitle(lens)} was deleted. It may still be deleted.`
+        `Couldn't confirm whether ${gearTitle(item)} was deleted. It may still be deleted.`
       );
     }
   }
 
   async function confirm() {
     if (!target || !isOpen || phase === 'deleting') return;
-    const lens = target;
+    const item = target;
     setPhase('deleting');
     setNotice(null);
     try {
-      await deleteLens(lens);
-      finish(lens);
+      await writes.remove(item);
+      finish(item);
     } catch (error) {
       if (
         error instanceof ApiError &&
@@ -90,10 +93,10 @@ export function useDeleteLens({ onDeleted }: DeleteOptions) {
         setIsBlocked(true);
         setPhase('confirm');
       } else if (isRefusal(error)) {
-        setNotice(`Couldn't delete ${gearTitle(lens)}. Try again.`);
+        setNotice(`Couldn't delete ${gearTitle(item)}. Try again.`);
         setPhase('confirm');
       } else {
-        await check(lens);
+        await check(item);
       }
     }
   }
@@ -117,4 +120,6 @@ export function useDeleteLens({ onDeleted }: DeleteOptions) {
   };
 }
 
-export type LensDeletion = ReturnType<typeof useDeleteLens>;
+export type GearDeletion<Item extends GearItem> = ReturnType<
+  typeof useDeleteGear<Item>
+>;

@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 
 import { gearTitle } from '@/features/gear/common';
 import { lensDetailsPath } from '@/features/gear/lenses/constants/lenses.constants';
-import { useLensMounts } from '@/features/gear/lenses/hooks/use-lens-mounts';
 import {
   type Lens,
   lensQuery,
@@ -18,6 +17,7 @@ import {
   lensFormSchema,
   toCreateLensBody,
 } from '@/features/gear/lenses/schema/lens-form.schema';
+import { useActiveMounts } from '@/features/gear/mounts';
 import { ApiError } from '@/shared/lib/api-client';
 import { ERROR_CODES } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
@@ -40,7 +40,7 @@ export function useAddLensForm() {
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
   const { mutateAsync: create } = useCreateLensMutation();
   const queryClient = useQueryClient();
-  const mounts = useLensMounts();
+  const mounts = useActiveMounts();
 
   const form = useForm({
     resolver: zodResolver(lensFormSchema),
