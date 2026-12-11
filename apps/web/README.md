@@ -55,9 +55,8 @@ apps/web/
     │   ├── gear/
     │   │   ├── cameras/                # the same shape as lenses/ (camera-form.tsx shared by add and edit); lib/ holds shutter-speeds.ts and camera-inventory.ts
     │   │   ├── lenses/                 # list, add, details and edit: components/ (lens-form.tsx shared by add and edit), hooks/, queries/, schema/, lib/, constants/
-    │   │   ├── mounts/                 # mounts.api.ts (mount list query; Mount from @roll-bound/contracts), use-mounts.ts, index.ts
+    │   │   ├── mounts/                 # the mount choice on the gear forms (use-mounts.ts) and the Admin Workspace's mount list, Add and Edit screens and delete dialog: components/, hooks/, queries/ (mounts.apis.ts, keys, queries, mutations), schema/, lib/ (mount-excerpt.ts), constants/, index.ts
     │   │   └── common/                 # shared by cameras and lenses: gear.constants.ts, gear-inventory.ts, optics.ts, gear-form.ts (form rules), aperture-markings.ts, components/ (list controls, table, row menu, star, delete dialog, form sections), hooks/ (use-gear-list, row actions, delete)
-    │   ├── admin-mounts/               # the Admin Workspace's mount list, Add and Edit screens and delete dialog: components/, hooks/, queries/, schema/, lib/ (mount-excerpt.ts)
     │   ├── workspaces/                 # components/: user-shell.tsx and admin-shell.tsx, the nav and breadcrumbs of each workspace
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing

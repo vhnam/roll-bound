@@ -7,13 +7,13 @@ import { useForm } from 'react-hook-form';
 import { ERROR_CODES } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
-import { editMountPath } from '#/features/admin-mounts/constants/admin-mounts.constants';
+import { editMountPath } from '#/features/gear/mounts/constants/mounts.constants';
 import {
   type AdminMount,
   adminMountQuery,
   useCreateMountMutation,
   useUpdateMountMutation,
-} from '#/features/admin-mounts/queries';
+} from '#/features/gear/mounts/queries';
 import {
   EMPTY_MOUNT_FORM,
   fieldErrorsOf,
@@ -21,7 +21,7 @@ import {
   mountFormSchema,
   toMountBody,
   toMountFormValues,
-} from '#/features/admin-mounts/schema/mount-form.schema';
+} from '#/features/gear/mounts/schema/mount-form.schema';
 import { ApiError, isNotFound } from '#/shared/lib/api-client';
 
 export type SaveMessage = { text: string; isError: boolean };

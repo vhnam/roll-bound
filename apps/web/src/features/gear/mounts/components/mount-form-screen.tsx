@@ -10,8 +10,8 @@ import { FieldGroup } from '@roll-bound/ui/components/field';
 import {
   ADMIN_MOUNTS_PATH,
   MOUNT_DESCRIPTION_MAX_LENGTH,
-} from '#/features/admin-mounts/constants/admin-mounts.constants';
-import type { MountFormController } from '#/features/admin-mounts/hooks/use-mount-form';
+} from '#/features/gear/mounts/constants/mounts.constants';
+import type { MountFormController } from '#/features/gear/mounts/hooks/use-mount-form';
 import { InputField } from '#/shared/components/form/input-field';
 import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { LeaveGuard } from '#/shared/components/leave-guard';

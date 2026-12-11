@@ -1,7 +1,7 @@
 'use client';
 
-import { MountFormScreen } from '#/features/admin-mounts/components/mount-form-screen';
-import { useAddMountForm } from '#/features/admin-mounts/hooks/use-mount-form';
+import { MountFormScreen } from '#/features/gear/mounts/components/mount-form-screen';
+import { useAddMountForm } from '#/features/gear/mounts/hooks/use-mount-form';
 
 export function AddMountForm() {
   return (

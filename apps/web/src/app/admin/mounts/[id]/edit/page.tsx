@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { EditMountForm } from '#/features/admin-mounts';
+import { EditMountForm } from '#/features/gear/mounts';
 
 export const metadata: Metadata = { title: 'Edit mount · Admin' };
 

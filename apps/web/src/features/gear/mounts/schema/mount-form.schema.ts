@@ -5,8 +5,8 @@ import type { CreateMountBody } from '@roll-bound/contracts';
 import {
   MOUNT_DESCRIPTION_MAX_LENGTH,
   MOUNT_NAME_MAX_LENGTH,
-} from '#/features/admin-mounts/constants/admin-mounts.constants';
-import type { AdminMount } from '#/features/admin-mounts/queries';
+} from '#/features/gear/mounts/constants/mounts.constants';
+import type { AdminMount } from '#/features/gear/mounts/queries';
 
 export const mountFormSchema = z.object({
   name: z

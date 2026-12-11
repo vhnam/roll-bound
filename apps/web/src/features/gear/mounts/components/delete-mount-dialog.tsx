@@ -9,7 +9,7 @@ import {
 } from '@roll-bound/ui/components/alert-dialog';
 import { Button } from '@roll-bound/ui/components/button';
 
-import type { MountDeletion } from '#/features/admin-mounts/hooks/use-delete-mount';
+import type { MountDeletion } from '#/features/gear/mounts/hooks/use-delete-mount';
 
 type DeleteMountDialogProps = { deletion: MountDeletion };
 

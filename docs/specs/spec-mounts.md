@@ -112,7 +112,7 @@ Writes use a client-generated ID for creation and `expectedVersion` for updates,
 This section is a recommendation for the plan, not a requirement.
 
 - **Existing patterns reviewed:** the mounts module and its read route, the film stock spec's admin catalog, the shared list frame, the gear mount picker, the admin guard from [Workspaces and Roles](spec-workspaces.md).
-- **Chosen approach:** Extend the existing mounts module. One `mounts` service serves the read controller and the admin controller, which differ only in guard and writes. The web `features/gear/mounts` feature keeps the picker; the admin screens are a new `features/admin-mounts` feature that reuses the gear form, list frame and conflict pieces.
+- **Chosen approach:** Extend the existing mounts module. One `mounts` service serves the read controller and the admin controller, which differ only in guard and writes. The web `features/gear/mounts` feature keeps the picker and gains the admin list, form and delete dialog, in the same folders as the other gear features (`components/`, `hooks/`, `queries/`, `schema/`, `lib/`, `constants/`). The admin routes import them from there.
 - **Duplication risk:** Low. Mounts and film stocks are both admin-maintained lists, but they share no fields.
 
 ## Acceptance criteria

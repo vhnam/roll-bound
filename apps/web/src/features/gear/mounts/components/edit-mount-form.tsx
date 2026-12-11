@@ -12,15 +12,15 @@ import {
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
-import { DeleteMountDialog } from '#/features/admin-mounts/components/delete-mount-dialog';
-import { MountFormScreen } from '#/features/admin-mounts/components/mount-form-screen';
-import { ADMIN_MOUNTS_PATH } from '#/features/admin-mounts/constants/admin-mounts.constants';
-import { useDeleteMount } from '#/features/admin-mounts/hooks/use-delete-mount';
-import { useEditMountForm } from '#/features/admin-mounts/hooks/use-mount-form';
+import { DeleteMountDialog } from '#/features/gear/mounts/components/delete-mount-dialog';
+import { MountFormScreen } from '#/features/gear/mounts/components/mount-form-screen';
+import { ADMIN_MOUNTS_PATH } from '#/features/gear/mounts/constants/mounts.constants';
+import { useDeleteMount } from '#/features/gear/mounts/hooks/use-delete-mount';
+import { useEditMountForm } from '#/features/gear/mounts/hooks/use-mount-form';
 import {
   type AdminMount,
   adminMountQuery,
-} from '#/features/admin-mounts/queries';
+} from '#/features/gear/mounts/queries';
 import { isNotFound } from '#/shared/lib/api-client';
 
 type EditMountFormProps = { id: string };
