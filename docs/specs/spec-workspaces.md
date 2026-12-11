@@ -125,21 +125,24 @@ This section is a recommendation for the plan, not a requirement.
 ```
 src/app/
 ├── layout.tsx               # unchanged: workspace-neutral providers
+├── not-found.tsx            # the "not found" page, with a link to Home
 ├── (user)/                  # was (app)/; addresses do not change
 │   ├── layout.tsx           # requireSessionUser(), QueryProvider, <UserShell>
-│   ├── user-shell.tsx       # 'use client': nav groups and breadcrumbs of the User Workspace
 │   ├── page.tsx
 │   └── gear/…
 ├── admin/
 │   ├── layout.tsx           # requireAdmin(), QueryProvider, <AdminShell>
-│   ├── admin-shell.tsx      # 'use client': nav groups and breadcrumbs of the Admin Workspace
 │   └── page.tsx             # admin home
 ├── api/…
 └── auth/…
+src/features/workspaces/
+└── components/
+    ├── user-shell.tsx       # 'use client': nav groups and breadcrumbs of the User Workspace
+    └── admin-shell.tsx      # 'use client': nav groups and breadcrumbs of the Admin Workspace
 ```
 
 - `shared/components/app-shell.tsx` takes the nav groups, the breadcrumbs and the account slot as props, and keeps only the frame. The gear nav and the gear breadcrumbs move to `user-shell.tsx`. This removes today's dependency of `shared/` on the User Workspace's screens.
-- The shells sit beside their layout in `app/`, as files that Next.js does not route. They are client modules because nav items carry icon components, which cannot cross from a Server Component.
+- The shells live in `features/workspaces/`, not in `app/`, which holds routes only. They are client modules because nav items carry icon components, which cannot cross from a Server Component. The layouts import them through the feature's `index.ts`.
 - `server/auth/session.ts` adds `requireAdmin()`: `requireSessionUser()`, then `notFound()` unless the role is `admin`. `SessionUser` gains `role`, typed from contracts.
 - `AppShell` takes a `header` slot. The User Workspace layout passes the tagline header, a link to Home, for a `user`, and the workspace switcher for an administrator; the Admin Workspace layout always passes the switcher. The switcher follows the shadcn sidebar team-switcher pattern: `SidebarMenuButton` with size `lg` as the trigger of a `DropdownMenu`. Its links use `prefetch={false}` and show their pending state with `useLinkStatus`.
 - `app/admin/loading.tsx` and `app/(user)/loading.tsx` render the shell placeholder shown while a workspace loads.
