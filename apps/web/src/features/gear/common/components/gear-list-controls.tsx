@@ -43,7 +43,8 @@ export function GearListControls<Item extends GearItem>({
     'All';
 
   return (
-    <div className="flex flex-col gap-3">
+    // Fades in, so the list does not pop in after a load.
+    <div className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none">
       <form
         role="search"
         className="flex"

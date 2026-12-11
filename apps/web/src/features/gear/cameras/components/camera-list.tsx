@@ -9,7 +9,6 @@ import {
   AlertDescription,
 } from '@roll-bound/ui/components/alert';
 import { Button } from '@roll-bound/ui/components/button';
-import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { AddCameraButton } from '#/features/gear/cameras/components/add-camera-button';
 import { CameraTable } from '#/features/gear/cameras/components/camera-table';
@@ -19,9 +18,8 @@ import {
   DeleteGearDialog,
   EmptyResult,
   GearListControls,
+  ListSkeleton,
 } from '#/features/gear/common';
-
-const PLACEHOLDER_ROWS = 5;
 
 export function CameraList() {
   const list = useCameraList();
@@ -38,18 +36,7 @@ export function CameraList() {
         <AddCameraButton />
       </div>
 
-      {list.status === 'loading' && (
-        <div
-          role="status"
-          className="flex flex-col gap-2"
-          aria-busy="true"
-          aria-label="Loading cameras"
-        >
-          {Array.from({ length: PLACEHOLDER_ROWS }, (_, index) => (
-            <Skeleton key={index} className="h-11 w-full" />
-          ))}
-        </div>
-      )}
+      {list.status === 'loading' && <ListSkeleton label="Loading cameras" />}
 
       {list.status === 'error' && (
         <Alert variant="destructive">

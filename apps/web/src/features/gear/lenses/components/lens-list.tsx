@@ -9,19 +9,17 @@ import {
   AlertDescription,
 } from '@roll-bound/ui/components/alert';
 import { Button } from '@roll-bound/ui/components/button';
-import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import {
   DeleteGearDialog,
   EmptyResult,
   GearListControls,
+  ListSkeleton,
 } from '#/features/gear/common';
 import { AddLensButton } from '#/features/gear/lenses/components/add-lens-button';
 import { LensTable } from '#/features/gear/lenses/components/lens-table';
 import { NoLenses } from '#/features/gear/lenses/components/no-lenses';
 import { useLensList } from '#/features/gear/lenses/hooks/use-lens-list';
-
-const PLACEHOLDER_ROWS = 5;
 
 export function LensList() {
   const list = useLensList();
@@ -38,18 +36,7 @@ export function LensList() {
         <AddLensButton />
       </div>
 
-      {list.status === 'loading' && (
-        <div
-          role="status"
-          className="flex flex-col gap-2"
-          aria-busy="true"
-          aria-label="Loading lenses"
-        >
-          {Array.from({ length: PLACEHOLDER_ROWS }, (_, index) => (
-            <Skeleton key={index} className="h-11 w-full" />
-          ))}
-        </div>
-      )}
+      {list.status === 'loading' && <ListSkeleton label="Loading lenses" />}
 
       {list.status === 'error' && (
         <Alert variant="destructive">
