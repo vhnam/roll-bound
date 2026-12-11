@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { EditCameraForm } from '@/features/gear/cameras';
+import { EditCameraForm } from '#/features/gear/cameras';
 
 export const metadata: Metadata = { title: 'Edit camera' };
 

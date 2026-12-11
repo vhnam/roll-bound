@@ -11,8 +11,9 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
-import { timestamps } from '@/core/database/timestamps';
 import { CONDITIONS, OWNERSHIPS } from '@roll-bound/contracts';
+
+import { timestamps } from '#/core/database/timestamps';
 
 // A CHECK constraint is DDL and can't take parameters, so the values are inlined.
 // They come from the constants in this module, never from input.

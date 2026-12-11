@@ -3,15 +3,6 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 
-import { CameraFormScreen } from '@/features/gear/cameras/components/camera-form';
-import {
-  CAMERAS_PATH,
-  cameraDetailsPath,
-} from '@/features/gear/cameras/constants/cameras.constants';
-import { useEditCameraForm } from '@/features/gear/cameras/hooks/use-edit-camera-form';
-import { type Camera, cameraQuery } from '@/features/gear/cameras/queries';
-import { gearTitle } from '@/features/gear/common';
-import { isNotFound } from '@/shared/lib/api-client';
 import {
   Alert,
   AlertAction,
@@ -19,6 +10,16 @@ import {
 } from '@roll-bound/ui/components/alert';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
+
+import { CameraFormScreen } from '#/features/gear/cameras/components/camera-form';
+import {
+  CAMERAS_PATH,
+  cameraDetailsPath,
+} from '#/features/gear/cameras/constants/cameras.constants';
+import { useEditCameraForm } from '#/features/gear/cameras/hooks/use-edit-camera-form';
+import { type Camera, cameraQuery } from '#/features/gear/cameras/queries';
+import { gearTitle } from '#/features/gear/common';
+import { isNotFound } from '#/shared/lib/api-client';
 
 type EditCameraFormProps = { id: string };
 

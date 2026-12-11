@@ -3,15 +3,6 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 
-import { gearTitle } from '@/features/gear/common';
-import { LensFormScreen } from '@/features/gear/lenses/components/lens-form';
-import {
-  LENSES_PATH,
-  lensDetailsPath,
-} from '@/features/gear/lenses/constants/lenses.constants';
-import { useEditLensForm } from '@/features/gear/lenses/hooks/use-edit-lens-form';
-import { type Lens, lensQuery } from '@/features/gear/lenses/queries';
-import { isNotFound } from '@/shared/lib/api-client';
 import {
   Alert,
   AlertAction,
@@ -19,6 +10,16 @@ import {
 } from '@roll-bound/ui/components/alert';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
+
+import { gearTitle } from '#/features/gear/common';
+import { LensFormScreen } from '#/features/gear/lenses/components/lens-form';
+import {
+  LENSES_PATH,
+  lensDetailsPath,
+} from '#/features/gear/lenses/constants/lenses.constants';
+import { useEditLensForm } from '#/features/gear/lenses/hooks/use-edit-lens-form';
+import { type Lens, lensQuery } from '#/features/gear/lenses/queries';
+import { isNotFound } from '#/shared/lib/api-client';
 
 type EditLensFormProps = { id: string };
 

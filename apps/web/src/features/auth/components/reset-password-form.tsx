@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 
-import { useResetPasswordForm } from '@/features/auth/hooks/use-reset-password-form';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Field,
@@ -11,6 +10,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@roll-bound/ui/components/field';
+
+import { useResetPasswordForm } from '#/features/auth/hooks/use-reset-password-form';
 
 /** `token` is missing when the api redirected here with `?error=INVALID_TOKEN`. */
 import { PasswordInput } from './password-input';

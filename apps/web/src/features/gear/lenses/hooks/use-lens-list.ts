@@ -6,7 +6,7 @@ import {
   gearColumnHelper,
   gearTitle,
   useGearList,
-} from '@/features/gear/common';
+} from '#/features/gear/common';
 import {
   ADD_LENS_ID,
   lensDetailsPath,
@@ -14,19 +14,19 @@ import {
   lensNameId,
   OTHER_MOUNT,
   OWNERSHIP_FILTER_ID,
-} from '@/features/gear/lenses/constants/lenses.constants';
+} from '#/features/gear/lenses/constants/lenses.constants';
 import {
   compareFocalLength,
   compareMaxAperture,
   compareMount,
   mountChoices,
-} from '@/features/gear/lenses/lib/lens-inventory';
+} from '#/features/gear/lenses/lib/lens-inventory';
 import {
   type Lens,
   lensesQuery,
   useLensWrites,
-} from '@/features/gear/lenses/queries';
-import { mountsQuery } from '@/features/gear/mounts';
+} from '#/features/gear/lenses/queries';
+import { mountsQuery } from '#/features/gear/mounts';
 
 const column = gearColumnHelper<Lens>();
 

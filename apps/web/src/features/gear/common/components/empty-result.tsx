@@ -10,8 +10,11 @@ import {
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 
-import { type GearNoun, OWNERSHIP_LABELS } from '../gear.constants';
-import type { GearList } from '../hooks/use-gear-list';
+import {
+  type GearNoun,
+  OWNERSHIP_LABELS,
+} from '#/features/gear/common/gear.constants';
+import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
 
 type EmptyResultProps = {
   list: Pick<GearList, 'ownership' | 'isFiltered' | 'totalInOwnership'>;

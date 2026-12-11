@@ -2,7 +2,6 @@ import { IconX } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 
-import { useListMessage } from '@/shared/hooks/use-list-message';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Field,
@@ -30,8 +29,13 @@ import {
   type StopSpacing,
   STOP_SPACINGS,
   summarizeMarkings,
-} from '../aperture-markings';
-import { parseFocalLength, parseMaxAperture } from '../optics';
+} from '#/features/gear/common/aperture-markings';
+import {
+  parseFocalLength,
+  parseMaxAperture,
+} from '#/features/gear/common/optics';
+import { useListMessage } from '#/shared/hooks/use-list-message';
+
 import { FormSection } from './form-section';
 
 const ADD_INPUT_ID = 'addFStop';

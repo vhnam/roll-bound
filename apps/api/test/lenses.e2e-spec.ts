@@ -6,9 +6,9 @@ import type { Pool } from 'pg';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
-import { AppModule } from '@/app.module';
-import { env } from '@/core/config/env';
-import { PG_POOL } from '@/core/database/database.constants';
+import { AppModule } from '#/app.module';
+import { env } from '#/core/config/env';
+import { PG_POOL } from '#/core/database/database.constants';
 
 const origin = env.BETTER_AUTH_TRUSTED_ORIGINS[0]!;
 

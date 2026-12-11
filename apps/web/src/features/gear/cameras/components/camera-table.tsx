@@ -1,21 +1,22 @@
 import Link from 'next/link';
 
+import { TableCell, TableRow } from '@roll-bound/ui/components/table';
+
 import {
   cameraDetailsPath,
   cameraNameId,
   FILM_FORMAT_LABELS,
-} from '@/features/gear/cameras/constants/cameras.constants';
-import type { CameraList } from '@/features/gear/cameras/hooks/use-camera-list';
-import { lensLabel } from '@/features/gear/cameras/lib/camera-inventory';
-import type { Camera } from '@/features/gear/cameras/queries';
+} from '#/features/gear/cameras/constants/cameras.constants';
+import type { CameraList } from '#/features/gear/cameras/hooks/use-camera-list';
+import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
+import type { Camera } from '#/features/gear/cameras/queries';
 import {
   OWNERSHIP_LABELS,
   FavoriteButton,
   GearRowMenu,
   GearTable,
   gearTitle,
-} from '@/features/gear/common';
-import { TableCell, TableRow } from '@roll-bound/ui/components/table';
+} from '#/features/gear/common';
 
 type CameraTableProps = {
   list: CameraList;

@@ -4,13 +4,6 @@ import { cn } from 'cn';
 import Link from 'next/link';
 import { Controller } from 'react-hook-form';
 
-import { LensTypeFields } from '@/features/gear/cameras/components/lens-type-fields';
-import { ShutterSpeedsSection } from '@/features/gear/cameras/components/shutter-speeds-section';
-import { FILM_FORMAT_LABELS } from '@/features/gear/cameras/constants/cameras.constants';
-import type { useAddCameraForm } from '@/features/gear/cameras/hooks/use-add-camera-form';
-import type { CameraFormField } from '@/features/gear/cameras/schema/camera-form.schema';
-import { OwnershipSection } from '@/features/gear/common';
-import { LeaveGuard } from '@/shared/components/leave-guard';
 import { FILM_FORMATS } from '@roll-bound/contracts';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
@@ -31,6 +24,14 @@ import {
 } from '@roll-bound/ui/components/select';
 import { Spinner } from '@roll-bound/ui/components/spinner';
 import { Switch } from '@roll-bound/ui/components/switch';
+
+import { LensTypeFields } from '#/features/gear/cameras/components/lens-type-fields';
+import { ShutterSpeedsSection } from '#/features/gear/cameras/components/shutter-speeds-section';
+import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.constants';
+import type { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-form';
+import type { CameraFormField } from '#/features/gear/cameras/schema/camera-form.schema';
+import { OwnershipSection } from '#/features/gear/common';
+import { LeaveGuard } from '#/shared/components/leave-guard';
 
 type TextFieldName = Extract<
   CameraFormField,

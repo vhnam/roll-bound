@@ -1,7 +1,7 @@
-import { compareBrandModel, compareText } from '@/features/gear/common';
+import { compareBrandModel, compareText } from '#/features/gear/common';
 // Lens list rules: mount labels, the order of lens columns, the mount filter.
-import type { Lens } from '@/features/gear/lenses/queries';
-import { type Mount } from '@/features/gear/mounts';
+import type { Lens } from '#/features/gear/lenses/queries';
+import { type Mount } from '#/features/gear/mounts';
 
 export const mountLabel = (lens: Lens) =>
   lens.mountId === null ? 'Other' : (lens.mountName ?? 'Unknown mount');

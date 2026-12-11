@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
-import { OTHER_MOUNT } from '@/features/gear/cameras/constants/cameras.constants';
+import { FILM_FORMATS, LENS_TYPES } from '@roll-bound/contracts';
+
+import { OTHER_MOUNT } from '#/features/gear/cameras/constants/cameras.constants';
 import {
   isRangeInOrder,
   SPEED_STEPS,
   speedSettingsOf,
-} from '@/features/gear/cameras/lib/shutter-speeds';
-import type { Camera, CreateCameraBody } from '@/features/gear/cameras/queries';
+} from '#/features/gear/cameras/lib/shutter-speeds';
+import type { Camera, CreateCameraBody } from '#/features/gear/cameras/queries';
 import {
   checkOpticsText,
   checkPurchasePrice,
@@ -23,8 +25,7 @@ import {
   STOP_SPACINGS,
   toDetailsBody,
   toDetailsFields,
-} from '@/features/gear/common';
-import { FILM_FORMATS, LENS_TYPES } from '@roll-bound/contracts';
+} from '#/features/gear/common';
 
 // The form holds text as typed, and both lens types' fields: switching back restores
 // the other type's values (AC4). Only the selected type is checked and sent.

@@ -5,28 +5,6 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import {
-  CAMERAS_PATH,
-  cameraEditPath,
-  FILM_FORMAT_LABELS,
-  LENS_TYPE_LABELS,
-} from '@/features/gear/cameras/constants/cameras.constants';
-import { useCameraDetails } from '@/features/gear/cameras/hooks/use-camera-details';
-import { lensLabel } from '@/features/gear/cameras/lib/camera-inventory';
-import { formatSpeed } from '@/features/gear/cameras/lib/shutter-speeds';
-import type { Camera } from '@/features/gear/cameras/queries';
-import {
-  CONDITION_LABELS,
-  DeleteGearDialog,
-  DetailsCard,
-  DetailsList,
-  FavoriteButton,
-  formatDate,
-  formatFocalLength,
-  formatMaxAperture,
-  gearTitle,
-  OWNERSHIP_LABELS,
-} from '@/features/gear/common';
-import {
   Alert,
   AlertAction,
   AlertDescription,
@@ -50,6 +28,29 @@ import {
 } from '@roll-bound/ui/components/empty';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
+
+import {
+  CAMERAS_PATH,
+  cameraEditPath,
+  FILM_FORMAT_LABELS,
+  LENS_TYPE_LABELS,
+} from '#/features/gear/cameras/constants/cameras.constants';
+import { useCameraDetails } from '#/features/gear/cameras/hooks/use-camera-details';
+import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
+import { formatSpeed } from '#/features/gear/cameras/lib/shutter-speeds';
+import type { Camera } from '#/features/gear/cameras/queries';
+import {
+  CONDITION_LABELS,
+  DeleteGearDialog,
+  DetailsCard,
+  DetailsList,
+  FavoriteButton,
+  formatDate,
+  formatFocalLength,
+  formatMaxAperture,
+  gearTitle,
+  OWNERSHIP_LABELS,
+} from '#/features/gear/common';
 
 /** Recorded values as chips, or "Not recorded". */
 function Chips({ label, values }: { label: string; values: string[] }) {

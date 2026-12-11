@@ -1,6 +1,6 @@
 import type { PropsWithChildren } from 'react';
 
-import { AuthBrandPanel } from '@/features/auth';
+import { AuthBrandPanel } from '#/features/auth';
 
 export default function AuthLayout({ children }: PropsWithChildren) {
   return (

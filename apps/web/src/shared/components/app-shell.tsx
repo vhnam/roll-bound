@@ -6,8 +6,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Fragment, type PropsWithChildren, type ReactNode } from 'react';
 
-import { APP_NAME } from '@/shared/constants/app.constants';
-import { withListQuery } from '@/shared/lib/list-query';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -31,6 +29,9 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from '@roll-bound/ui/components/sidebar';
+
+import { APP_NAME } from '#/shared/constants/app.constants';
+import { withListQuery } from '#/shared/lib/list-query';
 
 const navItems = [
   { title: 'Home', href: '/', icon: IconHome },

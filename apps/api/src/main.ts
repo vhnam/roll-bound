@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 
-import { env } from '@/core/config/env';
+import { env } from '#/core/config/env';
 
 import { AppModule } from './app.module';
 

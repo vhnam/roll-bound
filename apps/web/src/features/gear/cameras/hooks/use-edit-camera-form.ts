@@ -1,24 +1,25 @@
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
-import { cameraDetailsPath } from '@/features/gear/cameras/constants/cameras.constants';
+import { ERROR_CODES } from '@roll-bound/contracts';
+import { toast } from '@roll-bound/ui/components/toast';
+
+import { cameraDetailsPath } from '#/features/gear/cameras/constants/cameras.constants';
 import {
   type SaveMessage,
   useCameraFormSave,
-} from '@/features/gear/cameras/hooks/use-camera-form-save';
+} from '#/features/gear/cameras/hooks/use-camera-form-save';
 import {
   type Camera,
   useUpdateCameraMutation,
-} from '@/features/gear/cameras/queries';
+} from '#/features/gear/cameras/queries';
 import {
   type CameraFormValues,
   toCameraFormValues,
   toCreateCameraBody,
-} from '@/features/gear/cameras/schema/camera-form.schema';
-import { gearTitle } from '@/features/gear/common';
-import { ApiError, isNotFound } from '@/shared/lib/api-client';
-import { ERROR_CODES } from '@roll-bound/contracts';
-import { toast } from '@roll-bound/ui/components/toast';
+} from '#/features/gear/cameras/schema/camera-form.schema';
+import { gearTitle } from '#/features/gear/common';
+import { ApiError, isNotFound } from '#/shared/lib/api-client';
 
 /** The Edit camera screen: the Add camera form, filled in, saved against the loaded version. */
 export function useEditCameraForm(camera: Camera) {

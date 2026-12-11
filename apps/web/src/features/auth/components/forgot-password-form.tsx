@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 
-import { useForgotPasswordForm } from '@/features/auth/hooks/use-forgot-password-form';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Field,
@@ -11,6 +10,8 @@ import {
   FieldLabel,
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
+
+import { useForgotPasswordForm } from '#/features/auth/hooks/use-forgot-password-form';
 
 export function ForgotPasswordForm() {
   const { register, errors, isSubmitting, onSubmit, sent, onChange, email } =

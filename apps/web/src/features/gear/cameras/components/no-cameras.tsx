@@ -1,6 +1,5 @@
 import { IconCamera } from '@tabler/icons-react';
 
-import { AddCameraButton } from '@/features/gear/cameras/components/add-camera-button';
 import {
   Empty,
   EmptyContent,
@@ -9,6 +8,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
+
+import { AddCameraButton } from '#/features/gear/cameras/components/add-camera-button';
 
 /** First use: no cameras at all, so search and filters have nothing to act on. */
 export function NoCameras() {

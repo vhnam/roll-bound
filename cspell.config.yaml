@@ -21,14 +21,18 @@ words:
   # Camera and lens makers and models
   - Bronica
   - Canonet
+  - Canonflex
   - Contax
   - Exakta
   - Hasselblad
   - Konica
+  - Leitz
   - Mamiya
   - Nikkor
+  - Pellica
   - Summicron
   - Yashica
+  - Zenit
   # People and fonts
   - Grotesk
   - Maier
@@ -64,4 +68,7 @@ words:
   - frontmost
   - inlines
   - omittable
+  - Reauthentication
+  - strikethrough
+  - stylesheet
   - unawaited

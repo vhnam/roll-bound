@@ -1,3 +1,26 @@
+# AGENTS.md
+
+The root `AGENTS.md` rules apply here too.
+
+## Tech stack
+
+- Next.js (App Router) and React
+- TanStack Query, TanStack Table, React Hook Form and zod
+- axios for browser requests, Better Auth client for sign-in
+- Tailwind CSS and `@roll-bound/ui`
+- Vitest and Playwright
+
+## Layout
+
+Follow the Structure section in `README.md`. The code is feature-driven:
+
+| Folder                    | Holds            |
+| ------------------------- | ---------------- |
+| `src/app/`                | Thin routes      |
+| `src/features/<feature>/` | Business code    |
+| `src/server/`             | Server-only code |
+| `src/shared/`             | Common code      |
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
@@ -15,7 +38,3 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
-
-## Layout
-
-Follow the Structure section in `README.md` (feature-driven: thin routes in `src/app/`, business code in `src/features/<feature>/`, common code in `src/shared/`).

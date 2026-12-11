@@ -2,11 +2,11 @@
 
 Shared `tsconfig` presets for the workspace.
 
-| Preset               | For                                       | Used by           |
-| -------------------- | ----------------------------------------- | ----------------- |
-| `base.json`          | Any package: strict, ES2022, NodeNext     | The other presets |
-| `nextjs.json`        | Next.js apps: Bundler resolution, no emit | `apps/web`        |
-| `react-library.json` | React packages: `react-jsx`               | `packages/ui`     |
+| Preset               | For                                       | Used by                                                       |
+| -------------------- | ----------------------------------------- | ------------------------------------------------------------- |
+| `base.json`          | Any package: strict, ES2022, NodeNext     | The other presets, `packages/contracts`, root `tsconfig.json` |
+| `nextjs.json`        | Next.js apps: Bundler resolution, no emit | `apps/web`, `apps/landing`, `apps/storybook`                  |
+| `react-library.json` | React packages: `react-jsx`               | `packages/ui`                                                 |
 
 `apps/api` has its own `tsconfig.json`, set up for NestJS (decorators, `nodenext`).
 

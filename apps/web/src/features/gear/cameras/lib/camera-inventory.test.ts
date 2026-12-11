@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Camera } from '@/features/gear/cameras/queries';
+import type { Camera } from '#/features/gear/cameras/queries';
 
 import {
   cameraInventoryFields,

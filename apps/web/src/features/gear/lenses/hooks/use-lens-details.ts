@@ -1,23 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
+import { toast } from '@roll-bound/ui/components/toast';
+
 import {
   gearTitle,
   useDeleteGear,
   useGearRowActions,
-} from '@/features/gear/common';
+} from '#/features/gear/common';
 import {
   LENSES_PATH,
   lensNameId,
-} from '@/features/gear/lenses/constants/lenses.constants';
+} from '#/features/gear/lenses/constants/lenses.constants';
 import {
   type Lens,
   lensQuery,
   useLensWrites,
-} from '@/features/gear/lenses/queries';
-import { useListMessage } from '@/shared/hooks/use-list-message';
-import { isNotFound } from '@/shared/lib/api-client';
-import { toast } from '@roll-bound/ui/components/toast';
+} from '#/features/gear/lenses/queries';
+import { useListMessage } from '#/shared/hooks/use-list-message';
+import { isNotFound } from '#/shared/lib/api-client';
 
 /** The Lens details screen: one lens, its star, and its ownership and delete actions. */
 export function useLensDetails(id: string) {

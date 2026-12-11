@@ -1,6 +1,6 @@
-import { SignInForm } from '@/features/auth';
-import { redirectSignedIn } from '@/server/auth/session';
-import { safeNextPath } from '@/shared/lib/next-path';
+import { SignInForm } from '#/features/auth';
+import { redirectSignedIn } from '#/server/auth/session';
+import { safeNextPath } from '#/shared/lib/next-path';
 
 export default async function SignInPage({
   searchParams,

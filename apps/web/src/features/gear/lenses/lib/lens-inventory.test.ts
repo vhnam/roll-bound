@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Lens } from '@/features/gear/lenses/queries';
-import { type Mount } from '@/features/gear/mounts';
+import type { Lens } from '#/features/gear/lenses/queries';
+import { type Mount } from '#/features/gear/mounts';
 
 import {
   compareFocalLength,

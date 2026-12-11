@@ -1,23 +1,24 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
+import { toast } from '@roll-bound/ui/components/toast';
+
 import {
   CAMERAS_PATH,
   cameraNameId,
-} from '@/features/gear/cameras/constants/cameras.constants';
+} from '#/features/gear/cameras/constants/cameras.constants';
 import {
   type Camera,
   cameraQuery,
   useCameraWrites,
-} from '@/features/gear/cameras/queries';
+} from '#/features/gear/cameras/queries';
 import {
   gearTitle,
   useDeleteGear,
   useGearRowActions,
-} from '@/features/gear/common';
-import { useListMessage } from '@/shared/hooks/use-list-message';
-import { isNotFound } from '@/shared/lib/api-client';
-import { toast } from '@roll-bound/ui/components/toast';
+} from '#/features/gear/common';
+import { useListMessage } from '#/shared/hooks/use-list-message';
+import { isNotFound } from '#/shared/lib/api-client';
 
 /** The Camera details screen: one camera, its star, and its ownership and delete actions. */
 export function useCameraDetails(id: string) {

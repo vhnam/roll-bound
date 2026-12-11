@@ -6,8 +6,8 @@ import {
   opticsColumns,
   ownedGearChecks,
   ownedGearColumns,
-} from '@/modules/gear/common/gear-columns';
-import { mounts } from '@/modules/gear/mounts/mounts.table';
+} from '#/modules/gear/common/gear-columns';
+import { mounts } from '#/modules/gear/mounts/mounts.table';
 
 const optics = opticsColumns();
 

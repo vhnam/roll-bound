@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 
-import type { Database } from '@/core/database/database.constants';
+import type { Camera, CreateCamera, UpdateCamera } from '@roll-bound/contracts';
+
+import type { Database } from '#/core/database/database.constants';
 import {
   assertVersion,
   gearHasHistory,
   gearNotFound,
   reserveGearId,
-} from '@/modules/gear/common/gear-write';
-import { MountsService } from '@/modules/gear/mounts/mounts.service';
-import type { Camera, CreateCamera, UpdateCamera } from '@roll-bound/contracts';
+} from '#/modules/gear/common/gear-write';
+import { MountsService } from '#/modules/gear/mounts/mounts.service';
 
 import {
   CameraRow,

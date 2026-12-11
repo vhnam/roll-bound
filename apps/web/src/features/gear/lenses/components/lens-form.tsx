@@ -4,14 +4,6 @@ import { cn } from 'cn';
 import Link from 'next/link';
 import { Controller } from 'react-hook-form';
 
-import {
-  ApertureMarkingsSection,
-  OwnershipSection,
-} from '@/features/gear/common';
-import { OTHER_MOUNT } from '@/features/gear/lenses/constants/lenses.constants';
-import type { useAddLensForm } from '@/features/gear/lenses/hooks/use-add-lens-form';
-import type { LensFormField } from '@/features/gear/lenses/schema/lens-form.schema';
-import { LeaveGuard } from '@/shared/components/leave-guard';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import {
@@ -31,6 +23,15 @@ import {
 } from '@roll-bound/ui/components/select';
 import { Spinner } from '@roll-bound/ui/components/spinner';
 import { Switch } from '@roll-bound/ui/components/switch';
+
+import {
+  ApertureMarkingsSection,
+  OwnershipSection,
+} from '#/features/gear/common';
+import { OTHER_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
+import type { useAddLensForm } from '#/features/gear/lenses/hooks/use-add-lens-form';
+import type { LensFormField } from '#/features/gear/lenses/schema/lens-form.schema';
+import { LeaveGuard } from '#/shared/components/leave-guard';
 
 type TextFieldName = Extract<
   LensFormField,

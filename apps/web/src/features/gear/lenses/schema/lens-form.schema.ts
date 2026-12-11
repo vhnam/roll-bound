@@ -16,9 +16,9 @@ import {
   STOP_SPACINGS,
   toDetailsBody,
   toDetailsFields,
-} from '@/features/gear/common';
-import { OTHER_MOUNT } from '@/features/gear/lenses/constants/lenses.constants';
-import type { CreateLensBody, Lens } from '@/features/gear/lenses/queries';
+} from '#/features/gear/common';
+import { OTHER_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
+import type { CreateLensBody, Lens } from '#/features/gear/lenses/queries';
 
 // The form holds text as typed; toCreateLensBody turns it into the contract's values.
 // The api applies the same rules again (createLensSchema).

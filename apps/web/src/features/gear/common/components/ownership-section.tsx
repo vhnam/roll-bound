@@ -2,7 +2,6 @@ import { cn } from 'cn';
 import { useState } from 'react';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 
-import { useListMessage } from '@/shared/hooks/use-list-message';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Field,
@@ -22,8 +21,16 @@ import { DatePicker } from '@roll-bound/ui/composed/date-picker';
 import { RichTextEditor } from '@roll-bound/ui/composed/rich-text-editor';
 import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
 
-import { type DetailsFields, NOTES_MAX_LENGTH } from '../gear-form';
-import { CONDITION_LABELS, CONDITIONS } from '../gear.constants';
+import {
+  type DetailsFields,
+  NOTES_MAX_LENGTH,
+} from '#/features/gear/common/gear-form';
+import {
+  CONDITION_LABELS,
+  CONDITIONS,
+} from '#/features/gear/common/gear.constants';
+import { useListMessage } from '#/shared/hooks/use-list-message';
+
 import { FormSection } from './form-section';
 
 const DETAIL_FIELDS = [

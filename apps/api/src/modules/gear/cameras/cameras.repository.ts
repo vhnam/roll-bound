@@ -6,8 +6,8 @@ import type {
   Database,
   Executor,
   Transaction,
-} from '@/core/database/database.constants';
-import { mountNames } from '@/modules/gear/mounts/mounts.table';
+} from '#/core/database/database.constants';
+import { mountNames } from '#/modules/gear/mounts/mounts.table';
 
 import { cameras } from './cameras.table';
 

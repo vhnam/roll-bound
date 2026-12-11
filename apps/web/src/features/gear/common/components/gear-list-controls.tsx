@@ -12,10 +12,17 @@ import {
 } from '@roll-bound/ui/components/dropdown-menu';
 import { Input } from '@roll-bound/ui/components/input';
 
-import { type GearItem } from '../gear-inventory';
-import { type GearNoun, OWNERSHIP_LABELS, OWNERSHIPS } from '../gear.constants';
-import type { GearList } from '../hooks/use-gear-list';
-import { ALL_VALUES, type OwnershipFilter } from '../list-view';
+import { type GearItem } from '#/features/gear/common/gear-inventory';
+import {
+  type GearNoun,
+  OWNERSHIP_LABELS,
+  OWNERSHIPS,
+} from '#/features/gear/common/gear.constants';
+import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
+import {
+  ALL_VALUES,
+  type OwnershipFilter,
+} from '#/features/gear/common/list-view';
 
 const OWNERSHIP_FILTERS = [ALL_VALUES, ...OWNERSHIPS] as const;
 const OWNERSHIP_FILTER_LABELS = { ...OWNERSHIP_LABELS, all: 'All' } as const;

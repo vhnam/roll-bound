@@ -4,25 +4,6 @@ import { IconAperture, IconDots, IconPencil } from '@tabler/icons-react';
 import Link from 'next/link';
 
 import {
-  CONDITION_LABELS,
-  DeleteGearDialog,
-  DetailsCard,
-  DetailsList,
-  FavoriteButton,
-  formatDate,
-  formatFocalLength,
-  formatMaxAperture,
-  gearTitle,
-  OWNERSHIP_LABELS,
-} from '@/features/gear/common';
-import {
-  LENSES_PATH,
-  lensEditPath,
-} from '@/features/gear/lenses/constants/lenses.constants';
-import { useLensDetails } from '@/features/gear/lenses/hooks/use-lens-details';
-import { mountLabel } from '@/features/gear/lenses/lib/lens-inventory';
-import type { Lens } from '@/features/gear/lenses/queries';
-import {
   Alert,
   AlertAction,
   AlertDescription,
@@ -46,6 +27,26 @@ import {
 } from '@roll-bound/ui/components/empty';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
+
+import {
+  CONDITION_LABELS,
+  DeleteGearDialog,
+  DetailsCard,
+  DetailsList,
+  FavoriteButton,
+  formatDate,
+  formatFocalLength,
+  formatMaxAperture,
+  gearTitle,
+  OWNERSHIP_LABELS,
+} from '#/features/gear/common';
+import {
+  LENSES_PATH,
+  lensEditPath,
+} from '#/features/gear/lenses/constants/lenses.constants';
+import { useLensDetails } from '#/features/gear/lenses/hooks/use-lens-details';
+import { mountLabel } from '#/features/gear/lenses/lib/lens-inventory';
+import type { Lens } from '#/features/gear/lenses/queries';
 
 /** The Lens details screen. */
 export function LensDetails({ id }: { id: string }) {

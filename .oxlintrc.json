@@ -27,7 +27,18 @@
       "files": ["apps/web/**"],
       "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs"],
       "rules": {
-        "import/no-cycle": "warn"
+        "import/no-cycle": "warn",
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -43,7 +54,18 @@
     {
       "files": ["apps/web/e2e/**"],
       "rules": {
-        "react/rules-of-hooks": "off"
+        "react/rules-of-hooks": "off",
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["../**/src/**"],
+                "message": "Use the #/ alias, not ../."
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -54,15 +76,19 @@
           {
             "patterns": [
               {
-                "group": ["@/app/**"],
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
                 "message": "Nothing imports from app/."
               },
               {
-                "group": ["@/server/**"],
+                "group": ["#/server/**"],
                 "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
               },
               {
-                "group": ["@/features/**"],
+                "group": ["#/features/**"],
                 "message": "Only app/ imports features."
               }
             ]
@@ -78,11 +104,15 @@
           {
             "patterns": [
               {
-                "group": ["@/app/**"],
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
                 "message": "Nothing imports from app/."
               },
               {
-                "group": ["@/features/**"],
+                "group": ["#/features/**"],
                 "message": "Only app/ imports features."
               }
             ]
@@ -98,11 +128,15 @@
           {
             "patterns": [
               {
-                "group": ["@/app/**"],
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
                 "message": "Nothing imports from app/."
               },
               {
-                "group": ["@/server/**"],
+                "group": ["#/server/**"],
                 "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
               }
             ]
@@ -118,15 +152,19 @@
           {
             "patterns": [
               {
-                "group": ["@/app/**"],
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
                 "message": "Nothing imports from app/."
               },
               {
-                "group": ["@/server/**"],
+                "group": ["#/server/**"],
                 "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
               },
               {
-                "group": ["@/features/gear", "@/features/gear/**"],
+                "group": ["#/features/gear", "#/features/gear/**"],
                 "message": "Features don't import each other; move shared code to shared/."
               }
             ]
@@ -142,15 +180,19 @@
           {
             "patterns": [
               {
-                "group": ["@/app/**"],
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
                 "message": "Nothing imports from app/."
               },
               {
-                "group": ["@/server/**"],
+                "group": ["#/server/**"],
                 "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
               },
               {
-                "group": ["@/features/auth", "@/features/auth/**"],
+                "group": ["#/features/auth", "#/features/auth/**"],
                 "message": "Features don't import each other; move shared code to shared/."
               }
             ]
@@ -169,21 +211,25 @@
           {
             "patterns": [
               {
-                "group": ["@/app/**"],
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
                 "message": "Nothing imports from app/."
               },
               {
-                "group": ["@/server/**"],
+                "group": ["#/server/**"],
                 "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
               },
               {
                 "group": [
-                  "@/features/auth",
-                  "@/features/auth/**",
-                  "@/features/gear/lenses",
-                  "@/features/gear/lenses/**",
-                  "@/features/gear/cameras",
-                  "@/features/gear/cameras/**"
+                  "#/features/auth",
+                  "#/features/auth/**",
+                  "#/features/gear/lenses",
+                  "#/features/gear/lenses/**",
+                  "#/features/gear/cameras",
+                  "#/features/gear/cameras/**"
                 ],
                 "message": "gear/common and gear/mounts serve the gear features; they don't import them."
               }
@@ -200,28 +246,32 @@
           {
             "patterns": [
               {
-                "group": ["@/app/**"],
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
                 "message": "Nothing imports from app/."
               },
               {
-                "group": ["@/server/**"],
+                "group": ["#/server/**"],
                 "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
               },
               {
                 "group": [
-                  "@/features/auth",
-                  "@/features/auth/**",
-                  "@/features/gear/cameras",
-                  "@/features/gear/cameras/**"
+                  "#/features/auth",
+                  "#/features/auth/**",
+                  "#/features/gear/cameras",
+                  "#/features/gear/cameras/**"
                 ],
                 "message": "Features don't import each other; shared gear list code goes in features/gear/common."
               },
               {
                 "group": [
-                  "@/features/gear/common/**",
-                  "@/features/gear/mounts/**"
+                  "#/features/gear/common/**",
+                  "#/features/gear/mounts/**"
                 ],
-                "message": "Import gear/common and gear/mounts through their index.ts (@/features/gear/common)."
+                "message": "Import gear/common and gear/mounts through their index.ts (#/features/gear/common)."
               }
             ]
           }
@@ -236,8 +286,12 @@
           {
             "patterns": [
               {
-                "group": ["@/features/auth/**", "@/features/gear/*/**"],
-                "message": "Import a feature through its index.ts (for example @/features/gear/lenses)."
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/features/auth/**", "#/features/gear/*/**"],
+                "message": "Import a feature through its index.ts (for example #/features/gear/lenses)."
               }
             ]
           }

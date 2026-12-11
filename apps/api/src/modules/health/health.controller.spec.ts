@@ -2,7 +2,7 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
 import { Test } from '@nestjs/testing';
 
-import { DatabaseHealthIndicator } from '@/core/database/database.health';
+import { DatabaseHealthIndicator } from '#/core/database/database.health';
 
 import { HealthController } from './health.controller';
 

@@ -2,23 +2,6 @@ import { IconX } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import { Controller } from 'react-hook-form';
 
-import type { CameraForm } from '@/features/gear/cameras/hooks/use-camera-form-save';
-import {
-  buildSpeeds,
-  describeSpeed,
-  formatSpeed,
-  isRangeInOrder,
-  parseSpeed,
-  presetSpeeds,
-  rebuildSpeeds,
-  SPEED_STEPS,
-  SPEED_STEPS_LABELS,
-  sortSpeeds,
-  type SpeedStepsValue,
-  summarizeSpeeds,
-} from '@/features/gear/cameras/lib/shutter-speeds';
-import { FormSection } from '@/features/gear/common';
-import { useListMessage } from '@/shared/hooks/use-list-message';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Field,
@@ -34,6 +17,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@roll-bound/ui/components/select';
+
+import type { CameraForm } from '#/features/gear/cameras/hooks/use-camera-form-save';
+import {
+  buildSpeeds,
+  describeSpeed,
+  formatSpeed,
+  isRangeInOrder,
+  parseSpeed,
+  presetSpeeds,
+  rebuildSpeeds,
+  SPEED_STEPS,
+  SPEED_STEPS_LABELS,
+  sortSpeeds,
+  type SpeedStepsValue,
+  summarizeSpeeds,
+} from '#/features/gear/cameras/lib/shutter-speeds';
+import { FormSection } from '#/features/gear/common';
+import { useListMessage } from '#/shared/hooks/use-list-message';
 
 const ADD_INPUT_ID = 'addSpeed';
 

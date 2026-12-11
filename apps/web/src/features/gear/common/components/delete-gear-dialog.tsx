@@ -11,9 +11,12 @@ import {
 } from '@roll-bound/ui/components/alert-dialog';
 import { Button } from '@roll-bound/ui/components/button';
 
-import { type GearItem, gearTitle } from '../gear-inventory';
-import type { GearNoun } from '../gear.constants';
-import type { GearDeletion } from '../hooks/use-delete-gear';
+import {
+  type GearItem,
+  gearTitle,
+} from '#/features/gear/common/gear-inventory';
+import type { GearNoun } from '#/features/gear/common/gear.constants';
+import type { GearDeletion } from '#/features/gear/common/hooks/use-delete-gear';
 
 type DeleteGearDialogProps<Item extends GearItem> = {
   deletion: GearDeletion<Item>;

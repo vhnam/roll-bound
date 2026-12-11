@@ -1,5 +1,7 @@
 import Link from 'next/link';
 
+import { TableCell, TableRow } from '@roll-bound/ui/components/table';
+
 import {
   OWNERSHIP_LABELS,
   FavoriteButton,
@@ -8,15 +10,14 @@ import {
   GearRowMenu,
   GearTable,
   gearTitle,
-} from '@/features/gear/common';
+} from '#/features/gear/common';
 import {
   lensDetailsPath,
   lensNameId,
-} from '@/features/gear/lenses/constants/lenses.constants';
-import type { LensList } from '@/features/gear/lenses/hooks/use-lens-list';
-import { mountLabel } from '@/features/gear/lenses/lib/lens-inventory';
-import type { Lens } from '@/features/gear/lenses/queries';
-import { TableCell, TableRow } from '@roll-bound/ui/components/table';
+} from '#/features/gear/lenses/constants/lenses.constants';
+import type { LensList } from '#/features/gear/lenses/hooks/use-lens-list';
+import { mountLabel } from '#/features/gear/lenses/lib/lens-inventory';
+import type { Lens } from '#/features/gear/lenses/queries';
 
 type LensTableProps = {
   list: LensList;

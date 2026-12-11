@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import { forgotPasswordFormSchema } from '@/features/auth/schema/forgot-password-form.schema';
-import { authClient } from '@/shared/lib/auth-client';
+import { forgotPasswordFormSchema } from '#/features/auth/schema/forgot-password-form.schema';
+import { authClient } from '#/shared/lib/auth-client';
 
 export function useForgotPasswordForm() {
   const {

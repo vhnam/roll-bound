@@ -6,25 +6,25 @@ import {
   cameraEditPath,
   cameraNameId,
   OWNERSHIP_FILTER_ID,
-} from '@/features/gear/cameras/constants/cameras.constants';
+} from '#/features/gear/cameras/constants/cameras.constants';
 import {
   cameraInventoryFields,
   compareFormat,
   compareLens,
   formatChoices,
-} from '@/features/gear/cameras/lib/camera-inventory';
+} from '#/features/gear/cameras/lib/camera-inventory';
 import {
   type Camera,
   camerasQuery,
   useCameraWrites,
-} from '@/features/gear/cameras/queries';
+} from '#/features/gear/cameras/queries';
 import {
   GEAR_NOUNS,
   compareBrandModel,
   gearColumnHelper,
   gearTitle,
   useGearList,
-} from '@/features/gear/common';
+} from '#/features/gear/common';
 
 const column = gearColumnHelper<Camera>();
 

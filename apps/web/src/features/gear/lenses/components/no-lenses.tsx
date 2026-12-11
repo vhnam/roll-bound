@@ -1,6 +1,5 @@
 import { IconAperture } from '@tabler/icons-react';
 
-import { AddLensButton } from '@/features/gear/lenses/components/add-lens-button';
 import {
   Empty,
   EmptyContent,
@@ -9,6 +8,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
+
+import { AddLensButton } from '#/features/gear/lenses/components/add-lens-button';
 
 /** First use: no lenses at all, so search and filters have nothing to act on. */
 export function NoLenses() {

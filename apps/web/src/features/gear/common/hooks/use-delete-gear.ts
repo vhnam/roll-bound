@@ -1,10 +1,14 @@
 import { useState } from 'react';
 
-import { ApiError, isNotFound, isRefusal } from '@/shared/lib/api-client';
 import { ERROR_CODES } from '@roll-bound/contracts';
 
-import { type GearItem, gearTitle } from '../gear-inventory';
-import type { GearNoun } from '../gear.constants';
+import {
+  type GearItem,
+  gearTitle,
+} from '#/features/gear/common/gear-inventory';
+import type { GearNoun } from '#/features/gear/common/gear.constants';
+import { ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
+
 import type { GearWrites } from './gear-writes';
 
 // deleting: the request and the automatic check after it; the dialog can't close.

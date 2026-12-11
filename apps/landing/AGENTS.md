@@ -1,3 +1,23 @@
+# AGENTS.md
+
+The root `AGENTS.md` rules apply here too.
+
+## Tech stack
+
+- Next.js (App Router) and React
+- Tailwind CSS and `@roll-bound/ui`
+
+## Layout
+
+A single public page, with no `src/` folder. Import across folders with `#/`.
+
+| Folder        | Holds             |
+| ------------- | ----------------- |
+| `app/`        | Layout and page   |
+| `components/` | Page components   |
+| `hooks/`      | React hooks       |
+| `lib/`        | `env.ts`, helpers |
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

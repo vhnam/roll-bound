@@ -2,26 +2,6 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
 
-import {
-  LENS_TYPE_LABELS,
-  OTHER_MOUNT,
-} from '@/features/gear/cameras/constants/cameras.constants';
-import type { CameraForm } from '@/features/gear/cameras/hooks/use-camera-form-save';
-import {
-  lensLabel,
-  mountFormatError,
-  mountsForFormat,
-} from '@/features/gear/cameras/lib/camera-inventory';
-import type { Camera } from '@/features/gear/cameras/queries';
-import {
-  ApertureMarkingsSection,
-  formatFocalLength,
-  formatMaxAperture,
-  parseFocalLength,
-  parseMaxAperture,
-  readOpticsFromName,
-} from '@/features/gear/common';
-import { type Mount } from '@/features/gear/mounts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import {
   Field,
@@ -37,6 +17,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@roll-bound/ui/components/select';
+
+import {
+  LENS_TYPE_LABELS,
+  OTHER_MOUNT,
+} from '#/features/gear/cameras/constants/cameras.constants';
+import type { CameraForm } from '#/features/gear/cameras/hooks/use-camera-form-save';
+import {
+  lensLabel,
+  mountFormatError,
+  mountsForFormat,
+} from '#/features/gear/cameras/lib/camera-inventory';
+import type { Camera } from '#/features/gear/cameras/queries';
+import {
+  ApertureMarkingsSection,
+  formatFocalLength,
+  formatMaxAperture,
+  parseFocalLength,
+  parseMaxAperture,
+  readOpticsFromName,
+} from '#/features/gear/common';
+import { type Mount } from '#/features/gear/mounts';
 
 const LENS_TYPE_HINTS = {
   interchangeable: 'Records the body mount; lenses are chosen on rolls.',
