@@ -59,8 +59,9 @@ export function GearListControls<Item extends GearItem>({
           value={search.text}
           onChange={(event) => search.setText(event.target.value)}
         />
-        <Button type="submit" variant="outline" size="icon" aria-label="Search">
-          <IconSearch aria-hidden />
+        <Button type="submit" variant="outline" className="px-4">
+          <IconSearch aria-hidden data-icon="inline-start" />
+          Search
         </Button>
       </form>
 
