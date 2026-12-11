@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import {
+  GEAR_NOUNS,
   compareBrandModel,
   gearColumnHelper,
   gearTitle,
@@ -72,7 +73,7 @@ export function useLensList() {
       valueOf: (lens) => lens.mountId ?? OTHER_MOUNT,
       options: (lenses) => mountChoices(lenses, mounts.data, OTHER_MOUNT),
     },
-    noun: { one: 'lens', many: 'lenses' },
+    noun: GEAR_NOUNS.lens,
     ids: {
       nameId: lensNameId,
       ownershipFilterId: OWNERSHIP_FILTER_ID,

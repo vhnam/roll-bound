@@ -10,13 +10,12 @@ import {
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 
-import { OWNERSHIP_LABELS } from '../gear.constants';
+import { type GearNoun, OWNERSHIP_LABELS } from '../gear.constants';
 import type { GearList } from '../hooks/use-gear-list';
 
 type EmptyResultProps = {
   list: Pick<GearList, 'ownership' | 'isFiltered' | 'totalInOwnership'>;
-  /** "cameras" or "lenses". */
-  plural: string;
+  plural: GearNoun['many'];
   /** The gear type's icon, as in its first empty state. */
   icon: ReactNode;
   onClear: () => void;

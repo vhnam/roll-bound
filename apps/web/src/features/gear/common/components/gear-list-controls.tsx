@@ -13,7 +13,7 @@ import {
 import { Input } from '@roll-bound/ui/components/input';
 
 import { type GearItem } from '../gear-inventory';
-import { OWNERSHIP_LABELS, OWNERSHIPS } from '../gear.constants';
+import { type GearNoun, OWNERSHIP_LABELS, OWNERSHIPS } from '../gear.constants';
 import {
   ALL_VALUES,
   type GearList,
@@ -25,8 +25,7 @@ const OWNERSHIP_FILTER_LABELS = { ...OWNERSHIP_LABELS, all: 'All' } as const;
 
 type GearListControlsProps<Item extends GearItem> = {
   list: GearList<Item>;
-  /** "cameras" or "lenses". */
-  plural: string;
+  plural: GearNoun['many'];
   searchRef: RefObject<HTMLInputElement | null>;
   onClear: () => void;
 };

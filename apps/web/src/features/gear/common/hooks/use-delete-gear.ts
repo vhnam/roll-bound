@@ -4,6 +4,7 @@ import { ApiError, isNotFound, isRefusal } from '@/shared/lib/api-client';
 import { ERROR_CODES } from '@roll-bound/contracts';
 
 import { type GearItem, gearTitle } from '../gear-inventory';
+import type { GearNoun } from '../gear.constants';
 import type { GearWrites } from './gear-writes';
 
 // deleting: the request and the automatic check after it; the dialog can't close.
@@ -12,8 +13,7 @@ export type DeletePhase = 'confirm' | 'deleting' | 'checking' | 'notConfirmed';
 
 type DeleteOptions<Item> = {
   writes: GearWrites<Item>;
-  /** "camera" or "lens", for the messages. */
-  noun: string;
+  noun: GearNoun['one'];
   onDeleted: (item: Item) => void;
 };
 

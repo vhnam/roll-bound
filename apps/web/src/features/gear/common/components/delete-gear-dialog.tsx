@@ -12,12 +12,12 @@ import {
 import { Button } from '@roll-bound/ui/components/button';
 
 import { type GearItem, gearTitle } from '../gear-inventory';
+import type { GearNoun } from '../gear.constants';
 import type { GearDeletion } from '../hooks/use-delete-gear';
 
 type DeleteGearDialogProps<Item extends GearItem> = {
   deletion: GearDeletion<Item>;
-  /** "camera" or "item". */
-  noun: string;
+  noun: GearNoun['one'];
   /** The way out when the item can't be deleted. */
   onMarkNoLongerOwned: (item: Item) => void;
 };

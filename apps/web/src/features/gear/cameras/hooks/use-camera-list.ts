@@ -19,6 +19,7 @@ import {
   useCameraWrites,
 } from '@/features/gear/cameras/queries';
 import {
+  GEAR_NOUNS,
   compareBrandModel,
   gearColumnHelper,
   gearTitle,
@@ -64,7 +65,7 @@ export function useCameraList() {
       valueOf: (camera) => camera.format,
       options: formatChoices,
     },
-    noun: { one: 'camera', many: 'cameras' },
+    noun: GEAR_NOUNS.camera,
     ids: {
       nameId: cameraNameId,
       ownershipFilterId: OWNERSHIP_FILTER_ID,

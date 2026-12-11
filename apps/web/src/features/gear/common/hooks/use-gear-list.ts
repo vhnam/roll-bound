@@ -22,7 +22,11 @@ import {
   type OwnedGear,
   shortIds,
 } from '../gear-inventory';
-import { type Ownership, OWNERSHIP_LABELS } from '../gear.constants';
+import {
+  type GearNoun,
+  type Ownership,
+  OWNERSHIP_LABELS,
+} from '../gear.constants';
 import type { GearWrites } from './gear-writes';
 import { useDeleteGear } from './use-delete-gear';
 import { useGearRowActions } from './use-gear-row-actions';
@@ -59,7 +63,7 @@ type GearListConfig<Item extends GearItem> = {
     /** Only values some item has, in their set order. */
     options: (items: Item[]) => FilterOption[];
   };
-  noun: { one: string; many: string };
+  noun: GearNoun;
   ids: {
     nameId: (id: string) => string;
     ownershipFilterId: string;
