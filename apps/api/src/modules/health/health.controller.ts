@@ -2,7 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
 import { AllowAnonymous } from '@thallesp/nestjs-better-auth';
 
-import { DatabaseHealthIndicator } from '@/core/database/database.health';
+import { DatabaseHealthIndicator } from '#/core/database/database.health';
 
 @Controller()
 @AllowAnonymous()

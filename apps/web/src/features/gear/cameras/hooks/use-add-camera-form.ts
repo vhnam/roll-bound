@@ -2,24 +2,25 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
-import { cameraDetailsPath } from '@/features/gear/cameras/constants/cameras.constants';
+import { ERROR_CODES } from '@roll-bound/contracts';
+import { toast } from '@roll-bound/ui/components/toast';
+
+import { cameraDetailsPath } from '#/features/gear/cameras/constants/cameras.constants';
 import {
   type SaveMessage,
   useCameraFormSave,
-} from '@/features/gear/cameras/hooks/use-camera-form-save';
+} from '#/features/gear/cameras/hooks/use-camera-form-save';
 import {
   type Camera,
   cameraQuery,
   useCreateCameraMutation,
-} from '@/features/gear/cameras/queries';
+} from '#/features/gear/cameras/queries';
 import {
   EMPTY_CAMERA_FORM,
   toCreateCameraBody,
-} from '@/features/gear/cameras/schema/camera-form.schema';
-import { gearTitle } from '@/features/gear/common';
-import { ApiError } from '@/shared/lib/api-client';
-import { ERROR_CODES } from '@roll-bound/contracts';
-import { toast } from '@roll-bound/ui/components/toast';
+} from '#/features/gear/cameras/schema/camera-form.schema';
+import { gearTitle } from '#/features/gear/common';
+import { ApiError } from '#/shared/lib/api-client';
 
 /** The Add camera screen (spec: Cameras, AC22, AC24). */
 export function useAddCameraForm() {

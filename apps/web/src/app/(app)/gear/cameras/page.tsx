@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { CameraList } from '@/features/gear/cameras';
+import { CameraList } from '#/features/gear/cameras';
 
 export const metadata: Metadata = { title: 'Cameras' };
 

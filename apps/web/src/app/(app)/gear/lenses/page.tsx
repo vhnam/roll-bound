@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-import { LensList } from '@/features/gear/lenses';
+import { LensList } from '#/features/gear/lenses';
 
 export const metadata: Metadata = { title: 'Lenses' };
 

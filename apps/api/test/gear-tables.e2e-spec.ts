@@ -4,11 +4,11 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool, PoolClient } from 'pg';
 
-import { createPool } from '@/core/database/pool.factory';
-import { cameras } from '@/modules/gear/cameras/cameras.table';
-import { gearIdReservations } from '@/modules/gear/common/gear-id-reservations.table';
-import { lenses } from '@/modules/gear/lenses/lenses.table';
-import { mountNames, mounts } from '@/modules/gear/mounts/mounts.table';
+import { createPool } from '#/core/database/pool.factory';
+import { cameras } from '#/modules/gear/cameras/cameras.table';
+import { gearIdReservations } from '#/modules/gear/common/gear-id-reservations.table';
+import { lenses } from '#/modules/gear/lenses/lenses.table';
+import { mountNames, mounts } from '#/modules/gear/mounts/mounts.table';
 
 // Needs `pnpm db:migrate`. Each test runs in a transaction that is rolled back.
 describe('Gear tables (e2e)', () => {

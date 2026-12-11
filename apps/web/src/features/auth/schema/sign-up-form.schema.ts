@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { passwordSchema } from '@/features/auth/schema/password.schema';
+import { passwordSchema } from '#/features/auth/schema/password.schema';
 
 export const signUpFormSchema = z
   .object({

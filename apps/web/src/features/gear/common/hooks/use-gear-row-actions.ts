@@ -1,10 +1,13 @@
 import { useState } from 'react';
 
-import type { ListMessages } from '@/shared/hooks/use-list-message';
-import { isNotFound, isRefusal } from '@/shared/lib/api-client';
+import {
+  type GearItem,
+  gearTitle,
+} from '#/features/gear/common/gear-inventory';
+import { OWNERSHIP_LABELS } from '#/features/gear/common/gear.constants';
+import type { ListMessages } from '#/shared/hooks/use-list-message';
+import { isNotFound, isRefusal } from '#/shared/lib/api-client';
 
-import { type GearItem, gearTitle } from '../gear-inventory';
-import { OWNERSHIP_LABELS } from '../gear.constants';
 import type { GearWrites } from './gear-writes';
 
 type ChangedField = 'favorite' | 'ownership';

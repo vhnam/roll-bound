@@ -1,5 +1,7 @@
-import { FILM_FORMAT_LABELS } from '@/features/gear/cameras/constants/cameras.constants';
-import type { Camera } from '@/features/gear/cameras/queries';
+import { FILM_FORMATS, type FilmFormat } from '@roll-bound/contracts';
+
+import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.constants';
+import type { Camera } from '#/features/gear/cameras/queries';
 // Camera list rules: the Lens column, the order of camera columns, the format filter.
 import {
   compareBrandModel,
@@ -7,9 +9,8 @@ import {
   formatFocalLength,
   formatMaxAperture,
   type OwnedGear,
-} from '@/features/gear/common';
-import { type Mount } from '@/features/gear/mounts';
-import { FILM_FORMATS, type FilmFormat } from '@roll-bound/contracts';
+} from '#/features/gear/common';
+import { type Mount } from '#/features/gear/mounts';
 
 /** "S mount", "Other mount" or "Built-in 40 mm f/1.7". */
 export function lensLabel(camera: Camera) {

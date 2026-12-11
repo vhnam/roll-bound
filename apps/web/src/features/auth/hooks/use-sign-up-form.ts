@@ -3,8 +3,8 @@ import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { signUpFormSchema } from '@/features/auth/schema/sign-up-form.schema';
-import { authClient } from '@/shared/lib/auth-client';
+import { signUpFormSchema } from '#/features/auth/schema/sign-up-form.schema';
+import { authClient } from '#/shared/lib/auth-client';
 
 /** `next`: a same-origin path to open after signing up. */
 export function useSignUpForm(next: string) {

@@ -4,23 +4,24 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { gearTitle } from '@/features/gear/common';
-import { lensDetailsPath } from '@/features/gear/lenses/constants/lenses.constants';
+import { ERROR_CODES } from '@roll-bound/contracts';
+import { toast } from '@roll-bound/ui/components/toast';
+
+import { gearTitle } from '#/features/gear/common';
+import { lensDetailsPath } from '#/features/gear/lenses/constants/lenses.constants';
 import {
   type Lens,
   lensQuery,
   useCreateLensMutation,
-} from '@/features/gear/lenses/queries';
+} from '#/features/gear/lenses/queries';
 import {
   EMPTY_LENS_FORM,
   fieldErrorsOf,
   lensFormSchema,
   toCreateLensBody,
-} from '@/features/gear/lenses/schema/lens-form.schema';
-import { useActiveMounts } from '@/features/gear/mounts';
-import { ApiError } from '@/shared/lib/api-client';
-import { ERROR_CODES } from '@roll-bound/contracts';
-import { toast } from '@roll-bound/ui/components/toast';
+} from '#/features/gear/lenses/schema/lens-form.schema';
+import { useActiveMounts } from '#/features/gear/mounts';
+import { ApiError } from '#/shared/lib/api-client';
 
 export type SaveMessage = { text: string; isError: boolean };
 

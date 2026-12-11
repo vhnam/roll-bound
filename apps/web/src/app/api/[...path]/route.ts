@@ -1,4 +1,4 @@
-import { proxyApi } from '@/server/api/api-proxy';
+import { proxyApi } from '#/server/api/api-proxy';
 
 export {
   proxyApi as GET,

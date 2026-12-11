@@ -6,9 +6,9 @@ import type { Pool } from 'pg';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
-import { AppModule } from '@/app.module';
-import { env } from '@/core/config/env';
-import { PG_POOL } from '@/core/database/database.constants';
+import { AppModule } from '#/app.module';
+import { env } from '#/core/config/env';
+import { PG_POOL } from '#/core/database/database.constants';
 
 // Moves the session's expiry instead of waiting for Better Auth's renewal age (1 day) or lifetime (7 days).
 describe('Session renewal and expiry (e2e)', () => {

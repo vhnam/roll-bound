@@ -11,9 +11,9 @@
   },
   "iconLibrary": "tabler",
   "aliases": {
-    "components": "@/components",
-    "hooks": "@/hooks",
-    "lib": "@/lib",
+    "components": "#/components",
+    "hooks": "#/hooks",
+    "lib": "#/lib",
     "utils": "cn",
     "ui": "@roll-bound/ui/components"
   },

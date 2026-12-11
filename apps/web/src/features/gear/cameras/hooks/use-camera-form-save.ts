@@ -2,14 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { type SubmitHandler, useForm } from 'react-hook-form';
 
-import { mountFormatError } from '@/features/gear/cameras/lib/camera-inventory';
+import { mountFormatError } from '#/features/gear/cameras/lib/camera-inventory';
 import {
   type CameraFormValues,
   cameraFormSchema,
   fieldErrorsOf,
-} from '@/features/gear/cameras/schema/camera-form.schema';
-import { useActiveMounts } from '@/features/gear/mounts';
-import type { ApiError } from '@/shared/lib/api-client';
+} from '#/features/gear/cameras/schema/camera-form.schema';
+import { useActiveMounts } from '#/features/gear/mounts';
+import type { ApiError } from '#/shared/lib/api-client';
 
 export type SaveMessage = { text: string; isError: boolean };
 

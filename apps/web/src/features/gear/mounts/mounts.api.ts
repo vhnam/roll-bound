@@ -1,7 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { apiRequest } from '@/shared/lib/api-client';
 import type { Mount } from '@roll-bound/contracts';
+
+import { apiRequest } from '#/shared/lib/api-client';
 
 export type { Mount } from '@roll-bound/contracts';
 

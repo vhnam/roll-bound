@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { REQUEST_PATH_HEADER } from '@/shared/constants/request-headers.constants';
+import { REQUEST_PATH_HEADER } from '#/shared/constants/request-headers.constants';
 
 /**
  * Tells Server Components which path was requested, so requireSessionUser can

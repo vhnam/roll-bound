@@ -1,8 +1,9 @@
 import { HttpStatus } from '@nestjs/common';
 
-import type { Transaction } from '@/core/database/database.constants';
-import { ApiError, invalidInput } from '@/core/http/api-error';
 import { ERROR_CODES, type GearCollection } from '@roll-bound/contracts';
+
+import type { Transaction } from '#/core/database/database.constants';
+import { ApiError, invalidInput } from '#/core/http/api-error';
 
 import { gearIdReservations } from './gear-id-reservations.table';
 

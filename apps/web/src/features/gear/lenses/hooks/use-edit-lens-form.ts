@@ -3,23 +3,24 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { gearTitle } from '@/features/gear/common';
-import { lensDetailsPath } from '@/features/gear/lenses/constants/lenses.constants';
-import type { SaveMessage } from '@/features/gear/lenses/hooks/use-add-lens-form';
+import { ERROR_CODES } from '@roll-bound/contracts';
+import { toast } from '@roll-bound/ui/components/toast';
+
+import { gearTitle } from '#/features/gear/common';
+import { lensDetailsPath } from '#/features/gear/lenses/constants/lenses.constants';
+import type { SaveMessage } from '#/features/gear/lenses/hooks/use-add-lens-form';
 import {
   type Lens,
   useUpdateLensMutation,
-} from '@/features/gear/lenses/queries';
+} from '#/features/gear/lenses/queries';
 import {
   fieldErrorsOf,
   lensFormSchema,
   toCreateLensBody,
   toLensFormValues,
-} from '@/features/gear/lenses/schema/lens-form.schema';
-import { useActiveMounts } from '@/features/gear/mounts';
-import { ApiError, isNotFound } from '@/shared/lib/api-client';
-import { ERROR_CODES } from '@roll-bound/contracts';
-import { toast } from '@roll-bound/ui/components/toast';
+} from '#/features/gear/lenses/schema/lens-form.schema';
+import { useActiveMounts } from '#/features/gear/mounts';
+import { ApiError, isNotFound } from '#/shared/lib/api-client';
 
 const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
 

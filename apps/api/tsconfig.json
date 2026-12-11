@@ -19,7 +19,6 @@
     "strict": true,
     "strictPropertyInitialization": false,
     "types": ["vitest/globals", "node"],
-    // With "paths" set, the Nest SWC builder rewrites "@/" to relative paths and adds the ".js" extensions Node needs.
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "#/*": ["./src/*"] }
   }
 }

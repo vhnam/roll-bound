@@ -1,4 +1,5 @@
-import { env } from '../../src/server/env';
+import { env } from '#/server/env';
+
 import { signIn, sessionEmail, signOut } from './auth-actions';
 import { expect, test } from './auth-fixtures';
 

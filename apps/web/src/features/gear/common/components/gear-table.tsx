@@ -15,8 +15,8 @@ import {
   TableRow,
 } from '@roll-bound/ui/components/table';
 
-import { type GearItem } from '../gear-inventory';
-import type { GearList } from '../hooks/use-gear-list';
+import { type GearItem } from '#/features/gear/common/gear-inventory';
+import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
 
 type GearTableProps<Item extends GearItem> = {
   list: GearList<Item>;

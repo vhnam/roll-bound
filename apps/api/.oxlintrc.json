@@ -4,8 +4,30 @@
     "typescript/no-explicit-any": "off",
     "typescript/no-floating-promises": "error",
     "typescript/consistent-type-imports": "off",
-    "unicorn/filename-case": ["warn", { "case": "kebabCase" }],
-    "eslint/id-length": ["warn", { "min": 2, "exceptions": ["_", "z"] }]
+    "unicorn/filename-case": [
+      "warn",
+      {
+        "case": "kebabCase"
+      }
+    ],
+    "eslint/id-length": [
+      "warn",
+      {
+        "min": 2,
+        "exceptions": ["_", "z"]
+      }
+    ],
+    "no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": ["../**"],
+            "message": "Use the #/ alias, not ../."
+          }
+        ]
+      }
+    ]
   },
   "env": {
     "node": true

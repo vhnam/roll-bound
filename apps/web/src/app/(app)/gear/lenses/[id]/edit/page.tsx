@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { EditLensForm } from '@/features/gear/lenses';
+import { EditLensForm } from '#/features/gear/lenses';
 
 export const metadata: Metadata = { title: 'Edit lens' };
 

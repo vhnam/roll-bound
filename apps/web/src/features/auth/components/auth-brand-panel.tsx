@@ -1,6 +1,6 @@
 import Image from 'next/image';
 
-import { APP_NAME } from '@/shared/constants/app.constants';
+import { APP_NAME } from '#/shared/constants/app.constants';
 
 const FRAMES = [1, 2, 3, 4, 5, 6];
 const SPROCKETS_PER_FRAME = 6;

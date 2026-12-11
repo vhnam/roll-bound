@@ -4,21 +4,22 @@ import { IconAperture } from '@tabler/icons-react';
 import { useRef } from 'react';
 
 import {
-  DeleteGearDialog,
-  EmptyResult,
-  GearListControls,
-} from '@/features/gear/common';
-import { AddLensButton } from '@/features/gear/lenses/components/add-lens-button';
-import { LensTable } from '@/features/gear/lenses/components/lens-table';
-import { NoLenses } from '@/features/gear/lenses/components/no-lenses';
-import { useLensList } from '@/features/gear/lenses/hooks/use-lens-list';
-import {
   Alert,
   AlertAction,
   AlertDescription,
 } from '@roll-bound/ui/components/alert';
 import { Button } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
+
+import {
+  DeleteGearDialog,
+  EmptyResult,
+  GearListControls,
+} from '#/features/gear/common';
+import { AddLensButton } from '#/features/gear/lenses/components/add-lens-button';
+import { LensTable } from '#/features/gear/lenses/components/lens-table';
+import { NoLenses } from '#/features/gear/lenses/components/no-lenses';
+import { useLensList } from '#/features/gear/lenses/hooks/use-lens-list';
 
 const PLACEHOLDER_ROWS = 5;
 

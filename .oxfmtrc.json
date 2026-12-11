@@ -6,14 +6,27 @@
   "trailingComma": "es5",
   "printWidth": 80,
   "sortPackageJson": false,
+  "overrides": [{ "files": ["apps/web/**"], "options": {} }],
   "sortImports": {
     "newlinesBetween": true,
-    "internalPattern": ["~/", "@/", "#", "@roll-bound/"],
+    "internalPattern": ["#/"],
+    "customGroups": [
+      { "groupName": "global-style", "selector": "side_effect_style" },
+      { "groupName": "roll-bound", "elementNamePattern": ["@roll-bound/**"] }
+    ],
     "groups": [
       "builtin",
       "external",
+      "roll-bound",
       "internal",
-      ["parent", "sibling", "index", "style", "side_effect_style"],
+      [
+        "parent",
+        "sibling",
+        "index",
+        "style",
+        "side_effect_style",
+        "global-style"
+      ],
       "unknown"
     ]
   },

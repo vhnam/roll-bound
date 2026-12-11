@@ -1,10 +1,11 @@
-import { apiRequest } from '@/shared/lib/api-client';
 import {
   type CreateLensBody,
   LENS_WRITABLE_FIELDS,
   type Lens,
   type UpdateLensBody,
 } from '@roll-bound/contracts';
+
+import { apiRequest } from '#/shared/lib/api-client';
 
 export type { CreateLensBody, Lens } from '@roll-bound/contracts';
 

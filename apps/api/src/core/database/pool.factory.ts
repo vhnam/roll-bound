@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { Pool } from 'pg';
 
-import { env } from '@/core/config/env';
+import { env } from '#/core/config/env';
 
 export function createPool() {
   const pool = new Pool({ connectionString: env.DATABASE_URL });

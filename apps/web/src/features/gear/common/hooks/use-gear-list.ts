@@ -13,28 +13,28 @@ import {
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { useListMessage } from '@/shared/hooks/use-list-message';
-import { rememberListQuery } from '@/shared/lib/list-query';
-
 import {
   type GearItem,
   gearTitle,
   matchesSearch,
   type OwnedGear,
   shortIds,
-} from '../gear-inventory';
+} from '#/features/gear/common/gear-inventory';
 import {
   type GearNoun,
   type Ownership,
   OWNERSHIP_LABELS,
-} from '../gear.constants';
+} from '#/features/gear/common/gear.constants';
 import {
   ALL_VALUES,
   type ListView,
   type OwnershipFilter,
   readListView,
   writeListView,
-} from '../list-view';
+} from '#/features/gear/common/list-view';
+import { useListMessage } from '#/shared/hooks/use-list-message';
+import { rememberListQuery } from '#/shared/lib/list-query';
+
 import type { GearWrites } from './gear-writes';
 import { useDeleteGear } from './use-delete-gear';
 import { useGearRowActions } from './use-gear-row-actions';

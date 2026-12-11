@@ -1,10 +1,11 @@
-import { apiRequest } from '@/shared/lib/api-client';
 import {
   CAMERA_WRITABLE_FIELDS,
   type Camera,
   type CreateCameraBody,
   type UpdateCameraBody,
 } from '@roll-bound/contracts';
+
+import { apiRequest } from '#/shared/lib/api-client';
 
 export type { Camera, CreateCameraBody } from '@roll-bound/contracts';
 

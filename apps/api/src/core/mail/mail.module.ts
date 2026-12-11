@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MailModule as NestMailModule, SmtpTransport } from '@nestjs/mail';
 
-import { env } from '@/core/config/env';
+import { env } from '#/core/config/env';
 
 /** Sends the app's email. Each feature keeps its mail classes in its own `mails/` folder and injects `Mailer` to send them. */
 @Module({

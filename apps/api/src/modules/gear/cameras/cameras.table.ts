@@ -8,15 +8,16 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
+import { FILM_FORMATS, LENS_TYPES } from '@roll-bound/contracts';
+
 import {
   oneOf,
   opticsCheck,
   opticsColumns,
   ownedGearChecks,
   ownedGearColumns,
-} from '@/modules/gear/common/gear-columns';
-import { mounts } from '@/modules/gear/mounts/mounts.table';
-import { FILM_FORMATS, LENS_TYPES } from '@roll-bound/contracts';
+} from '#/modules/gear/common/gear-columns';
+import { mounts } from '#/modules/gear/mounts/mounts.table';
 
 const builtInLens = opticsColumns('built_in_');
 

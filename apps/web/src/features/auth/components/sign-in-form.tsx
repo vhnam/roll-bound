@@ -2,8 +2,6 @@
 
 import Link from 'next/link';
 
-import { useSignInForm } from '@/features/auth/hooks/use-sign-in-form';
-import { withNext } from '@/shared/lib/next-path';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Field,
@@ -13,6 +11,9 @@ import {
   FieldSeparator,
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
+
+import { useSignInForm } from '#/features/auth/hooks/use-sign-in-form';
+import { withNext } from '#/shared/lib/next-path';
 
 import { GoogleSignInButton } from './google-sign-in-button';
 import { PasswordInput } from './password-input';

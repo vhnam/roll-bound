@@ -11,9 +11,9 @@
   },
   "iconLibrary": "tabler",
   "aliases": {
-    "components": "@/shared/components",
-    "hooks": "@/shared/hooks",
-    "lib": "@/shared/lib",
+    "components": "#/shared/components",
+    "hooks": "#/shared/hooks",
+    "lib": "#/shared/lib",
     "utils": "cn",
     "ui": "@roll-bound/ui/components"
   },

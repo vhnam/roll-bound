@@ -6,8 +6,9 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 
-import { env } from '@/core/config/env';
 import { ERROR_CODES } from '@roll-bound/contracts';
+
+import { env } from '#/core/config/env';
 
 import { ApiError } from './api-error';
 

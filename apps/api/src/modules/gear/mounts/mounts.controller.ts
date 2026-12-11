@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 
-import { PrivateApi } from '@/core/http/private-api.decorator';
-import { GEAR_UNAVAILABLE } from '@/modules/gear/common/gear-write';
+import { PrivateApi } from '#/core/http/private-api.decorator';
+import { GEAR_UNAVAILABLE } from '#/modules/gear/common/gear-write';
 
 import { MountsService } from './mounts.service';
 

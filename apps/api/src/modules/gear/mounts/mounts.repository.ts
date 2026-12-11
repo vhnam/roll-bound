@@ -3,7 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
-import type { Database, Executor } from '@/core/database/database.constants';
+import type { Database, Executor } from '#/core/database/database.constants';
 
 import { mountNames, mounts } from './mounts.table';
 

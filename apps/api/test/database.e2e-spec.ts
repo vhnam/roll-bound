@@ -4,8 +4,8 @@ import { Test } from '@nestjs/testing';
 import { sql } from 'drizzle-orm';
 import { Pool } from 'pg';
 
-import { AppModule } from '@/app.module';
-import { Database, PG_POOL } from '@/core/database/database.constants';
+import { AppModule } from '#/app.module';
+import { Database, PG_POOL } from '#/core/database/database.constants';
 
 describe('Database (e2e)', () => {
   let app: INestApplication;

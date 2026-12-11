@@ -2,7 +2,7 @@ import type { Mailer } from '@nestjs/mail';
 import { betterAuth } from 'better-auth';
 import type { Pool } from 'pg';
 
-import { env } from '@/core/config/env';
+import { env } from '#/core/config/env';
 
 import { ResetPasswordMail } from './mails/reset-password.mail';
 

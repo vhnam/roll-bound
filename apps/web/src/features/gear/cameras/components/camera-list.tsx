@@ -3,15 +3,6 @@
 import { IconCamera } from '@tabler/icons-react';
 import { useRef } from 'react';
 
-import { AddCameraButton } from '@/features/gear/cameras/components/add-camera-button';
-import { CameraTable } from '@/features/gear/cameras/components/camera-table';
-import { NoCameras } from '@/features/gear/cameras/components/no-cameras';
-import { useCameraList } from '@/features/gear/cameras/hooks/use-camera-list';
-import {
-  DeleteGearDialog,
-  EmptyResult,
-  GearListControls,
-} from '@/features/gear/common';
 import {
   Alert,
   AlertAction,
@@ -19,6 +10,16 @@ import {
 } from '@roll-bound/ui/components/alert';
 import { Button } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
+
+import { AddCameraButton } from '#/features/gear/cameras/components/add-camera-button';
+import { CameraTable } from '#/features/gear/cameras/components/camera-table';
+import { NoCameras } from '#/features/gear/cameras/components/no-cameras';
+import { useCameraList } from '#/features/gear/cameras/hooks/use-camera-list';
+import {
+  DeleteGearDialog,
+  EmptyResult,
+  GearListControls,
+} from '#/features/gear/common';
 
 const PLACEHOLDER_ROWS = 5;
 

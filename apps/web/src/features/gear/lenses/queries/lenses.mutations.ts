@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { type GearWrites } from '@/features/gear/common';
+import { type GearWrites } from '#/features/gear/common';
 
 import { createLens, deleteLens, type Lens, updateLens } from './lenses.apis';
 import { lensKeys } from './lenses.keys';

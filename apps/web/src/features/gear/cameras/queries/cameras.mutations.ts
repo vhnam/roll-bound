@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { type GearWrites } from '@/features/gear/common';
+import { type GearWrites } from '#/features/gear/common';
 
 import {
   type Camera,

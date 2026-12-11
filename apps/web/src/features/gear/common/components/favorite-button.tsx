@@ -3,7 +3,10 @@ import { cn } from 'cn';
 
 import { Button } from '@roll-bound/ui/components/button';
 
-import { type GearItem, gearTitle } from '../gear-inventory';
+import {
+  type GearItem,
+  gearTitle,
+} from '#/features/gear/common/gear-inventory';
 
 type FavoriteButtonProps = {
   item: GearItem;

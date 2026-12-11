@@ -11,14 +11,15 @@ import {
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import { z } from 'zod';
 
-import { PrivateApi } from '@/core/http/private-api.decorator';
-import { GEAR_UNAVAILABLE } from '@/modules/gear/common/gear-write';
 import {
   type CreateLens,
   createLensSchema,
   type UpdateLens,
   updateLensSchema,
 } from '@roll-bound/contracts';
+
+import { PrivateApi } from '#/core/http/private-api.decorator';
+import { GEAR_UNAVAILABLE } from '#/modules/gear/common/gear-write';
 
 import { LensesService } from './lenses.service';
 

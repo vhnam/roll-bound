@@ -2,11 +2,12 @@ import { cn } from 'cn';
 import type { Metadata } from 'next';
 import type { PropsWithChildren } from 'react';
 
-import { APP_NAME } from '@/shared/constants/app.constants';
 import { Toaster } from '@roll-bound/ui/components/toast';
 import { TooltipProvider } from '@roll-bound/ui/components/tooltip';
 import { fontVariables } from '@roll-bound/ui/lib/fonts';
 import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
+
+import { APP_NAME } from '#/shared/constants/app.constants';
 
 import '@roll-bound/ui/globals.css';
 
