@@ -13,7 +13,8 @@ export default function RootLayout({ children }: PropsWithChildren) {
       suppressHydrationWarning
       className={cn('antialiased', fontVariables)}
     >
-      <body>
+      {/* Browser extensions (Grammarly) add attributes to <body> before hydration. */}
+      <body suppressHydrationWarning>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
