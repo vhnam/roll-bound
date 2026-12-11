@@ -46,6 +46,12 @@ const columns = column.columns([
     sortFn: (left, right) => compareLens(left.original, right.original),
   }),
   column.display({ id: 'serialNumber', header: 'Serial number' }),
+  column.accessor('ownership', {
+    id: 'ownership',
+    header: 'Ownership',
+    sortFn: (left, right) =>
+      left.original.ownership.localeCompare(right.original.ownership),
+  }),
   column.display({ id: 'actions', header: 'Actions' }),
 ]);
 

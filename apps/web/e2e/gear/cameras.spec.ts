@@ -179,3 +179,32 @@ test('deleting from the camera goes back to the list', async ({ page }) => {
   await expect(page.getByText('Nikon S2 was deleted.')).toBeVisible();
   await expect(page.getByText('No cameras yet')).toBeVisible();
 });
+
+test('the ownership filter starts at Owned, and All shows every camera with its ownership', async ({
+  page,
+}) => {
+  await addCamera(page, { ...CANONET, ownership: 'previouslyOwned' });
+  await addCamera(page);
+  await page.goto('/gear/cameras');
+  await expect(page.getByText('1 owned camera')).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Canon Canonet QL17' })
+  ).toBeHidden();
+
+  await expect(
+    page.getByRole('columnheader', { name: 'Ownership' })
+  ).toBeHidden();
+
+  await page.getByRole('button', { name: /Ownership: Owned/ }).click();
+  await page.getByRole('menuitemradio', { name: 'All (2)' }).click();
+  await expect(page.getByText('2 cameras', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('columnheader', { name: 'Ownership' })
+  ).toBeVisible();
+  await expect(
+    page.getByRole('row', { name: /Canon Canonet QL17/ })
+  ).toContainText('Previously owned');
+  await expect(page.getByRole('row', { name: /Nikon S2/ })).toContainText(
+    'Owned'
+  );
+});

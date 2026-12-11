@@ -1,5 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import {
+  columnVisibilityFeature,
   type ColumnDef,
   createColumnHelper,
   createSortedRowModel,
@@ -26,10 +27,14 @@ import type { GearWrites } from './gear-writes';
 import { useDeleteGear } from './use-delete-gear';
 import { useGearRowActions } from './use-gear-row-actions';
 
-/** The value of the second filter (Mount or Format) that shows every item. */
+/** The filter value that shows every item: Ownership, Mount or Format. */
 export const ALL_VALUES = 'all';
 
+/** An ownership, or All. */
+export type OwnershipFilter = Ownership | typeof ALL_VALUES;
+
 const features = tableFeatures({
+  columnVisibilityFeature,
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
 });
@@ -85,7 +90,7 @@ export function useGearList<Item extends GearItem>({
 
   const [searchText, setSearchText] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
-  const [ownership, setOwnership] = useState<Ownership>('owned');
+  const [ownership, setOwnership] = useState<OwnershipFilter>('owned');
   const [filterValue, setFilterValue] = useState(ALL_VALUES);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -127,16 +132,29 @@ export function useGearList<Item extends GearItem>({
   const counts = {
     owned: { total: 0, matches: 0 },
     previouslyOwned: { total: 0, matches: 0 },
+    all: { total: 0, matches: 0 },
   };
   for (const item of items) {
-    counts[item.ownership].total += 1;
-    if (matches(item)) counts[item.ownership].matches += 1;
+    const isMatch = matches(item);
+    for (const key of [item.ownership, ALL_VALUES] as const) {
+      counts[key].total += 1;
+      if (isMatch) counts[key].matches += 1;
+    }
   }
   const rows = items.filter(
-    (item) => item.ownership === ownership && matches(item)
+    (item) =>
+      (ownership === ALL_VALUES || item.ownership === ownership) &&
+      matches(item)
   );
-  const otherOwnership: Ownership =
-    ownership === 'owned' ? 'previouslyOwned' : 'owned';
+  // Under All, no other ownership list holds more matches.
+  const otherOwnership: Ownership | null =
+    ownership === ALL_VALUES
+      ? null
+      : ownership === 'owned'
+        ? 'previouslyOwned'
+        : 'owned';
+  // The Ownership column tells the rows apart only when All mixes them.
+  const showOwnershipColumn = ownership === ALL_VALUES;
 
   const onSortingChange = (updater: Updater<SortingState>) => {
     setSorting(updater);
@@ -147,7 +165,7 @@ export function useGearList<Item extends GearItem>({
     columns,
     data: rows,
     getRowId: (item) => item.id,
-    state: { sorting },
+    state: { sorting, columnVisibility: { ownership: showOwnershipColumn } },
     onSortingChange,
     enableSortingRemoval: false,
     enableMultiSort: false,
@@ -196,7 +214,7 @@ export function useGearList<Item extends GearItem>({
     setKeptIds(NO_IDS);
   }
 
-  function changeOwnership(value: Ownership) {
+  function changeOwnership(value: OwnershipFilter) {
     setOwnership(value);
     setKeptIds(NO_IDS);
   }
@@ -229,7 +247,10 @@ export function useGearList<Item extends GearItem>({
   }
 
   const { total, matches: shown } = counts[ownership];
-  const countNoun = `${OWNERSHIP_LABELS[ownership].toLowerCase()} ${pluralize(total)}`;
+  const countNoun =
+    ownership === ALL_VALUES
+      ? pluralize(total)
+      : `${OWNERSHIP_LABELS[ownership].toLowerCase()} ${pluralize(total)}`;
   const resultsLine =
     (isFiltered
       ? `${shown} of ${total} ${countNoun}`
@@ -253,12 +274,13 @@ export function useGearList<Item extends GearItem>({
       value: ownership,
       set: changeOwnership,
       // From an empty state: its button leaves the page, so focus moves to the filter it changed.
-      show: (value: Ownership) => {
+      show: (value: OwnershipFilter) => {
         changeOwnership(value);
         focusAfterRender(ids.ownershipFilterId);
       },
       counts,
       other: otherOwnership,
+      showColumn: showOwnershipColumn,
       filterId: ids.ownershipFilterId,
     },
     filter: {
@@ -276,8 +298,12 @@ export function useGearList<Item extends GearItem>({
     totalInOwnership: total,
     pending: rowActions.pending,
     toggleFavorite,
+    // Under All the row stays, so its name keeps focus.
     changeOwnership: (item: Item) =>
-      rowActions.changeOwnership(item, nextFocusId(item.id)),
+      rowActions.changeOwnership(
+        item,
+        ownership === ALL_VALUES ? item.id : nextFocusId(item.id)
+      ),
     deletion,
     openItem: (id: string) => router.push(paths.details(id)),
     editItem: (id: string) => router.push(paths.edit(id)),

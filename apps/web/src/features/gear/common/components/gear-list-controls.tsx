@@ -13,12 +13,15 @@ import {
 import { Input } from '@roll-bound/ui/components/input';
 
 import { type GearItem } from '../gear-inventory';
+import { OWNERSHIP_LABELS, OWNERSHIPS } from '../gear.constants';
 import {
-  type Ownership,
-  OWNERSHIP_LABELS,
-  OWNERSHIPS,
-} from '../gear.constants';
-import { ALL_VALUES, type GearList } from '../hooks/use-gear-list';
+  ALL_VALUES,
+  type GearList,
+  type OwnershipFilter,
+} from '../hooks/use-gear-list';
+
+const OWNERSHIP_FILTERS = [ALL_VALUES, ...OWNERSHIPS] as const;
+const OWNERSHIP_FILTER_LABELS = { ...OWNERSHIP_LABELS, all: 'All' } as const;
 
 type GearListControlsProps<Item extends GearItem> = {
   list: GearList<Item>;
@@ -72,7 +75,7 @@ export function GearListControls<Item extends GearItem>({
               Ownership:{' '}
               {/* Every label sits in one grid cell, so the button keeps the width of the longest. */}
               <span className="grid text-left">
-                {OWNERSHIPS.map((value) => (
+                {OWNERSHIP_FILTERS.map((value) => (
                   <span
                     key={value}
                     aria-hidden={value !== ownership.value}
@@ -81,7 +84,7 @@ export function GearListControls<Item extends GearItem>({
                       value !== ownership.value && 'invisible'
                     )}
                   >
-                    {OWNERSHIP_LABELS[value]}
+                    {OWNERSHIP_FILTER_LABELS[value]}
                   </span>
                 ))}
               </span>
@@ -90,12 +93,14 @@ export function GearListControls<Item extends GearItem>({
             <DropdownMenuContent>
               <DropdownMenuRadioGroup
                 value={ownership.value}
-                onValueChange={(value) => ownership.set(value as Ownership)}
+                onValueChange={(value) =>
+                  ownership.set(value as OwnershipFilter)
+                }
               >
-                {OWNERSHIPS.map((value) => (
+                {OWNERSHIP_FILTERS.map((value) => (
                   <DropdownMenuRadioItem key={value} value={value}>
-                    {OWNERSHIP_LABELS[value]} ({ownership.counts[value].matches}
-                    )
+                    {OWNERSHIP_FILTER_LABELS[value]} (
+                    {ownership.counts[value].matches})
                   </DropdownMenuRadioItem>
                 ))}
               </DropdownMenuRadioGroup>

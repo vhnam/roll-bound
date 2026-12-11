@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import {
+  OWNERSHIP_LABELS,
   FavoriteButton,
   formatFocalLength,
   formatMaxAperture,
@@ -80,6 +81,9 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
       <TableCell>
         {lens.serialNumber ?? <span className="text-muted-foreground">—</span>}
       </TableCell>
+      {list.ownership.showColumn && (
+        <TableCell>{OWNERSHIP_LABELS[lens.ownership]}</TableCell>
+      )}
       <TableCell className="w-12 text-right">
         <GearRowMenu item={lens} list={list} />
       </TableCell>

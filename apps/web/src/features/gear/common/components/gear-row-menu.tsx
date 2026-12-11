@@ -38,7 +38,7 @@ export function GearRowMenu<Item extends GearItem>({
       >
         <IconDots />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="min-w-30">
         <DropdownMenuItem onClick={() => list.editItem(item.id)}>
           Edit
         </DropdownMenuItem>

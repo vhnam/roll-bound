@@ -9,6 +9,7 @@ import type { CameraList } from '@/features/gear/cameras/hooks/use-camera-list';
 import { lensLabel } from '@/features/gear/cameras/lib/camera-inventory';
 import type { Camera } from '@/features/gear/cameras/queries';
 import {
+  OWNERSHIP_LABELS,
   FavoriteButton,
   GearRowMenu,
   GearTable,
@@ -99,6 +100,9 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
       <TableCell className="font-mono">
         <SerialNumbers camera={camera} />
       </TableCell>
+      {list.ownership.showColumn && (
+        <TableCell>{OWNERSHIP_LABELS[camera.ownership]}</TableCell>
+      )}
       <TableCell className="w-12 text-right">
         <GearRowMenu item={camera} list={list} />
       </TableCell>
