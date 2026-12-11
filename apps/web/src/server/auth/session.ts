@@ -1,6 +1,6 @@
 import 'server-only';
 import { cookies, headers } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import { env } from '#/server/env';
 import { REQUEST_PATH_HEADER } from '#/shared/constants/request-headers.constants';
@@ -33,6 +33,13 @@ export async function requireSessionUser(): Promise<SessionUser> {
     const path = (await headers()).get(REQUEST_PATH_HEADER) ?? '/';
     redirect(withNext('/auth/sign-in', path));
   }
+  return user;
+}
+
+/** The signed-in administrator. Anyone else gets "not found", so admin addresses are not confirmed to exist. */
+export async function requireAdmin(): Promise<SessionUser> {
+  const user = await requireSessionUser();
+  if (user.role !== 'admin') notFound();
   return user;
 }
 
