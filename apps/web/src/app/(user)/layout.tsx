@@ -2,12 +2,11 @@ import { cookies } from 'next/headers';
 import { type PropsWithChildren, Suspense } from 'react';
 
 import { SidebarAccount } from '#/features/auth';
+import { UserShell } from '#/features/workspaces';
 import { requireSessionUser } from '#/server/auth/session';
 import { WorkspaceHeader } from '#/shared/components/workspace-header';
 import { WorkspaceShellPlaceholder } from '#/shared/components/workspace-placeholder';
 import { QueryProvider } from '#/shared/providers/query-provider';
-
-import { UserShell } from './user-shell';
 
 async function Frame({ children }: PropsWithChildren) {
   const user = await requireSessionUser();
