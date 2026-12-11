@@ -35,18 +35,17 @@ export function AuthBrandPanel() {
   );
 }
 
+const SPROCKET_IDS = Array.from(
+  { length: SPROCKETS_PER_FRAME * FRAMES.length },
+  (_, hole) => `sprocket-${hole}`
+);
+
 function Sprockets() {
   return (
     <div className="flex justify-between px-2">
-      {Array.from(
-        { length: SPROCKETS_PER_FRAME * FRAMES.length },
-        (_, index) => (
-          <span
-            key={`sprocket-${index}`}
-            className="h-2 w-3 rounded-[1px] bg-stone-950"
-          />
-        )
-      )}
+      {SPROCKET_IDS.map((id) => (
+        <span key={id} className="h-2 w-3 rounded-[1px] bg-stone-950" />
+      ))}
     </div>
   );
 }
