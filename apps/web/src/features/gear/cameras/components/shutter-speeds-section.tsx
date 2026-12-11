@@ -253,19 +253,6 @@ export function ShutterSpeedsSection({
       summary={summarizeSpeeds(speeds, hasBulb, hasTime)}
       hasError={!!rangeError || !!listError}
     >
-      <div className="grid grid-cols-2 gap-4">
-        {rangeSelect(
-          'slowestSpeed',
-          'Slowest speed',
-          'Longest timed exposure.'
-        )}
-        {rangeSelect(
-          'fastestSpeed',
-          'Fastest speed',
-          'Top mechanical or electronic speed.'
-        )}
-      </div>
-
       <SelectField
         control={control}
         name="speedSteps"
@@ -278,6 +265,19 @@ export function ShutterSpeedsSection({
             : 'The spacing of the dial’s click stops.'
         }
       />
+
+      <div className="grid grid-cols-2 gap-4">
+        {rangeSelect(
+          'slowestSpeed',
+          'Slowest speed',
+          'Longest timed exposure.'
+        )}
+        {rangeSelect(
+          'fastestSpeed',
+          'Fastest speed',
+          'Top mechanical or electronic speed.'
+        )}
+      </div>
 
       <div className="flex gap-6">
         <CheckboxField
