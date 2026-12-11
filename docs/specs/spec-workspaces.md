@@ -63,7 +63,7 @@ Each workspace has its own shell: its own sidebar navigation, top bar breadcrumb
 | Signed in as `user`  | The screen                     | The app's “not found” page       |
 | Signed in as `admin` | The screen                     | The screen                       |
 
-- A `user` gets “not found”, not “forbidden”, so the admin addresses are not confirmed to exist.
+- A `user` gets “not found”, not “forbidden”, so the admin addresses are not confirmed to exist. The page is the app's “not found” page, shown with status 200, because the shell placeholder has already started the response when the role is known.
 - After sign-in, a visitor who was sent from an admin address returns there, and then sees the screen or “not found” by role.
 - Each request checks the session and the role again. A session that has expired, or a role that was removed, takes effect on the next screen or request: a removed admin who opens or reloads an admin address gets “not found”, and their next admin API request is refused.
 - When an admin API request is refused with 403 on a screen that is already open, the screen says “You no longer have admin access.” with **Go to My workspace**, keeps any unsaved values visible, and sends nothing more.
@@ -84,7 +84,8 @@ The workspace switcher is the sidebar header. It has the logo on the left, two l
 - The workspace switch is only in the header. The account menu has no switch.
 - A `user` never sees a chevron, a menu or the word “Admin”.
 - “Admin” opens `/admin`. “My workspace” opens `/`. Choosing the current workspace only closes the menu.
-- While the other workspace loads, the menu closes, the header shows a spinner in place of the chevron, and the content area shows a placeholder of that workspace's shell within 100 ms, so a first switch, which loads new code, never looks stuck.
+- While the other workspace loads, the menu closes, the header shows a spinner in place of the chevron (over the logo when the sidebar is collapsed), and the menu items are disabled, so a second switch cannot start. The window shows a placeholder of that workspace's shell within 100 ms, so a first switch, which loads new code, never looks stuck.
+- The menu items are links, so a modified click (new tab, new window) works as for any link. A plain click navigates in place.
 - Switching is plain navigation. It keeps the session, the account, the role and all data as they were. No sign-in, no new session and no stored setting.
 - Using the browser's Back and Forward between the two workspaces works like any other navigation.
 
@@ -144,8 +145,8 @@ src/features/workspaces/
 - `shared/components/app-shell.tsx` takes the nav groups, the breadcrumbs and the account slot as props, and keeps only the frame. The gear nav and the gear breadcrumbs move to `user-shell.tsx`. This removes today's dependency of `shared/` on the User Workspace's screens.
 - The shells live in `features/workspaces/`, not in `app/`, which holds routes only. They are client modules because nav items carry icon components, which cannot cross from a Server Component. The layouts import them through the feature's `index.ts`.
 - `server/auth/session.ts` adds `requireAdmin()`: `requireSessionUser()`, then `notFound()` unless the role is `admin`. `SessionUser` gains `role`, typed from contracts.
-- `AppShell` takes a `header` slot. The User Workspace layout passes the tagline header, a link to Home, for a `user`, and the workspace switcher for an administrator; the Admin Workspace layout always passes the switcher. The switcher follows the shadcn sidebar team-switcher pattern: `SidebarMenuButton` with size `lg` as the trigger of a `DropdownMenu`. Its links use `prefetch={false}` and show their pending state with `useLinkStatus`.
-- `app/admin/loading.tsx` and `app/(user)/loading.tsx` render the shell placeholder shown while a workspace loads.
+- `AppShell` takes a `header` slot. The User Workspace layout passes the tagline header, a link to Home, for a `user`, and the workspace switcher for an administrator; the Admin Workspace layout always passes the switcher. The switcher follows the shadcn sidebar team-switcher pattern: `SidebarMenuButton` with size `lg` as the trigger of a `DropdownMenu`. Its items are `Link`s with `prefetch={false}`. A plain click navigates in a transition, whose pending state drives the header's spinner; a modified click keeps the link's own behavior.
+- Each workspace layout is synchronous and checks the session in an async child under `<Suspense>`, whose fallback is the shell placeholder. Without that, the old screen would wait for the check, and the placeholder would show only for the page. `app/admin/loading.tsx` and `app/(user)/loading.tsx` cover the page area while its data loads.
 - Import single feature files from layouts and shells, not a feature's `index.ts`, where the barrel would pull screens the shell does not need.
 
 ### API
