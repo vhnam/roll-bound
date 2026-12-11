@@ -6,6 +6,8 @@ Full-Track blueprint for Nam’s review. The first delivery covers the authentic
 
 **Ownership: All (Nam, 2026-12-11).** The Ownership filter also offers All, which shows owned and previously owned gear together. Ownership starts at All, and Clear returns it to All. The list keeps its applied search, filters and order in the query string, such as `?ownership=owned&format=120`, so Back, a reload and a link keep them, and the breadcrumb back to the list opens it as the photographer left it. Under All, the list adds an Ownership column, so the rows can be told apart. Claude Opus 5.5 changed Camera list, Lens list, AC16, AC21, List controls, Row actions, the empty states and verification case 24 at Nam's request in chat.
 
+**Submit button names (Nam, 2026-12-11).** The button in the header row names what it does: “Add camera” or “Add lens” on the Add screens, and “Save changes” on the Edit screens. While saving it shows a spinner and “Saving…”, and keeps its width. Where this document says Save for that button, it means this button.
+
 **35mm by default (Nam, 2026-12-11).** On Add camera, the film format starts at 35mm, because most cameras photographers log are 35mm. The lens type still starts with nothing selected. Claude Opus 5.5 changed AC1 and verification cases 2 and 4 at Nam's request in chat.
 
 **Desktop first (Nam, 2026-12-04).** Phone layouts and phone checks in this document, including the 320-pixel check, are deferred to a later design pass. Do not plan, build or test them in the first delivery. The app shell specification, which is not in this repository, defines the Gear navigation.
@@ -33,11 +35,11 @@ Each screen has one title and one main action, in the same header row. The title
 | Screen      | Breadcrumb                    | Title            | Main action                      |
 | ----------- | ----------------------------- | ---------------- | -------------------------------- |
 | Camera list | Gear / Cameras                | Cameras          | **Add camera**, with a plus icon |
-| Add Camera  | Gear / ← Cameras / Add camera | Add camera       | **Save**                         |
-| Edit Camera | Gear / ← Cameras / Nikon S2   | Edit Nikon S2    | **Save**                         |
+| Add Camera  | Gear / ← Cameras / Add camera | Add camera       | **Add camera**                   |
+| Edit Camera | Gear / ← Cameras / Nikon S2   | Edit Nikon S2    | **Save changes**                 |
 | Lens list   | Gear / Lenses                 | Lenses           | **Add lens**, with a plus icon   |
-| Add Lens    | Gear / ← Lenses / Add lens    | Add lens         | **Save**                         |
-| Edit Lens   | Gear / ← Lenses / Dad’s fifty | Edit Dad’s fifty | **Save**                         |
+| Add Lens    | Gear / ← Lenses / Add lens    | Add lens         | **Add lens**                     |
+| Edit Lens   | Gear / ← Lenses / Dad’s fifty | Edit Dad’s fifty | **Save changes**                 |
 
 - The list title is the same as its sidebar link and breadcrumb. The Add title is the same as the button that opens it.
 - No screen has an introduction below the title. On an Edit screen, the brand and model are below the title when the item has its own name.
@@ -219,7 +221,7 @@ The controls are the same, with a **Mount** filter instead of Format. Select the
 3. Move to the next field by pressing Tab, or by clicking or tapping elsewhere. Focal length and maximum aperture fill in from the name. Check them, or type over them. For a zoom, type a range in the same fields: “35-70” and “3.5-4.5”.
 4. Choose a mount from the list. If it is missing, choose **Other**.
 5. Optionally, enter your own name for the lens, such as “Dad’s fifty”, and its serial number.
-6. Select **Save**. The app then shows the Edit Lens screen for the new lens.
+6. Select **Add lens**. The app then shows the Edit Lens screen for the new lens.
 
 Smallest aperture, aperture steps and purchase, condition and notes are optional and stay closed until opened.
 
@@ -429,15 +431,15 @@ _Moving between the list and a form_
 - Add and Edit screens have the same actions: the breadcrumb link in the app top bar, and Save in the header row. There is no separate Back link above the heading. Neither has Cancel. After an add, Cancel would look as if it removes the item, and different actions on each screen would move Save. The breadcrumb link restores the list in the same way as browser Back. Unsaved changes still require confirmation (AC23).
 - Show one message at a time in the header row, beside Save. Announce it without moving focus to it.
 
-  | State                                  | Message                                                                                                                                |
-  | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-  | The form differs from the saved values | “Unsaved changes”. Remove it if the photographer restores the saved values. On an Add screen, compare with the empty form.             |
-  | After an add                           | “Nikon S2 was added to your cameras.” or “… to your lenses.”, using the item’s title.                                                  |
-  | After an edit                          | “Nikon S2 saved”. If ownership changed, also say which list the item is now in.                                                        |
-  | Save with no changes on an Edit screen | “No changes to save”. Send no request.                                                                                                 |
-  | Invalid fields                         | “Not saved. Check the marked fields.” Each field shows its own error, and focus moves to the first one (AC12).                         |
-  | Other rejection by the server          | “Not saved”, with the reason.                                                                                                          |
-  | The result cannot be confirmed         | “Couldn’t confirm whether Nikon S2 was saved. It may still be saved. Press Save to try again.” On an Add screen, use the entered name. |
+  | State                                  | Message                                                                                                                                                                                                              |
+  | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | The form differs from the saved values | “Unsaved changes”. Remove it if the photographer restores the saved values. On an Add screen, compare with the empty form.                                                                                           |
+  | After an add                           | “Nikon S2 was added to your cameras.” or “… to your lenses.”, using the item’s title.                                                                                                                                |
+  | After an edit                          | “Nikon S2 saved”. If ownership changed, also say which list the item is now in.                                                                                                                                      |
+  | Save with no changes on an Edit screen | “No changes to save”. Send no request.                                                                                                                                                                               |
+  | Invalid fields                         | “Not saved. Check the marked fields.” Each field shows its own error, and focus moves to the first one (AC12).                                                                                                       |
+  | Other rejection by the server          | “Not saved”, with the reason.                                                                                                                                                                                        |
+  | The result cannot be confirmed         | “Couldn’t confirm whether Nikon S2 was saved. It may still be saved. Press Save changes again.” On an Add screen, use the entered name and say “It may still be saved. Press Add camera to try again.”, or Add lens. |
 
 - A message stays until the next change, the next save or leaving. It has no time limit. After a failure, editing a field shows “Unsaved changes” again. Field errors follow their own rules.
 - After a successful edit, stay on the Edit screen with the saved values and the new version. The form is clean again.

@@ -5,6 +5,10 @@ import { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-f
 
 export function AddCameraForm() {
   return (
-    <CameraFormScreen heading="Add camera" controller={useAddCameraForm()} />
+    <CameraFormScreen
+      heading="Add camera"
+      submitLabel="Add camera"
+      controller={useAddCameraForm()}
+    />
   );
 }

@@ -9,6 +9,7 @@ export * from './components/gear-list-controls';
 export * from './components/gear-row-menu';
 export * from './components/gear-table';
 export * from './components/ownership-section';
+export * from './components/submit-button';
 export * from './gear-form';
 export * from './gear-inventory';
 export * from './gear.constants';

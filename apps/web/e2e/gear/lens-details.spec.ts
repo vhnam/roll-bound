@@ -54,7 +54,7 @@ test('Edit saves the changes and goes back to the lens', async ({ page }) => {
   );
   await expect(page.getByLabel('Focal length (mm)')).toHaveValue('50');
   await page.getByLabel('Your name for this lens (optional)').fill('Fifty');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
 
   await expect(page).toHaveURL(/\/gear\/lenses\/[\w-]+$/);
   await expect(page.getByText('Fifty was saved.')).toBeVisible();
@@ -88,7 +88,7 @@ test('Edit refuses a save based on an older version', async ({ page }) => {
   expect(res.ok()).toBe(true);
 
   await page.getByLabel('Model').fill('Nikkor 50mm AI-s');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByRole('status')).toContainText(
     'was changed on another device'
   );
@@ -142,7 +142,7 @@ test('adding a lens opens its details', async ({ page }) => {
   await page.getByLabel('Maximum aperture').fill('2');
   await page.getByRole('combobox', { name: 'Mount' }).click();
   await page.getByRole('option', { name: 'Other' }).click();
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Add lens' }).click();
 
   await expect(page).toHaveURL(/\/gear\/lenses\/[\w-]+$/);
   await expect(page.getByText('Canon FD 35mm was added')).toBeVisible();
@@ -242,7 +242,7 @@ test('Edit shows field errors and does not save', async ({ page }) => {
   await openEdit(page);
   await page.getByLabel('Brand').fill('');
   await page.getByLabel('Focal length (mm)').fill('abc');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
 
   await expect(page.getByText('Enter the brand.')).toBeVisible();
   await expect(
@@ -259,7 +259,7 @@ test('Edit keeps the aperture markings and other details', async ({ page }) => {
   });
   await openEdit(page);
   await page.getByLabel('Your name for this lens (optional)').fill('Fifty');
-  await page.getByRole('button', { name: 'Save' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fifty');
   await expect(

@@ -3,14 +3,14 @@
 import { cn } from 'cn';
 import Link from 'next/link';
 
-import { Button, buttonVariants } from '@roll-bound/ui/components/button';
+import { buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
-import { Spinner } from '@roll-bound/ui/components/spinner';
 
 import {
   ApertureMarkingsSection,
   OwnershipSection,
+  SubmitButton,
 } from '#/features/gear/common';
 import { OTHER_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
 import type { useAddLensForm } from '#/features/gear/lenses/hooks/use-add-lens-form';
@@ -24,6 +24,8 @@ export type LensFormController = ReturnType<typeof useAddLensForm>;
 
 type LensFormScreenProps = {
   heading: string;
+  /** What the submit button does, such as "Save changes". */
+  submitLabel: string;
   controller: LensFormController;
   /** Where Cancel goes; no Cancel button without it. */
   cancelHref?: string;
@@ -32,6 +34,7 @@ type LensFormScreenProps = {
 /** The Add lens and Edit lens screens: the same form, saved differently. */
 export function LensFormScreen({
   heading,
+  submitLabel,
   controller,
   cancelHref,
 }: LensFormScreenProps) {
@@ -82,10 +85,7 @@ export function LensFormScreen({
               Cancel
             </Link>
           )}
-          <Button type="submit" disabled={isSaving}>
-            {isSaving && <Spinner aria-hidden data-icon="inline-start" />}
-            {isSaving ? 'Saving…' : 'Save'}
-          </Button>
+          <SubmitButton label={submitLabel} isSaving={isSaving} />
         </div>
       </div>
 

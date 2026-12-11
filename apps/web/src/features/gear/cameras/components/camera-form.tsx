@@ -4,16 +4,15 @@ import { cn } from 'cn';
 import Link from 'next/link';
 
 import { FILM_FORMATS } from '@roll-bound/contracts';
-import { Button, buttonVariants } from '@roll-bound/ui/components/button';
+import { buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
-import { Spinner } from '@roll-bound/ui/components/spinner';
 
 import { LensTypeFields } from '#/features/gear/cameras/components/lens-type-fields';
 import { ShutterSpeedsSection } from '#/features/gear/cameras/components/shutter-speeds-section';
 import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.constants';
 import type { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-form';
-import { OwnershipSection } from '#/features/gear/common';
+import { OwnershipSection, SubmitButton } from '#/features/gear/common';
 import { InputField } from '#/shared/components/form/input-field';
 import {
   SelectField,
@@ -27,6 +26,8 @@ export type CameraFormController = ReturnType<typeof useAddCameraForm>;
 
 type CameraFormScreenProps = {
   heading: string;
+  /** What the submit button does, such as "Save changes". */
+  submitLabel: string;
   controller: CameraFormController;
   /** Where Cancel goes; no Cancel button without it. */
   cancelHref?: string;
@@ -35,6 +36,7 @@ type CameraFormScreenProps = {
 /** The Add camera and Edit camera screens: the same form, saved differently. */
 export function CameraFormScreen({
   heading,
+  submitLabel,
   controller,
   cancelHref,
 }: CameraFormScreenProps) {
@@ -85,10 +87,7 @@ export function CameraFormScreen({
               Cancel
             </Link>
           )}
-          <Button type="submit" disabled={isSaving}>
-            {isSaving && <Spinner aria-hidden data-icon="inline-start" />}
-            {isSaving ? 'Saving…' : 'Save'}
-          </Button>
+          <SubmitButton label={submitLabel} isSaving={isSaving} />
         </div>
       </div>
 

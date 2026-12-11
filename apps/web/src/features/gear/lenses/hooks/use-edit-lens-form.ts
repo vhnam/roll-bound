@@ -84,7 +84,7 @@ export function useEditLensForm(lens: Lens) {
         } else {
           // Saving again is safe: if the first save went through, the version check refuses the second.
           setMessage({
-            text: `Couldn't confirm whether ${title} was saved. Check your connection, then press Save again.`,
+            text: `Couldn't confirm whether ${title} was saved. Check your connection, then press Save changes again.`,
             isError: true,
           });
         }
