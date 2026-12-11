@@ -1,15 +1,15 @@
 import { cookies } from 'next/headers';
-import type { PropsWithChildren } from 'react';
+import { type PropsWithChildren, Suspense } from 'react';
 
 import { SidebarAccount } from '#/features/auth';
 import { requireSessionUser } from '#/server/auth/session';
 import { WorkspaceHeader } from '#/shared/components/workspace-header';
+import { WorkspaceShellPlaceholder } from '#/shared/components/workspace-placeholder';
 import { QueryProvider } from '#/shared/providers/query-provider';
 
 import { UserShell } from './user-shell';
 
-/** Shell of the User Workspace. A page that loads user data still checks the session itself. */
-export default async function UserLayout({ children }: PropsWithChildren) {
+async function Frame({ children }: PropsWithChildren) {
   const user = await requireSessionUser();
   // The sidebar's own cookie: render it open or closed as it was left, without a flash.
   const sidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false';
@@ -24,5 +24,18 @@ export default async function UserLayout({ children }: PropsWithChildren) {
         {children}
       </UserShell>
     </QueryProvider>
+  );
+}
+
+/**
+ * Shell of the User Workspace. A page that loads user data still checks the session itself.
+ * The session check sits under Suspense, so the shell placeholder shows at once
+ * when the workspace loads, instead of the old screen waiting for the check.
+ */
+export default function UserLayout({ children }: PropsWithChildren) {
+  return (
+    <Suspense fallback={<WorkspaceShellPlaceholder />}>
+      <Frame>{children}</Frame>
+    </Suspense>
   );
 }

@@ -3,13 +3,14 @@
 import {
   IconCheck,
   IconFolders,
+  IconLoader,
   IconSelector,
   IconShield,
 } from '@tabler/icons-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
+import { type MouseEvent, useTransition } from 'react';
 
 import type { Role } from '@roll-bound/contracts';
 import {
@@ -25,7 +26,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@roll-bound/ui/components/sidebar';
-import { Spinner } from '@roll-bound/ui/components/spinner';
 
 import { APP_NAME } from '#/shared/constants/app.constants';
 
@@ -39,16 +39,29 @@ const WORKSPACES = [
 const BUTTON_CLASS =
   'group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:justify-center';
 
-function Brand({ subtitle }: { subtitle: string }) {
+type BrandProps = { subtitle: string; pending?: boolean };
+
+function Brand({ subtitle, pending = false }: BrandProps) {
   return (
     <>
-      <Image
-        src="/logo.png"
-        alt={`${APP_NAME} logo`}
-        width={32}
-        height={32}
-        className="shrink-0 rounded-md shadow-sm"
-      />
+      <span className="relative shrink-0">
+        <Image
+          src="/logo.png"
+          alt={`${APP_NAME} logo`}
+          width={32}
+          height={32}
+          className="rounded-md shadow-sm"
+        />
+        {/* Folded, the chevron is hidden, so the logo shows that a switch is under way. */}
+        {pending && (
+          <span
+            aria-hidden
+            className="absolute inset-0 hidden items-center justify-center rounded-md bg-background/70 group-data-[collapsible=icon]:flex"
+          >
+            <IconLoader className="size-4 animate-spin" />
+          </span>
+        )}
+      </span>
       <span className="grid flex-1 text-left group-data-[collapsible=icon]:hidden">
         <span className="truncate font-heading text-sm font-bold tracking-wider uppercase">
           {APP_NAME}
@@ -91,8 +104,12 @@ function WorkspaceSwitcher({ workspace }: { workspace: Workspace }) {
   const [pending, startTransition] = useTransition();
   const current = WORKSPACES.find(({ id }) => id === workspace)!;
 
-  // Plain navigation, with no prefetch of the other workspace.
-  const open = (href: string) => {
+  // Plain navigation, with no prefetch of the other workspace. A modified click
+  // (new tab, new window) keeps the link's own behavior.
+  const open = (event: MouseEvent, href: string) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
+      return;
+    event.preventDefault();
     if (href !== current.href) startTransition(() => router.push(href));
   };
 
@@ -105,13 +122,17 @@ function WorkspaceSwitcher({ workspace }: { workspace: Workspace }) {
               <SidebarMenuButton
                 size="lg"
                 tooltip={current.name}
+                aria-busy={pending}
                 className={`${BUTTON_CLASS} data-popup-open:bg-sidebar-accent`}
               />
             }
           >
-            <Brand subtitle={current.name} />
+            <Brand subtitle={current.name} pending={pending} />
             {pending ? (
-              <Spinner className="ml-auto group-data-[collapsible=icon]:hidden" />
+              <IconLoader
+                aria-hidden
+                className="ml-auto animate-spin group-data-[collapsible=icon]:hidden"
+              />
             ) : (
               <IconSelector className="ml-auto group-data-[collapsible=icon]:hidden" />
             )}
@@ -121,7 +142,17 @@ function WorkspaceSwitcher({ workspace }: { workspace: Workspace }) {
               <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
             </DropdownMenuGroup>
             {WORKSPACES.map(({ id, name, href, icon: Icon }) => (
-              <DropdownMenuItem key={id} onClick={() => open(href)}>
+              <DropdownMenuItem
+                key={id}
+                disabled={pending}
+                render={
+                  <Link
+                    href={href}
+                    prefetch={false}
+                    onClick={(event) => open(event, href)}
+                  />
+                }
+              >
                 <Icon />
                 {name}
                 {id === workspace && <IconCheck className="ml-auto" />}

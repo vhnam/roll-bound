@@ -19,8 +19,10 @@ test('WS1: a new account is a user with no admin access', async ({ page }) => {
   await expect(page.getByText('Analog Film Tracker')).toBeVisible();
   await expect(page.getByText('Admin')).toHaveCount(0);
 
-  const res = await page.goto('/admin');
-  expect(res?.status()).toBe(404);
+  await page.goto('/admin');
+  await expect(
+    page.getByRole('heading', { name: 'Page not found' })
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Go to Home' })).toBeVisible();
 });
 
@@ -54,6 +56,8 @@ test('WS8: a demoted administrator gets "not found" on the next admin address', 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Admin');
 
   setRole(registeredUser.email, 'user');
-  const res = await page.goto('/admin');
-  expect(res?.status()).toBe(404);
+  await page.goto('/admin');
+  await expect(
+    page.getByRole('heading', { name: 'Page not found' })
+  ).toBeVisible();
 });

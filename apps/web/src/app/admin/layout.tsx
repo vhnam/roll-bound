@@ -1,16 +1,17 @@
 import { cookies } from 'next/headers';
-import type { PropsWithChildren } from 'react';
+import { type PropsWithChildren, Suspense } from 'react';
 
 import { SidebarAccount } from '#/features/auth';
 import { requireAdmin } from '#/server/auth/session';
 import { WorkspaceHeader } from '#/shared/components/workspace-header';
+import { WorkspaceShellPlaceholder } from '#/shared/components/workspace-placeholder';
 import { QueryProvider } from '#/shared/providers/query-provider';
 
 import { AdminShell } from './admin-shell';
 
-/** Shell of the Admin Workspace: "not found" unless the account is an administrator. */
-export default async function AdminLayout({ children }: PropsWithChildren) {
+async function Frame({ children }: PropsWithChildren) {
   const user = await requireAdmin();
+  // The sidebar's own cookie: render it open or closed as it was left, without a flash.
   const sidebarOpen = (await cookies()).get('sidebar_state')?.value !== 'false';
 
   return (
@@ -23,5 +24,18 @@ export default async function AdminLayout({ children }: PropsWithChildren) {
         {children}
       </AdminShell>
     </QueryProvider>
+  );
+}
+
+/**
+ * Shell of the Admin Workspace: "not found" unless the account is an administrator.
+ * The session check sits under Suspense, so the shell placeholder shows at once
+ * when the workspace loads, instead of the old screen waiting for the check.
+ */
+export default function AdminLayout({ children }: PropsWithChildren) {
+  return (
+    <Suspense fallback={<WorkspaceShellPlaceholder />}>
+      <Frame>{children}</Frame>
+    </Suspense>
   );
 }
