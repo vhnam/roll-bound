@@ -1,5 +1,6 @@
 'use client';
 
+import { IconCamera } from '@tabler/icons-react';
 import { useRef } from 'react';
 
 import { AddCameraButton } from '@/features/gear/cameras/components/add-camera-button';
@@ -78,7 +79,12 @@ export function CameraList() {
           {list.rows.length > 0 ? (
             <CameraTable list={list} />
           ) : (
-            <EmptyResult list={list} plural="cameras" onClear={clear} />
+            <EmptyResult
+              list={list}
+              plural="cameras"
+              icon={<IconCamera aria-hidden />}
+              onClear={clear}
+            />
           )}
         </>
       )}

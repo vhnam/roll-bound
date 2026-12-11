@@ -1,9 +1,12 @@
+import type { ReactNode } from 'react';
+
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
+  EmptyMedia,
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 
@@ -14,18 +17,22 @@ type EmptyResultProps = {
   list: Pick<GearList, 'ownership' | 'isFiltered' | 'totalInOwnership'>;
   /** "cameras" or "lenses". */
   plural: string;
+  /** The gear type's icon, as in its first empty state. */
+  icon: ReactNode;
   onClear: () => void;
 };
 
 /** No rows: an empty ownership list, or nothing matches the search and filters. */
-export function EmptyResult({ list, plural, onClear }: EmptyResultProps) {
+export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
   const capitalized = plural[0]!.toUpperCase() + plural.slice(1);
   const { ownership } = list;
+  const media = <EmptyMedia variant="icon">{icon}</EmptyMedia>;
 
   if (!list.isFiltered && list.totalInOwnership === 0) {
     return ownership.value === 'owned' ? (
-      <Empty className="border">
+      <Empty className="border bg-card">
         <EmptyHeader>
+          {media}
           <EmptyTitle>No owned {plural}</EmptyTitle>
         </EmptyHeader>
         <EmptyContent>
@@ -39,8 +46,9 @@ export function EmptyResult({ list, plural, onClear }: EmptyResultProps) {
         </EmptyContent>
       </Empty>
     ) : (
-      <Empty className="border">
+      <Empty className="border bg-card">
         <EmptyHeader>
+          {media}
           <EmptyTitle>No previously owned {plural}</EmptyTitle>
           <EmptyDescription>
             {capitalized} you no longer own appear here.
@@ -54,8 +62,9 @@ export function EmptyResult({ list, plural, onClear }: EmptyResultProps) {
   const otherMatches = other ? ownership.counts[other].matches : 0;
 
   return (
-    <Empty className="border">
+    <Empty className="border bg-card">
       <EmptyHeader>
+        {media}
         <EmptyTitle>No matches</EmptyTitle>
         {other && otherMatches > 0 && (
           <EmptyDescription>

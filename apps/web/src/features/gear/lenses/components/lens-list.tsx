@@ -1,5 +1,6 @@
 'use client';
 
+import { IconAperture } from '@tabler/icons-react';
 import { useRef } from 'react';
 
 import {
@@ -78,7 +79,12 @@ export function LensList() {
           {list.rows.length > 0 ? (
             <LensTable list={list} />
           ) : (
-            <EmptyResult list={list} plural="lenses" onClear={clear} />
+            <EmptyResult
+              list={list}
+              plural="lenses"
+              icon={<IconAperture aria-hidden />}
+              onClear={clear}
+            />
           )}
         </>
       )}
