@@ -41,15 +41,23 @@ Gear whose mount is not known records **Unknown mount**: no mount record, as “
 
 ## Choosing a mount (User Workspace)
 
-The mount choice on the camera and lens forms, defined in [Gears Management](spec-gears-management.md) (AC10), lists the mounts by name, each with a short description, then **Unknown mount**. It has no Add action. The camera and lens lists keep their **Mount** filter.
+The mount choice on the camera and lens forms, defined in [Gears Management](spec-gears-management.md) (AC10), lists the mounts by name, each with its description as a plain-text excerpt, then **Unknown mount**. It has no Add action. The camera and lens lists keep their **Mount** filter.
+
+- A **plain-text excerpt** is the first line of the description without formatting, cut at about 80 characters with “…”. The picker and the admin table use it.
+- Under Unknown mount, the list says once: “Not listed? Choose Unknown mount. Your administrator can add it.” There is no request flow.
+- Typing searches names and descriptions. A name match ranks above a description match, so “M” finds Leica M before any mount that only mentions M.
+- If an administrator deletes a mount while a form with it is open, the server refuses the save on `mountId`. The form marks the mount field with “This mount was removed. Choose another.”, keeps the draft, and reloads the list.
 
 ## Mount management (Admin Workspace)
 
 The Admin Workspace sidebar has **Mounts**, after Film stocks.
 
-- **Mount list:** the header row “Mounts” with **Add mount**, a search field, then the frame with a table: Name, Description (as plain text, shortened) and the row menu. Search matches the name and description, runs on Enter or **Search**, and keeps the query in the address like the gear lists. The list is ordered by name.
-- **Add mount** and **Edit mount** are full screens with the same header row, Save behavior, unsaved-changes prompt, conflict handling and recovery as the gear screens. Their main actions are **Add mount** and **Save changes**. The form has the two fields above. Delete is in its own area below the form on Edit.
-- **Delete** asks for confirmation. It says how many cameras and lenses use the mount, across all accounts, as a number only. A mount that is in use cannot be deleted: the dialog says so, and changes nothing. An unused mount is deleted for good from every list.
+- **Mount list:** the header row “Mounts” with **Add mount**, a search field, then the frame with a table: Name, Description (the plain-text excerpt), **Used by** (the number of cameras and lenses with the mount, across all accounts) and the row menu. Search matches the name and description, runs on Enter or **Search**, and keeps the query in the address like the gear lists. The list is ordered by name.
+- **Add mount** and **Edit mount** are full screens with the same header row, Save behavior, unsaved-changes prompt, conflict handling and recovery as the gear screens. Their main actions are **Add mount** and **Save changes**. The form has the two fields above. Delete is in its own area below the form on Edit. After a save, the message beside Save names the mount: “Added Leica M.” or “Saved Leica M.”
+- **Delete** opens a dialog that names the mount.
+  - An unused mount: the dialog says the deletion cannot be undone and offers **Delete** and **Cancel**. After Delete, the app returns to the list, says “Deleted Leica M.”, and moves focus to the list heading. No Undo is offered.
+  - A mount that is in use: the dialog says “Used by 120 cameras and lenses, so it cannot be deleted.” as a number only, and offers only **Close**. Nothing changes.
+  - If the count was 0 when the list loaded but the server refuses with MOUNT_IN_USE, the dialog turns into the in-use dialog with the new number, and the mount stays.
 - Changes reach every account the next time its mount list loads.
 
 ## Changes to gear
@@ -109,27 +117,28 @@ This section is a recommendation for the plan, not a requirement.
 
 ## Acceptance criteria
 
-| ID   | Action                                                                                | Observable result                                                                                            |
-| ---- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| MT1  | An administrator adds a mount with a name and a description.                          | Every account finds it in the mount choice on its next load.                                                 |
-| MT2  | A `user` calls each admin mount route, through the proxy and straight at the API.     | 403 FORBIDDEN. Nothing changes. A `user` also has no write route on `/api/mounts`.                           |
-| MT3  | An administrator saves a mount with a missing name, or a name that is already in use. | The form names the field and writes nothing. The server answers 400 INVALID_INPUT or 409 MOUNT_NAME_IN_USE.  |
-| MT4  | An administrator renames a mount that gear uses.                                      | Gear shows the new name. A recorded roll keeps the old name.                                                 |
-| MT5  | An administrator deletes a mount that no gear uses, after confirming.                 | It is gone from every list. Cancel changes nothing.                                                          |
-| MT6  | An administrator deletes a mount that gear uses.                                      | The dialog gives the number of cameras and lenses and refuses. The server answers 409 MOUNT_IN_USE.          |
-| MT7  | A camera and a lens from different brands use the same mount.                         | Both show it, and the roll lens choice lists the lens as “Same mount”, with the matching note.               |
-| MT8  | Save a camera with a built-in lens, and an interchangeable camera with Unknown mount. | Both save. Unknown mount matches no lens.                                                                    |
-| MT9  | On a 35mm camera and on a lens, open the mount choice.                                | The same list shows, by name, and any mount can be saved. A direct write with a missing mount ID is refused. |
-| MT10 | Filter cameras and lenses by mount.                                                   | Only gear with that mount shows.                                                                             |
-| MT11 | Gear saved with Other before this delivery is opened.                                 | It shows Unknown mount.                                                                                      |
-| MT12 | A `user` opens the app.                                                               | Nothing of mount management loads, as the workspaces spec requires.                                          |
+| ID   | Action                                                                                | Observable result                                                                                             |
+| ---- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| MT1  | An administrator adds a mount with a name and a description.                          | Every account finds it in the mount choice on its next load.                                                  |
+| MT2  | A `user` calls each admin mount route, through the proxy and straight at the API.     | 403 FORBIDDEN. Nothing changes. A `user` also has no write route on `/api/mounts`.                            |
+| MT3  | An administrator saves a mount with a missing name, or a name that is already in use. | The form names the field and writes nothing. The server answers 400 INVALID_INPUT or 409 MOUNT_NAME_IN_USE.   |
+| MT4  | An administrator renames a mount that gear uses.                                      | Gear shows the new name. A recorded roll keeps the old name.                                                  |
+| MT5  | An administrator deletes a mount that no gear uses, after confirming.                 | It is gone from every list. Cancel changes nothing.                                                           |
+| MT6  | An administrator deletes a mount that gear uses.                                      | The dialog gives the number of cameras and lenses and offers only Close. The server answers 409 MOUNT_IN_USE. |
+| MT7  | A camera and a lens from different brands use the same mount.                         | Both show it, and the roll lens choice lists the lens as “Same mount”, with the matching note.                |
+| MT8  | Save a camera with a built-in lens, and an interchangeable camera with Unknown mount. | Both save. Unknown mount matches no lens.                                                                     |
+| MT9  | On a 35mm camera and on a lens, open the mount choice.                                | The same list shows, by name, and any mount can be saved. A direct write with a missing mount ID is refused.  |
+| MT10 | Filter cameras and lenses by mount.                                                   | Only gear with that mount shows.                                                                              |
+| MT11 | Gear saved with Other before this delivery is opened.                                 | It shows Unknown mount.                                                                                       |
+| MT12 | A photographer saves gear with a mount that an administrator just deleted.            | The form says “This mount was removed. Choose another.”, keeps the draft, and reloads the list.               |
+| MT13 | A `user` opens the app.                                                               | Nothing of mount management loads, as the workspaces spec requires.                                           |
 
 ## Verification
 
 - **API tests (Vitest):** MT2, MT3, MT4, MT5 and MT6 on the admin routes, name uniqueness ignoring case, stale writes, `gearCount` only on admin routes, and the migration.
 - **Contract tests:** name length and the description limit.
-- **Web end-to-end (Playwright):** MT1, MT3 to MT5, MT7 to MT11.
-- MT12 is checked with the workspaces resource isolation test.
+- **Web end-to-end (Playwright):** MT1, MT3 to MT5, MT7 to MT12.
+- MT13 is checked with the workspaces resource isolation test.
 
 ## Out of scope
 
