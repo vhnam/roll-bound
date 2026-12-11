@@ -1,0 +1,15 @@
+# Workspaces and Roles decisions
+
+Decisions that amend [Workspaces and Roles](../specs/spec-workspaces.md). The specification already includes them. Newest first.
+
+## Switcher in the sidebar header
+
+**2026-12-12, Nam.** The workspace switcher is the sidebar header, as in the shadcn team switcher. An administrator sees the current workspace name under Rollbound, with a menu to switch. A `user` sees the tagline “Analog Film Tracker” instead. This replaces the “Admin” badge and the account-menu switch of the previous decision.
+
+## Workspace switch and admin feedback
+
+**2026-12-11, Nam.** The sidebar header names the current workspace, with an “Admin” badge in the Admin Workspace, and is the main switch for administrators. Switching shows a pending state and a shell placeholder. A refused admin request on an open screen says that admin access was removed. The “not found” page links to Home. From a microinteraction review of the switch.
+
+## Not found and the admin-only switch
+
+**2026-12-11, Nam.** A `user` who opens an admin address sees “not found”. Only an administrator can switch workspaces; a `user` has no switch.
