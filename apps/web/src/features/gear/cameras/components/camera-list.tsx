@@ -35,7 +35,7 @@ export function CameraList() {
     <div className="flex flex-col gap-4 p-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-lg">Cameras</h1>
-        {!(list.status === 'ready' && !list.hasGear) && <AddCameraButton />}
+        <AddCameraButton />
       </div>
 
       {list.status === 'loading' && (
@@ -67,17 +67,16 @@ export function CameraList() {
         </Alert>
       )}
 
-      {list.status === 'ready' && !list.hasGear && <NoCameras />}
-
-      {list.status === 'ready' && list.hasGear && (
-        <>
-          <GearListControls
-            list={list}
-            plural="cameras"
-            searchRef={searchRef}
-            onClear={clear}
-          />
-          {list.rows.length > 0 ? (
+      {list.status === 'ready' && (
+        <GearListControls
+          list={list}
+          plural="cameras"
+          searchRef={searchRef}
+          onClear={clear}
+        >
+          {!list.hasGear ? (
+            <NoCameras />
+          ) : list.rows.length > 0 ? (
             <CameraTable list={list} />
           ) : (
             <EmptyResult
@@ -87,7 +86,7 @@ export function CameraList() {
               onClear={clear}
             />
           )}
-        </>
+        </GearListControls>
       )}
 
       <DeleteGearDialog

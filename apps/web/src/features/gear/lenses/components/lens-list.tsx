@@ -35,7 +35,7 @@ export function LensList() {
     <div className="flex flex-col gap-4 p-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading text-lg">Lenses</h1>
-        {!(list.status === 'ready' && !list.hasGear) && <AddLensButton />}
+        <AddLensButton />
       </div>
 
       {list.status === 'loading' && (
@@ -67,17 +67,16 @@ export function LensList() {
         </Alert>
       )}
 
-      {list.status === 'ready' && !list.hasGear && <NoLenses />}
-
-      {list.status === 'ready' && list.hasGear && (
-        <>
-          <GearListControls
-            list={list}
-            plural="lenses"
-            searchRef={searchRef}
-            onClear={clear}
-          />
-          {list.rows.length > 0 ? (
+      {list.status === 'ready' && (
+        <GearListControls
+          list={list}
+          plural="lenses"
+          searchRef={searchRef}
+          onClear={clear}
+        >
+          {!list.hasGear ? (
+            <NoLenses />
+          ) : list.rows.length > 0 ? (
             <LensTable list={list} />
           ) : (
             <EmptyResult
@@ -87,7 +86,7 @@ export function LensList() {
               onClear={clear}
             />
           )}
-        </>
+        </GearListControls>
       )}
 
       <DeleteGearDialog

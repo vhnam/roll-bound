@@ -11,11 +11,11 @@ import type { CameraList } from '#/features/gear/cameras/hooks/use-camera-list';
 import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
 import type { Camera } from '#/features/gear/cameras/queries';
 import {
-  OWNERSHIP_LABELS,
   FavoriteButton,
   GearRowMenu,
   GearTable,
   gearTitle,
+  OwnershipBadge,
 } from '#/features/gear/common';
 
 type CameraTableProps = {
@@ -35,8 +35,10 @@ export function CameraTable({ list }: CameraTableProps) {
 function SerialNumbers({ camera }: { camera: Camera }) {
   const lensSerial = camera.builtInLens?.serialNumber ?? null;
   if (!camera.builtInLens) {
-    return (
-      camera.serialNumber ?? <span className="text-muted-foreground">—</span>
+    return camera.serialNumber ? (
+      `S/N ${camera.serialNumber}`
+    ) : (
+      <span className="text-muted-foreground">—</span>
     );
   }
   if (!camera.serialNumber && !lensSerial) {
@@ -57,7 +59,7 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
 
   return (
     <TableRow
-      className="cursor-pointer focus-within:bg-muted/50 hover:bg-muted/50"
+      className="cursor-pointer even:bg-muted/50 focus-within:bg-primary/5 hover:bg-primary/5"
       onClick={(event) => {
         // The star, the link and the menu (portaled, but its events bubble here) act on their own.
         if ((event.target as Element).closest('button, a, [role="menu"]'))
@@ -90,7 +92,8 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
             </span>
           )}
         </Link>
-        {pending === 'ownership' && (
+        {/* The Ownership column shows it in its badge. */}
+        {pending === 'ownership' && !list.ownership.showColumn && (
           <span className="text-muted-foreground">Moving…</span>
         )}
       </TableCell>
@@ -101,8 +104,14 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
       <TableCell className="font-mono">
         <SerialNumbers camera={camera} />
       </TableCell>
+      {/* One width for every badge, so "Moving…" shifts no column. */}
       {list.ownership.showColumn && (
-        <TableCell>{OWNERSHIP_LABELS[camera.ownership]}</TableCell>
+        <TableCell className="w-36 min-w-36">
+          <OwnershipBadge
+            ownership={camera.ownership}
+            isMoving={pending === 'ownership'}
+          />
+        </TableCell>
       )}
       <TableCell className="w-12 text-right">
         <GearRowMenu item={camera} list={list} />

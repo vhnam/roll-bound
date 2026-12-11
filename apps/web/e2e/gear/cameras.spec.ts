@@ -154,8 +154,8 @@ test('search finds a camera by its lens serial number, and the format filter nar
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'Clear search and filters' }).click();
-  await page.getByRole('button', { name: /Format: All/ }).click();
-  await page.getByRole('menuitemradio', { name: '120' }).click();
+  await page.getByRole('combobox', { name: /Format: All/ }).click();
+  await page.getByRole('option', { name: '120' }).click();
   await expect(page.getByText('1 of 3 cameras')).toBeVisible();
   await expect(
     page.getByRole('row', { name: /Hasselblad 500C\/M/ })
@@ -195,10 +195,7 @@ test('the ownership filter starts at All, with an Ownership column, and Owned na
     'Owned'
   );
 
-  await page.getByRole('button', { name: /Ownership: All/ }).click();
-  await page
-    .getByRole('menuitemradio', { name: 'Owned (1)', exact: true })
-    .click();
+  await page.getByRole('button', { name: /^Owned\s*1$/ }).click();
   await expect(page.getByText('1 owned camera')).toBeVisible();
   await expect(
     page.getByRole('link', { name: 'Canon Canonet QL17' })
@@ -214,8 +211,7 @@ test('the ownership filter is in the URL, so Back, the breadcrumb and a reload k
   await addCamera(page, { ...CANONET, ownership: 'previouslyOwned' });
   await addCamera(page);
   await page.goto('/gear/cameras');
-  await page.getByRole('button', { name: /Ownership: All/ }).click();
-  await page.getByRole('menuitemradio', { name: /Previously owned/ }).click();
+  await page.getByRole('button', { name: /^Previously owned/ }).click();
   // A radio choice leaves the menu open.
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Canon Canonet QL17' }).click();

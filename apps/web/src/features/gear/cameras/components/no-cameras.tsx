@@ -2,19 +2,16 @@ import { IconCamera } from '@tabler/icons-react';
 
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 
-import { AddCameraButton } from '#/features/gear/cameras/components/add-camera-button';
-
-/** First use: no cameras at all, so search and filters have nothing to act on. */
+/** First use: no cameras at all, shown inside the list frame. */
 export function NoCameras() {
   return (
-    <Empty className="border">
+    <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <IconCamera aria-hidden />
@@ -24,9 +21,6 @@ export function NoCameras() {
           Add your first camera to see it here.
         </EmptyDescription>
       </EmptyHeader>
-      <EmptyContent>
-        <AddCameraButton />
-      </EmptyContent>
     </Empty>
   );
 }

@@ -1,17 +1,13 @@
-import { IconChevronDown, IconStar, IconStarFilled } from '@tabler/icons-react';
+import { IconSearch, IconStar, IconStarFilled } from '@tabler/icons-react';
 import { cn } from 'cn';
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
+import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@roll-bound/ui/components/dropdown-menu';
 import { Input } from '@roll-bound/ui/components/input';
+import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
+import { GearSortMenu } from '#/features/gear/common/components/gear-sort-menu';
 import { type GearItem } from '#/features/gear/common/gear-inventory';
 import {
   type GearNoun,
@@ -19,10 +15,7 @@ import {
   OWNERSHIPS,
 } from '#/features/gear/common/gear.constants';
 import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
-import {
-  ALL_VALUES,
-  type OwnershipFilter,
-} from '#/features/gear/common/list-view';
+import { ALL_VALUES } from '#/features/gear/common/list-view';
 
 const OWNERSHIP_FILTERS = [ALL_VALUES, ...OWNERSHIPS] as const;
 const OWNERSHIP_FILTER_LABELS = { ...OWNERSHIP_LABELS, all: 'All' } as const;
@@ -32,14 +25,17 @@ type GearListControlsProps<Item extends GearItem> = {
   plural: GearNoun['many'];
   searchRef: RefObject<HTMLInputElement | null>;
   onClear: () => void;
+  /** The table or an empty state, framed under the filters. */
+  children: ReactNode;
 };
 
-/** Search, filters and the results line above a camera or lens list. */
+/** The search and results line, then the framed list under its filters. */
 export function GearListControls<Item extends GearItem>({
   list,
   plural,
   searchRef,
   onClear,
+  children,
 }: GearListControlsProps<Item>) {
   const { search, ownership, filter, favoritesOnly } = list;
   const filterLabel =
@@ -48,113 +44,25 @@ export function GearListControls<Item extends GearItem>({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <form
-          role="search"
-          className="flex max-w-xl min-w-64 flex-1"
-          onSubmit={(event) => {
-            event.preventDefault();
-            search.apply();
-          }}
-        >
-          <Input
-            ref={searchRef}
-            aria-label={`Search ${plural}`}
-            placeholder="Name, brand, model or serial number"
-            value={search.text}
-            onChange={(event) => search.setText(event.target.value)}
-          />
-          <Button type="submit" variant="outline">
-            Search
-          </Button>
-        </form>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              id={ownership.filterId}
-              render={<Button variant="outline" />}
-            >
-              Ownership:{' '}
-              {/* Every label sits in one grid cell, so the button keeps the width of the longest. */}
-              <span className="grid text-left">
-                {OWNERSHIP_FILTERS.map((value) => (
-                  <span
-                    key={value}
-                    aria-hidden={value !== ownership.value}
-                    className={cn(
-                      'col-start-1 row-start-1',
-                      value !== ownership.value && 'invisible'
-                    )}
-                  >
-                    {OWNERSHIP_FILTER_LABELS[value]}
-                  </span>
-                ))}
-              </span>
-              <IconChevronDown data-icon="inline-end" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuRadioGroup
-                value={ownership.value}
-                onValueChange={(value) =>
-                  ownership.set(value as OwnershipFilter)
-                }
-              >
-                {OWNERSHIP_FILTERS.map((value) => (
-                  <DropdownMenuRadioItem key={value} value={value}>
-                    {OWNERSHIP_FILTER_LABELS[value]} (
-                    {ownership.counts[value].matches})
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {filter.isVisible && (
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="outline" />}>
-                {filter.label}: {filterLabel}
-                <IconChevronDown data-icon="inline-end" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuRadioGroup
-                  value={filter.value}
-                  onValueChange={(value) => filter.set(value as string)}
-                >
-                  <DropdownMenuRadioItem value={ALL_VALUES}>
-                    All
-                  </DropdownMenuRadioItem>
-                  {filter.options.map((option) => (
-                    <DropdownMenuRadioItem
-                      key={option.value}
-                      value={option.value}
-                    >
-                      {option.label}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-
-          <Button
-            variant="outline"
-            aria-pressed={favoritesOnly.value}
-            className="aria-pressed:border-primary/50 aria-pressed:bg-primary/10"
-            onClick={favoritesOnly.toggle}
-          >
-            {favoritesOnly.value ? (
-              <IconStarFilled
-                data-icon="inline-start"
-                className="text-primary"
-              />
-            ) : (
-              <IconStar data-icon="inline-start" />
-            )}
-            Favorites only
-          </Button>
-        </div>
-      </div>
+      <form
+        role="search"
+        className="flex"
+        onSubmit={(event) => {
+          event.preventDefault();
+          search.apply();
+        }}
+      >
+        <Input
+          ref={searchRef}
+          aria-label={`Search ${plural}`}
+          placeholder="Name, brand, model or serial number"
+          value={search.text}
+          onChange={(event) => search.setText(event.target.value)}
+        />
+        <Button type="submit" variant="outline" size="icon" aria-label="Search">
+          <IconSearch aria-hidden />
+        </Button>
+      </form>
 
       <div className="flex items-center gap-3">
         <p aria-live="polite" className="text-sm text-muted-foreground">
@@ -170,6 +78,67 @@ export function GearListControls<Item extends GearItem>({
         >
           Clear
         </Button>
+      </div>
+
+      <div className="border bg-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-l-2 border-l-primary bg-primary/10 p-2">
+          <div role="group" aria-label="Ownership" className="flex gap-1">
+            {OWNERSHIP_FILTERS.map((value) => (
+              <Button
+                key={value}
+                // The chosen tab takes focus when a row or an empty state changes the filter.
+                id={value === ownership.value ? ownership.filterId : undefined}
+                variant="ghost"
+                aria-pressed={value === ownership.value}
+                className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
+                onClick={() => ownership.set(value)}
+              >
+                {OWNERSHIP_FILTER_LABELS[value]}{' '}
+                <Badge
+                  variant={value === ownership.value ? 'default' : 'secondary'}
+                >
+                  {ownership.counts[value].matches}
+                </Badge>
+              </Button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1">
+            {filter.isVisible && (
+              <FilterCombobox
+                triggerLabel={`${filter.label}: ${filterLabel}`}
+                title={`Filter by ${filter.label.toLowerCase()}`}
+                searchLabel={`Filter ${filter.label.toLowerCase()}s`}
+                options={[
+                  { value: ALL_VALUES, label: 'All' },
+                  ...filter.options,
+                ]}
+                value={filter.value}
+                onValueChange={filter.set}
+              />
+            )}
+
+            <Button
+              variant="ghost"
+              aria-pressed={favoritesOnly.value}
+              className="aria-pressed:bg-background"
+              onClick={favoritesOnly.toggle}
+            >
+              {favoritesOnly.value ? (
+                <IconStarFilled
+                  data-icon="inline-start"
+                  className="text-primary"
+                />
+              ) : (
+                <IconStar data-icon="inline-start" />
+              )}
+              Favorites only
+            </Button>
+
+            <GearSortMenu list={list} />
+          </div>
+        </div>
+        {children}
       </div>
     </div>
   );
