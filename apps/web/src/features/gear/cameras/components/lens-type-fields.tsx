@@ -141,7 +141,7 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
     undefined;
 
   return (
-    <div className="border bg-muted/50 p-4">
+    <div className="border border-primary/30 bg-primary/5 p-4">
       <SelectField
         control={control}
         name="mountId"
@@ -275,7 +275,7 @@ function BuiltInLensFields({
   );
 
   return (
-    <div className="flex flex-col gap-4 border bg-muted/50 p-4">
+    <div className="flex flex-col gap-4 border border-primary/30 bg-primary/5 p-4">
       <div className="border-b pb-3">
         <h3 className="font-heading text-sm font-medium">Built-in lens</h3>
         <p className="text-xs text-muted-foreground">

@@ -93,7 +93,7 @@ export function CameraFormScreen({
 
       <div className="p-8">
         <Card className="pt-0">
-          <h2 className="border-b bg-muted/50 px-4 py-3 font-heading text-sm font-medium">
+          <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
             Body specifications
           </h2>
           <CardContent>
