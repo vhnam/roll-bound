@@ -44,7 +44,7 @@ Run from the repository root.
 
 | Command                           | Does                               |
 | --------------------------------- | ---------------------------------- |
-| `pnpm dev`                        | Run every app in development mode  |
+| `pnpm dev`                        | Run the web and landing apps       |
 | `pnpm build`                      | Build every app                    |
 | `pnpm lint` / `pnpm lint:fix`     | Lint with oxlint (type-aware)      |
 | `pnpm format` / `pnpm format:fix` | Check / fix formatting with oxfmt  |

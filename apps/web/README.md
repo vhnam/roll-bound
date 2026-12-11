@@ -78,12 +78,12 @@ apps/web/
 ### Rules
 
 - **Imports go one way:** `app/` → `features/` → `shared/` → `@roll-bound/ui`. Types and codes of the api come from `@roll-bound/contracts`: `features/gear/common` and `features/gear/mounts` re-export the ones the gear features need (`Mount`, `Ownership`), and hooks may use `ERROR_CODES` directly. `server/` is imported only by `app/` (pages, layouts, route handlers) and imports only `shared/`. Nothing imports from `app/`.
-- **A module is closed.** Import a feature or a shared gear module only through its `index.ts` (`@/features/gear/lenses`, `@/features/gear/common`). Inside a module, import its own files with `./` or its full `@/` path.
+- **A module is closed.** Import a feature or a shared gear module only through its `index.ts` (`#/features/gear/lenses`, `#/features/gear/common`). Inside a module, import its own files with `./` or its full `#/` path.
 - **Features don't import each other.** Code with no domain that two features need goes to `shared/`. Inside `features/gear/`, `lenses` and `cameras` share code through `features/gear/common` and `features/gear/mounts`, which never import the gear features themselves. Logic that combines several kinds of gear, such as matching a lens to a camera's mount, goes in the feature that needs it.
 - **Pages have no logic.** No forms, requests or state in `app/`: a page lays out what features export. Route-level files Next.js needs (`layout.tsx`, `loading.tsx`, `error.tsx`) follow the same rule.
 - **Components are pure UI.** A component renders and wires events to its hook; the hook in `hooks/` owns the logic (form state, the schema, api calls, redirects).
 - **Constants belong to their domain.** A workflow's constants stay in its feature, a gear business value (such as ownership) goes to `features/gear/common`, and only domain-free values go to `shared/constants/`.
-- **Names:** files and folders in kebab-case (`sign-in-form.tsx`, export `SignInForm`). Import with `@/`, not `../`.
+- **Names:** files and folders in kebab-case (`sign-in-form.tsx`, export `SignInForm`). Import with `#/`, not `../`.
 
 `pnpm lint` checks the layer and module rules (`no-restricted-imports`, one override per layer in `.oxlintrc.json`) and import cycles (`import/no-cycle`). `server-only` in the server files also stops the build if a client component imports them.
 
@@ -133,10 +133,10 @@ It keeps no session of its own: Better Auth in the api creates, checks and revok
 - **Private pages** call `requireSessionUser()` from `src/server/auth/session.ts` (see `src/app/(app)/layout.tsx`): it reads the session from the api with the request's cookies, or redirects to `/auth/sign-in`. The lookup is read-only (`disableRefresh=true`), because a Server Component cannot set cookies. If the api can't be reached it throws (error page) instead of treating the visitor as signed out.
 - **Renewal and other tabs:** `useSessionSync` (in `AccountCard`) runs Better Auth's `useSession` through the proxy. That request renews the cookie, and it runs again when the tab comes back into view and when another tab signs out. When the session no longer belongs to the user on the page (signed out, revoked, expired, another account), the page reloads.
 - **Sign-out** revokes the session in the api, clears the cookies, then loads `/auth/sign-in` as a full page, so no in-memory data of the previous user survives.
+- The TanStack Query cache (`shared/providers/query-provider.tsx`) lives in memory, and its keys do not name the user. The full page loads on sign-out and account changes drop it.
 - Better Auth puts a `better-auth.message` entry in localStorage to signal other tabs. It holds an event name and a timestamp, never a credential.
 
 ### Known limits
 
 - A tab in the background notices a **sign-in** of another account only when it comes back into view: Better Auth signals sign-out to other tabs at once, sign-in only on focus. Until then it shows the previous account's page, but every request it makes carries the new account's cookie.
-- There is no TanStack Query yet. When it arrives, key private queries by user and clear the client on sign-out and account changes. The full page loads above already drop it today.
 - `x-forwarded-for` is trusted from the hosting proxy (a `shortcut:` in `auth-proxy.ts`), and the api is still reachable at its own URL. In production, let only the web app reach it.
