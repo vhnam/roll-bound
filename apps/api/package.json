@@ -5,6 +5,12 @@
   "author": "",
   "private": true,
   "type": "module",
+  "imports": {
+    "#/*": "./src/*.ts"
+  },
+  "imports": {
+    "#/*": "./src/*.ts"
+  },
   "scripts": {
     "build": "nest build",
     "deploy": "nest deploy",
@@ -22,7 +28,9 @@
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "auth:migrate": "auth migrate --config src/modules/auth/auth.cli.ts --yes"
+    "auth:migrate": "auth migrate --config src/modules/auth/auth.cli.ts --yes",
+    "user:set-role": "node src/modules/auth/set-role.cli.ts",
+    "user:set-role": "node src/modules/auth/set-role.cli.ts"
   },
   "dependencies": {
     "@nestjs/common": "12.6.3",
