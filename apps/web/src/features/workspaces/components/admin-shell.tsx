@@ -1,6 +1,6 @@
 'use client';
 
-import { IconHome } from '@tabler/icons-react';
+import { IconHome, IconPlugConnected } from '@tabler/icons-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 import {
@@ -10,15 +10,36 @@ import {
 } from '#/shared/components/app-shell';
 
 const navGroups: NavGroup[] = [
-  { items: [{ title: 'Admin home', href: '/admin', icon: IconHome }] },
+  {
+    items: [
+      { title: 'Admin home', href: '/admin', icon: IconHome, exact: true },
+      { title: 'Mounts', href: '/admin/mounts', icon: IconPlugConnected },
+    ],
+  },
 ];
 
 // Every trail starts at Admin, so an administrator can tell which workspace this is.
 const breadcrumbs: Record<string, Crumb[]> = {
   '/admin': [{ title: 'Admin' }],
+  '/admin/mounts': [{ title: 'Admin', href: '/admin' }, { title: 'Mounts' }],
+  '/admin/mounts/new': [
+    { title: 'Admin', href: '/admin' },
+    { title: 'Mounts', href: '/admin/mounts' },
+    { title: 'Add mount' },
+  ],
 };
 
-const crumbsFor = (pathname: string) => breadcrumbs[pathname];
+const EDIT_PATH = /^\/admin\/mounts\/[^/]+\/edit$/;
+
+const crumbsFor = (pathname: string): Crumb[] | undefined =>
+  breadcrumbs[pathname] ??
+  (EDIT_PATH.test(pathname)
+    ? [
+        { title: 'Admin', href: '/admin' },
+        { title: 'Mounts', href: '/admin/mounts' },
+        { title: 'Edit' },
+      ]
+    : undefined);
 
 type AdminShellProps = PropsWithChildren<{
   defaultOpen: boolean;

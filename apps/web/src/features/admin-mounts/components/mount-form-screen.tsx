@@ -1,0 +1,120 @@
+'use client';
+
+import { cn } from 'cn';
+import Link from 'next/link';
+
+import { Button, buttonVariants } from '@roll-bound/ui/components/button';
+import { Card, CardContent } from '@roll-bound/ui/components/card';
+import { FieldGroup } from '@roll-bound/ui/components/field';
+
+import {
+  ADMIN_MOUNTS_PATH,
+  MOUNT_DESCRIPTION_MAX_LENGTH,
+} from '#/features/admin-mounts/constants/admin-mounts.constants';
+import type { MountFormController } from '#/features/admin-mounts/hooks/use-mount-form';
+import { InputField } from '#/shared/components/form/input-field';
+import { RichTextField } from '#/shared/components/form/rich-text-field';
+import { LeaveGuard } from '#/shared/components/leave-guard';
+import { SubmitButton } from '#/shared/components/submit-button';
+
+type MountFormScreenProps = {
+  heading: string;
+  /** What the submit button does: "Add mount" or "Save changes". */
+  submitLabel: string;
+  controller: MountFormController;
+  /** Edit only: Delete, in its own area below the form. */
+  onDelete?: () => void;
+};
+
+/** The Add mount and Edit mount screens: the same form, saved differently. */
+export function MountFormScreen({
+  heading,
+  submitLabel,
+  controller,
+  onDelete,
+}: MountFormScreenProps) {
+  const { form, status, hasUnsavedChanges, isSaving, onSubmit, onChange } =
+    controller;
+  const { control } = form;
+
+  return (
+    <div className="flex flex-col">
+      {/* Save comes before the fields, and Enter in the name field also saves. */}
+      <form
+        className="flex flex-col"
+        onSubmit={onSubmit}
+        onChange={onChange}
+        noValidate
+      >
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background px-8 py-3">
+          <h1 className="truncate font-heading text-2xl">{heading}</h1>
+          <div className="flex items-center gap-3">
+            <p
+              role="status"
+              className={cn(
+                'text-xs',
+                status?.isError ? 'text-destructive' : 'text-muted-foreground'
+              )}
+            >
+              {status?.text}
+            </p>
+            <Link
+              href={ADMIN_MOUNTS_PATH}
+              className={buttonVariants({ variant: 'outline' })}
+            >
+              Cancel
+            </Link>
+            <SubmitButton label={submitLabel} isSaving={isSaving} />
+          </div>
+        </div>
+
+        <div className="p-8">
+          <Card className="pt-0">
+            <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
+              Mount
+            </h2>
+            <CardContent>
+              <FieldGroup>
+                <InputField
+                  control={control}
+                  name="name"
+                  label="Name"
+                  placeholder="e.g. Leica M"
+                  description="Every photographer sees this name."
+                  aria-required
+                />
+                <RichTextField
+                  control={control}
+                  name="description"
+                  label="Description (optional)"
+                  placeholder="e.g. Leica rangefinder bayonet, 1954 to today."
+                  description="Shown beside the name when a photographer chooses a mount."
+                  maxLength={MOUNT_DESCRIPTION_MAX_LENGTH}
+                  onValueChange={onChange}
+                />
+              </FieldGroup>
+            </CardContent>
+          </Card>
+        </div>
+      </form>
+
+      {onDelete && (
+        <div className="px-8 pb-8">
+          <Card>
+            <CardContent className="flex items-center justify-between gap-4">
+              <p className="text-sm text-muted-foreground">
+                Deleting removes the mount from every list. A mount that gear
+                uses cannot be deleted.
+              </p>
+              <Button variant="destructive" onClick={onDelete}>
+                Delete mount
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      <LeaveGuard when={hasUnsavedChanges} />
+    </div>
+  );
+}
