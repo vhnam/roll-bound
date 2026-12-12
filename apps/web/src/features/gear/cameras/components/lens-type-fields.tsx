@@ -19,10 +19,10 @@ import {
   parseMaxAperture,
   readOpticsFromName,
 } from '#/features/gear/common';
-import { type Mount } from '#/features/gear/mounts';
+import { type Mount, mountOptions } from '#/features/gear/mounts';
 import { InputField } from '#/shared/components/form/input-field';
 import { RadioCardField } from '#/shared/components/form/radio-card-field';
-import { SelectField } from '#/shared/components/form/select-field';
+import { SearchSelectField } from '#/shared/components/form/search-select-field';
 
 const LENS_TYPE_HINTS = {
   interchangeable: 'Records the body mount; lenses are chosen on rolls.',
@@ -96,43 +96,20 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
     control,
     formState: { errors },
   } = form;
-  const options = [
-    ...(mounts.data ?? []).map((mount) => ({
-      value: mount.id,
-      label: mount.name,
-      content: (
-        <>
-          <span className="font-mono">{mount.name}</span>
-          {mount.description && (
-            <span className="ml-auto pl-4 text-muted-foreground">
-              {mount.description}
-            </span>
-          )}
-        </>
-      ),
-    })),
-    {
-      value: UNKNOWN_MOUNT,
-      label: 'Unknown mount',
-      content: (
-        <>
-          Unknown mount
-          <span className="ml-auto pl-4 text-muted-foreground">Not listed</span>
-        </>
-      ),
-    },
-  ];
+  const options = mountOptions(mounts.data ?? [], UNKNOWN_MOUNT);
   const error = errors.mountId?.message;
 
   return (
     <div className="border border-primary/30 bg-primary/5 p-4">
-      <SelectField
+      <SearchSelectField
         control={control}
         name="mountId"
         label="Mount"
         options={options}
         placeholder={
-          mounts.isPending ? 'Loading mounts…' : 'e.g. M, LTM, Nikon F…'
+          mounts.isPending
+            ? 'Loading mounts…'
+            : 'Search mounts, e.g. M, LTM, Nikon F…'
         }
         disabled={!mounts.data}
         required

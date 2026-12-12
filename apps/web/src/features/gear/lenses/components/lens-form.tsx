@@ -13,8 +13,9 @@ import {
 } from '#/features/gear/common';
 import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
 import type { useAddLensForm } from '#/features/gear/lenses/hooks/use-add-lens-form';
+import { mountOptions } from '#/features/gear/mounts';
 import { InputField } from '#/shared/components/form/input-field';
-import { SelectField } from '#/shared/components/form/select-field';
+import { SearchSelectField } from '#/shared/components/form/search-select-field';
 import { SwitchField } from '#/shared/components/form/switch-field';
 import { LeaveGuard } from '#/shared/components/leave-guard';
 import { SubmitButton } from '#/shared/components/submit-button';
@@ -48,14 +49,7 @@ export function LensFormScreen({
     onChange,
   } = controller;
   const { control } = form;
-  // Unknown mount last.
-  const mountOptions = [
-    ...(mounts.data ?? []).map((mount) => ({
-      value: mount.id,
-      label: mount.name,
-    })),
-    { value: UNKNOWN_MOUNT, label: 'Unknown mount' },
-  ];
+  const options = mountOptions(mounts.data ?? [], UNKNOWN_MOUNT);
 
   return (
     // Save comes before the fields, and Enter in a text field also saves.
@@ -141,13 +135,15 @@ export function LensFormScreen({
                 />
               </div>
 
-              <SelectField
+              <SearchSelectField
                 control={control}
                 name="mountId"
                 label="Mount"
-                options={mountOptions}
+                options={options}
                 placeholder={
-                  mounts.isPending ? 'Loading mounts…' : 'e.g. M, LTM, Nikon F…'
+                  mounts.isPending
+                    ? 'Loading mounts…'
+                    : 'Search mounts, e.g. M, LTM, Nikon F…'
                 }
                 disabled={!mounts.data}
                 required
