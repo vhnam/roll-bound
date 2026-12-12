@@ -32,6 +32,8 @@
 
 ## Git: stage explicitly
 
+- Commit by group of work: one commit for each independent change (feature,
+  fix, refactor, docs). Do not put unrelated work in one commit.
 - Stage only files you touched, by explicit path. Never `git add -A` /
   `git add .`.
 - Check `git status --porcelain` before every commit; unstage any foreign file.
