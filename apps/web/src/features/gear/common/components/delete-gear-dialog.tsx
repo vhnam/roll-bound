@@ -11,13 +11,14 @@ import {
 } from '@roll-bound/ui/components/alert-dialog';
 import { Button } from '@roll-bound/ui/components/button';
 
-import { SignInLink } from '#/features/gear/common/components/sign-in-link';
 import type { GearNoun } from '#/features/gear/common/constants/gear.constants';
 import type { GearDeletion } from '#/features/gear/common/hooks/use-delete-gear';
 import {
   type GearItem,
   gearTitle,
 } from '#/features/gear/common/lib/gear-inventory';
+
+import { SignInLink } from '#/shared/components/auth/sign-in-link';
 
 type DeleteGearDialogProps<Item extends GearItem> = {
   deletion: GearDeletion<Item>;

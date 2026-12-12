@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
 import type { RowNoteValue } from '#/features/gear/common/components/row-note';
-import { openSignIn } from '#/features/gear/common/components/sign-in-link';
 import { OWNERSHIP_LABELS } from '#/features/gear/common/constants/gear.constants';
 import {
   type GearItem,
   gearTitle,
 } from '#/features/gear/common/lib/gear-inventory';
 
+import { signInAction } from '#/shared/components/auth/sign-in-link';
 import type { ListMessages } from '#/shared/hooks/use-list-message';
 import { isNotFound, isRefusal, isSessionEnded } from '#/shared/lib/api-client';
 
@@ -30,8 +30,6 @@ type RowActionsOptions<Item> = {
   onRead?: () => void;
   wasDeleteUnconfirmed?: (id: string) => boolean;
 };
-
-const signIn = { label: 'Sign in', onClick: openSignIn };
 
 /** The star and the ownership action of a row, with Undo and recovery of lost responses. */
 export function useGearRowActions<Item extends GearItem>({
@@ -111,7 +109,7 @@ export function useGearRowActions<Item extends GearItem>({
         messages.show({
           title: `Couldn't confirm the change to ${title}. ${next}`,
           type: 'error',
-          action: isEnded ? signIn : checkAgain,
+          action: isEnded ? signInAction : checkAgain,
         });
       }
       return;
@@ -164,7 +162,7 @@ export function useGearRowActions<Item extends GearItem>({
         messages.show({
           title: `Couldn't change ${gearTitle(item)}. ${reason}`,
           type: 'error',
-          action: isEnded ? signIn : undefined,
+          action: isEnded ? signInAction : undefined,
         });
       } else {
         await settle(item, change, onSaved);

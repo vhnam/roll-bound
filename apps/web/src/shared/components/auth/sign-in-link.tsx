@@ -6,6 +6,9 @@ const SIGN_IN_PATH = '/auth/sign-in';
 export const openSignIn = () =>
   void window.open(SIGN_IN_PATH, '_blank', 'noopener');
 
+/** The same, as a list message's button. */
+export const signInAction = { label: 'Sign in', onClick: openSignIn };
+
 export function SignInLink() {
   return (
     <a

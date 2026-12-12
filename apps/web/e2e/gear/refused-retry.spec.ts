@@ -134,3 +134,65 @@ test('signing in from a new tab keeps the draft', async ({
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Nikon Changed was saved.')).toBeVisible();
 });
+
+test('Keep my changes offers sign in when the session ended', async ({
+  page,
+  context,
+}) => {
+  const lens = await addLens(page);
+  await page.goto('/gear/lenses');
+  await page.getByRole('link', { name: TITLE }).click();
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByLabel('Model').fill('Mine');
+  // Another device saves first.
+  const { id, ...fields } = lens;
+  const other = await page.request.put(`/api/gear/lenses/${id}`, {
+    data: {
+      ...fields,
+      model: 'Theirs',
+      serialNumber: null,
+      ownership: 'owned',
+      favorite: false,
+      purchaseDate: null,
+      purchasePrice: null,
+      condition: null,
+      notes: null,
+      apertures: [],
+      expectedVersion: 1,
+    },
+    headers: { Origin: new URL(page.url()).origin },
+  });
+  expect(other.ok()).toBe(true);
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText(/changed on another device/)).toBeVisible();
+
+  await context.clearCookies();
+  await page.getByRole('button', { name: 'Keep my changes' }).click();
+  await expect(
+    page.getByText(/Couldn't load the latest version. Your session ended/)
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
+});
+
+test('a row check of a deletion offers sign in when the session ended', async ({
+  page,
+  context,
+}) => {
+  await addLens(page);
+  await page.goto('/gear/lenses');
+  await page.route('**/api/gear/lenses/*', (route) =>
+    route.request().method() === 'DELETE' ? route.abort() : route.continue()
+  );
+  await page.getByRole('button', { name: `Actions for ${TITLE}` }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByText(/Couldn't confirm whether/)).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  // The closing dialog has its own Check again.
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+
+  await context.clearCookies();
+  await page.getByRole('button', { name: 'Check again' }).click();
+  await expect(page.getByText(/Your session ended/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+});

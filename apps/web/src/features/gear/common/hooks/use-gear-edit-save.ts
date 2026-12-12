@@ -57,7 +57,12 @@ export function unconfirmedMessage(
 
 /** What the Edit screen shows above the form about the item on the server. */
 export type SaveConflict =
-  | { kind: 'changed'; isLoading: boolean; hasLoadFailed: boolean }
+  | {
+      kind: 'changed';
+      isLoading: boolean;
+      hasLoadFailed: boolean;
+      needsSignIn?: boolean;
+    }
   | { kind: 'deleted' }
   | { kind: 'addedThenChanged' };
 
@@ -268,7 +273,12 @@ export function useGearEditSave<
     } catch (error) {
       if (isNotFound(error)) deleted();
       else {
-        setConflict({ kind: 'changed', isLoading: false, hasLoadFailed: true });
+        setConflict({
+          kind: 'changed',
+          isLoading: false,
+          hasLoadFailed: true,
+          needsSignIn: isSessionEnded(error),
+        });
       }
       return;
     }

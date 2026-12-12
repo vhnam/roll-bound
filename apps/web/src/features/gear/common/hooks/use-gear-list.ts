@@ -33,6 +33,7 @@ import {
   writeListView,
 } from '#/features/gear/common/lib/list-view';
 
+import { signInAction } from '#/shared/components/auth/sign-in-link';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { rememberListQuery } from '#/shared/lib/list/list-query';
 import {
@@ -223,6 +224,12 @@ export function useGearList<Item extends GearItem>({
     writes,
     noun: noun.one,
     onRead: () => void result.refetch(),
+    onSessionEnded: (item) =>
+      messages.show({
+        title: `Couldn't confirm whether ${gearTitle(item)} was deleted. Your session ended. Sign in, then check again.`,
+        type: 'error',
+        action: signInAction,
+      }),
     onDeleted: (item) => {
       const nextId = nextFocusId(item.id);
       focusAfterRender(nextId ? ids.nameId(nextId) : ids.addId);

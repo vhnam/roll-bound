@@ -16,7 +16,6 @@ export * from './components/ownership-badge';
 export * from './components/ownership-section';
 export * from './components/row-note';
 export * from './components/save-conflict';
-export * from './components/sign-in-link';
 export * from '#/features/gear/common/lib/describe-value';
 export * from '#/features/gear/common/lib/draft-merge';
 export * from '#/features/gear/common/schema/gear-form';

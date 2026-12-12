@@ -14,13 +14,13 @@ import {
   OwnershipSection,
   type GearEditSave,
   SaveConflictNotice,
-  SignInLink,
 } from '#/features/gear/common';
 import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
 import type { useAddLensForm } from '#/features/gear/lenses/hooks/use-add-lens-form';
 import type { Lens } from '#/features/gear/lenses/queries';
 import { mountOptions } from '#/features/gear/mounts';
 
+import { SignInLink } from '#/shared/components/auth/sign-in-link';
 import { FieldNotesContext } from '#/shared/components/form/field-note';
 import { InputField } from '#/shared/components/form/input-field';
 import { LeaveGuard } from '#/shared/components/form/leave-guard';

@@ -17,9 +17,9 @@ import {
   OwnershipSection,
   type GearEditSave,
   SaveConflictNotice,
-  SignInLink,
 } from '#/features/gear/common';
 
+import { SignInLink } from '#/shared/components/auth/sign-in-link';
 import { FieldNotesContext } from '#/shared/components/form/field-note';
 import { InputField } from '#/shared/components/form/input-field';
 import { LeaveGuard } from '#/shared/components/form/leave-guard';

@@ -27,6 +27,8 @@ type DeleteOptions<Item> = {
   onDeleted: (item: Item) => void;
   /** The item was read: the list must follow. */
   onRead?: () => void;
+  /** A row's Check again found the session ended. */
+  onSessionEnded?: (item: Item) => void;
 };
 
 /** The delete dialog of a camera or lens (spec: Deleting gear). */
@@ -35,6 +37,7 @@ export function useDeleteGear<Item extends GearItem>({
   noun,
   onDeleted,
   onRead,
+  onSessionEnded,
 }: DeleteOptions<Item>) {
   // Kept after closing, so the dialog keeps its text while it animates out.
   const [target, setTarget] = useState<Item | null>(null);
@@ -68,7 +71,10 @@ export function useDeleteGear<Item extends GearItem>({
       if (isNotFound(error)) {
         keep(item, null);
         onDeleted(item);
-      } else keep(item, { isBlocked: true });
+      } else {
+        keep(item, { isBlocked: true });
+        if (isSessionEnded(error)) onSessionEnded?.(item);
+      }
     }
   }
 

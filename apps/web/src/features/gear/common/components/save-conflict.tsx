@@ -5,6 +5,8 @@ import { Button } from '@roll-bound/ui/components/button';
 
 import type { GearEditSave } from '#/features/gear/common/hooks/use-gear-edit-save';
 
+import { SignInLink } from '#/shared/components/auth/sign-in-link';
+
 /** Above the form: the item changed or went away on another device (spec: AC25). */
 export function SaveConflictNotice({ edit }: { edit: GearEditSave }) {
   const { conflict, notice, takeLatest, keepMine } = edit;
@@ -25,8 +27,11 @@ export function SaveConflictNotice({ edit }: { edit: GearEditSave }) {
           <>
             {conflict.hasLoadFailed && (
               <p className="text-destructive">
-                Couldn't load the latest version. Check your connection, then
-                choose again.
+                Couldn't load the latest version.{' '}
+                {conflict.needsSignIn
+                  ? 'Your session ended. Sign in, then choose again.'
+                  : 'Check your connection, then choose again.'}
+                {conflict.needsSignIn && <SignInLink />}
               </p>
             )}
             <div className="mt-2 flex gap-2">
