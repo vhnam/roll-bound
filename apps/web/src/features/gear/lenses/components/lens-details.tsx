@@ -51,11 +51,13 @@ import {
   DetailsList,
   formatDate,
 } from '#/shared/components/details-card';
+import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
 /** The Lens details screen. */
 export function LensDetails({ id }: { id: string }) {
   const details = useLensDetails(id);
   const { lens } = details;
+  useDocumentTitle(lens ? gearTitle(lens) : null);
 
   if (details.status === 'loading') {
     return (

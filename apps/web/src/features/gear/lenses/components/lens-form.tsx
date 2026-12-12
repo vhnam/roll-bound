@@ -10,12 +10,14 @@ import { FieldGroup } from '@roll-bound/ui/components/field';
 import {
   ApertureMarkingsSection,
   OpticsInputs,
+  ownershipHint,
   OwnershipSection,
   type GearEditSave,
   SaveConflictNotice,
 } from '#/features/gear/common';
 import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
 import type { useAddLensForm } from '#/features/gear/lenses/hooks/use-add-lens-form';
+import type { Lens } from '#/features/gear/lenses/queries';
 import { mountOptions } from '#/features/gear/mounts';
 
 import { FieldNotesContext } from '#/shared/components/form/field-note';
@@ -30,6 +32,8 @@ export type LensFormController = ReturnType<typeof useAddLensForm> & {
   isUnconfirmed?: boolean;
   isSaveBlocked?: boolean;
   edit?: GearEditSave;
+  /** The lens an Edit screen started from. */
+  saved?: Lens;
 };
 
 const NO_NOTES = {};
@@ -61,6 +65,7 @@ export function LensForm({
     isUnconfirmed,
     isSaveBlocked,
     edit,
+    saved,
   } = controller;
   const { control } = form;
   const options = mountOptions(mounts.data ?? [], UNKNOWN_MOUNT);
@@ -170,18 +175,23 @@ export function LensForm({
                   }
                 />
 
-                <ApertureMarkingsSection form={form} onEdit={onChange} />
-                <OwnershipSection
-                  form={form}
-                  title="Ownership & condition (optional)"
-                  onEdit={onChange}
+                <InputField
+                  control={control}
+                  name="serialNumber"
+                  label="Serial number (optional)"
+                  placeholder="e.g. 008412"
+                  description="Saved as typed, leading zeros included, to tell copies apart."
+                  className="font-mono"
                 />
+
+                <ApertureMarkingsSection form={form} onEdit={onChange} />
+                <OwnershipSection form={form} onEdit={onChange} />
 
                 <SwitchField
                   control={control}
                   name="previouslyOwned"
                   label="I no longer own this"
-                  description="Turn on to save it under Previously owned."
+                  description={ownershipHint(saved)}
                   className="items-center justify-between border-t pt-4"
                   onValueChange={onChange}
                 />

@@ -59,7 +59,7 @@ export function checkPurchasePrice(
     context.addIssue({
       code: 'custom',
       path: ['purchaseAmount'],
-      message: 'Enter the amount, or clear the currency.',
+      message: 'Enter the price, or clear the currency.',
     });
   }
   if (currency && !/^[A-Za-z]{3}$/.test(currency)) {
@@ -72,7 +72,7 @@ export function checkPurchasePrice(
     context.addIssue({
       code: 'custom',
       path: ['purchaseCurrency'],
-      message: 'Enter the currency, such as USD.',
+      message: 'Choose the currency.',
     });
   }
 }

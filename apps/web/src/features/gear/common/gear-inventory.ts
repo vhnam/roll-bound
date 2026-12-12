@@ -1,4 +1,5 @@
 // Inventory rules every gear list (lenses, cameras) shares: titles, search, short IDs and the default order.
+import { OWNERSHIP_LABELS } from './gear.constants';
 import type { Ownership } from './gear.constants';
 
 const SHORT_ID_LENGTH = 4;
@@ -81,3 +82,20 @@ export const compareText = (left: string, right: string) =>
 export const compareBrandModel = (left: OwnedGear, right: OwnedGear) =>
   compareText(`${left.brand} ${left.model}`, `${right.brand} ${right.model}`) ||
   (left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
+
+/** The help below “I no longer own this”; `saved` is the item an Edit screen started from. */
+export const ownershipHint = (saved?: Pick<GearItem, 'ownership'> | null) =>
+  !saved
+    ? 'Turn on to save it under Previously owned.'
+    : saved.ownership === 'owned'
+      ? 'Moves to Previously owned when you save.'
+      : 'Turn off and save to move it back to Owned.';
+
+/** The message after an edit; it names the list when ownership moved the item. */
+export const savedMessage = (
+  saved: GearItem,
+  before: Pick<GearItem, 'ownership'>
+) =>
+  saved.ownership === before.ownership
+    ? `${gearTitle(saved)} was saved.`
+    : `${gearTitle(saved)} was saved. It is now in ${OWNERSHIP_LABELS[saved.ownership]}.`;

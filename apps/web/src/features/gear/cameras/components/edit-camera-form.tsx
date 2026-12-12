@@ -20,6 +20,7 @@ import { useEditCameraForm } from '#/features/gear/cameras/hooks/use-edit-camera
 import { type Camera, cameraQuery } from '#/features/gear/cameras/queries';
 import { gearTitle } from '#/features/gear/common';
 
+import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 import { isNotFound } from '#/shared/lib/api-client';
 
 type EditCameraFormProps = { id: string };
@@ -85,9 +86,12 @@ type EditLoadedCameraProps = { camera: Camera };
 
 function EditLoadedCamera({ camera }: EditLoadedCameraProps) {
   const controller = useEditCameraForm(camera);
+  const heading = `Edit ${gearTitle(controller.savedCamera!)}`;
+  useDocumentTitle(heading);
+
   return (
     <CameraForm
-      heading={`Edit ${gearTitle(controller.savedCamera!)}`}
+      heading={heading}
       submitLabel="Save changes"
       controller={controller}
       cancelHref={cameraDetailsPath(camera.id)}

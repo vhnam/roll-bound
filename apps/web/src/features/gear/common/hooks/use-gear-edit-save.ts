@@ -39,7 +39,8 @@ type Options<Item, Values extends FieldValues, Context, Output> = {
   /** The fields that count as one when two sets of changes are merged. */
   groupsOf: (sides: Values[]) => readonly (readonly string[])[];
   describe: (field: string, value: unknown) => string;
-  onSaved: (saved: Item) => void;
+  /** `before` is what the form was based on. */
+  onSaved: (saved: Item, before: Item) => void;
   /** The api refused the values: shows why. */
   onRefused: (error: ApiError) => void;
   setMessage: (message: SaveMessage | null) => void;
@@ -124,7 +125,7 @@ export function useGearEditSave<
       form.reset(mine);
       setBase(latest);
       setAttempts([]);
-      onSaved(latest);
+      onSaved(latest, base);
       return;
     }
     rebase(latest, merge(sent, mine, latest).values);
@@ -174,6 +175,11 @@ export function useGearEditSave<
 
   async function save(values: Values) {
     if (conflict && conflict.kind !== 'addedThenChanged') return;
+    // With a save unconfirmed, the saved values may be out of date: send anyway.
+    if (attempts.length === 0 && isSameForm(valuesOf(base), values)) {
+      setMessage({ text: 'No changes to save', isError: false });
+      return;
+    }
     const next = toItem(base, values);
     const raw: FormValues = { ...values };
     try {

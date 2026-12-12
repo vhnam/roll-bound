@@ -55,6 +55,7 @@ import {
   DetailsList,
   formatDate,
 } from '#/shared/components/details-card';
+import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
 /** Recorded values as chips, or "Not recorded". */
 
@@ -62,6 +63,7 @@ import {
 export function CameraDetails({ id }: { id: string }) {
   const details = useCameraDetails(id);
   const { camera } = details;
+  useDocumentTitle(camera ? gearTitle(camera) : null);
 
   if (details.status === 'loading') {
     return (

@@ -7,7 +7,7 @@ import { toast } from '@roll-bound/ui/components/toast';
 
 import {
   describeValue,
-  gearTitle,
+  savedMessage,
   useGearEditSave,
 } from '#/features/gear/common';
 import { lensDetailsPath } from '#/features/gear/lenses/constants/lenses.constants';
@@ -75,8 +75,8 @@ export function useEditLensForm(lens: Lens) {
     fetchLatest: writes.fetchLatest,
     groupsOf: () => GROUPS,
     describe: (field, value) => describeValue(field, value, mounts.data),
-    onSaved: (saved) => {
-      toast.add({ title: `${gearTitle(saved)} was saved.`, type: 'success' });
+    onSaved: (saved, before) => {
+      toast.add({ title: savedMessage(saved, before), type: 'success' });
       startTransition(() => router.replace(lensDetailsPath(saved.id)));
     },
     onRefused: refused,

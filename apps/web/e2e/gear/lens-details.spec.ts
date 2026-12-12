@@ -325,3 +325,26 @@ test('browser Back asks before dropping changes', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Leave' }).click();
   await expect(page).toHaveURL(/\/gear\/lenses\/[\w-]+$/);
 });
+
+test('saving an unchanged lens sends nothing, and a change of ownership says where it went', async ({
+  page,
+}) => {
+  await addLens(page);
+  await openEdit(page);
+  await expect(page).toHaveTitle(`Edit ${TITLE} · Rollbound`);
+
+  let writes = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'PUT') writes += 1;
+  });
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('No changes to save')).toBeVisible();
+  expect(writes).toBe(0);
+
+  await page.getByRole('switch', { name: 'I no longer own this' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(
+    page.getByText(`${TITLE} was saved. It is now in Previously owned.`)
+  ).toBeVisible();
+  await expect(page).toHaveTitle(`${TITLE} · Rollbound`);
+});

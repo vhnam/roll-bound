@@ -20,6 +20,7 @@ import {
 import { useEditLensForm } from '#/features/gear/lenses/hooks/use-edit-lens-form';
 import { type Lens, lensQuery } from '#/features/gear/lenses/queries';
 
+import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 import { isNotFound } from '#/shared/lib/api-client';
 
 type EditLensFormProps = { id: string };
@@ -85,9 +86,12 @@ type EditLoadedLensProps = { lens: Lens };
 
 function EditLoadedLens({ lens }: EditLoadedLensProps) {
   const controller = useEditLensForm(lens);
+  const heading = `Edit ${gearTitle(controller.saved)}`;
+  useDocumentTitle(heading);
+
   return (
     <LensForm
-      heading={`Edit ${gearTitle(controller.saved)}`}
+      heading={heading}
       submitLabel="Save changes"
       controller={controller}
       cancelHref={lensDetailsPath(lens.id)}

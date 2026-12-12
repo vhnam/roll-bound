@@ -13,6 +13,7 @@ import { ShutterSpeedsSection } from '#/features/gear/cameras/components/shutter
 import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.constants';
 import type { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-form';
 import {
+  ownershipHint,
   OwnershipSection,
   type GearEditSave,
   SaveConflictNotice,
@@ -68,12 +69,6 @@ export function CameraForm({
   } = controller;
   const { control, watch } = form;
   const lensType = watch('lensType');
-
-  const ownershipHint = !savedCamera
-    ? 'Turn on to save it under Previously owned.'
-    : savedCamera.ownership === 'owned'
-      ? 'Moves to Previously owned when you save.'
-      : 'Turn off and save to move it back to Owned.';
 
   return (
     <FieldNotesContext value={edit?.notes ?? NO_NOTES}>
@@ -155,6 +150,13 @@ export function CameraForm({
                   />
                 </div>
 
+                <LensTypeFields
+                  form={form}
+                  mounts={mounts}
+                  savedCamera={savedCamera}
+                  onEdit={onChange}
+                />
+
                 <InputField
                   control={control}
                   name="serialNumber"
@@ -163,27 +165,14 @@ export function CameraForm({
                   description="Saved as typed, leading zeros included, to tell copies apart."
                   className="font-mono"
                 />
-
-                <LensTypeFields
-                  form={form}
-                  mounts={mounts}
-                  savedCamera={savedCamera}
-                  onEdit={onChange}
-                />
-
                 <ShutterSpeedsSection form={form} onEdit={onChange} />
-                <OwnershipSection
-                  form={form}
-                  title="Purchase, condition and notes"
-                  includeSerialNumber={false}
-                  onEdit={onChange}
-                />
+                <OwnershipSection form={form} onEdit={onChange} />
 
                 <SwitchField
                   control={control}
                   name="previouslyOwned"
                   label="I no longer own this"
-                  description={ownershipHint}
+                  description={ownershipHint(savedCamera)}
                   className="items-center justify-between border-t pt-4"
                   onValueChange={onChange}
                 />

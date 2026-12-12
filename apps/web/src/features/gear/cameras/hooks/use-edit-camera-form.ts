@@ -21,7 +21,7 @@ import {
 } from '#/features/gear/cameras/schema/camera-form.schema';
 import {
   describeValue,
-  gearTitle,
+  savedMessage,
   useGearEditSave,
 } from '#/features/gear/common';
 
@@ -87,9 +87,9 @@ export function useEditCameraForm(camera: Camera) {
           : field === 'shutterSpeeds' && (value as string[]).length > 0
             ? (value as string[]).map(formatSpeed).join(', ')
             : describeValue(field, value, mounts.data),
-    onSaved: (saved) => {
+    onSaved: (saved, before) => {
       toast.add({
-        title: `${gearTitle(saved)} was saved.`,
+        title: savedMessage(saved, before),
         type: 'success',
       });
       startTransition(() => router.replace(cameraDetailsPath(saved.id)));
