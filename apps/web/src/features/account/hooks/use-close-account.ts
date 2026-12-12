@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 
 import { apiRequest } from '#/shared/lib/api-client';
 import { authClient } from '#/shared/lib/auth/auth-client';
+import { leaveSession } from '#/shared/lib/auth/leave-session';
 
 export type CloseAction = 'archive' | 'delete';
 
@@ -46,9 +47,8 @@ export function useCloseAccount() {
         );
         return;
       }
-      // A full page load: it drops every in-memory cache of the account.
       const notice = action === 'archive' ? 'archived' : 'deleted';
-      window.location.assign(`/auth/sign-in?notice=${notice}`);
+      leaveSession(`/auth/sign-in?notice=${notice}`);
     });
 
   return {
