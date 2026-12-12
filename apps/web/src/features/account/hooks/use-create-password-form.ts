@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
-import { resetPasswordFormSchema } from '#/features/auth/schema/reset-password-form.schema';
 import { ApiError, apiRequest } from '#/shared/lib/api-client';
+import { newPasswordFormSchema } from '#/shared/schema/new-password-form.schema';
 
 export function useCreatePasswordForm(onCreated: () => void) {
   const queryClient = useQueryClient();
@@ -15,7 +15,7 @@ export function useCreatePasswordForm(onCreated: () => void) {
     formState: { errors, isSubmitting },
   } = useForm({
     // A new password and its confirmation, as on the reset screen.
-    resolver: zodResolver(resetPasswordFormSchema),
+    resolver: zodResolver(newPasswordFormSchema),
     defaultValues: { password: '', confirmPassword: '' },
   });
 

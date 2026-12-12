@@ -66,7 +66,7 @@ Editing name, email or avatar, email verification, linking or unlinking Google, 
 ### Reuse analysis
 
 - **Existing patterns reviewed:** `SidebarAccount`, `passwordSchema`, `PasswordInput`, the form `<X>Field` components, the auth proxy, `ThemeProvider` (`next-themes`).
-- **Chosen approach:** Extend. One Account component in `features/auth`, rendered by two thin routes.
+- **Chosen approach:** Extend. One Account screen in `features/account`, rendered by two thin routes. What it shares with `features/auth` moves to `shared/`.
 - **Duplication risk:** Low.
 
 ### Password

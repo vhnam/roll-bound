@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { changePasswordFormSchema } from '#/features/auth/schema/change-password-form.schema';
+import { changePasswordFormSchema } from '#/features/account/schema/change-password-form.schema';
 import { authClient } from '#/shared/lib/auth-client';
 
 export function useChangePasswordForm() {

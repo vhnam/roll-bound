@@ -14,14 +14,14 @@ import { Button } from '@roll-bound/ui/components/button';
 import { FieldError } from '@roll-bound/ui/components/field';
 import { Separator } from '@roll-bound/ui/components/separator';
 
-import { PasswordInput } from '#/features/auth/components/password-input';
-import { useCloseAccount } from '#/features/auth/hooks/use-close-account';
-import { useHasPassword } from '#/features/auth/hooks/use-has-password';
-import { useSignOut } from '#/features/auth/hooks/use-sign-out';
+import { useCloseAccount } from '#/features/account/hooks/use-close-account';
+import { useHasPassword } from '#/features/account/hooks/use-has-password';
 import { InputField } from '#/shared/components/form/input-field';
 import { ListLoadError } from '#/shared/components/list-load-error';
 import { ListSkeleton } from '#/shared/components/list-skeleton';
+import { PasswordInput } from '#/shared/components/password-input';
 import { SubmitButton } from '#/shared/components/submit-button';
+import { useSignOut } from '#/shared/hooks/use-sign-out';
 
 export function CloseAccountSection({ role }: { role: Role }) {
   const account = useCloseAccount();

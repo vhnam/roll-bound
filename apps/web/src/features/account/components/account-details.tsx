@@ -1,15 +1,15 @@
 import type { SessionUser } from '@roll-bound/contracts';
 
-import { UserAvatar } from '#/features/auth/components/user-avatar';
 import { DetailsCard } from '#/shared/components/details-card';
 import { ListHeader } from '#/shared/components/list-header';
+import { UserAvatar } from '#/shared/components/user-avatar';
 
 import { CloseAccountSection } from './close-account-section';
 import { PasswordSection } from './password-section';
 import { ThemeSection } from './theme-section';
 
 /** The Account screen of both workspaces. */
-export function AccountScreen({ user }: { user: SessionUser }) {
+export function AccountDetails({ user }: { user: SessionUser }) {
   return (
     <div className="flex flex-col">
       <ListHeader title="Account" />

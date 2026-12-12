@@ -4,13 +4,13 @@ import { useState } from 'react';
 
 import { FieldError, FieldGroup } from '@roll-bound/ui/components/field';
 
-import { PasswordInput } from '#/features/auth/components/password-input';
-import { useChangePasswordForm } from '#/features/auth/hooks/use-change-password-form';
-import { useCreatePasswordForm } from '#/features/auth/hooks/use-create-password-form';
-import { useHasPassword } from '#/features/auth/hooks/use-has-password';
+import { useChangePasswordForm } from '#/features/account/hooks/use-change-password-form';
+import { useCreatePasswordForm } from '#/features/account/hooks/use-create-password-form';
+import { useHasPassword } from '#/features/account/hooks/use-has-password';
 import { InputField } from '#/shared/components/form/input-field';
 import { ListLoadError } from '#/shared/components/list-load-error';
 import { ListSkeleton } from '#/shared/components/list-skeleton';
+import { PasswordInput } from '#/shared/components/password-input';
 import { SubmitButton } from '#/shared/components/submit-button';
 
 // Stable, so it runs once when the message appears and never steals focus again.

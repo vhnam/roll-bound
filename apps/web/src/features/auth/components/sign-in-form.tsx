@@ -11,10 +11,10 @@ import {
 
 import { useSignInForm } from '#/features/auth/hooks/use-sign-in-form';
 import { InputField } from '#/shared/components/form/input-field';
+import { PasswordInput } from '#/shared/components/password-input';
 import { withNext } from '#/shared/lib/next-path';
 
 import { GoogleSignInButton } from './google-sign-in-button';
-import { PasswordInput } from './password-input';
 
 // What the page says after the account was closed, by its `notice` parameter.
 const CLOSED_NOTICES: Record<string, string> = {

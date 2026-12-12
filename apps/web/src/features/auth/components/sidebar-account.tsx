@@ -21,10 +21,10 @@ import {
   SidebarMenuItem,
 } from '@roll-bound/ui/components/sidebar';
 
-import { UserAvatar } from '#/features/auth/components/user-avatar';
 import { useRestoredNotice } from '#/features/auth/hooks/use-restored-notice';
 import { useSessionSync } from '#/features/auth/hooks/use-session-sync';
-import { useSignOut } from '#/features/auth/hooks/use-sign-out';
+import { UserAvatar } from '#/shared/components/user-avatar';
+import { useSignOut } from '#/shared/hooks/use-sign-out';
 
 function UserSummary({ user }: { user: SessionUser }) {
   return (

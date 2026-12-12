@@ -11,10 +11,10 @@ import {
 
 import { useSignUpForm } from '#/features/auth/hooks/use-sign-up-form';
 import { InputField } from '#/shared/components/form/input-field';
+import { PasswordInput } from '#/shared/components/password-input';
 import { withNext } from '#/shared/lib/next-path';
 
 import { GoogleSignInButton } from './google-sign-in-button';
-import { PasswordInput } from './password-input';
 
 export function SignUpForm({ next }: { next: string }) {
   const { control, errors, isSubmitting, onSubmit, onError, onChange } =
