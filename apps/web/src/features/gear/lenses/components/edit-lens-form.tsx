@@ -84,11 +84,12 @@ export function EditLensForm({ id }: EditLensFormProps) {
 type EditLoadedLensProps = { lens: Lens };
 
 function EditLoadedLens({ lens }: EditLoadedLensProps) {
+  const controller = useEditLensForm(lens);
   return (
     <LensForm
-      heading={`Edit ${gearTitle(lens)}`}
+      heading={`Edit ${gearTitle(controller.saved)}`}
       submitLabel="Save changes"
-      controller={useEditLensForm(lens)}
+      controller={controller}
       cancelHref={lensDetailsPath(lens.id)}
     />
   );

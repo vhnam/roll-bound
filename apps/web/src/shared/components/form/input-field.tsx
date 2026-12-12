@@ -9,6 +9,7 @@ import {
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 type InputFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -75,6 +76,7 @@ export function InputField<Values extends FieldValues, Output>({
       />
       {description && <FieldDescription>{description}</FieldDescription>}
       {children}
+      <FieldNote name={name} />
       {message && <FieldError>{message}</FieldError>}
     </Field>
   );

@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@roll-bound/ui/components/select';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 export type SelectOption = {
@@ -110,6 +111,7 @@ export function SelectField<Values extends FieldValues, Output>({
           {description}
         </FieldDescription>
       )}
+      <FieldNote name={name} />
       {message && <FieldError>{message}</FieldError>}
     </Field>
   );

@@ -3,16 +3,16 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { ERROR_CODES } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
-import { gearTitle } from '#/features/gear/common';
+import {
+  describeValue,
+  gearTitle,
+  useGearEditSave,
+} from '#/features/gear/common';
 import { lensDetailsPath } from '#/features/gear/lenses/constants/lenses.constants';
 import type { SaveMessage } from '#/features/gear/lenses/hooks/use-add-lens-form';
-import {
-  type Lens,
-  useUpdateLensMutation,
-} from '#/features/gear/lenses/queries';
+import { type Lens, useLensWrites } from '#/features/gear/lenses/queries';
 import {
   fieldErrorsOf,
   lensFormSchema,
@@ -21,9 +21,15 @@ import {
 } from '#/features/gear/lenses/schema/lens-form.schema';
 import { useMounts } from '#/features/gear/mounts';
 
-import { ApiError, isNotFound } from '#/shared/lib/api-client';
+import type { ApiError } from '#/shared/lib/api-client';
 
 const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
+
+// The fields that count as one when changes from two devices are merged.
+const GROUPS = [
+  ['purchaseAmount', 'purchaseCurrency'],
+  ['smallestAperture', 'stopSpacing', 'apertures'],
+];
 
 /** The Edit lens screen: the Add lens form, filled in, saved against the loaded version. */
 export function useEditLensForm(lens: Lens) {
@@ -31,9 +37,8 @@ export function useEditLensForm(lens: Lens) {
   // Busy until the lens page renders, not only until the api answers.
   const [navigating, startTransition] = useTransition();
   const [message, setMessage] = useState<SaveMessage | null>(null);
-  const { mutateAsync: update } = useUpdateLensMutation();
+  const writes = useLensWrites();
   const mounts = useMounts();
-  const title = gearTitle(lens);
 
   const form = useForm({
     resolver: zodResolver(lensFormSchema),
@@ -42,13 +47,6 @@ export function useEditLensForm(lens: Lens) {
   const { isDirty, isSubmitting } = form.formState;
 
   function refused(error: ApiError) {
-    if (error.code === ERROR_CODES.STALE_VERSION) {
-      setMessage({
-        text: `Not saved. ${title} was changed on another device. Reload the page to see the changes.`,
-        isError: true,
-      });
-      return;
-    }
     const fields = fieldErrorsOf(error.fields);
     fields.forEach(({ field, reason }, index) =>
       form.setError(field, { message: reason }, { shouldFocus: index === 0 })
@@ -59,37 +57,36 @@ export function useEditLensForm(lens: Lens) {
     });
   }
 
-  const onSubmit = form.handleSubmit(
-    async (values) => {
-      setMessage(null);
+  const edit = useGearEditSave({
+    item: lens,
+    noun: 'lens',
+    form,
+    toValues: toLensFormValues,
+    toItem: (base, values) => {
       // The star isn't on this form: it keeps its saved value.
       const {
         id: _id,
         favorite: _favorite,
         ...changes
-      } = toCreateLensBody(lens.id, values);
-      try {
-        const saved = await update({ ...lens, ...changes });
-        // Clean, so leaving doesn't ask.
-        form.reset(values);
-        toast.add({ title: `${gearTitle(saved)} was saved.`, type: 'success' });
-        startTransition(() => router.replace(lensDetailsPath(lens.id)));
-      } catch (error) {
-        if (isNotFound(error)) {
-          setMessage({
-            text: `Not saved. ${title} was deleted on another device.`,
-            isError: true,
-          });
-        } else if (error instanceof ApiError) {
-          refused(error);
-        } else {
-          // Saving again is safe: if the first save went through, the version check refuses the second.
-          setMessage({
-            text: `Couldn't confirm whether ${title} was saved. Check your connection, then press Save changes again.`,
-            isError: true,
-          });
-        }
-      }
+      } = toCreateLensBody(base.id, values);
+      return { ...base, ...changes };
+    },
+    update: writes.update,
+    fetchLatest: writes.fetchLatest,
+    groupsOf: () => GROUPS,
+    describe: (field, value) => describeValue(field, value, mounts.data),
+    onSaved: (saved) => {
+      toast.add({ title: `${gearTitle(saved)} was saved.`, type: 'success' });
+      startTransition(() => router.replace(lensDetailsPath(saved.id)));
+    },
+    onRefused: refused,
+    setMessage,
+  });
+
+  const onSubmit = form.handleSubmit(
+    async (values) => {
+      setMessage(null);
+      await edit.save(values);
     },
     () => setMessage({ text: INVALID_MESSAGE, isError: true })
   );
@@ -97,16 +94,23 @@ export function useEditLensForm(lens: Lens) {
   // A message describes the last save: the next change replaces it.
   const onChange = () => setMessage(null);
 
+  // While a save is unconfirmed the form is never clean (spec: AC24).
+  const hasUnsavedChanges = !edit.isDeleted && (isDirty || edit.isUnconfirmed);
   const status: SaveMessage | null =
-    message ?? (isDirty ? { text: 'Unsaved changes', isError: false } : null);
+    message ??
+    (hasUnsavedChanges ? { text: 'Unsaved changes', isError: false } : null);
 
   return {
     form,
     mounts,
     status,
-    hasUnsavedChanges: isDirty,
+    hasUnsavedChanges,
+    isUnconfirmed: edit.isUnconfirmed,
+    isSaveBlocked: edit.isBlocked,
     isSaving: isSubmitting || navigating,
     onSubmit,
     onChange,
+    saved: edit.base,
+    edit,
   };
 }

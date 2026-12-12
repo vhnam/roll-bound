@@ -84,11 +84,12 @@ export function EditCameraForm({ id }: EditCameraFormProps) {
 type EditLoadedCameraProps = { camera: Camera };
 
 function EditLoadedCamera({ camera }: EditLoadedCameraProps) {
+  const controller = useEditCameraForm(camera);
   return (
     <CameraForm
-      heading={`Edit ${gearTitle(camera)}`}
+      heading={`Edit ${gearTitle(controller.savedCamera!)}`}
       submitLabel="Save changes"
-      controller={useEditCameraForm(camera)}
+      controller={controller}
       cancelHref={cameraDetailsPath(camera.id)}
     />
   );

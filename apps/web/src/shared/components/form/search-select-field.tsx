@@ -14,6 +14,7 @@ import {
 
 import { rankOptions } from '#/shared/lib/rank-options';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 export type SearchOption = SearchSelectOption & {
@@ -86,6 +87,7 @@ export function SearchSelectField<Values extends FieldValues, Output>({
           {description}
         </FieldDescription>
       )}
+      <FieldNote name={name} />
       {message && <FieldError>{message}</FieldError>}
     </Field>
   );

@@ -28,6 +28,7 @@ import {
 import { FormSection } from '#/features/gear/common';
 
 import { CheckboxField } from '#/shared/components/form/checkbox-field';
+import { FieldNote, useFieldNotes } from '#/shared/components/form/field-note';
 import {
   SelectField,
   selectOptions,
@@ -63,6 +64,7 @@ export function ShutterSpeedsSection({
     'hasTime',
   ]);
   const messages = useListMessage();
+  const notes = useFieldNotes();
   const [addText, setAddText] = useState('');
   const [addError, setAddError] = useState<string | null>(null);
   // The last preset list applied: speeds outside it are the photographer's own.
@@ -252,7 +254,11 @@ export function ShutterSpeedsSection({
     <FormSection
       title="Shutter speeds (optional)"
       summary={summarizeSpeeds(speeds, hasBulb, hasTime)}
-      hasError={!!rangeError || !!listError}
+      hasError={
+        !!rangeError ||
+        !!listError ||
+        !!(notes.shutterSpeeds || notes.hasBulb || notes.hasTime)
+      }
     >
       <SelectField
         control={control}
@@ -331,6 +337,7 @@ export function ShutterSpeedsSection({
           Changing the range or steps rebuilds the list and keeps speeds you
           added. Reset brings back the preset alone.
         </FieldDescription>
+        <FieldNote name="shutterSpeeds" />
         {listError && <FieldError>{listError}</FieldError>}
       </Field>
 

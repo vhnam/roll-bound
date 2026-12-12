@@ -12,8 +12,13 @@ import { LensTypeFields } from '#/features/gear/cameras/components/lens-type-fie
 import { ShutterSpeedsSection } from '#/features/gear/cameras/components/shutter-speeds-section';
 import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.constants';
 import type { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-form';
-import { OwnershipSection } from '#/features/gear/common';
+import {
+  OwnershipSection,
+  type GearEditSave,
+  SaveConflictNotice,
+} from '#/features/gear/common';
 
+import { FieldNotesContext } from '#/shared/components/form/field-note';
 import { InputField } from '#/shared/components/form/input-field';
 import { LeaveGuard } from '#/shared/components/form/leave-guard';
 import {
@@ -24,7 +29,13 @@ import { SubmitButton } from '#/shared/components/form/submit-button';
 import { SwitchField } from '#/shared/components/form/switch-field';
 
 /** What useAddCameraForm and useEditCameraForm both return. */
-export type CameraFormController = ReturnType<typeof useAddCameraForm>;
+export type CameraFormController = ReturnType<typeof useAddCameraForm> & {
+  isUnconfirmed?: boolean;
+  isSaveBlocked?: boolean;
+  edit?: GearEditSave;
+};
+
+const NO_NOTES = {};
 
 type CameraFormProps = {
   heading: string;
@@ -50,6 +61,9 @@ export function CameraForm({
     isSaving,
     onSubmit,
     onChange,
+    isUnconfirmed,
+    isSaveBlocked,
+    edit,
     savedCamera,
   } = controller;
   const { control, watch } = form;
@@ -62,116 +76,123 @@ export function CameraForm({
       : 'Turn off and save to move it back to Owned.';
 
   return (
-    // Save comes before the fields, and Enter in a text field also saves.
-    <form
-      className="flex flex-col"
-      onSubmit={onSubmit}
-      onChange={onChange}
-      noValidate
-    >
-      <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-8">
-        <h1 className="truncate font-heading text-2xl">{heading}</h1>
-        <div className="flex items-center gap-3">
-          <p
-            role="status"
-            className={cn(
-              'text-xs',
-              status?.isError ? 'text-destructive' : 'text-muted-foreground'
-            )}
-          >
-            {status?.text}
-          </p>
-          {cancelHref && (
-            <Link
-              href={cancelHref}
-              className={buttonVariants({ variant: 'outline' })}
+    <FieldNotesContext value={edit?.notes ?? NO_NOTES}>
+      {/* Save comes before the fields, and Enter in a text field also saves. */}
+      <form
+        className="flex flex-col"
+        onSubmit={onSubmit}
+        onChange={onChange}
+        noValidate
+      >
+        <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-8">
+          <h1 className="truncate font-heading text-2xl">{heading}</h1>
+          <div className="flex items-center gap-3">
+            <p
+              role="status"
+              className={cn(
+                'text-xs',
+                status?.isError ? 'text-destructive' : 'text-muted-foreground'
+              )}
             >
-              Cancel
-            </Link>
-          )}
-          <SubmitButton label={submitLabel} isSaving={isSaving} />
+              {status?.text}
+            </p>
+            {cancelHref && (
+              <Link
+                href={cancelHref}
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                Cancel
+              </Link>
+            )}
+            <SubmitButton
+              label={submitLabel}
+              isSaving={isSaving}
+              disabled={isSaveBlocked}
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="p-8">
-        <Card className="pt-0">
-          <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
-            Body specifications
-          </h2>
-          <CardContent>
-            <FieldGroup>
-              <div className="grid grid-cols-2 gap-4">
+        <div className="p-8">
+          {edit && <SaveConflictNotice edit={edit} />}
+          <Card className="pt-0">
+            <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
+              Body specifications
+            </h2>
+            <CardContent>
+              <FieldGroup>
+                <div className="grid grid-cols-2 gap-4">
+                  <InputField
+                    control={control}
+                    name="brand"
+                    label="Brand"
+                    placeholder="e.g. Nikon"
+                    aria-required
+                  />
+                  <InputField
+                    control={control}
+                    name="model"
+                    label="Model"
+                    placeholder="e.g. S2"
+                    aria-required
+                  />
+                </div>
+                <div className="grid grid-cols-2 items-start gap-4">
+                  <InputField
+                    control={control}
+                    name="nickname"
+                    label="Your name for this camera (optional)"
+                    placeholder="e.g. Brass Top"
+                    description="Distinguishes copies of the same model."
+                  />
+                  <SelectField
+                    control={control}
+                    name="format"
+                    label="Film format"
+                    options={selectOptions(FILM_FORMATS, FILM_FORMAT_LABELS)}
+                    placeholder="Choose format…"
+                    required
+                    onValueChange={onChange}
+                  />
+                </div>
+
                 <InputField
                   control={control}
-                  name="brand"
-                  label="Brand"
-                  placeholder="e.g. Nikon"
-                  aria-required
+                  name="serialNumber"
+                  label={`${lensType === 'fixed' ? 'Camera serial number' : 'Serial number'} (optional)`}
+                  placeholder="e.g. 6148204"
+                  description="Saved as typed, leading zeros included, to tell copies apart."
+                  className="font-mono"
                 />
-                <InputField
-                  control={control}
-                  name="model"
-                  label="Model"
-                  placeholder="e.g. S2"
-                  aria-required
+
+                <LensTypeFields
+                  form={form}
+                  mounts={mounts}
+                  savedCamera={savedCamera}
+                  onEdit={onChange}
                 />
-              </div>
-              <div className="grid grid-cols-2 items-start gap-4">
-                <InputField
-                  control={control}
-                  name="nickname"
-                  label="Your name for this camera (optional)"
-                  placeholder="e.g. Brass Top"
-                  description="Distinguishes copies of the same model."
+
+                <ShutterSpeedsSection form={form} onEdit={onChange} />
+                <OwnershipSection
+                  form={form}
+                  title="Purchase, condition and notes"
+                  includeSerialNumber={false}
+                  onEdit={onChange}
                 />
-                <SelectField
+
+                <SwitchField
                   control={control}
-                  name="format"
-                  label="Film format"
-                  options={selectOptions(FILM_FORMATS, FILM_FORMAT_LABELS)}
-                  placeholder="Choose format…"
-                  required
+                  name="previouslyOwned"
+                  label="I no longer own this"
+                  description={ownershipHint}
+                  className="items-center justify-between border-t pt-4"
                   onValueChange={onChange}
                 />
-              </div>
-
-              <InputField
-                control={control}
-                name="serialNumber"
-                label={`${lensType === 'fixed' ? 'Camera serial number' : 'Serial number'} (optional)`}
-                placeholder="e.g. 6148204"
-                description="Saved as typed, leading zeros included, to tell copies apart."
-                className="font-mono"
-              />
-
-              <LensTypeFields
-                form={form}
-                mounts={mounts}
-                savedCamera={savedCamera}
-                onEdit={onChange}
-              />
-
-              <ShutterSpeedsSection form={form} onEdit={onChange} />
-              <OwnershipSection
-                form={form}
-                title="Purchase, condition and notes"
-                includeSerialNumber={false}
-                onEdit={onChange}
-              />
-
-              <SwitchField
-                control={control}
-                name="previouslyOwned"
-                label="I no longer own this"
-                description={ownershipHint}
-                className="items-center justify-between border-t pt-4"
-                onValueChange={onChange}
-              />
-            </FieldGroup>
-          </CardContent>
-        </Card>
-      </div>
-      <LeaveGuard when={hasUnsavedChanges} />
-    </form>
+              </FieldGroup>
+            </CardContent>
+          </Card>
+        </div>
+        <LeaveGuard when={hasUnsavedChanges} isUnconfirmed={isUnconfirmed} />
+      </form>
+    </FieldNotesContext>
   );
 }

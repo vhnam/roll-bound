@@ -1,5 +1,6 @@
 import { type FieldValues, useController } from 'react-hook-form';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 type CheckboxFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -21,20 +22,23 @@ export function CheckboxField<Values extends FieldValues, Output>({
   const { field } = useController({ control, name });
 
   return (
-    <label className="flex items-center gap-2 text-xs">
-      <input
-        type="checkbox"
-        className="size-4 accent-primary"
-        name={name}
-        ref={field.ref}
-        checked={field.value}
-        onBlur={field.onBlur}
-        onChange={(event) => {
-          field.onChange(event.target.checked);
-          onValueChange?.();
-        }}
-      />
-      {label}
-    </label>
+    <div className="flex flex-col gap-1">
+      <label className="flex items-center gap-2 text-xs">
+        <input
+          type="checkbox"
+          className="size-4 accent-primary"
+          name={name}
+          ref={field.ref}
+          checked={field.value}
+          onBlur={field.onBlur}
+          onChange={(event) => {
+            field.onChange(event.target.checked);
+            onValueChange?.();
+          }}
+        />
+        {label}
+      </label>
+      <FieldNote name={name} />
+    </div>
   );
 }

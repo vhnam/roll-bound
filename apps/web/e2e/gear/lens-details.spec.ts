@@ -89,10 +89,18 @@ test('Edit refuses a save based on an older version', async ({ page }) => {
 
   await page.getByLabel('Model').fill('Nikkor 50mm AI-s');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByRole('status')).toContainText(
-    'was changed on another device'
-  );
-  await expect(page).toHaveURL(/\/edit$/);
+  await expect(
+    page.getByText('This lens was changed on another device.')
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Save changes' })
+  ).toBeDisabled();
+
+  // Keeping my changes saves nothing by itself; the next Save does.
+  await page.getByRole('button', { name: 'Keep my changes' }).click();
+  await expect(page.getByLabel('Model')).toHaveValue('Nikkor 50mm AI-s');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page).toHaveURL(/\/gear\/lenses\/[\w-]+$/);
 });
 
 test('deleting from the lens goes back to the list', async ({ page }) => {
@@ -279,4 +287,41 @@ test('the breadcrumb on the edit page goes back to the lens', async ({
     .getByRole('link', { name: 'Lens', exact: true })
     .click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(TITLE);
+});
+
+test('a save whose response is lost is confirmed by reading the lens', async ({
+  page,
+}) => {
+  await addLens(page);
+  await openEdit(page);
+  await page.route('**/api/gear/lenses/*', async (route) => {
+    if (route.request().method() !== 'PUT') return route.continue();
+    await route.fetch();
+    await route.abort();
+  });
+  await page.getByLabel('Model').fill('Nikkor 50mm AI-s');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+
+  await expect(page).toHaveURL(/\/gear\/lenses\/[\w-]+$/);
+});
+
+test('browser Back asks before dropping changes', async ({ page }) => {
+  await addLens(page);
+  await openEdit(page);
+  await page.getByLabel('Model').click();
+  await page.getByLabel('Model').fill('Nikkor 50mm AI-s');
+  // Not page.goBack(): it waits for a navigation, and the guard cancels it.
+  const back = () => page.evaluate(() => window.history.back());
+  await back();
+
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('Leave without saving?');
+  await dialog.getByRole('button', { name: 'Stay' }).click();
+  await expect(page).toHaveURL(/\/edit$/);
+  await expect(page.getByLabel('Model')).toHaveValue('Nikkor 50mm AI-s');
+
+  await page.getByLabel('Model').click();
+  await back();
+  await dialog.getByRole('button', { name: 'Leave' }).click();
+  await expect(page).toHaveURL(/\/gear\/lenses\/[\w-]+$/);
 });

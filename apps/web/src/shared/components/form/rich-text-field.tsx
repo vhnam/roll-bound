@@ -9,6 +9,7 @@ import {
 } from '@roll-bound/ui/components/field';
 import { RichTextEditor } from '@roll-bound/ui/composed/rich-text-editor';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 type RichTextFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -67,6 +68,7 @@ export function RichTextField<Values extends FieldValues, Output>({
         onBlur={field.onBlur}
       />
       <FieldDescription id={`${name}Hint`}>{description}</FieldDescription>
+      <FieldNote name={name} />
       <FieldError errors={[fieldState.error]} />
     </Field>
   );

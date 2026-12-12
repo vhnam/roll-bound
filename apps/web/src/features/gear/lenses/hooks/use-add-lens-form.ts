@@ -7,8 +7,17 @@ import { useForm } from 'react-hook-form';
 import { ERROR_CODES } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
-import { gearTitle } from '#/features/gear/common';
-import { lensDetailsPath } from '#/features/gear/lenses/constants/lenses.constants';
+import {
+  type FormValues,
+  gearTitle,
+  handAddOver,
+  isSameForm,
+  type SaveMessage,
+} from '#/features/gear/common';
+import {
+  lensDetailsPath,
+  lensEditPath,
+} from '#/features/gear/lenses/constants/lenses.constants';
 import {
   type Lens,
   lensQuery,
@@ -19,12 +28,15 @@ import {
   fieldErrorsOf,
   lensFormSchema,
   toCreateLensBody,
+  toLensFormValues,
 } from '#/features/gear/lenses/schema/lens-form.schema';
 import { useMounts } from '#/features/gear/mounts';
 
 import { ApiError } from '#/shared/lib/api-client';
 
-export type SaveMessage = { text: string; isError: boolean };
+type Attempt = { raw: FormValues; saved: FormValues };
+
+export type { SaveMessage };
 
 export type LensForm = ReturnType<typeof useAddLensForm>['form'];
 
@@ -40,6 +52,8 @@ export function useAddLensForm() {
   const [draftId, setDraftId] = useState(() => crypto.randomUUID());
   const [message, setMessage] = useState<SaveMessage | null>(null);
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
+  // What was sent without an answer: any of them may be what was saved.
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
   const { mutateAsync: create } = useCreateLensMutation();
   const queryClient = useQueryClient();
   const mounts = useMounts();
@@ -70,12 +84,34 @@ export function useAddLensForm() {
   // After a lost response or ID_IN_USE. The ID was made for this draft, so an
   // existing item means the add succeeded; a 404 proves nothing, because the add
   // can still commit.
-  async function confirmAdd(title: string) {
+  async function confirmAdd(title: string, sentValues: Attempt[]) {
+    let latest: Lens;
     try {
-      added(await queryClient.fetchQuery(lensQuery(draftId)));
+      latest = await queryClient.fetchQuery(lensQuery(draftId));
     } catch {
+      setAttempts(sentValues);
       notConfirmed(title);
+      return;
     }
+    const found = toLensFormValues(latest);
+    const match = sentValues.find((sent) => isSameForm(found, sent.saved));
+    const sent = match ?? sentValues.at(-1)!;
+    const draft = { ...form.getValues() };
+    if (match && isSameForm(draft, match.raw)) {
+      added(latest);
+      return;
+    }
+    // Changed elsewhere, or typed since: the Edit screen shows both (spec: AC24).
+    handAddOver(latest.id, {
+      sent: sent.raw,
+      draft,
+      isChangedElsewhere: !match,
+    });
+    toast.add({
+      title: `${gearTitle(latest)} was added to your lenses.`,
+      type: 'success',
+    });
+    startTransition(() => router.replace(lensEditPath(latest.id)));
   }
 
   function refused(error: ApiError, title: string) {
@@ -104,13 +140,17 @@ export function useAddLensForm() {
       setMessage(null);
       const body = toCreateLensBody(draftId, values);
       const title = gearTitle({ ...body, nickname: body.nickname ?? null });
+      const attempt = {
+        raw: values,
+        saved: toLensFormValues(body as Lens),
+      };
       try {
         added(await create(body));
       } catch (error) {
         if (error instanceof ApiError && error.code !== ERROR_CODES.ID_IN_USE) {
           refused(error, title);
         } else {
-          await confirmAdd(title);
+          await confirmAdd(title, [...attempts, attempt]);
         }
       }
     },

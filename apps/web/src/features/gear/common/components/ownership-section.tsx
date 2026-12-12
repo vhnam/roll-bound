@@ -15,6 +15,7 @@ import {
 } from '#/features/gear/common/gear.constants';
 
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
+import { useFieldNotes } from '#/shared/components/form/field-note';
 import { InputField } from '#/shared/components/form/input-field';
 import { RichTextField } from '#/shared/components/form/rich-text-field';
 import {
@@ -73,7 +74,10 @@ export function OwnershipSection<
     [serialNumber, condition, amount, currency, notes].every(
       (value) => value.trim() === ''
     ) && !watch('purchaseDate');
-  const hasError = SECTION_FIELDS.some((name) => errors[name]);
+  const fieldNotes = useFieldNotes();
+  const hasError = SECTION_FIELDS.some(
+    (name) => errors[name] || fieldNotes[name]
+  );
 
   const summary =
     [

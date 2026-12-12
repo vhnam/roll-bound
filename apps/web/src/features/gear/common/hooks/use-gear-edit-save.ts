@@ -1,0 +1,253 @@
+import { useEffect, useState } from 'react';
+import type { FieldValues, UseFormReturn } from 'react-hook-form';
+
+import {
+  dropAddHandoff,
+  peekAddHandoff,
+} from '#/features/gear/common/add-handoff';
+import {
+  type FormValues,
+  isSameForm,
+  isSameValue,
+  mergeDraft,
+} from '#/features/gear/common/draft-merge';
+import {
+  type GearItem,
+  gearTitle,
+} from '#/features/gear/common/gear-inventory';
+import type { GearNoun } from '#/features/gear/common/gear.constants';
+
+import { ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
+
+export type SaveMessage = { text: string; isError: boolean };
+
+/** What the Edit screen shows above the form about the item on the server. */
+export type SaveConflict =
+  | { kind: 'changed'; isLoading: boolean; hasLoadFailed: boolean }
+  | { kind: 'deleted' }
+  | { kind: 'addedThenChanged' };
+
+type Options<Item, Values extends FieldValues, Context, Output> = {
+  item: Item;
+  noun: GearNoun['one'];
+  form: UseFormReturn<Values, Context, Output>;
+  toValues: (item: Item) => Values;
+  /** The item that valid form values describe, on top of `base`. */
+  toItem: (base: Item, values: Values) => Item;
+  update: (item: Item) => Promise<Item>;
+  fetchLatest: (id: string) => Promise<Item>;
+  /** The fields that count as one when two sets of changes are merged. */
+  groupsOf: (sides: Values[]) => readonly (readonly string[])[];
+  describe: (field: string, value: unknown) => string;
+  onSaved: (saved: Item) => void;
+  /** The api refused the values: shows why. */
+  onRefused: (error: ApiError) => void;
+  setMessage: (message: SaveMessage | null) => void;
+};
+
+// `raw` is the form as sent; `saved` is how the api gives the same values back.
+type Attempt = { raw: FormValues; saved: FormValues };
+
+/** Saving an Edit screen: lost responses (AC24) and changes on another device (AC25). */
+export function useGearEditSave<
+  Item extends GearItem,
+  Values extends FieldValues,
+  Context,
+  Output,
+>({
+  item,
+  noun,
+  form: anyForm,
+  toValues,
+  toItem,
+  update,
+  fetchLatest,
+  groupsOf,
+  describe,
+  onSaved,
+  onRefused,
+  setMessage,
+}: Options<Item, Values, Context, Output>) {
+  // shortcut: one cast, as in OwnershipSection; only whole-form reads and writes are used.
+  const form = anyForm as unknown as UseFormReturn<FormValues>;
+  function notesFor(prefix: string, values: FormValues, fields: string[]) {
+    return Object.fromEntries(
+      fields.map((field) => [
+        field,
+        `${prefix}: ${describe(field, values[field])}`,
+      ])
+    );
+  }
+
+  // The version the form is based on. A refetch must not move it, or the next
+  // save would overwrite another device's change without asking.
+  const [base, setBase] = useState(item);
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  // An add that was confirmed late opens this screen with what was sent.
+  const [handoff] = useState(() => peekAddHandoff(item.id));
+  const [conflict, setConflict] = useState<SaveConflict | null>(
+    handoff?.isChangedElsewhere ? { kind: 'addedThenChanged' } : null
+  );
+  const valuesOf = (of: Item) => toValues(of) as FormValues;
+  const [notes, setNotes] = useState<Record<string, string>>(() => {
+    if (!handoff?.isChangedElsewhere) return {};
+    const latest = valuesOf(item);
+    const differing = Object.keys(latest).filter(
+      (field) => !isSameValue(latest[field], handoff.sent[field])
+    );
+    return notesFor('You entered', handoff.sent, differing);
+  });
+
+  const draft = () => ({ ...form.getValues() });
+
+  /** Makes `latest` the saved values and puts `values` in the form as the draft. */
+  function rebase(latest: Item, values?: FormValues) {
+    form.reset(valuesOf(latest));
+    // In the fields' order, so a list is written after the controls that rebuild it.
+    for (const [field, value] of Object.entries(values ?? {})) {
+      form.setValue(field, value, { shouldDirty: true });
+    }
+    setBase(latest);
+    setAttempts([]);
+  }
+
+  /** `from` is what the photographer changed the form from. */
+  function merge(from: FormValues, mine: FormValues, latest: Item) {
+    const sides = [from, mine, valuesOf(latest)] as Values[];
+    return mergeDraft(from, mine, valuesOf(latest), groupsOf(sides));
+  }
+
+  function saved(latest: Item, sent: FormValues) {
+    const mine = draft();
+    setNotes({});
+    if (isSameForm(mine, sent)) {
+      form.reset(mine);
+      setBase(latest);
+      setAttempts([]);
+      onSaved(latest);
+      return;
+    }
+    rebase(latest, merge(sent, mine, latest).values);
+    setMessage({
+      text: 'Your earlier changes were saved. You still have unsaved changes.',
+      isError: false,
+    });
+  }
+
+  function deleted() {
+    setConflict({ kind: 'deleted' });
+    setMessage({ text: 'Not saved', isError: true });
+  }
+
+  function changedElsewhere() {
+    setConflict({ kind: 'changed', isLoading: false, hasLoadFailed: false });
+    setMessage({ text: 'Not saved', isError: true });
+  }
+
+  function unconfirmed(sent: Attempt[]) {
+    setAttempts(sent);
+    setMessage({
+      text: `Couldn't confirm whether ${gearTitle(base)} was saved. It may still be saved. Press Save changes again.`,
+      isError: true,
+    });
+  }
+
+  // After a lost response or a stale refusal: read the item and compare it with
+  // every unconfirmed attempt, so an own earlier save never looks like another's.
+  async function recover(sent: Attempt[]) {
+    let latest: Item;
+    try {
+      latest = await fetchLatest(base.id);
+    } catch (error) {
+      if (isNotFound(error)) deleted();
+      else if (sent.length > 0) unconfirmed(sent);
+      else changedElsewhere();
+      return;
+    }
+    const match = sent.find((attempt) =>
+      isSameForm(valuesOf(latest), attempt.saved)
+    );
+    if (match) saved(latest, match.raw);
+    else if (latest.version === base.version) unconfirmed(sent);
+    else changedElsewhere();
+  }
+
+  async function save(values: Values) {
+    if (conflict && conflict.kind !== 'addedThenChanged') return;
+    const next = toItem(base, values);
+    const raw: FormValues = { ...values };
+    try {
+      saved(await update(next), raw);
+    } catch (error) {
+      if (isRefusal(error)) onRefused(error);
+      else {
+        const lost = !(error instanceof ApiError);
+        await recover(
+          lost ? [...attempts, { raw, saved: valuesOf(next) }] : attempts
+        );
+      }
+    }
+  }
+
+  async function resolve(keepMine: boolean) {
+    setConflict({ kind: 'changed', isLoading: true, hasLoadFailed: false });
+    let latest: Item;
+    try {
+      latest = await fetchLatest(base.id);
+    } catch (error) {
+      if (isNotFound(error)) deleted();
+      else {
+        setConflict({ kind: 'changed', isLoading: false, hasLoadFailed: true });
+      }
+      return;
+    }
+    if (keepMine) {
+      const { values, others } = merge(valuesOf(base), draft(), latest);
+      setNotes(notesFor('Other device', valuesOf(latest), others));
+      rebase(latest, values);
+    } else {
+      setNotes({});
+      rebase(latest);
+    }
+    setConflict(null);
+    setMessage(null);
+  }
+
+  // What was typed after the add was sent goes back in, as unsaved changes.
+  useEffect(() => {
+    if (!handoff) return;
+    const { sent, draft: mine } = handoff;
+    dropAddHandoff(item.id);
+    if (isSameForm(mine, sent)) return;
+    const { values } = merge(sent, mine, item);
+    for (const [field, value] of Object.entries(values)) {
+      form.setValue(field, value, { shouldDirty: true });
+    }
+    // Once, for the item the screen opened with.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const noticeTitle = {
+    changed: `This ${noun} was changed on another device.`,
+    deleted: `This ${noun} was deleted on another device.`,
+    addedThenChanged: `This ${noun} was added, then changed on another device.`,
+  };
+
+  return {
+    base,
+    save,
+    notes,
+    conflict,
+    notice: conflict && noticeTitle[conflict.kind],
+    takeLatest: () => void resolve(false),
+    keepMine: () => void resolve(true),
+    isUnconfirmed: attempts.length > 0,
+    isDeleted: conflict?.kind === 'deleted',
+    isBlocked: conflict?.kind === 'changed' || conflict?.kind === 'deleted',
+  };
+}
+
+export type GearEditSave = Pick<
+  ReturnType<typeof useGearEditSave>,
+  'notes' | 'conflict' | 'notice' | 'takeLatest' | 'keepMine'
+>;

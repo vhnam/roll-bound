@@ -7,11 +7,12 @@ import {
   cameraFormSchema,
   fieldErrorsOf,
 } from '#/features/gear/cameras/schema/camera-form.schema';
+import type { SaveMessage } from '#/features/gear/common';
 import { useMounts } from '#/features/gear/mounts';
 
 import type { ApiError } from '#/shared/lib/api-client';
 
-export type SaveMessage = { text: string; isError: boolean };
+export type { SaveMessage };
 
 const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
 

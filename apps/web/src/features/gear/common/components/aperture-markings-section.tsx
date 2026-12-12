@@ -28,6 +28,7 @@ import {
   parseMaxAperture,
 } from '#/features/gear/common/optics';
 
+import { FieldNote, useFieldNotes } from '#/shared/components/form/field-note';
 import {
   SelectField,
   selectOptions,
@@ -112,6 +113,7 @@ export function ApertureMarkingsSection<
   ).map((value) => ({ value: String(value), label: `f/${value}` }));
 
   const messages = useListMessage();
+  const notes = useFieldNotes();
   const [addText, setAddText] = useState('');
   const [addError, setAddError] = useState<string | null>(null);
   // The last preset applied: values outside it are the photographer's own additions.
@@ -242,7 +244,7 @@ export function ApertureMarkingsSection<
     <FormSection
       title="Aperture markings (optional)"
       summary={summarizeMarkings(apertures)}
-      hasError={!!markingsError}
+      hasError={!!markingsError || !!notes.apertures}
       lockedHint={
         isOpticsComplete(focalLength, maxAperture)
           ? null
@@ -325,6 +327,7 @@ export function ApertureMarkingsSection<
           stay if they still fit, and ones you removed stay removed. Reset
           brings back the full preset.
         </FieldDescription>
+        <FieldNote name="apertures" />
         {markingsError && <FieldError>{markingsError}</FieldError>}
       </Field>
 

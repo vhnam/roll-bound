@@ -3,6 +3,7 @@ import { type FieldValues, useController } from 'react-hook-form';
 
 import { FieldError } from '@roll-bound/ui/components/field';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 type RadioCardFieldProps<
@@ -76,6 +77,7 @@ export function RadioCardField<Values extends FieldValues, Output>({
       </div>
       <div id={`${name}Message`} aria-live="polite">
         {notice}
+        <FieldNote name={name} />
         <FieldError errors={[fieldState.error]} />
       </div>
     </fieldset>
