@@ -16,7 +16,7 @@ Decisions that amend [Gears Management](../specs/spec-gears-management.md). The 
 
 ## Mounts from the mount catalog
 
-**2026-12-12, Nam.** Mount choice, matching and management follow [Mounts](../specs/spec-mounts.md): personal mounts, Unknown mount instead of Other, formats only as a hint, and a mount filter on cameras. AC28 moved to that specification.
+**2026-12-12, Nam.** Mount choice, matching and management follow [Mounts](../specs/spec-mounts.md): Unknown mount instead of Other, formats only as a hint, and a mount filter on cameras. AC28 moved to that specification.
 
 ## Ownership: All
 
