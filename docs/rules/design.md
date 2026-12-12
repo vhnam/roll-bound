@@ -11,7 +11,7 @@ Where a shared component goes is in `packages/ui/AGENTS.md`.
 - Use theme tokens (`primary`, `muted`, `secondary`, `destructive`). Do not write raw color values.
 - A light `primary` tint with a `primary` left edge marks a form section header or a list's filter bar: `border-l-2 border-l-primary bg-primary/10`.
 - On that tint, use `text-foreground/70` for quiet text. `text-muted-foreground` is too faint there.
-- Keep the `.dark` tokens and `dark:` utilities, although dark mode is not built yet.
+- People can choose Dark on the Account screen. Keep the `.dark` tokens and `dark:` utilities, so a screen works in both themes.
 
 ## Lists
 
