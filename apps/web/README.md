@@ -40,7 +40,7 @@ apps/web/
     │   │   ├── page.tsx                # home
     │   │   ├── gear/cameras/           # page.tsx <CameraList />, new/ <AddCameraForm />, [id]/ <CameraDetails />, [id]/edit/ <EditCameraForm />
     │   │   └── gear/lenses/            # page.tsx <LensList />, new/ <AddLensForm />, [id]/ <LensDetails />, [id]/edit/ <EditLensForm />
-    │   ├── admin/                      # Admin Workspace: layout.tsx calls requireAdmin() ("not found" for a user) and renders AdminShell; mounts/ (list), mounts/new, mounts/[id]/edit
+    │   ├── admin/                      # Admin Workspace: layout.tsx and every page call requireAdmin() ("not found" for a user); the layout renders AdminShell; mounts/ (list), mounts/new, mounts/[id]/edit
     │   ├── api/auth/[...path]/route.ts # the auth proxy (BFF): re-exports server/auth/auth-proxy.ts
     │   ├── api/[...path]/route.ts      # every other api route: re-exports server/api/api-proxy.ts, which keeps the allowlist
     │   └── auth/                       # sign-in, sign-up, forgot-password, reset-password; layout.tsx: brand panel + form
@@ -56,9 +56,9 @@ apps/web/
     │   ├── gear/
     │   │   ├── cameras/                # the same shape as lenses/ (camera-form.tsx shared by add and edit); lib/ holds shutter-speeds.ts and camera-inventory.ts
     │   │   ├── lenses/                 # list, add, details and edit: components/ (lens-form.tsx shared by add and edit), hooks/, queries/, schema/, lib/, constants/
-    │   │   ├── mounts/                 # the mount choice on the gear forms (use-mounts.ts) and the Admin Workspace's mount list, Add and Edit screens and delete dialog: components/, hooks/, queries/ (mounts.apis.ts, keys, queries, mutations), schema/, lib/ (mount-excerpt.ts), constants/, index.ts
+    │   │   ├── mounts/                 # the mount choice on the gear forms (use-mounts.ts) and the Admin Workspace's mount list, Add and Edit screens and delete dialog: components/, hooks/, queries/ (mounts.apis.ts, keys, queries, mutations), schema/, lib/ (mount-excerpt.ts), constants/, index.ts, admin.ts
     │   │   └── common/                 # shared by cameras and lenses: gear.constants.ts, gear-inventory.ts, optics.ts, gear-form.ts (form rules), aperture-markings.ts, components/ (list controls, table, row menu, star, delete dialog, form sections), hooks/ (use-gear-list, row actions, delete)
-    │   ├── workspaces/                 # components/: user-shell.tsx and admin-shell.tsx, the nav and breadcrumbs of each workspace
+    │   ├── workspaces/                 # components/: user-shell.tsx and admin-shell.tsx, the nav and breadcrumbs of each workspace, behind admin.ts and user.ts
     │   └── <feature>/                  # every feature has the same shape; add folders only when needed
     │       ├── components/             # pure UI: markup that calls its hook; no useForm, api calls or routing
     │       ├── hooks/                  # the logic: form state, validation, mutations, redirects (use-*.ts)
@@ -76,13 +76,13 @@ apps/web/
         ├── providers/                  # query-provider.tsx (TanStack Query)
         ├── schema/                     # new-password-form.schema.ts, for reset and create password
         ├── constants/                  # app, HTTP status and request header constants
-        └── lib/                        # api-client.ts (browser requests), rank-options.ts, auth/ (auth-client, next-path), list/ (list-query, paging)
+        └── lib/                        # api-client.ts (browser requests), rank-options.ts, auth/ (auth-client, next-path, leave-session), list/ (list-query, paging)
 ```
 
 ### Rules
 
 - **Imports go one way:** `app/` → `features/` → `shared/` → `@roll-bound/ui`. Types and codes of the api come from `@roll-bound/contracts`: `features/gear/common` and `features/gear/mounts` re-export the ones the gear features need (`Mount`, `Ownership`), and hooks may use `ERROR_CODES` directly. `server/` is imported only by `app/` (pages, layouts, route handlers) and imports only `shared/`. Nothing imports from `app/`.
-- **A module is closed.** Import a feature or a shared gear module only through its `index.ts` (`#/features/gear/lenses`, `#/features/gear/common`). Inside a module, import its own files with `./` or its full `#/` path.
+- **A module is closed.** Import a feature or a shared gear module only through its `index.ts` (`#/features/gear/lenses`, `#/features/gear/common`). Code that only one workspace uses has its own entry, `admin.ts` or `user.ts` (`#/features/gear/mounts/admin`, `#/features/workspaces/user`), because one shared `index.ts` puts both workspaces' code in the same script. Inside a module, import its own files with `./` or its full `#/` path.
 - **Features don't import each other.** Code with no domain that two features need goes to `shared/`. Inside `features/gear/`, `lenses` and `cameras` share code through `features/gear/common` and `features/gear/mounts`, which never import the gear features themselves. Logic that combines several kinds of gear, such as matching a lens to a camera's mount, goes in the feature that needs it.
 - **Pages have no logic.** No forms, requests or state in `app/`: a page lays out what features export. Route-level files Next.js needs (`layout.tsx`, `loading.tsx`, `error.tsx`) follow the same rule.
 - **Components are pure UI.** A component renders and wires events to its hook; the hook in `hooks/` owns the logic (form state, the schema, api calls, redirects).

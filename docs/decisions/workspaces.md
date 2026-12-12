@@ -2,6 +2,10 @@
 
 Decisions that amend [Workspaces and Roles](../specs/spec-workspaces.md). The specification already includes them. Newest first.
 
+## Not found after a refused admin request
+
+**2026-12-12, Nam.** A refused admin request on an open screen shows the “not found” page, as when the address is reloaded. Unsaved values are dropped. This replaces the “admin access was removed” message of the 2026-12-11 decision.
+
 ## Shell placeholder before the session check
 
 **2026-12-12, Nam.** Each workspace layout shows the shell placeholder at once and checks the session under it, so a first switch never looks stuck. The cost: a `user` at an admin address gets the “not found” page with status 200, not 404. The switcher items are links, and are disabled while a switch is pending. From a microinteraction review of the branch.

@@ -5,6 +5,8 @@ import { env } from './src/server/env';
 // Needs Postgres and Mailpit from the api: `pnpm --filter @roll-bound/api db:up`. Stop the dev api first: its port is the one the tests start the api on.
 export default defineConfig({
   testDir: './e2e',
+  // Needs a production build: playwright.isolation.config.ts.
+  testIgnore: '**/resource-isolation.spec.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

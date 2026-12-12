@@ -17,13 +17,13 @@ A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a Ne
 | Spec                                                        | Status      |
 | ----------------------------------------------------------- | ----------- |
 | [Gears Management](docs/specs/spec-gears-management.md)     | IN-PROGRESS |
-| [Workspaces and Roles](docs/specs/spec-workspaces.md)       | TODO        |
+| [Workspaces and Roles](docs/specs/spec-workspaces.md)       | DONE        |
 | [Film Stocks](docs/specs/spec-film-stocks.md)               | TODO        |
 | [Film Rolls](docs/specs/spec-film-rolls.md)                 | TODO        |
-| [Mounts](docs/specs/spec-mounts.md)                         | TODO        |
+| [Mounts](docs/specs/spec-mounts.md)                         | IN-PROGRESS |
 | [Labs](docs/specs/spec-labs.md)                             | TODO        |
 | [Scanners](docs/specs/spec-scanners.md)                     | TODO        |
-| [Account Management](docs/specs/spec-account-management.md) | IN-PROGRESS |
+| [Account Management](docs/specs/spec-account-management.md) | DONE        |
 | [Language](docs/specs/spec-language.md)                     | TODO        |
 
 Later, with no spec yet:

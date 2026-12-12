@@ -36,6 +36,14 @@ test('WS3, WS4: a promoted account switches workspaces without signing in again'
   await page.getByRole('menuitem', { name: 'My workspace' }).click();
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('link', { name: 'Cameras' })).toBeVisible();
+
+  // Collapsed, the header is the logo alone, and it opens the same menu.
+  await page.getByRole('button', { name: 'Toggle Sidebar' }).first().click();
+  await expect(page.getByText('My workspace')).toBeHidden();
+  await page.getByRole('button', { name: 'Rollbound logo' }).click();
+  await page.getByRole('menuitem', { name: 'Admin' }).click();
+  await expect(page).toHaveURL('/admin');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Admin');
 });
 
 test('WS8: a demoted administrator gets "not found" on the next admin address', async ({
@@ -48,6 +56,22 @@ test('WS8: a demoted administrator gets "not found" on the next admin address', 
 
   setRole(registeredUser.email, 'user');
   await page.goto('/admin');
+  await expect(
+    page.getByRole('heading', { name: 'Page not found' })
+  ).toBeVisible();
+});
+
+test('WS12: saving an admin form after demotion shows "not found"', async ({
+  page,
+  registeredUser,
+}) => {
+  setRole(registeredUser.email, 'admin');
+  await page.goto('/admin/mounts/new');
+  await page.getByLabel('Name').fill(`E2E mount ${registeredUser.email}`);
+
+  setRole(registeredUser.email, 'user');
+  await page.getByRole('button', { name: 'Add mount' }).click();
+
   await expect(
     page.getByRole('heading', { name: 'Page not found' })
   ).toBeVisible();

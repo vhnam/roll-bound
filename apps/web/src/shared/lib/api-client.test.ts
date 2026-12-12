@@ -5,7 +5,7 @@ let answer: AxiosAdapter;
 // The instance in api-client copies the defaults when it is created, so set the
 // adapter before the module loads.
 axios.defaults.adapter = (config) => answer(config);
-const { apiRequest, ApiError, LostResponseError } =
+const { apiRequest, ApiError, LostResponseError, onAdminRefused } =
   await import('./api-client');
 
 const reply =
@@ -53,6 +53,21 @@ describe('apiRequest', () => {
       answer = adapter;
       await expect(apiRequest('/x')).rejects.toBeInstanceOf(LostResponseError);
     }
+  });
+
+  it('reports a refused admin role for admin requests only', async () => {
+    let refusals = 0;
+    const stop = onAdminRefused(() => (refusals += 1));
+    answer = reply(403, { code: 'FORBIDDEN', message: 'No' });
+    await expect(apiRequest('/api/gear/lenses')).rejects.toBeInstanceOf(
+      ApiError
+    );
+    expect(refusals).toBe(0);
+    await expect(apiRequest('/api/admin/mounts')).rejects.toBeInstanceOf(
+      ApiError
+    );
+    expect(refusals).toBe(1);
+    stop();
   });
 
   it('passes a cancellation through', async () => {

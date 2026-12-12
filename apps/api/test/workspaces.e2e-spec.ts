@@ -33,6 +33,7 @@ describe('Workspaces and roles (e2e)', () => {
   let app: INestApplication<App>;
   let pool: Pool;
   const email = `roles-${randomUUID()}@example.com`;
+  const ownerEmail = `roles-owner-${randomUUID()}@example.com`;
   let cookie: string[];
 
   const setRole = (role: string, address = email) =>
@@ -51,7 +52,9 @@ describe('Workspaces and roles (e2e)', () => {
   });
 
   afterAll(async () => {
-    await pool.query('DELETE FROM "user" WHERE email = $1', [email]);
+    await pool.query('DELETE FROM "user" WHERE email = ANY($1)', [
+      [email, ownerEmail],
+    ]);
     await app.close();
   });
 
@@ -84,6 +87,43 @@ describe('Workspaces and roles (e2e)', () => {
 
     await setRole('user');
     await getAdmin().expect(403);
+  });
+
+  it('WS7: gives an administrator "not found" for another account\'s camera', async () => {
+    const signUp = await request(app.getHttpServer())
+      .post('/api/auth/sign-up/email')
+      .set('Origin', env.BETTER_AUTH_TRUSTED_ORIGINS[0])
+      .send({ name: 'Owner', email: ownerEmail, password: 'roles-password' })
+      .expect(200);
+    const camera = {
+      id: randomUUID(),
+      brand: 'Canon',
+      model: 'Canonet QL17',
+      nickname: null,
+      format: '35mm',
+      lensType: 'fixed',
+      mountId: null,
+      builtInLens: {
+        name: 'Canon Lens 40mm f/1.7',
+        focalMinMm: 40,
+        focalMaxMm: 40,
+        maxApertureWide: 1.7,
+        maxApertureTele: null,
+      },
+    };
+    await request(app.getHttpServer())
+      .post('/api/gear/cameras')
+      .set('Origin', env.BETTER_AUTH_TRUSTED_ORIGINS[0])
+      .set('Cookie', signUp.headers['set-cookie'] as unknown as string[])
+      .send(camera)
+      .expect(201);
+
+    await setRole('admin');
+    await request(app.getHttpServer())
+      .get(`/api/gear/cameras/${camera.id}`)
+      .set('Cookie', cookie)
+      .expect(404);
+    await setRole('user');
   });
 
   it('refuses an unknown role or email and changes nothing', async () => {

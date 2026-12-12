@@ -4,8 +4,12 @@ import type { Page } from '@playwright/test';
 
 import type { TestUser } from './auth-fixtures';
 
+/** Waits for the page's scripts: text typed before they run is wiped when the form takes over. */
+export const waitForForm = (page: Page) => page.waitForLoadState('networkidle');
+
 export async function signUp(page: Page, user: TestUser) {
   await page.goto('/auth/sign-up');
+  await waitForForm(page);
   await page.getByLabel('Name').fill(user.name);
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Password', { exact: true }).fill(user.password);
@@ -21,6 +25,7 @@ export async function signIn(
   path = '/auth/sign-in'
 ) {
   await page.goto(path);
+  await waitForForm(page);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();

@@ -21,6 +21,10 @@ Follow the Structure section in `README.md`. The code is feature-driven:
 | `src/server/`             | Server-only code |
 | `src/shared/`             | Common code      |
 
+## Access control
+
+Every `page.tsx` under `src/app/admin/` calls `await requireAdmin()`. The layout's call is not enough: a layout does not run again on navigation.
+
 ## Forms
 
 Bind each form value through an `<X>Field` in `src/shared/components/form/`, which wraps a controlled input in React Hook Form. Add a new field component there instead of using `register` or `Controller` in a form.

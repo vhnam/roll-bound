@@ -1,4 +1,4 @@
-import { signIn } from './auth-actions';
+import { signIn, waitForForm } from './auth-actions';
 import { expect, test } from './auth-fixtures';
 
 test('signing in returns to the page that asked for it', async ({
@@ -7,6 +7,7 @@ test('signing in returns to the page that asked for it', async ({
 }) => {
   await page.goto('/?from=bookmark');
   await expect(page).toHaveURL('/auth/sign-in?next=%2F%3Ffrom%3Dbookmark');
+  await waitForForm(page);
 
   await page.getByLabel('Email').fill(user.email);
   await page.getByLabel('Password', { exact: true }).fill(user.password);

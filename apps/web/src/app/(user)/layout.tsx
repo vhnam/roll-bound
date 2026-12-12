@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { type PropsWithChildren, Suspense } from 'react';
 
 import { SidebarAccount } from '#/features/auth';
-import { UserShell } from '#/features/workspaces';
+import { UserShell } from '#/features/workspaces/user';
 
 import { requireSessionUser } from '#/server/auth/session';
 

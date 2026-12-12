@@ -9,6 +9,7 @@
     "start": "dotenv -e .env.local -- sh -c 'next start -p \"$PORT\"'",
     "type-check": "tsc --noEmit",
     "test:e2e": "dotenv -e .env.local -- playwright test",
+    "test:e2e:isolation": "dotenv -e .env.local -- playwright test --config playwright.isolation.config.ts",
     "test": "vitest run"
   },
   "dependencies": {

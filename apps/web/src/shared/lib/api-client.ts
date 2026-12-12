@@ -34,6 +34,14 @@ export const isRefusal = (error: unknown): error is ApiError =>
 export const isNotFound = (error: unknown) =>
   error instanceof ApiError && error.code === ERROR_CODES.NOT_FOUND;
 
+const refusalListeners = new Set<() => void>();
+
+/** Calls `listener` when the api refuses an admin request because the account is not an administrator. */
+export function onAdminRefused(listener: () => void) {
+  refusalListeners.add(listener);
+  return () => void refusalListeners.delete(listener);
+}
+
 type ApiErrorBody = Partial<Record<keyof ContractErrorBody, unknown>>;
 
 type RequestOptions = {
@@ -78,6 +86,12 @@ export async function apiRequest<Result>(
       response.status < FIRST_SERVER_ERROR &&
       typeof data.code === 'string'
     ) {
+      if (
+        path.startsWith('/api/admin/') &&
+        data.code === ERROR_CODES.FORBIDDEN
+      ) {
+        refusalListeners.forEach((listener) => listener());
+      }
       throw new ApiError(
         response.status,
         data.code,
