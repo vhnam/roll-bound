@@ -59,7 +59,7 @@ export function LensForm({
       onChange={onChange}
       noValidate
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background px-8 py-3">
+      <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-8">
         <h1 className="truncate font-heading text-2xl">{heading}</h1>
         <div className="flex items-center gap-3">
           <p
