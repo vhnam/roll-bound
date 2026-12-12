@@ -15,6 +15,9 @@ const ALLOWED_ROUTES = new Set([
   'POST /sign-out',
   'POST /request-password-reset',
   'POST /reset-password',
+  'GET /list-accounts',
+  'POST /change-password',
+  'POST /delete-user',
 ]);
 // The link in the reset email: GET /reset-password/<token>.
 const RESET_LINK = /^\/reset-password\/[\w-]+$/;

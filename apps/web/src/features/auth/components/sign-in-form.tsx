@@ -16,7 +16,20 @@ import { withNext } from '#/shared/lib/next-path';
 import { GoogleSignInButton } from './google-sign-in-button';
 import { PasswordInput } from './password-input';
 
-export function SignInForm({ next }: { next: string }) {
+// What the page says after the account was closed, by its `notice` parameter.
+const CLOSED_NOTICES: Record<string, string> = {
+  archived: 'Your account is archived. Sign in to restore it.',
+  deleted: 'Your account is deleted.',
+};
+
+export function SignInForm({
+  next,
+  notice,
+}: {
+  next: string;
+  notice?: string | string[];
+}) {
+  const closed = typeof notice === 'string' && CLOSED_NOTICES[notice];
   const { control, errors, isSubmitting, onSubmit, onError, onChange } =
     useSignInForm(next);
 
@@ -28,6 +41,11 @@ export function SignInForm({ next }: { next: string }) {
           Welcome back. Sign in to your film log.
         </p>
       </header>
+      {closed && (
+        <p role="status" className="border bg-muted/50 px-3 py-2 text-sm">
+          {closed}
+        </p>
+      )}
       <div>
         <form onSubmit={onSubmit} onChange={onChange} noValidate>
           <FieldGroup>

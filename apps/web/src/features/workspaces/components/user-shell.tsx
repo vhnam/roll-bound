@@ -22,6 +22,7 @@ const navGroups: NavGroup[] = [
 
 // The trail for each screen; the last crumb is the screen itself. Crumbs with an href lead back.
 const breadcrumbs: Record<string, Crumb[]> = {
+  '/account': [{ title: 'Account' }],
   '/gear/cameras': [{ title: 'Gear' }, { title: 'Cameras' }],
   '/gear/cameras/new': [
     { title: 'Gear' },

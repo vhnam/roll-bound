@@ -97,10 +97,10 @@ test('the auth proxy refuses untrusted origins and unlisted routes', async ({
     expect(res.status()).toBe(403);
   }
 
-  // Enabled in the api, not exposed by the web app.
-  const deleteUser = await request.post('/api/auth/delete-user', {
-    data: { password: 'whatever-pass' },
+  // Served by the api, not exposed by the web app: the profile is read only.
+  const updateUser = await request.post('/api/auth/update-user', {
+    data: { name: 'Someone else' },
     headers: { Origin: baseURL! },
   });
-  expect(deleteUser.status()).toBe(404);
+  expect(updateUser.status()).toBe(404);
 });

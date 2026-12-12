@@ -1,15 +1,6 @@
-import { execFileSync } from 'node:child_process';
-
+import { setRole } from '../auth/auth-actions';
 import { expect, test } from '../auth/auth-fixtures';
 import { signInTo } from '../gear/lens-actions';
-
-// The operator's command; the change applies to the account's next request.
-const setRole = (email: string, role: 'user' | 'admin') =>
-  execFileSync(
-    'pnpm',
-    ['--filter', '@roll-bound/api', 'user:set-role:e2e', email, role],
-    { stdio: 'ignore' }
-  );
 
 test.beforeEach(async ({ page, registeredUser }) => {
   await signInTo(page, registeredUser);

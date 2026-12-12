@@ -1,0 +1,123 @@
+import { sessionEmail, setRole, signIn } from './auth-actions';
+import { expect, test } from './auth-fixtures';
+
+test('AC1, AC2, AC3: opens Account and changes the password', async ({
+  page,
+  registeredUser: user,
+}) => {
+  await signIn(page, user.email, user.password);
+  await page.getByRole('button', { name: user.email }).click();
+  await page.getByRole('menuitem', { name: 'Account' }).click();
+  await expect(page).toHaveURL('/account');
+
+  const current = page.getByLabel('Current password');
+  const next = page.getByLabel('New password', { exact: true });
+  const confirm = page.getByLabel('Confirm new password');
+  const change = page.getByRole('button', { name: 'Change password' });
+
+  await current.fill('wrong-password');
+  await next.fill('second-password');
+  await confirm.fill('second-password');
+  await change.click();
+  await expect(page.getByText('Your current password is wrong.')).toBeVisible();
+
+  await current.fill(user.password);
+  await change.click();
+  await expect(page.getByText(/password is changed/)).toBeVisible();
+  user.password = 'second-password';
+  expect(await sessionEmail(page)).toBe(user.email);
+});
+
+test('AC7: keeps the chosen theme over a reload', async ({
+  page,
+  registeredUser: user,
+}) => {
+  await signIn(page, user.email, user.password);
+  await expect(page).toHaveURL('/');
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Dark', exact: true }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+});
+
+test('the D key leaves the theme alone', async ({
+  page,
+  registeredUser: user,
+}) => {
+  await signIn(page, user.email, user.password);
+  await expect(page).toHaveURL('/');
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Light', exact: true }).click();
+  await page.locator('h1').click();
+  await page.keyboard.press('d');
+  await expect(page.locator('html')).not.toHaveClass(/dark/);
+});
+
+test('AC11: archives, and signing in restores', async ({
+  page,
+  registeredUser: user,
+}) => {
+  await signIn(page, user.email, user.password);
+  await expect(page).toHaveURL('/');
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Archive account' }).click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Archive account' })
+    .click();
+  await expect(page.getByText(/account is archived/)).toBeVisible();
+  expect(await sessionEmail(page)).toBeNull();
+
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Password', { exact: true }).fill(user.password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByText(/account is restored/)).toBeVisible();
+
+  // Said once.
+  await page.reload();
+  await expect(page.getByRole('button', { name: user.email })).toBeVisible();
+  await expect(page.getByText(/account is restored/)).toHaveCount(0);
+});
+
+test('AC12: deletes the account with its password', async ({
+  page,
+  registeredUser: user,
+}) => {
+  await signIn(page, user.email, user.password);
+  await expect(page).toHaveURL('/');
+  await page.goto('/account');
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  const password = page.getByLabel('Password', { exact: true });
+  await password.fill('wrong-password');
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Delete account' })
+    .click();
+  await expect(page.getByText('Your password is wrong.')).toBeVisible();
+  await expect(password).toBeFocused();
+  await password.fill(user.password);
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Delete account' })
+    .click();
+  await expect(page.getByText('Your account is deleted.')).toBeVisible();
+
+  await signIn(page, user.email, user.password);
+  await expect(page.getByText(/invalid email or password/i)).toBeVisible();
+});
+
+test('AC14: an administrator is offered no Delete', async ({
+  page,
+  registeredUser: user,
+}) => {
+  setRole(user.email, 'admin');
+  await signIn(page, user.email, user.password);
+  await expect(page).toHaveURL('/');
+  await page.goto('/admin/account');
+  await expect(
+    page.getByText(/Administrator accounts can’t be deleted/)
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Delete account' })
+  ).toHaveCount(0);
+});

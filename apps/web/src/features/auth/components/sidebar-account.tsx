@@ -1,13 +1,10 @@
 'use client';
 
-import { IconLogout, IconSelector } from '@tabler/icons-react';
+import { IconLogout, IconSelector, IconUser } from '@tabler/icons-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 import type { SessionUser } from '@roll-bound/contracts';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@roll-bound/ui/components/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,29 +21,15 @@ import {
   SidebarMenuItem,
 } from '@roll-bound/ui/components/sidebar';
 
+import { UserAvatar } from '#/features/auth/components/user-avatar';
+import { useRestoredNotice } from '#/features/auth/hooks/use-restored-notice';
 import { useSessionSync } from '#/features/auth/hooks/use-session-sync';
 import { useSignOut } from '#/features/auth/hooks/use-sign-out';
-
-/** Up to two initials: "Ada Lovelace" → "AL", "ada" → "A". */
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]!.toUpperCase())
-    .join('');
-}
 
 function UserSummary({ user }: { user: SessionUser }) {
   return (
     <>
-      <Avatar>
-        {/* Google's image host answers 429 instead of the picture when a Referer is sent. */}
-        {user.image && (
-          <AvatarImage src={user.image} alt="" referrerPolicy="no-referrer" />
-        )}
-        <AvatarFallback>{initials(user.name)}</AvatarFallback>
-      </Avatar>
+      <UserAvatar user={user} />
       <span className="grid flex-1 text-left text-xs">
         <span className="truncate font-medium text-foreground">
           {user.name}
@@ -59,7 +42,12 @@ function UserSummary({ user }: { user: SessionUser }) {
 
 export function SidebarAccount({ user }: { user: SessionUser }) {
   useSessionSync(user.id);
+  useRestoredNotice();
   const { pending, error, signOut } = useSignOut();
+  // Each workspace has its own address, so opening Account keeps the workspace.
+  const accountPath = usePathname().startsWith('/admin')
+    ? '/admin/account'
+    : '/account';
 
   return (
     <SidebarMenu>
@@ -86,6 +74,10 @@ export function SidebarAccount({ user }: { user: SessionUser }) {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link href={accountPath} />}>
+              <IconUser />
+              Account
+            </DropdownMenuItem>
             {/* Stays open so "Signing out…" and a failure stay visible. */}
             <DropdownMenuItem
               closeOnClick={false}

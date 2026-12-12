@@ -7,7 +7,8 @@ export default async function SignInPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const next = safeNextPath((await searchParams).next);
+  const params = await searchParams;
+  const next = safeNextPath(params.next);
   await redirectSignedIn(next);
-  return <SignInForm next={next} />;
+  return <SignInForm next={next} notice={params.notice} />;
 }

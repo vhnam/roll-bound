@@ -4,9 +4,9 @@ import type { NextRequest } from 'next/server';
 import { env } from '#/server/env';
 import { HTTP_STATUS } from '#/shared/constants/http-status.constants';
 
-// The gear and admin mount routes the web app uses; anything else answers 404 without reaching the api.
+// The account, gear and admin mount routes the web app uses; anything else answers 404 without reaching the api.
 const ALLOWED_PATH =
-  /^\/api\/(?:mounts|admin\/mounts(?:\/[\w-]+)?|gear\/(?:cameras|lenses)(?:\/[\w-]+)?)$/;
+  /^\/api\/(?:account\/(?:password|archive)|mounts|admin\/mounts(?:\/[\w-]+)?|gear\/(?:cameras|lenses)(?:\/[\w-]+)?)$/;
 // The api checks the origin of writes itself (TrustedOriginGuard), so it is forwarded.
 const FORWARDED_REQUEST_HEADERS = [
   'cookie',
@@ -23,7 +23,7 @@ function replyError(status: number, code: string, message: string) {
   );
 }
 
-/** Relays /api/gear/* and /api/mounts to the api, same-origin for the browser. */
+/** Relays /api/account/*, /api/gear/* and /api/mounts to the api, same-origin for the browser. */
 export async function proxyApi(request: NextRequest) {
   const { method, nextUrl } = request;
   if (!ALLOWED_PATH.test(nextUrl.pathname)) {
