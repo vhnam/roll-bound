@@ -3,22 +3,21 @@
 import { IconCamera } from '@tabler/icons-react';
 import { useRef } from 'react';
 
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-} from '@roll-bound/ui/components/alert';
-import { Button } from '@roll-bound/ui/components/button';
-
-import { AddCameraButton } from '#/features/gear/cameras/components/add-camera-button';
 import { CameraTable } from '#/features/gear/cameras/components/camera-table';
-import { NoCameras } from '#/features/gear/cameras/components/no-cameras';
+import {
+  ADD_CAMERA_ID,
+  NEW_CAMERA_PATH,
+} from '#/features/gear/cameras/constants/cameras.constants';
 import { useCameraList } from '#/features/gear/cameras/hooks/use-camera-list';
 import {
   DeleteGearDialog,
   EmptyResult,
   GearListControls,
 } from '#/features/gear/common';
+import { AddLinkButton } from '#/shared/components/add-link-button';
+import { EmptyList } from '#/shared/components/empty-list';
+import { ListHeader } from '#/shared/components/list-header';
+import { ListLoadError } from '#/shared/components/list-load-error';
 import { ListSkeleton } from '#/shared/components/list-skeleton';
 
 export function CameraList() {
@@ -31,28 +30,22 @@ export function CameraList() {
 
   return (
     <div className="flex flex-col">
-      {/* Sticky, as the header of the add and edit screens is, so Add camera stays in reach. */}
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background px-6 py-3">
-        <h1 className="font-heading text-lg">Cameras</h1>
-        <AddCameraButton />
-      </div>
+      <ListHeader title="Cameras">
+        <AddLinkButton
+          id={ADD_CAMERA_ID}
+          href={NEW_CAMERA_PATH}
+          label="Add camera"
+        />
+      </ListHeader>
       <div className="flex flex-col gap-4 p-6">
         {list.status === 'loading' && <ListSkeleton label="Loading cameras" />}
 
         {list.status === 'error' && (
-          <Alert variant="destructive">
-            <AlertDescription>Couldn't load your cameras.</AlertDescription>
-            <AlertAction>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={list.isRetrying}
-                onClick={list.retry}
-              >
-                {list.isRetrying ? 'Retrying…' : 'Retry'}
-              </Button>
-            </AlertAction>
-          </Alert>
+          <ListLoadError
+            message="Couldn't load your cameras."
+            isRetrying={list.isRetrying}
+            onRetry={list.retry}
+          />
         )}
 
         {list.status === 'ready' && (
@@ -63,7 +56,11 @@ export function CameraList() {
             onClear={clear}
           >
             {!list.hasGear ? (
-              <NoCameras />
+              <EmptyList
+                icon={<IconCamera aria-hidden />}
+                title="No cameras yet"
+                description="Add your first camera to see it here."
+              />
             ) : list.rows.length > 0 ? (
               <CameraTable list={list} />
             ) : (

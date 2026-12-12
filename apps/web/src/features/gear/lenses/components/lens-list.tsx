@@ -4,21 +4,20 @@ import { IconAperture } from '@tabler/icons-react';
 import { useRef } from 'react';
 
 import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-} from '@roll-bound/ui/components/alert';
-import { Button } from '@roll-bound/ui/components/button';
-
-import {
   DeleteGearDialog,
   EmptyResult,
   GearListControls,
 } from '#/features/gear/common';
-import { AddLensButton } from '#/features/gear/lenses/components/add-lens-button';
 import { LensTable } from '#/features/gear/lenses/components/lens-table';
-import { NoLenses } from '#/features/gear/lenses/components/no-lenses';
+import {
+  ADD_LENS_ID,
+  NEW_LENS_PATH,
+} from '#/features/gear/lenses/constants/lenses.constants';
 import { useLensList } from '#/features/gear/lenses/hooks/use-lens-list';
+import { AddLinkButton } from '#/shared/components/add-link-button';
+import { EmptyList } from '#/shared/components/empty-list';
+import { ListHeader } from '#/shared/components/list-header';
+import { ListLoadError } from '#/shared/components/list-load-error';
 import { ListSkeleton } from '#/shared/components/list-skeleton';
 
 export function LensList() {
@@ -31,28 +30,18 @@ export function LensList() {
 
   return (
     <div className="flex flex-col">
-      {/* Sticky, as the header of the add and edit screens is, so Add lens stays in reach. */}
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background px-6 py-3">
-        <h1 className="font-heading text-lg">Lenses</h1>
-        <AddLensButton />
-      </div>
+      <ListHeader title="Lenses">
+        <AddLinkButton id={ADD_LENS_ID} href={NEW_LENS_PATH} label="Add lens" />
+      </ListHeader>
       <div className="flex flex-col gap-4 p-6">
         {list.status === 'loading' && <ListSkeleton label="Loading lenses" />}
 
         {list.status === 'error' && (
-          <Alert variant="destructive">
-            <AlertDescription>Couldn't load your lenses.</AlertDescription>
-            <AlertAction>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={list.isRetrying}
-                onClick={list.retry}
-              >
-                {list.isRetrying ? 'Retrying…' : 'Retry'}
-              </Button>
-            </AlertAction>
-          </Alert>
+          <ListLoadError
+            message="Couldn't load your lenses."
+            isRetrying={list.isRetrying}
+            onRetry={list.retry}
+          />
         )}
 
         {list.status === 'ready' && (
@@ -63,7 +52,11 @@ export function LensList() {
             onClear={clear}
           >
             {!list.hasGear ? (
-              <NoLenses />
+              <EmptyList
+                icon={<IconAperture aria-hidden />}
+                title="No lenses yet"
+                description="Add the lenses you shoot with to track them alongside your cameras."
+              />
             ) : list.rows.length > 0 ? (
               <LensTable list={list} />
             ) : (

@@ -1,59 +1,34 @@
 'use client';
 
-import {
-  IconDots,
-  IconPlugConnected,
-  IconPlus,
-  IconSearch,
-} from '@tabler/icons-react';
+import { IconPlugConnected, IconSearch } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-} from '@roll-bound/ui/components/alert';
 import { Button } from '@roll-bound/ui/components/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@roll-bound/ui/components/dropdown-menu';
 import {
   Empty,
   EmptyContent,
-  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 import { Input } from '@roll-bound/ui/components/input';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@roll-bound/ui/components/table';
 
 import { DeleteMountDialog } from '#/features/gear/mounts/components/delete-mount-dialog';
-import {
-  editMountPath,
-  NEW_MOUNT_PATH,
-} from '#/features/gear/mounts/constants/mounts.constants';
+import { MountTable } from '#/features/gear/mounts/components/mount-table';
+import { NEW_MOUNT_PATH } from '#/features/gear/mounts/constants/mounts.constants';
 import { useDeleteMount } from '#/features/gear/mounts/hooks/use-delete-mount';
 import { mountExcerpt } from '#/features/gear/mounts/lib/mount-excerpt';
 import {
   type AdminMount,
   adminMountsQuery,
 } from '#/features/gear/mounts/queries';
+import { AddLinkButton } from '#/shared/components/add-link-button';
+import { EmptyList } from '#/shared/components/empty-list';
+import { ListHeader } from '#/shared/components/list-header';
+import { ListLoadError } from '#/shared/components/list-load-error';
 import { ListPagination } from '#/shared/components/list-pagination';
 import { ListSkeleton } from '#/shared/components/list-skeleton';
 import { paginate, readPaging, writePaging } from '#/shared/lib/paging';
@@ -112,33 +87,18 @@ export function MountList() {
 
   return (
     <div className="flex flex-col">
-      {/* Sticky, as the header of the add and edit screens is, so Add mount stays in reach. */}
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background px-6 py-3">
-        <h1 ref={headingRef} tabIndex={-1} className="font-heading text-lg">
-          Mounts
-        </h1>
-        <Button nativeButton={false} render={<Link href={NEW_MOUNT_PATH} />}>
-          <IconPlus data-icon="inline-start" />
-          Add mount
-        </Button>
-      </div>
+      <ListHeader title="Mounts" headingRef={headingRef}>
+        <AddLinkButton href={NEW_MOUNT_PATH} label="Add mount" />
+      </ListHeader>
       <div className="flex flex-col gap-4 p-6">
         {query.isPending && <ListSkeleton label="Loading mounts" />}
 
         {query.isError && (
-          <Alert variant="destructive">
-            <AlertDescription>Couldn't load the mounts.</AlertDescription>
-            <AlertAction>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={query.isRefetching}
-                onClick={() => void query.refetch()}
-              >
-                {query.isRefetching ? 'Retrying…' : 'Retry'}
-              </Button>
-            </AlertAction>
-          </Alert>
+          <ListLoadError
+            message="Couldn't load the mounts."
+            isRetrying={query.isRefetching}
+            onRetry={() => void query.refetch()}
+          />
         )}
 
         {query.isSuccess && (
@@ -185,38 +145,15 @@ export function MountList() {
 
             <div className="border bg-card">
               {mounts.length === 0 ? (
-                <NoMounts />
+                <EmptyList
+                  icon={<IconPlugConnected aria-hidden />}
+                  title="No mounts yet"
+                  description="Add the first mount for photographers to choose."
+                />
               ) : rows.length === 0 ? (
                 <NoMatches onClear={clear} />
               ) : (
-                <Table>
-                  <TableHeader>
-                    {/* The primary tint of a list's header, as on the camera list's filter bar. */}
-                    <TableRow className="border-l-2 border-l-primary bg-primary/10 text-foreground/70 hover:bg-primary/10">
-                      <TableHead className="font-semibold text-foreground">
-                        Name
-                      </TableHead>
-                      <TableHead className="font-semibold text-foreground">
-                        Description
-                      </TableHead>
-                      <TableHead className="w-36 min-w-36 font-semibold text-foreground">
-                        Used by
-                      </TableHead>
-                      <TableHead className="w-12">
-                        <span className="sr-only">Actions</span>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paged.pageRows.map((mount) => (
-                      <MountRow
-                        key={mount.id}
-                        mount={mount}
-                        onDelete={() => deletion.open(mount)}
-                      />
-                    ))}
-                  </TableBody>
-                </Table>
+                <MountTable mounts={paged.pageRows} onDelete={deletion.open} />
               )}
               <ListPagination paging={paged} />
             </div>
@@ -226,23 +163,6 @@ export function MountList() {
         <DeleteMountDialog deletion={deletion} />
       </div>
     </div>
-  );
-}
-
-/** First use: no mounts at all, shown inside the list frame. */
-function NoMounts() {
-  return (
-    <Empty>
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <IconPlugConnected aria-hidden />
-        </EmptyMedia>
-        <EmptyTitle>No mounts yet</EmptyTitle>
-        <EmptyDescription>
-          Add the first mount for photographers to choose.
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
   );
 }
 
@@ -261,68 +181,5 @@ function NoMatches({ onClear }: { onClear: () => void }) {
         </Button>
       </EmptyContent>
     </Empty>
-  );
-}
-
-type MountRowProps = { mount: AdminMount; onDelete: () => void };
-
-function MountRow({ mount, onDelete }: MountRowProps) {
-  const router = useRouter();
-  return (
-    <TableRow
-      className="cursor-pointer even:bg-muted/50 focus-within:bg-primary/5 hover:bg-primary/5"
-      onClick={(event) => {
-        // The link and the menu (portaled, but its events bubble here) act on their own.
-        if ((event.target as Element).closest('button, a, [role="menu"]'))
-          return;
-        router.push(editMountPath(mount.id));
-      }}
-    >
-      <TableCell>
-        <Link
-          href={editMountPath(mount.id)}
-          className="flex min-h-11 items-center py-1 font-medium hover:underline focus-visible:underline focus-visible:outline-none"
-        >
-          {mount.name}
-        </Link>
-      </TableCell>
-      <TableCell
-        className="max-w-md truncate text-muted-foreground"
-        title={mountExcerpt(mount.description)}
-      >
-        {mountExcerpt(mount.description)}
-      </TableCell>
-      {/* One width, so a count that changes shifts no column. */}
-      <TableCell className="w-36 min-w-36 text-muted-foreground">
-        {mount.gearCount > 0 ? `Used by ${mount.gearCount}` : 'Not used'}
-      </TableCell>
-      <TableCell className="w-12 text-right">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
-                aria-label={`Actions for ${mount.name}`}
-              />
-            }
-          >
-            <IconDots />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-30">
-            <DropdownMenuItem
-              onClick={() => router.push(editMountPath(mount.id))}
-            >
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={onDelete}>
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </TableCell>
-    </TableRow>
   );
 }
