@@ -27,6 +27,24 @@ test('gear notes expose only the four allowed formatting controls', async ({
   }
 });
 
+test('Tab leaves a bulleted note instead of indenting its list', async ({
+  page,
+}) => {
+  await page.goto('/gear/cameras/new');
+  await page
+    .getByRole('button', { name: /Purchase, condition and notes/ })
+    .click();
+  const notes = page.getByRole('textbox', { name: 'Notes' });
+  await page.getByRole('button', { name: 'Bullet list' }).click();
+  await notes.focus();
+  await notes.pressSequentially('First item');
+  await notes.press('Enter');
+  await notes.pressSequentially('Second item');
+  await notes.press('Tab');
+  await expect(notes).not.toBeFocused();
+  await expect(notes.getByRole('listitem')).toHaveCount(2);
+});
+
 test('mount validation is linked to its input', async ({ page }) => {
   await page.goto('/gear/cameras/new');
   await page.getByLabel('Brand').fill('Nikon');
