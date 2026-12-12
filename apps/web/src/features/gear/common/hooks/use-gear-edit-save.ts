@@ -213,8 +213,11 @@ export function useGearEditSave<
     try {
       saved(await send(() => update(next)), raw);
     } catch (error) {
-      if (isRefusal(error)) onRefused(error);
-      else {
+      if (isRefusal(error)) {
+        onRefused(error);
+        // A refused retry settles only itself: an earlier save can still apply.
+        if (attempts.length > 0) await send(() => recover(attempts));
+      } else {
         const lost = !(error instanceof ApiError);
         await send(() =>
           recover(

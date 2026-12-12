@@ -149,7 +149,11 @@ export function useDeleteGear<Item extends GearItem>({
       ) {
         setIsBlocked(true);
         setPhase('confirm');
-      } else if (isRefusal(error)) {
+      } else if (
+        isRefusal(error) &&
+        // A refused retry settles only itself: check, as an earlier one can still apply.
+        unsettled.get(item.id)?.item.version !== item.version
+      ) {
         setNotice(`Couldn't delete ${gearTitle(item)}. Try again.`);
         setPhase('confirm');
       } else {

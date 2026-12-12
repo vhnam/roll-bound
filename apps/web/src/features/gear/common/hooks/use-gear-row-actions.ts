@@ -143,7 +143,11 @@ export function useGearRowActions<Item extends GearItem>({
       setNote(item.id, null);
       onSaved(saved);
     } catch (error) {
-      if (isRefusal(error)) {
+      // A refused retry settles only itself: an earlier change can still apply.
+      if (
+        isRefusal(error) &&
+        unsettled.get(item.id)?.version !== item.version
+      ) {
         setNote(item.id, null);
         messages.show({
           title: `Couldn't change ${gearTitle(item)}. ${error.message}`,

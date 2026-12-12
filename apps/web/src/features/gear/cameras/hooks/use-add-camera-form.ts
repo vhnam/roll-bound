@@ -67,6 +67,11 @@ export function useAddCameraForm() {
       } catch (error) {
         if (error instanceof ApiError && error.code !== ERROR_CODES.ID_IN_USE) {
           refused(error, title);
+          // A refused retry settles only itself: an earlier add can still apply.
+          // ITEM_DELETED settles them all.
+          if (error.code !== ERROR_CODES.ITEM_DELETED && attempts.length > 0) {
+            await send(() => confirmAdd(title, attempts));
+          }
         } else {
           await send(() => confirmAdd(title, [...attempts, attempt]));
         }
@@ -136,6 +141,7 @@ export function useAddCameraForm() {
       // Adding it again is the photographer's choice, with a new ID.
       setDraftId(crypto.randomUUID());
       setIsUnconfirmed(false);
+      setAttempts([]);
       setMessage({
         text: `${title} was saved and then deleted on another device. Press Add camera to add it again.`,
         isError: true,
