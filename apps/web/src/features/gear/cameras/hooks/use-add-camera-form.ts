@@ -20,6 +20,7 @@ import {
   toCreateCameraBody,
 } from '#/features/gear/cameras/schema/camera-form.schema';
 import { gearTitle } from '#/features/gear/common';
+
 import { ApiError } from '#/shared/lib/api-client';
 
 /** The Add camera screen (spec: Cameras, AC22, AC24). */

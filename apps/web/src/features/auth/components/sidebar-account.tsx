@@ -23,6 +23,7 @@ import {
 
 import { useRestoredNotice } from '#/features/auth/hooks/use-restored-notice';
 import { useSessionSync } from '#/features/auth/hooks/use-session-sync';
+
 import { UserAvatar } from '#/shared/components/user-avatar';
 import { useSignOut } from '#/shared/hooks/use-sign-out';
 

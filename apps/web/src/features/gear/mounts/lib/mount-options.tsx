@@ -1,5 +1,6 @@
 import { mountExcerpt } from '#/features/gear/mounts/lib/mount-excerpt';
 import type { Mount } from '#/features/gear/mounts/queries';
+
 import type { SearchOption } from '#/shared/components/form/search-select-field';
 
 /**

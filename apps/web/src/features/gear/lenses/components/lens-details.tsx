@@ -45,6 +45,7 @@ import {
 import { useLensDetails } from '#/features/gear/lenses/hooks/use-lens-details';
 import { mountLabel } from '#/features/gear/lenses/lib/lens-inventory';
 import type { Lens } from '#/features/gear/lenses/queries';
+
 import {
   DetailsCard,
   DetailsList,

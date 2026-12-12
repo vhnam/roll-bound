@@ -1,5 +1,7 @@
 import { SignUpForm } from '#/features/auth';
+
 import { redirectSignedIn } from '#/server/auth/session';
+
 import { safeNextPath } from '#/shared/lib/auth/next-path';
 
 export default async function SignUpPage({

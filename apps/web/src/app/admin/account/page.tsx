@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { AccountDetails } from '#/features/account';
+
 import { requireAdmin } from '#/server/auth/session';
 
 export const metadata: Metadata = { title: 'Account · Admin' };

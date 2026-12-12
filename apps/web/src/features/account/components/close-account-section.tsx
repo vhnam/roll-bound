@@ -16,6 +16,7 @@ import { Separator } from '@roll-bound/ui/components/separator';
 
 import { useCloseAccount } from '#/features/account/hooks/use-close-account';
 import { useHasPassword } from '#/features/account/hooks/use-has-password';
+
 import { InputField } from '#/shared/components/form/input-field';
 import { PasswordInput } from '#/shared/components/form/password-input';
 import { SubmitButton } from '#/shared/components/form/submit-button';

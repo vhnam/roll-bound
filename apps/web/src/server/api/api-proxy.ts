@@ -2,6 +2,7 @@ import 'server-only';
 import type { NextRequest } from 'next/server';
 
 import { env } from '#/server/env';
+
 import { HTTP_STATUS } from '#/shared/constants/http-status.constants';
 
 // The account, gear and admin mount routes the web app uses; anything else answers 404 without reaching the api.

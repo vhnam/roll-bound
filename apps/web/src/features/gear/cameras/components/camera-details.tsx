@@ -49,6 +49,7 @@ import {
   gearTitle,
   OWNERSHIP_LABELS,
 } from '#/features/gear/common';
+
 import {
   DetailsCard,
   DetailsList,

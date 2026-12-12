@@ -12,12 +12,18 @@
     "internalPattern": ["#/"],
     "customGroups": [
       { "groupName": "global-style", "selector": "side_effect_style" },
-      { "groupName": "roll-bound", "elementNamePattern": ["@roll-bound/**"] }
+      { "groupName": "roll-bound", "elementNamePattern": ["@roll-bound/**"] },
+      { "groupName": "features", "elementNamePattern": ["#/features/**"] },
+      { "groupName": "server", "elementNamePattern": ["#/server/**"] },
+      { "groupName": "shared", "elementNamePattern": ["#/shared/**"] }
     ],
     "groups": [
       "builtin",
       "external",
       "roll-bound",
+      "features",
+      "server",
+      "shared",
       "internal",
       [
         "parent",

@@ -19,6 +19,7 @@ import {
 import { useEditCameraForm } from '#/features/gear/cameras/hooks/use-edit-camera-form';
 import { type Camera, cameraQuery } from '#/features/gear/cameras/queries';
 import { gearTitle } from '#/features/gear/common';
+
 import { isNotFound } from '#/shared/lib/api-client';
 
 type EditCameraFormProps = { id: string };
