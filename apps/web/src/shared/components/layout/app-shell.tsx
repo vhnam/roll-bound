@@ -113,7 +113,7 @@ export function AppShell({
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-12 items-center border-b px-4">
+        <header className="sticky top-0 z-20 flex h-12 items-center border-b bg-background px-4">
           <SidebarTrigger />
           <AppBreadcrumb crumbs={crumbsFor(pathname)} />
         </header>
