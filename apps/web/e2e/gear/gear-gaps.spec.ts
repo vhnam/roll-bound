@@ -103,6 +103,85 @@ test('returning from Add restores the list scroll position', async ({
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
 });
 
+test('sidebar navigation focuses the camera list heading', async ({ page }) => {
+  await page.goto('/gear/cameras');
+  await page.locator('a[href="/gear/lenses"]').first().click();
+  await page.locator('a[href="/gear/cameras"]').first().click();
+  await expect(page.getByRole('heading', { name: 'Cameras' })).toBeFocused();
+});
+
+test('Edit returns to the list with the updated item focused', async ({
+  page,
+}) => {
+  const camera = await addCamera(page);
+  const title = `${camera.brand} ${camera.model}`;
+  await page.goto('/gear/cameras');
+  await page.getByRole('button', { name: `Actions for ${title}` }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await page.getByLabel('Model').fill('Updated focus body');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(
+    page.getByRole('heading', {
+      name: `Edit ${camera.brand} Updated focus body`,
+    })
+  ).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/gear\/cameras(?:\?|$)/);
+  await expect(
+    page.getByRole('link', {
+      name: `${camera.brand} Updated focus body`,
+    })
+  ).toBeFocused();
+});
+
+test('row action after an unconfirmed deletion omits another-device wording', async ({
+  page,
+}) => {
+  const camera = await addCamera(page);
+  const title = `${camera.brand} ${camera.model}`;
+  await page.goto('/gear/cameras');
+  let firstDelete = true;
+  let rowActionStarted = false;
+  await page.route(
+    `**/api/gear/cameras/${camera.id}**`,
+    async (route: Route) => {
+      const method = route.request().method();
+      if (method === 'DELETE' && firstDelete) {
+        firstDelete = false;
+        await route.abort();
+      } else if (method === 'PUT' && rowActionStarted) {
+        await route.fulfill({
+          status: 404,
+          json: { code: 'NOT_FOUND', message: 'Not found' },
+        });
+      } else if (method === 'GET' && rowActionStarted) {
+        await route.fulfill({
+          status: 404,
+          json: { code: 'NOT_FOUND', message: 'Not found' },
+        });
+      } else {
+        await route.continue();
+      }
+    }
+  );
+
+  await page.getByRole('button', { name: `Actions for ${title}` }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(
+    page.getByText(/Couldn't confirm whether .* was deleted/)
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByText('Deletion not confirmed')).toBeVisible();
+
+  rowActionStarted = true;
+  await page.getByRole('button', { name: `Favorite, ${title}` }).click();
+  await expect(page.getByText(`${title} was deleted.`)).toBeVisible();
+  await expect(
+    page.getByText(`${title} was deleted on another device.`)
+  ).toHaveCount(0);
+});
+
 test('Mount filter narrows camera rows', async ({ page }) => {
   await addCamera(page, { brand: 'Nikon', model: 'S mount body' });
   const hasselblad = await mountNamed(page, 'Hasselblad V');

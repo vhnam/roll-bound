@@ -9,6 +9,7 @@ export type ListReturn = {
 };
 
 let pending: ListReturn | null = null;
+let headingFocusPath: string | null = null;
 
 export function rememberReturn(back: ListReturn) {
   pending = back;
@@ -25,4 +26,14 @@ export function takeReturn(path: string) {
 /** A fresh visit, such as from the sidebar. */
 export function forgetReturn() {
   pending = null;
+}
+
+export function requestListHeadingFocus(path: string) {
+  headingFocusPath = path;
+}
+
+export function takeListHeadingFocus(path: string) {
+  if (headingFocusPath !== path) return false;
+  headingFocusPath = null;
+  return true;
 }

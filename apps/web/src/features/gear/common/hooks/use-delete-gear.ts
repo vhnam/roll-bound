@@ -77,6 +77,8 @@ export function useDeleteGear<Item extends GearItem>({
     };
   }
 
+  const wasUnconfirmed = (id: string) => unsettled.has(id);
+
   function open(item: Item) {
     setTarget(item);
     setIsOpen(true);
@@ -173,6 +175,7 @@ export function useDeleteGear<Item extends GearItem>({
     confirm,
     checkAgain,
     rowNote,
+    wasUnconfirmed,
   };
 }
 
