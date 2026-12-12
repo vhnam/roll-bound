@@ -13,14 +13,15 @@ import { ShutterSpeedsSection } from '#/features/gear/cameras/components/shutter
 import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.constants';
 import type { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-form';
 import { OwnershipSection } from '#/features/gear/common';
+
 import { InputField } from '#/shared/components/form/input-field';
+import { LeaveGuard } from '#/shared/components/form/leave-guard';
 import {
   SelectField,
   selectOptions,
 } from '#/shared/components/form/select-field';
+import { SubmitButton } from '#/shared/components/form/submit-button';
 import { SwitchField } from '#/shared/components/form/switch-field';
-import { LeaveGuard } from '#/shared/components/leave-guard';
-import { SubmitButton } from '#/shared/components/submit-button';
 
 /** What useAddCameraForm and useEditCameraForm both return. */
 export type CameraFormController = ReturnType<typeof useAddCameraForm>;
@@ -68,7 +69,7 @@ export function CameraForm({
       onChange={onChange}
       noValidate
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background px-8 py-3">
+      <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-8">
         <h1 className="truncate font-heading text-2xl">{heading}</h1>
         <div className="flex items-center gap-3">
           <p

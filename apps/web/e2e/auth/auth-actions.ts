@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 import type { Page } from '@playwright/test';
 
 import type { TestUser } from './auth-fixtures';
@@ -35,3 +37,11 @@ export async function signOut(page: Page, email: string) {
   await page.getByRole('button', { name: email }).click();
   await page.getByRole('menuitem', { name: 'Sign out' }).click();
 }
+
+/** The operator's command; the change applies to the account's next request. */
+export const setRole = (email: string, role: 'user' | 'admin') =>
+  execFileSync(
+    'pnpm',
+    ['--filter', '@roll-bound/api', 'user:set-role:e2e', email, role],
+    { stdio: 'ignore' }
+  );

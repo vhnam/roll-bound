@@ -25,13 +25,14 @@ import {
   type AdminMount,
   adminMountsQuery,
 } from '#/features/gear/mounts/queries';
-import { AddLinkButton } from '#/shared/components/add-link-button';
-import { EmptyList } from '#/shared/components/empty-list';
-import { ListHeader } from '#/shared/components/list-header';
-import { ListLoadError } from '#/shared/components/list-load-error';
-import { ListPagination } from '#/shared/components/list-pagination';
-import { ListSkeleton } from '#/shared/components/list-skeleton';
-import { paginate, readPaging, writePaging } from '#/shared/lib/paging';
+
+import { AddLinkButton } from '#/shared/components/list/add-link-button';
+import { EmptyList } from '#/shared/components/list/empty-list';
+import { ListHeader } from '#/shared/components/list/list-header';
+import { ListLoadError } from '#/shared/components/list/list-load-error';
+import { ListPagination } from '#/shared/components/list/list-pagination';
+import { ListSkeleton } from '#/shared/components/list/list-skeleton';
+import { paginate, readPaging, writePaging } from '#/shared/lib/list/paging';
 
 const SEARCH_PARAM = 'search';
 

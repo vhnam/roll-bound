@@ -1,18 +1,23 @@
 import { cn } from 'cn';
+import type { ComponentProps } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
 import { Spinner } from '@roll-bound/ui/components/spinner';
 
-/** The save button of an Add or Edit screen. Both states share one cell, so its width holds. */
+/** A form's submit button. Both states share one cell, so its width holds. */
 export function SubmitButton({
   label,
   isSaving,
+  savingLabel = 'Saving…',
+  disabled,
+  ...props
 }: {
   label: string;
   isSaving: boolean;
-}) {
+  savingLabel?: string;
+} & Pick<ComponentProps<typeof Button>, 'variant' | 'className' | 'disabled'>) {
   return (
-    <Button type="submit" disabled={isSaving}>
+    <Button type="submit" disabled={isSaving || disabled} {...props}>
       <span className="grid justify-items-center">
         <span
           className={cn('col-start-1 row-start-1', isSaving && 'invisible')}
@@ -26,7 +31,7 @@ export function SubmitButton({
           )}
         >
           <Spinner aria-hidden />
-          Saving…
+          {savingLabel}
         </span>
       </span>
     </Button>

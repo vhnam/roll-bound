@@ -1,11 +1,13 @@
-import 'server-only';
 import { cookies, headers } from 'next/headers';
+import 'server-only';
 import { notFound, redirect } from 'next/navigation';
 
+import type { SessionUser } from '@roll-bound/contracts';
+
 import { env } from '#/server/env';
+
 import { REQUEST_PATH_HEADER } from '#/shared/constants/request-headers.constants';
-import type { SessionUser } from '#/shared/lib/auth-client';
-import { withNext } from '#/shared/lib/next-path';
+import { withNext } from '#/shared/lib/auth/next-path';
 
 /**
  * The signed-in user, for Server Components. Read-only: they cannot set cookies,

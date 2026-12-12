@@ -10,6 +10,7 @@ import {
 import { env } from '#/server/env';
 
 import { deleteMailsTo } from '../support/mailpit';
+import { setRole } from './auth-actions';
 
 export type TestUser = { name: string; email: string; password: string };
 
@@ -29,7 +30,7 @@ const newUser = (): TestUser => ({
   password: 'first-password',
 });
 
-// Straight to the api, not through the web app's proxy, which does not expose delete-user.
+// Straight to the api, not through the web app's proxy.
 // Better Auth refuses requests whose Origin is not a trusted web origin.
 const apiContext = (
   playwright: PlaywrightWorkerArgs['playwright'],
@@ -55,7 +56,14 @@ async function deleteUser(
   });
   // Not ok when the test never registered the user.
   if (signIn.ok()) {
-    const res = await api.post('/api/auth/delete-user', { data: { password } });
+    const remove = () =>
+      api.post('/api/auth/delete-user', { data: { password } });
+    let res = await remove();
+    // A test that made the user an administrator: only the operator can undo that.
+    if (res.status() === 403) {
+      setRole(email, 'user');
+      res = await remove();
+    }
     expect(res.ok()).toBe(true);
   }
 }

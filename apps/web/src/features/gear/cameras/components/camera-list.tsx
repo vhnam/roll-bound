@@ -14,11 +14,12 @@ import {
   EmptyResult,
   GearListControls,
 } from '#/features/gear/common';
-import { AddLinkButton } from '#/shared/components/add-link-button';
-import { EmptyList } from '#/shared/components/empty-list';
-import { ListHeader } from '#/shared/components/list-header';
-import { ListLoadError } from '#/shared/components/list-load-error';
-import { ListSkeleton } from '#/shared/components/list-skeleton';
+
+import { AddLinkButton } from '#/shared/components/list/add-link-button';
+import { EmptyList } from '#/shared/components/list/empty-list';
+import { ListHeader } from '#/shared/components/list/list-header';
+import { ListLoadError } from '#/shared/components/list/list-load-error';
+import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 
 export function CameraList() {
   const list = useCameraList();

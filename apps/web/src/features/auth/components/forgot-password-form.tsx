@@ -6,6 +6,7 @@ import { Button } from '@roll-bound/ui/components/button';
 import { FieldError, FieldGroup } from '@roll-bound/ui/components/field';
 
 import { useForgotPasswordForm } from '#/features/auth/hooks/use-forgot-password-form';
+
 import { InputField } from '#/shared/components/form/input-field';
 
 export function ForgotPasswordForm() {

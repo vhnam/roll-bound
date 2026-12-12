@@ -146,6 +146,39 @@
       }
     },
     {
+      "files": ["apps/web/src/features/account/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["#/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              },
+              {
+                "group": [
+                  "#/features/auth",
+                  "#/features/auth/**",
+                  "#/features/gear",
+                  "#/features/gear/**"
+                ],
+                "message": "Features don't import each other; move shared code to shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/web/src/features/auth/**"],
       "rules": {
         "no-restricted-imports": [
@@ -165,7 +198,12 @@
                 "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
               },
               {
-                "group": ["#/features/gear", "#/features/gear/**"],
+                "group": [
+                  "#/features/account",
+                  "#/features/account/**",
+                  "#/features/gear",
+                  "#/features/gear/**"
+                ],
                 "message": "Features don't import each other; move shared code to shared/."
               }
             ]
@@ -193,7 +231,12 @@
                 "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
               },
               {
-                "group": ["#/features/auth", "#/features/auth/**"],
+                "group": [
+                  "#/features/account",
+                  "#/features/account/**",
+                  "#/features/auth",
+                  "#/features/auth/**"
+                ],
                 "message": "Features don't import each other; move shared code to shared/."
               }
             ]

@@ -7,7 +7,7 @@ import {
   AppShell,
   type Crumb,
   type NavGroup,
-} from '#/shared/components/app-shell';
+} from '#/shared/components/layout/app-shell';
 
 const navGroups: NavGroup[] = [
   {
@@ -21,6 +21,7 @@ const navGroups: NavGroup[] = [
 // Every trail starts at Admin, so an administrator can tell which workspace this is.
 const breadcrumbs: Record<string, Crumb[]> = {
   '/admin': [{ title: 'Admin' }],
+  '/admin/account': [{ title: 'Admin', href: '/admin' }, { title: 'Account' }],
   '/admin/mounts': [{ title: 'Admin', href: '/admin' }, { title: 'Mounts' }],
   '/admin/mounts/new': [
     { title: 'Admin', href: '/admin' },

@@ -4,7 +4,8 @@ import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { signUpFormSchema } from '#/features/auth/schema/sign-up-form.schema';
-import { authClient } from '#/shared/lib/auth-client';
+
+import { authClient } from '#/shared/lib/auth/auth-client';
 
 /** `next`: a same-origin path to open after signing up. */
 export function useSignUpForm(next: string) {

@@ -2,6 +2,7 @@ import 'server-only';
 import type { NextRequest } from 'next/server';
 
 import { env } from '#/server/env';
+
 import { HTTP_STATUS } from '#/shared/constants/http-status.constants';
 
 // The Better Auth routes the web app uses; anything else answers 404 without reaching the api.
@@ -15,6 +16,9 @@ const ALLOWED_ROUTES = new Set([
   'POST /sign-out',
   'POST /request-password-reset',
   'POST /reset-password',
+  'GET /list-accounts',
+  'POST /change-password',
+  'POST /delete-user',
 ]);
 // The link in the reset email: GET /reset-password/<token>.
 const RESET_LINK = /^\/reset-password\/[\w-]+$/;

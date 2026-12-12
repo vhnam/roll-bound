@@ -7,6 +7,7 @@ import {
   gearTitle,
 } from '#/features/gear/common/gear-inventory';
 import type { GearNoun } from '#/features/gear/common/gear.constants';
+
 import { ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
 
 import type { GearWrites } from './gear-writes';

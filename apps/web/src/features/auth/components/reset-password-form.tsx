@@ -6,10 +6,10 @@ import { Button } from '@roll-bound/ui/components/button';
 import { FieldError, FieldGroup } from '@roll-bound/ui/components/field';
 
 import { useResetPasswordForm } from '#/features/auth/hooks/use-reset-password-form';
-import { InputField } from '#/shared/components/form/input-field';
 
+import { InputField } from '#/shared/components/form/input-field';
 /** `token` is missing when the api redirected here with `?error=INVALID_TOKEN`. */
-import { PasswordInput } from './password-input';
+import { PasswordInput } from '#/shared/components/form/password-input';
 
 export function ResetPasswordForm({ token }: { token?: string }) {
   const { control, errors, isSubmitting, onSubmit, done, onChange } =
@@ -52,7 +52,9 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                   name="password"
                   label="New password"
                   as={PasswordInput}
-                  description="At least 8 characters."
+                  description={
+                    errors.password ? undefined : 'At least 8 characters.'
+                  }
                   autoFocus
                   placeholder="Create a new password"
                   autoComplete="new-password"

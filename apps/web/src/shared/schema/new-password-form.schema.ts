@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
-import { passwordSchema } from '#/features/auth/schema/password.schema';
+import { passwordSchema } from '@roll-bound/contracts';
 
-export const resetPasswordFormSchema = z
+export const newPasswordFormSchema = z
   .object({
     password: passwordSchema,
     confirmPassword: z.string(),

@@ -142,7 +142,7 @@ src/features/workspaces/
     └── admin-shell.tsx      # 'use client': nav groups and breadcrumbs of the Admin Workspace
 ```
 
-- `shared/components/app-shell.tsx` takes the nav groups, the breadcrumbs and the account slot as props, and keeps only the frame. The gear nav and the gear breadcrumbs move to `user-shell.tsx`. This removes today's dependency of `shared/` on the User Workspace's screens.
+- `shared/components/layout/app-shell.tsx` takes the nav groups, the breadcrumbs and the account slot as props, and keeps only the frame. The gear nav and the gear breadcrumbs move to `user-shell.tsx`. This removes today's dependency of `shared/` on the User Workspace's screens.
 - The shells live in `features/workspaces/`, not in `app/`, which holds routes only. They are client modules because nav items carry icon components, which cannot cross from a Server Component. The layouts import them through the feature's `index.ts`.
 - `server/auth/session.ts` adds `requireAdmin()`: `requireSessionUser()`, then `notFound()` unless the role is `admin`. `SessionUser` gains `role`, typed from contracts.
 - `AppShell` takes a `header` slot. The User Workspace layout passes the tagline header, a link to Home, for a `user`, and the workspace switcher for an administrator; the Admin Workspace layout always passes the switcher. The switcher follows the shadcn sidebar team-switcher pattern: `SidebarMenuButton` with size `lg` as the trigger of a `DropdownMenu`. Its items are `Link`s with `prefetch={false}`. A plain click navigates in a transition, whose pending state drives the header's spinner; a modified click keeps the link's own behavior.

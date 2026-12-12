@@ -1,8 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import { resetPasswordFormSchema } from '#/features/auth/schema/reset-password-form.schema';
-import { authClient } from '#/shared/lib/auth-client';
+import { authClient } from '#/shared/lib/auth/auth-client';
+import { newPasswordFormSchema } from '#/shared/schema/new-password-form.schema';
 
 export function useResetPasswordForm(token: string | undefined) {
   const {
@@ -12,7 +12,7 @@ export function useResetPasswordForm(token: string | undefined) {
     clearErrors,
     formState: { errors, isSubmitting, isSubmitSuccessful },
   } = useForm({
-    resolver: zodResolver(resetPasswordFormSchema),
+    resolver: zodResolver(newPasswordFormSchema),
     defaultValues: { password: '', confirmPassword: '' },
   });
 

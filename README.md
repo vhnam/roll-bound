@@ -14,15 +14,21 @@ A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a Ne
 
 ## TODO
 
-| Spec                                                    | Status      |
-| ------------------------------------------------------- | ----------- |
-| [Gears Management](docs/specs/spec-gears-management.md) | IN-PROGRESS |
-| [Workspaces and Roles](docs/specs/spec-workspaces.md)   | TODO        |
-| [Film Stocks](docs/specs/spec-film-stocks.md)           | TODO        |
-| [Film Rolls](docs/specs/spec-film-rolls.md)             | TODO        |
-| [Mounts](docs/specs/spec-mounts.md)                     | TODO        |
-| [Labs](docs/specs/spec-labs.md)                         | TODO        |
-| [Scanners](docs/specs/spec-scanners.md)                 | TODO        |
+| Spec                                                        | Status      |
+| ----------------------------------------------------------- | ----------- |
+| [Gears Management](docs/specs/spec-gears-management.md)     | IN-PROGRESS |
+| [Workspaces and Roles](docs/specs/spec-workspaces.md)       | TODO        |
+| [Film Stocks](docs/specs/spec-film-stocks.md)               | TODO        |
+| [Film Rolls](docs/specs/spec-film-rolls.md)                 | TODO        |
+| [Mounts](docs/specs/spec-mounts.md)                         | TODO        |
+| [Labs](docs/specs/spec-labs.md)                             | TODO        |
+| [Scanners](docs/specs/spec-scanners.md)                     | TODO        |
+| [Account Management](docs/specs/spec-account-management.md) | IN-PROGRESS |
+| [Language](docs/specs/spec-language.md)                     | TODO        |
+
+Later, with no spec yet:
+
+- **User Management:** an admin screen for accounts. Today only the `user:set-role` command changes a role, and an administrator cannot delete their account until it is run ([decision](docs/decisions/account-management.md)). The spec must say whether the screen changes roles, and how the last administrator is protected.
 
 ## Requirements
 

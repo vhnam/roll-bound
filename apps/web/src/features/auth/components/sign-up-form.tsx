@@ -10,11 +10,12 @@ import {
 } from '@roll-bound/ui/components/field';
 
 import { useSignUpForm } from '#/features/auth/hooks/use-sign-up-form';
+
 import { InputField } from '#/shared/components/form/input-field';
-import { withNext } from '#/shared/lib/next-path';
+import { PasswordInput } from '#/shared/components/form/password-input';
+import { withNext } from '#/shared/lib/auth/next-path';
 
 import { GoogleSignInButton } from './google-sign-in-button';
-import { PasswordInput } from './password-input';
 
 export function SignUpForm({ next }: { next: string }) {
   const { control, errors, isSubmitting, onSubmit, onError, onChange } =
@@ -52,7 +53,9 @@ export function SignUpForm({ next }: { next: string }) {
               name="password"
               label="Password"
               as={PasswordInput}
-              description="At least 8 characters."
+              description={
+                errors.password ? undefined : 'At least 8 characters.'
+              }
               placeholder="Create a password"
               autoComplete="new-password"
             />

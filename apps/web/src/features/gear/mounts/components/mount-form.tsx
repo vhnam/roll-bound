@@ -12,10 +12,11 @@ import {
   MOUNT_DESCRIPTION_MAX_LENGTH,
 } from '#/features/gear/mounts/constants/mounts.constants';
 import type { useAddMountForm } from '#/features/gear/mounts/hooks/use-add-mount-form';
+
 import { InputField } from '#/shared/components/form/input-field';
+import { LeaveGuard } from '#/shared/components/form/leave-guard';
 import { RichTextField } from '#/shared/components/form/rich-text-field';
-import { LeaveGuard } from '#/shared/components/leave-guard';
-import { SubmitButton } from '#/shared/components/submit-button';
+import { SubmitButton } from '#/shared/components/form/submit-button';
 
 /** What useAddMountForm and useEditMountForm both return. */
 export type MountFormController = ReturnType<typeof useAddMountForm>;
@@ -49,7 +50,7 @@ export function MountForm({
         onChange={onChange}
         noValidate
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background px-8 py-3">
+        <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-8">
           <h1 className="truncate font-heading text-2xl">{heading}</h1>
           <div className="flex items-center gap-3">
             <p

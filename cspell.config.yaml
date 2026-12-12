@@ -11,6 +11,8 @@ ignorePaths:
 ignoreRegExpList:
   - /%[0-9A-F]{2}/gi
 words:
+  - Tiếng
+  - Việt
   - menuitemradio
   - datname
   # Product and photography

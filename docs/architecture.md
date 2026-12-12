@@ -46,4 +46,4 @@ The web app provides a same-origin proxy for approved API routes.
 - **Domain-oriented organization:** related behavior stays together, and coupling stays limited.
 - **Separate landing application:** public content stays apart from signed-in workflows.
 - **Database schema ownership:** Better Auth manages the authentication tables and Drizzle manages the application tables, on one connection pool. Never run `drizzle-kit push`, because it may propose removing the Better Auth tables.
-- **Soft delete:** deleted rows are kept, and the ID of a deleted gear item cannot be used again.
+- **Soft delete:** deleted rows are kept, and the ID of a deleted gear item cannot be used again. Deleting an account is the exception: it erases the account and everything it owns.

@@ -47,11 +47,12 @@ apps/web/
     │       └── sign-in/page.tsx        # renders <SignInForm next={…} />; a signed-in visitor goes to next
     ├── proxy.ts                        # passes the requested path to pages, for the sign-in redirect's ?next=
     ├── features/                       # user workflows
+    │   ├── account/                    # the Account screen: theme, password, archive and delete
     │   ├── auth/
-    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, password-input.tsx, auth-brand-panel.tsx, sidebar-account.tsx (markup only)
-    │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-sign-out.ts, use-session-sync.ts
-    │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts shared by sign-up and reset
-    │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel and SidebarAccount
+    │   │   ├── components/             # one *-form.tsx per page, google-sign-in-button.tsx, auth-brand-panel.tsx, sidebar-account.tsx (markup only)
+    │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-session-sync.ts
+    │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts for sign-up
+    │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel, SidebarAccount
     │   ├── gear/
     │   │   ├── cameras/                # the same shape as lenses/ (camera-form.tsx shared by add and edit); lib/ holds shutter-speeds.ts and camera-inventory.ts
     │   │   ├── lenses/                 # list, add, details and edit: components/ (lens-form.tsx shared by add and edit), hooks/, queries/, schema/, lib/, constants/
@@ -70,11 +71,12 @@ apps/web/
     │   ├── auth/                       # auth-proxy.ts, session.ts (requireSessionUser)
     │   └── env.ts                      # validates the environment
     └── shared/                         # code with no business domain
-        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): app-shell.tsx (the frame), workspace-header.tsx (tagline or switcher), submit-button.tsx, list-skeleton.tsx
-        ├── hooks/                      # use-list-message.ts (one toast at a time)
+        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): form/ (field wrappers, password input, submit button, leave guard), list/ (header, pagination, skeleton, empty and load-error states, add link), layout/ (app-shell.tsx: the frame, workspace-header.tsx: tagline or switcher, the loading placeholder), details-card.tsx, user-avatar.tsx
+        ├── hooks/                      # use-list-message.ts (one toast at a time), use-sign-out.ts
         ├── providers/                  # query-provider.tsx (TanStack Query)
+        ├── schema/                     # new-password-form.schema.ts, for reset and create password
         ├── constants/                  # app, HTTP status and request header constants
-        └── lib/                        # api-client.ts (browser requests), auth-client.ts (+ SessionUser), next-path.ts
+        └── lib/                        # api-client.ts (browser requests), rank-options.ts, auth/ (auth-client, next-path), list/ (list-query, paging)
 ```
 
 ### Rules
