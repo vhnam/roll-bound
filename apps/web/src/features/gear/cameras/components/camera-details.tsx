@@ -226,7 +226,12 @@ export function CameraDetails({ id }: { id: string }) {
                   </span>
                 ),
               ],
-              ['Notes', camera.notes && <RichTextView value={camera.notes} />],
+              [
+                'Notes',
+                camera.notes && (
+                  <RichTextView value={camera.notes} variant="notes" />
+                ),
+              ],
             ]}
           />
         </DetailsCard>

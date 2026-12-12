@@ -23,6 +23,7 @@ type RichTextFieldProps<Values extends FieldValues, Output> = FieldControlProps<
   /** Shown as a character count beside the label. */
   maxLength: number;
   onValueChange?: () => void;
+  variant?: 'full' | 'notes';
 };
 
 /** A labeled rich text (Markdown) editor controlled by React Hook Form. */
@@ -34,6 +35,7 @@ export function RichTextField<Values extends FieldValues, Output>({
   description,
   maxLength,
   onValueChange,
+  variant,
 }: RichTextFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
   const { length } = field.value;
@@ -63,6 +65,7 @@ export function RichTextField<Values extends FieldValues, Output>({
             : `${name}Count ${name}Hint`
         }
         aria-invalid={!!fieldState.error}
+        variant={variant}
         placeholder={placeholder}
         value={field.value}
         onChange={(markdown) => {

@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from '@roll-bound/ui/components/select';
 
-import { FieldNote } from './field-note';
+import { FieldNote, useFieldNotes } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 export type SelectOption = {
@@ -67,6 +67,7 @@ export function SelectField<Values extends FieldValues, Output>({
 }: SelectFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
   const message = error ?? fieldState.error?.message;
+  const fieldNotes = useFieldNotes();
   // The trigger's labels by value; a null value shows the placeholder.
   const items = Object.fromEntries(
     options.flatMap((option) =>
@@ -92,6 +93,15 @@ export function SelectField<Values extends FieldValues, Output>({
           className={className ?? 'w-full'}
           aria-invalid={!!message}
           aria-required={required}
+          aria-describedby={
+            [
+              description ? `${name}Hint` : undefined,
+              fieldNotes[name] ? `${name}-note` : undefined,
+              message ? `${name}-error` : undefined,
+            ]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
           onBlur={field.onBlur}
         >
           <SelectValue placeholder={placeholder} />
@@ -111,12 +121,12 @@ export function SelectField<Values extends FieldValues, Output>({
         </SelectContent>
       </Select>
       {description && (
-        <FieldDescription className={descriptionClassName}>
+        <FieldDescription id={`${name}Hint`} className={descriptionClassName}>
           {description}
         </FieldDescription>
       )}
       <FieldNote name={name} />
-      {message && <FieldError>{message}</FieldError>}
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

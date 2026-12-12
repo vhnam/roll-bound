@@ -139,6 +139,7 @@ export function OwnershipSection<
         placeholder="e.g. Clean glass, no haze or fungus. Comes with the original hood."
         description="Kept private to your inventory."
         maxLength={NOTES_MAX_LENGTH}
+        variant="notes"
         onValueChange={onEdit}
       />
     </FormSection>

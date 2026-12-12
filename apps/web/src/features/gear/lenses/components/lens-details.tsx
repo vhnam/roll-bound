@@ -185,7 +185,12 @@ export function LensDetails({ id }: { id: string }) {
                   </span>
                 ),
               ],
-              ['Notes', lens.notes && <RichTextView value={lens.notes} />],
+              [
+                'Notes',
+                lens.notes && (
+                  <RichTextView value={lens.notes} variant="notes" />
+                ),
+              ],
             ]}
           />
         </DetailsCard>

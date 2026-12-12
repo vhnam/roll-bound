@@ -39,6 +39,7 @@ type SearchSelectProps = {
   disabled?: boolean;
   required?: boolean;
   invalid?: boolean;
+  'aria-describedby'?: string;
   className?: string;
   inputRef?: Ref<HTMLInputElement>;
   onBlur?: () => void;
@@ -57,6 +58,7 @@ export function SearchSelect({
   disabled,
   required,
   invalid,
+  'aria-describedby': ariaDescribedBy,
   className,
   inputRef,
   onBlur,
@@ -97,6 +99,7 @@ export function SearchSelect({
         ref={inputRef}
         placeholder={placeholder}
         aria-invalid={invalid}
+        aria-describedby={ariaDescribedBy}
         aria-required={required}
         disabled={disabled}
         onBlur={onBlur}

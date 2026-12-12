@@ -2,7 +2,7 @@
 // shortcut: memory only, like the list query; a reload starts a fresh list.
 export type ListReturn = {
   path: string;
-  itemId: string;
+  itemId: string | null;
   scrollY: number;
   /** Just added: the list shows it, whatever was filtered before. */
   isNew: boolean;

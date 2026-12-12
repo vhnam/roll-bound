@@ -14,7 +14,7 @@ import {
 
 import { rankOptions } from '#/shared/lib/rank-options';
 
-import { FieldNote } from './field-note';
+import { FieldNote, useFieldNotes } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 export type SearchOption = SearchSelectOption & {
@@ -60,6 +60,7 @@ export function SearchSelectField<Values extends FieldValues, Output>({
 }: SearchSelectFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
   const message = error ?? fieldState.error?.message;
+  const fieldNotes = useFieldNotes();
 
   return (
     <Field data-invalid={!!message}>
@@ -78,6 +79,15 @@ export function SearchSelectField<Values extends FieldValues, Output>({
         disabled={disabled}
         required={required}
         invalid={!!message}
+        aria-describedby={
+          [
+            description ? `${name}Hint` : undefined,
+            fieldNotes[name] ? `${name}-note` : undefined,
+            message ? `${name}-error` : undefined,
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         className={className}
         onBlur={field.onBlur}
         onValueChange={(value) => {
@@ -86,12 +96,12 @@ export function SearchSelectField<Values extends FieldValues, Output>({
         }}
       />
       {description && (
-        <FieldDescription className={descriptionClassName}>
+        <FieldDescription id={`${name}Hint`} className={descriptionClassName}>
           {description}
         </FieldDescription>
       )}
       <FieldNote name={name} />
-      {message && <FieldError>{message}</FieldError>}
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

@@ -9,5 +9,7 @@ export const useFieldNotes = () => useContext(FieldNotesContext);
 
 export function FieldNote({ name }: { name: string }) {
   const note = useFieldNotes()[name];
-  return note ? <FieldDescription>{note}</FieldDescription> : null;
+  return note ? (
+    <FieldDescription id={`${name}-note`}>{note}</FieldDescription>
+  ) : null;
 }

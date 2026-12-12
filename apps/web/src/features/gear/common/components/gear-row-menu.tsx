@@ -26,14 +26,17 @@ export function GearRowMenu<Item extends GearItem>({
   list,
 }: GearRowMenuProps<Item>) {
   const isOff = list.pending.has(item.id) || !!list.rowNote(item)?.isBlocked;
+  const isUnreadable = !!list.rowNote(item)?.isBlocked;
   return (
     <DropdownMenu>
       {/* Not disabled while a change saves: that would drop keyboard focus. The changing items are disabled instead. */}
       <DropdownMenuTrigger
+        disabled={isUnreadable}
         render={
           <Button
             variant="ghost"
             size="icon"
+            disabled={isUnreadable}
             className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
             aria-label={`Actions for ${gearTitle(item)}`}
           />

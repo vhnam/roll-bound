@@ -283,6 +283,11 @@ export function useGearList<Item extends GearItem>({
       arrival.current = null;
       return;
     }
+    if (back.itemId === null) {
+      window.scrollTo(0, back.scrollY);
+      arrival.current = null;
+      return;
+    }
     const item = items.find((other) => other.id === back.itemId);
     if (!item) {
       if (!result.isFetching) arrival.current = null;
