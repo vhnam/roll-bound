@@ -13,10 +13,10 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { DeleteMountDialog } from '#/features/gear/mounts/components/delete-mount-dialog';
-import { MountFormScreen } from '#/features/gear/mounts/components/mount-form-screen';
+import { MountForm } from '#/features/gear/mounts/components/mount-form';
 import { ADMIN_MOUNTS_PATH } from '#/features/gear/mounts/constants/mounts.constants';
 import { useDeleteMount } from '#/features/gear/mounts/hooks/use-delete-mount';
-import { useEditMountForm } from '#/features/gear/mounts/hooks/use-mount-form';
+import { useEditMountForm } from '#/features/gear/mounts/hooks/use-edit-mount-form';
 import {
   type AdminMount,
   adminMountQuery,
@@ -90,7 +90,7 @@ function EditLoadedMount({ mount }: { mount: AdminMount }) {
 
   return (
     <>
-      <MountFormScreen
+      <MountForm
         heading={`Edit ${mount.name}`}
         submitLabel="Save changes"
         controller={useEditMountForm(mount)}

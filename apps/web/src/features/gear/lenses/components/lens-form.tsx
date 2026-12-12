@@ -23,7 +23,7 @@ import { SubmitButton } from '#/shared/components/submit-button';
 /** What useAddLensForm and useEditLensForm both return. */
 export type LensFormController = ReturnType<typeof useAddLensForm>;
 
-type LensFormScreenProps = {
+type LensFormProps = {
   heading: string;
   /** What the submit button does, such as "Save changes". */
   submitLabel: string;
@@ -33,12 +33,12 @@ type LensFormScreenProps = {
 };
 
 /** The Add lens and Edit lens screens: the same form, saved differently. */
-export function LensFormScreen({
+export function LensForm({
   heading,
   submitLabel,
   controller,
   cancelHref,
-}: LensFormScreenProps) {
+}: LensFormProps) {
   const {
     form,
     mounts,

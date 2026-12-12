@@ -11,13 +11,16 @@ import {
   ADMIN_MOUNTS_PATH,
   MOUNT_DESCRIPTION_MAX_LENGTH,
 } from '#/features/gear/mounts/constants/mounts.constants';
-import type { MountFormController } from '#/features/gear/mounts/hooks/use-mount-form';
+import type { useAddMountForm } from '#/features/gear/mounts/hooks/use-add-mount-form';
 import { InputField } from '#/shared/components/form/input-field';
 import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { LeaveGuard } from '#/shared/components/leave-guard';
 import { SubmitButton } from '#/shared/components/submit-button';
 
-type MountFormScreenProps = {
+/** What useAddMountForm and useEditMountForm both return. */
+export type MountFormController = ReturnType<typeof useAddMountForm>;
+
+type MountFormProps = {
   heading: string;
   /** What the submit button does: "Add mount" or "Save changes". */
   submitLabel: string;
@@ -27,12 +30,12 @@ type MountFormScreenProps = {
 };
 
 /** The Add mount and Edit mount screens: the same form, saved differently. */
-export function MountFormScreen({
+export function MountForm({
   heading,
   submitLabel,
   controller,
   onDelete,
-}: MountFormScreenProps) {
+}: MountFormProps) {
   const { form, status, hasUnsavedChanges, isSaving, onSubmit, onChange } =
     controller;
   const { control } = form;

@@ -25,7 +25,7 @@ import { SubmitButton } from '#/shared/components/submit-button';
 /** What useAddCameraForm and useEditCameraForm both return. */
 export type CameraFormController = ReturnType<typeof useAddCameraForm>;
 
-type CameraFormScreenProps = {
+type CameraFormProps = {
   heading: string;
   /** What the submit button does, such as "Save changes". */
   submitLabel: string;
@@ -35,12 +35,12 @@ type CameraFormScreenProps = {
 };
 
 /** The Add camera and Edit camera screens: the same form, saved differently. */
-export function CameraFormScreen({
+export function CameraForm({
   heading,
   submitLabel,
   controller,
   cancelHref,
-}: CameraFormScreenProps) {
+}: CameraFormProps) {
   const {
     form,
     mounts,

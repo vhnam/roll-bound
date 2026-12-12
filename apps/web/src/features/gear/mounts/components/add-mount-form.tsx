@@ -1,11 +1,11 @@
 'use client';
 
-import { MountFormScreen } from '#/features/gear/mounts/components/mount-form-screen';
-import { useAddMountForm } from '#/features/gear/mounts/hooks/use-mount-form';
+import { MountForm } from '#/features/gear/mounts/components/mount-form';
+import { useAddMountForm } from '#/features/gear/mounts/hooks/use-add-mount-form';
 
 export function AddMountForm() {
   return (
-    <MountFormScreen
+    <MountForm
       heading="Add mount"
       submitLabel="Add mount"
       controller={useAddMountForm()}
