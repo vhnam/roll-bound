@@ -2,7 +2,7 @@ import type { Mailer } from '@nestjs/mail';
 import { betterAuth } from 'better-auth';
 import type { Pool } from 'pg';
 
-import type { Role } from '@roll-bound/contracts';
+import type { Role, SessionUser } from '@roll-bound/contracts';
 
 import { env } from '#/core/config/env';
 
@@ -51,3 +51,14 @@ export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {
     },
   });
 }
+
+type AuthUser = ReturnType<typeof createAuth>['$Infer']['Session']['user'];
+type Assert<Shape extends SessionUser> = Shape;
+
+// type-check fails here when the auth config stops returning the user the web app expects.
+// Better Auth types `role` as a plain string; only `user:set-role` writes it, from ROLES.
+export type SessionUserCheck = Assert<
+  Omit<AuthUser, 'role'> & {
+    role: NonNullable<AuthUser['role']> extends string ? Role : never;
+  }
+>;

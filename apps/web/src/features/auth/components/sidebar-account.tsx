@@ -2,6 +2,7 @@
 
 import { IconLogout, IconSelector } from '@tabler/icons-react';
 
+import type { SessionUser } from '@roll-bound/contracts';
 import {
   Avatar,
   AvatarFallback,
@@ -25,7 +26,6 @@ import {
 
 import { useSessionSync } from '#/features/auth/hooks/use-session-sync';
 import { useSignOut } from '#/features/auth/hooks/use-sign-out';
-import type { SessionUser } from '#/shared/lib/auth-client';
 
 /** Up to two initials: "Ada Lovelace" → "AL", "ada" → "A". */
 function initials(name: string) {
