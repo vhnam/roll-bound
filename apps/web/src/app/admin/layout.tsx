@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { type PropsWithChildren, Suspense } from 'react';
 
 import { SidebarAccount } from '#/features/auth';
-import { AdminShell } from '#/features/workspaces';
+import { AdminAccessGuard, AdminShell } from '#/features/workspaces/admin';
 
 import { requireAdmin } from '#/server/auth/session';
 
@@ -22,6 +22,7 @@ async function Frame({ children }: PropsWithChildren) {
         header={<WorkspaceHeader role={user.role} workspace="admin" />}
         account={<SidebarAccount user={user} />}
       >
+        <AdminAccessGuard />
         {children}
       </AdminShell>
     </QueryProvider>
