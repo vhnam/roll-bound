@@ -5,13 +5,13 @@ import { FieldDescription } from '@roll-bound/ui/components/field';
 import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
 
 import {
-  type DetailsFields,
-  NOTES_MAX_LENGTH,
-} from '#/features/gear/common/gear-form';
-import {
   CONDITION_LABELS,
   CONDITIONS,
-} from '#/features/gear/common/gear.constants';
+} from '#/features/gear/common/constants/gear.constants';
+import {
+  type DetailsFields,
+  NOTES_MAX_LENGTH,
+} from '#/features/gear/common/schema/gear-form';
 
 import { formatDate } from '#/shared/components/details-card';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';

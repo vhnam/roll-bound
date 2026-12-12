@@ -13,7 +13,7 @@ import {
 import {
   type GearNoun,
   OWNERSHIP_LABELS,
-} from '#/features/gear/common/gear.constants';
+} from '#/features/gear/common/constants/gear.constants';
 import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
 
 type EmptyResultProps = {

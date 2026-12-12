@@ -9,11 +9,11 @@ import {
   DropdownMenuTrigger,
 } from '@roll-bound/ui/components/dropdown-menu';
 
+import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
 import {
   type GearItem,
   gearTitle,
-} from '#/features/gear/common/gear-inventory';
-import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
+} from '#/features/gear/common/lib/gear-inventory';
 
 type GearRowMenuProps<Item extends GearItem> = {
   item: Item;

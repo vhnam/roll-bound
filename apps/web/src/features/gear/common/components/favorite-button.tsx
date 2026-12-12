@@ -6,7 +6,7 @@ import { Button } from '@roll-bound/ui/components/button';
 import {
   type GearItem,
   gearTitle,
-} from '#/features/gear/common/gear-inventory';
+} from '#/features/gear/common/lib/gear-inventory';
 
 type FavoriteButtonProps = {
   item: GearItem;

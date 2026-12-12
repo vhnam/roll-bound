@@ -4,7 +4,7 @@ import { Spinner } from '@roll-bound/ui/components/spinner';
 import {
   type Ownership,
   OWNERSHIP_LABELS,
-} from '#/features/gear/common/gear.constants';
+} from '#/features/gear/common/constants/gear.constants';
 
 /** A row's ownership: owned stands out, previously owned recedes. */
 export function OwnershipBadge({

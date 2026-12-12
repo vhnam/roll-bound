@@ -22,11 +22,11 @@ import {
   type StopSpacing,
   STOP_SPACINGS,
   summarizeMarkings,
-} from '#/features/gear/common/aperture-markings';
+} from '#/features/gear/common/lib/aperture-markings';
 import {
   parseFocalLength,
   parseMaxAperture,
-} from '#/features/gear/common/optics';
+} from '#/features/gear/common/lib/optics';
 
 import { FieldNote, useFieldNotes } from '#/shared/components/form/field-note';
 import {

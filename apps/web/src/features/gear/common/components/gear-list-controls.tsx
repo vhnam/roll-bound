@@ -8,14 +8,14 @@ import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
 import { GearSortMenu } from '#/features/gear/common/components/gear-sort-menu';
-import { type GearItem } from '#/features/gear/common/gear-inventory';
 import {
   type GearNoun,
   OWNERSHIP_LABELS,
   OWNERSHIPS,
-} from '#/features/gear/common/gear.constants';
+} from '#/features/gear/common/constants/gear.constants';
 import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
-import { ALL_VALUES } from '#/features/gear/common/list-view';
+import { type GearItem } from '#/features/gear/common/lib/gear-inventory';
+import { ALL_VALUES } from '#/features/gear/common/lib/list-view';
 
 const OWNERSHIP_FILTERS = [ALL_VALUES, ...OWNERSHIPS] as const;
 const OWNERSHIP_FILTER_LABELS = { ...OWNERSHIP_LABELS, all: 'All' } as const;

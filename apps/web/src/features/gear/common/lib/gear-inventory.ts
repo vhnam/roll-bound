@@ -1,6 +1,6 @@
 // Inventory rules every gear list (lenses, cameras) shares: titles, search, short IDs and the default order.
-import { OWNERSHIP_LABELS } from './gear.constants';
-import type { Ownership } from './gear.constants';
+import { OWNERSHIP_LABELS } from '#/features/gear/common/constants/gear.constants';
+import type { Ownership } from '#/features/gear/common/constants/gear.constants';
 
 const SHORT_ID_LENGTH = 4;
 const collator = new Intl.Collator('en', {

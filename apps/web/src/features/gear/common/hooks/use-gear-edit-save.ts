@@ -1,21 +1,21 @@
 import { useEffect, useState } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
+import type { GearNoun } from '#/features/gear/common/constants/gear.constants';
 import {
   dropAddHandoff,
   peekAddHandoff,
-} from '#/features/gear/common/add-handoff';
+} from '#/features/gear/common/lib/add-handoff';
 import {
   type FormValues,
   isSameForm,
   isSameValue,
   mergeDraft,
-} from '#/features/gear/common/draft-merge';
+} from '#/features/gear/common/lib/draft-merge';
 import {
   type GearItem,
   gearTitle,
-} from '#/features/gear/common/gear-inventory';
-import type { GearNoun } from '#/features/gear/common/gear.constants';
+} from '#/features/gear/common/lib/gear-inventory';
 
 import { ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
 

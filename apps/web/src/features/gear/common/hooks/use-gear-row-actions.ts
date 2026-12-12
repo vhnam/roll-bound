@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
+import { OWNERSHIP_LABELS } from '#/features/gear/common/constants/gear.constants';
 import {
   type GearItem,
   gearTitle,
-} from '#/features/gear/common/gear-inventory';
-import { OWNERSHIP_LABELS } from '#/features/gear/common/gear.constants';
+} from '#/features/gear/common/lib/gear-inventory';
 
 import type { ListMessages } from '#/shared/hooks/use-list-message';
 import { isNotFound, isRefusal } from '#/shared/lib/api-client';

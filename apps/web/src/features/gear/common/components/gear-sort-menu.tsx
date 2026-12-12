@@ -10,8 +10,8 @@ import {
   DropdownMenuTrigger,
 } from '@roll-bound/ui/components/dropdown-menu';
 
-import { type GearItem } from '#/features/gear/common/gear-inventory';
 import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
+import { type GearItem } from '#/features/gear/common/lib/gear-inventory';
 
 /** The order of a gear list: which value, and which way. */
 export function GearSortMenu<Item extends GearItem>({

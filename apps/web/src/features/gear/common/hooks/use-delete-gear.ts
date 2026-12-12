@@ -2,11 +2,11 @@ import { useState } from 'react';
 
 import { ERROR_CODES } from '@roll-bound/contracts';
 
+import type { GearNoun } from '#/features/gear/common/constants/gear.constants';
 import {
   type GearItem,
   gearTitle,
-} from '#/features/gear/common/gear-inventory';
-import type { GearNoun } from '#/features/gear/common/gear.constants';
+} from '#/features/gear/common/lib/gear-inventory';
 
 import { ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
 

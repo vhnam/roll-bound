@@ -1,6 +1,6 @@
 import { type UseFormReturn } from 'react-hook-form';
 
-import type { OpticsFields } from '#/features/gear/common/gear-form';
+import type { OpticsFields } from '#/features/gear/common/schema/gear-form';
 
 import { InputField } from '#/shared/components/form/input-field';
 

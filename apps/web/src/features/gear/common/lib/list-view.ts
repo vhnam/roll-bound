@@ -1,13 +1,16 @@
 import type { SortingState } from '@tanstack/react-table';
 
 import {
+  type Ownership,
+  OWNERSHIPS,
+} from '#/features/gear/common/constants/gear.constants';
+
+import {
   DEFAULT_PAGING,
   type PagingView,
   readPaging,
   writePaging,
 } from '#/shared/lib/list/paging';
-
-import { type Ownership, OWNERSHIPS } from './gear.constants';
 
 /** The value of a filter that shows every item: Ownership, Mount or Format. */
 export const ALL_VALUES = 'all';

@@ -14,24 +14,24 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  type GearNoun,
+  type Ownership,
+  OWNERSHIP_LABELS,
+} from '#/features/gear/common/constants/gear.constants';
+import {
   type GearItem,
   gearTitle,
   matchesSearch,
   type OwnedGear,
   shortIds,
-} from '#/features/gear/common/gear-inventory';
-import {
-  type GearNoun,
-  type Ownership,
-  OWNERSHIP_LABELS,
-} from '#/features/gear/common/gear.constants';
+} from '#/features/gear/common/lib/gear-inventory';
 import {
   ALL_VALUES,
   type ListView,
   type OwnershipFilter,
   readListView,
   writeListView,
-} from '#/features/gear/common/list-view';
+} from '#/features/gear/common/lib/list-view';
 
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { rememberListQuery } from '#/shared/lib/list/list-query';

@@ -1,4 +1,7 @@
-import { CONDITION_LABELS, type Condition } from './gear.constants';
+import {
+  CONDITION_LABELS,
+  type Condition,
+} from '#/features/gear/common/constants/gear.constants';
 
 /** How a field's saved value reads under the field, such as “Other device: 0012345”. */
 export function describeValue(

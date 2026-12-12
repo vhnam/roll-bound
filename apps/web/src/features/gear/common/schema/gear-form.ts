@@ -2,8 +2,11 @@ import { z } from 'zod';
 
 import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
 
-import { CONDITIONS } from './gear.constants';
-import { parseFocalLength, parseMaxAperture } from './optics';
+import { CONDITIONS } from '#/features/gear/common/constants/gear.constants';
+import {
+  parseFocalLength,
+  parseMaxAperture,
+} from '#/features/gear/common/lib/optics';
 
 // The form rules a camera and a lens share. Each form holds text as typed; the
 // api applies the same rules again (@roll-bound/contracts).
