@@ -83,6 +83,8 @@ type GearListConfig<Item extends GearItem> = {
   };
   paths: { details: (id: string) => string; edit: (id: string) => string };
   writes: GearWrites<Item>;
+  /** Seeds the item's detail query before opening its address. */
+  cacheItem?: (item: Item) => void;
   /** What search and short IDs read; a camera adds its built-in lens's serial number. */
   inventoryFields?: (item: Item) => OwnedGear;
 };
@@ -103,6 +105,7 @@ export function useGearList<Item extends GearItem>({
   ids,
   paths,
   writes,
+  cacheItem,
   inventoryFields = (item) => item,
 }: GearListConfig<Item>) {
   const router = useRouter();
@@ -484,10 +487,14 @@ export function useGearList<Item extends GearItem>({
     remember,
     openItem: (id: string) => {
       remember(id);
+      const item = items.find((candidate) => candidate.id === id);
+      if (item) cacheItem?.(item);
       router.push(paths.details(id));
     },
     editItem: (id: string) => {
       remember(id);
+      const item = items.find((candidate) => candidate.id === id);
+      if (item) cacheItem?.(item);
       router.push(paths.edit(id));
     },
   };

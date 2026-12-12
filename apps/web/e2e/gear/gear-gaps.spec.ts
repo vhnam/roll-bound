@@ -103,6 +103,46 @@ test('returning from Add restores the list scroll position', async ({
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
 });
 
+test('Edit shows cached values, then refreshes them while the form is clean', async ({
+  page,
+}) => {
+  const camera = await addCamera(page);
+  await page.goto(`/gear/cameras/${camera.id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  const response = await page.request.get(`/api/gear/cameras/${camera.id}`);
+  const saved = await response.json();
+  let releaseRead = () => {};
+  let readStarted = () => {};
+  const held = new Promise<void>((resolve) => {
+    releaseRead = resolve;
+  });
+  const started = new Promise<void>((resolve) => {
+    readStarted = resolve;
+  });
+  await page.route(`**/api/gear/cameras/${camera.id}`, async (route: Route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    readStarted();
+    await held;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...saved,
+        model: 'Fresh model',
+        version: saved.version + 1,
+      }),
+    });
+  });
+
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await started;
+  const model = page.getByLabel('Model');
+  await expect(model).toHaveValue(camera.model);
+  releaseRead();
+  await expect(model).toHaveValue('Fresh model');
+});
+
 test('sidebar navigation focuses the camera list heading', async ({ page }) => {
   await page.goto('/gear/cameras');
   await page.locator('a[href="/gear/lenses"]').first().click();

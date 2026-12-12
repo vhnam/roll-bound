@@ -12,6 +12,7 @@ import { useEditLensForm } from '#/features/gear/lenses/hooks/use-edit-lens-form
 import { type Lens, lensQuery } from '#/features/gear/lenses/queries';
 
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
+import { isNotFound } from '#/shared/lib/api-client';
 
 type EditLensFormProps = { id: string };
 
@@ -24,8 +25,9 @@ export function EditLensForm({ id }: EditLensFormProps) {
     refetchOnReconnect: false,
   });
 
-  // Not before this visit's own read: a cached version would make the next save stale.
-  if (query.data && query.isFetchedAfterMount) {
+  // Show cached values at once. The edit hook replaces them after the fresh read
+  // only while the form is still clean.
+  if (query.data && !isNotFound(query.error)) {
     return <EditLoadedLens lens={query.data} />;
   }
 
@@ -33,7 +35,7 @@ export function EditLensForm({ id }: EditLensFormProps) {
     <EditScreenState
       noun="lens"
       list={{ path: LENSES_PATH, label: 'Back to lenses' }}
-      isLoading={query.isPending || !query.isFetchedAfterMount}
+      isLoading={query.isPending}
       error={query.error}
       isRetrying={query.isRefetching}
       onRetry={() => void query.refetch()}
