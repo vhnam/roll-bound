@@ -2,8 +2,11 @@ import { z } from 'zod';
 
 import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
 
-import { CONDITIONS } from './gear.constants';
-import { parseFocalLength, parseMaxAperture } from './optics';
+import { CONDITIONS } from '#/features/gear/common/constants/gear.constants';
+import {
+  parseFocalLength,
+  parseMaxAperture,
+} from '#/features/gear/common/lib/optics';
 
 // The form rules a camera and a lens share. Each form holds text as typed; the
 // api applies the same rules again (@roll-bound/contracts).
@@ -31,7 +34,7 @@ export const detailsFields = {
     .refine((value) => value === '' || value <= localToday(), {
       message: "The purchase date can't be in the future.",
     }),
-  purchaseAmount: z.string().trim(),
+  purchaseAmount: z.string().trim().max(TEXT_MAX_LENGTH, tooLong),
   purchaseCurrency: z.string().trim().toUpperCase(),
   notes: z
     .string()
@@ -59,7 +62,7 @@ export function checkPurchasePrice(
     context.addIssue({
       code: 'custom',
       path: ['purchaseAmount'],
-      message: 'Enter the amount, or clear the currency.',
+      message: 'Enter the price, or clear the currency.',
     });
   }
   if (currency && !/^[A-Za-z]{3}$/.test(currency)) {
@@ -72,7 +75,7 @@ export function checkPurchasePrice(
     context.addIssue({
       code: 'custom',
       path: ['purchaseCurrency'],
-      message: 'Enter the currency, such as USD.',
+      message: 'Choose the currency.',
     });
   }
 }

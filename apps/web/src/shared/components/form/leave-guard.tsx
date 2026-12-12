@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
   AlertDialog,
@@ -46,9 +46,19 @@ function guardedPath(event: MouseEvent) {
  * While `when` is true, asks before the page is left: the browser's prompt for a
  * reload, a close or another site, and a dialog for a link inside the app.
  */
-export function LeaveGuard({ when }: { when: boolean }) {
+export function LeaveGuard({
+  when,
+  isUnconfirmed = false,
+}: {
+  when: boolean;
+  /** A sent save with no answer yet. */
+  isUnconfirmed?: boolean;
+}) {
   const router = useRouter();
-  const [pendingPath, setPendingPath] = useState<string | null>(null);
+  // What to do on Leave; null while nothing is being asked.
+  const [leave, setLeave] = useState<(() => void) | null>(null);
+  // Set while Leave goes back, so the guard lets that one through.
+  const isLeaving = useRef(false);
 
   useEffect(() => {
     if (!when) return;
@@ -63,22 +73,43 @@ export function LeaveGuard({ when }: { when: boolean }) {
       if (path === null) return;
       event.preventDefault();
       event.stopPropagation();
-      setPendingPath(path);
+      setLeave(() => () => router.push(path));
     };
 
+    // Back and Forward inside the app. An older browser has no Navigation API.
+    // shortcut: the browser lets a second Back without a click through.
+    const navigation = window.navigation as Navigation | undefined;
+    const onNavigate = (event: NavigateEvent) => {
+      if (
+        event.navigationType !== 'traverse' ||
+        !event.cancelable ||
+        isLeaving.current
+      ) {
+        return;
+      }
+      event.preventDefault();
+      const { key } = event.destination;
+      setLeave(() => () => {
+        isLeaving.current = true;
+        navigation?.traverseTo(key);
+      });
+    };
+
+    navigation?.addEventListener('navigate', onNavigate);
     window.addEventListener('beforeunload', onBeforeUnload);
     document.addEventListener('click', onClick, true);
     return () => {
+      navigation?.removeEventListener('navigate', onNavigate);
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('click', onClick, true);
     };
-  }, [when]);
+  }, [when, router]);
 
   return (
     <AlertDialog
-      open={pendingPath !== null}
+      open={leave !== null}
       onOpenChange={(open) => {
-        if (!open) setPendingPath(null);
+        if (!open) setLeave(null);
       }}
     >
       <AlertDialogContent>
@@ -86,6 +117,8 @@ export function LeaveGuard({ when }: { when: boolean }) {
           <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
           <AlertDialogDescription>
             Your changes on this page will be lost.
+            {isUnconfirmed &&
+              ' Your last save isn’t confirmed and may still take effect.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -94,8 +127,8 @@ export function LeaveGuard({ when }: { when: boolean }) {
             type="button"
             variant="destructive"
             onClick={() => {
-              if (pendingPath) router.push(pendingPath);
-              setPendingPath(null);
+              leave?.();
+              setLeave(null);
             }}
           >
             Leave

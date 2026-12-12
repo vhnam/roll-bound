@@ -14,6 +14,7 @@ import {
 
 import { rankOptions } from '#/shared/lib/rank-options';
 
+import { FieldNote, useFieldNotes } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 export type SearchOption = SearchSelectOption & {
@@ -34,6 +35,7 @@ type SearchSelectFieldProps<
   error?: string;
   disabled?: boolean;
   required?: boolean;
+  noMatchText?: string;
   /** For the input. */
   className?: string;
   /** Called after the form holds the new value. */
@@ -52,11 +54,13 @@ export function SearchSelectField<Values extends FieldValues, Output>({
   error,
   disabled,
   required,
+  noMatchText,
   className,
   onValueChange,
 }: SearchSelectFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
   const message = error ?? fieldState.error?.message;
+  const fieldNotes = useFieldNotes();
 
   return (
     <Field data-invalid={!!message}>
@@ -71,9 +75,19 @@ export function SearchSelectField<Values extends FieldValues, Output>({
           rankOptions(all as readonly SearchOption[], query)
         }
         placeholder={placeholder}
+        noMatchText={noMatchText}
         disabled={disabled}
         required={required}
         invalid={!!message}
+        aria-describedby={
+          [
+            description ? `${name}Hint` : undefined,
+            fieldNotes[name] ? `${name}-note` : undefined,
+            message ? `${name}-error` : undefined,
+          ]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         className={className}
         onBlur={field.onBlur}
         onValueChange={(value) => {
@@ -82,11 +96,12 @@ export function SearchSelectField<Values extends FieldValues, Output>({
         }}
       />
       {description && (
-        <FieldDescription className={descriptionClassName}>
+        <FieldDescription id={`${name}Hint`} className={descriptionClassName}>
           {description}
         </FieldDescription>
       )}
-      {message && <FieldError>{message}</FieldError>}
+      <FieldNote name={name} />
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

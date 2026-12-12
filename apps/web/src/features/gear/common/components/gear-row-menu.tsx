@@ -9,11 +9,11 @@ import {
   DropdownMenuTrigger,
 } from '@roll-bound/ui/components/dropdown-menu';
 
+import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
 import {
   type GearItem,
   gearTitle,
-} from '#/features/gear/common/gear-inventory';
-import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
+} from '#/features/gear/common/lib/gear-inventory';
 
 type GearRowMenuProps<Item extends GearItem> = {
   item: Item;
@@ -25,15 +25,18 @@ export function GearRowMenu<Item extends GearItem>({
   item,
   list,
 }: GearRowMenuProps<Item>) {
-  const pending = list.pending.get(item.id);
+  const isOff = list.pending.has(item.id) || !!list.rowNote(item)?.isBlocked;
+  const isUnreadable = !!list.rowNote(item)?.isBlocked;
   return (
     <DropdownMenu>
       {/* Not disabled while a change saves: that would drop keyboard focus. The changing items are disabled instead. */}
       <DropdownMenuTrigger
+        disabled={isUnreadable}
         render={
           <Button
             variant="ghost"
             size="icon"
+            disabled={isUnreadable}
             className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
             aria-label={`Actions for ${gearTitle(item)}`}
           />
@@ -46,7 +49,7 @@ export function GearRowMenu<Item extends GearItem>({
           Edit
         </DropdownMenuItem>
         <DropdownMenuItem
-          disabled={pending !== undefined}
+          disabled={isOff}
           onClick={() => list.changeOwnership(item)}
         >
           {item.ownership === 'owned' ? 'Mark as no longer owned' : 'Restore'}
@@ -54,7 +57,7 @@ export function GearRowMenu<Item extends GearItem>({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          disabled={pending !== undefined}
+          disabled={isOff}
           onClick={() => list.deletion.open(item)}
         >
           Delete

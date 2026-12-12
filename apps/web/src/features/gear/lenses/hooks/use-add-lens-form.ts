@@ -7,8 +7,20 @@ import { useForm } from 'react-hook-form';
 import { ERROR_CODES } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
-import { gearTitle } from '#/features/gear/common';
-import { lensDetailsPath } from '#/features/gear/lenses/constants/lenses.constants';
+import {
+  type FormValues,
+  gearTitle,
+  handAddOver,
+  isSameForm,
+  SESSION_ENDED_MESSAGE,
+  type SaveMessage,
+  unconfirmedMessage,
+} from '#/features/gear/common';
+import {
+  lensDetailsPath,
+  lensEditPath,
+  LENSES_PATH,
+} from '#/features/gear/lenses/constants/lenses.constants';
 import {
   type Lens,
   lensQuery,
@@ -19,12 +31,17 @@ import {
   fieldErrorsOf,
   lensFormSchema,
   toCreateLensBody,
+  toLensFormValues,
 } from '#/features/gear/lenses/schema/lens-form.schema';
 import { useMounts } from '#/features/gear/mounts';
 
-import { ApiError } from '#/shared/lib/api-client';
+import { useSending } from '#/shared/hooks/use-sending';
+import { ApiError, isSessionEnded } from '#/shared/lib/api-client';
+import { rememberReturn } from '#/shared/lib/list/list-return';
 
-export type SaveMessage = { text: string; isError: boolean };
+type Attempt = { raw: FormValues; saved: FormValues };
+
+export type { SaveMessage };
 
 export type LensForm = ReturnType<typeof useAddLensForm>['form'];
 
@@ -40,12 +57,17 @@ export function useAddLensForm() {
   const [draftId, setDraftId] = useState(() => crypto.randomUUID());
   const [message, setMessage] = useState<SaveMessage | null>(null);
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
+  // What was sent without an answer: any of them may be what was saved.
+  const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const { isSending, send } = useSending();
   const { mutateAsync: create } = useCreateLensMutation();
   const queryClient = useQueryClient();
   const mounts = useMounts();
 
   const form = useForm({
     resolver: zodResolver(lensFormSchema),
+    // Checked on leaving a field, then as it's typed.
+    mode: 'onTouched',
     defaultValues: EMPTY_LENS_FORM,
   });
   const { isDirty, isSubmitting } = form.formState;
@@ -56,26 +78,58 @@ export function useAddLensForm() {
       title: `${gearTitle(lens)} was added to your lenses.`,
       type: 'success',
     });
+    rememberReturn({
+      path: LENSES_PATH,
+      itemId: lens.id,
+      scrollY: 0,
+      isNew: true,
+    });
     startTransition(() => router.replace(lensDetailsPath(lens.id)));
   }
 
-  function notConfirmed(title: string) {
+  function notConfirmed(title: string, error: unknown) {
     setIsUnconfirmed(true);
-    setMessage({
-      text: `Couldn't confirm whether ${title} was saved. It may still be saved. Press Add lens to try again.`,
-      isError: true,
-    });
+    setMessage(
+      unconfirmedMessage(title, 'Press Add lens to try again.', error)
+    );
+  }
+
+  async function finish(lens: Lens, title: string, attempt: Attempt) {
+    if (isSameForm({ ...form.getValues() }, attempt.raw)) added(lens);
+    else await confirmAdd(title, [attempt]);
   }
 
   // After a lost response or ID_IN_USE. The ID was made for this draft, so an
   // existing item means the add succeeded; a 404 proves nothing, because the add
   // can still commit.
-  async function confirmAdd(title: string) {
+  async function confirmAdd(title: string, sentValues: Attempt[]) {
+    let latest: Lens;
     try {
-      added(await queryClient.fetchQuery(lensQuery(draftId)));
-    } catch {
-      notConfirmed(title);
+      latest = await queryClient.fetchQuery(lensQuery(draftId));
+    } catch (error) {
+      setAttempts(sentValues);
+      notConfirmed(title, error);
+      return;
     }
+    const found = toLensFormValues(latest);
+    const match = sentValues.find((sent) => isSameForm(found, sent.saved));
+    const sent = match ?? sentValues.at(-1)!;
+    const draft = { ...form.getValues() };
+    if (match && isSameForm(draft, match.raw)) {
+      added(latest);
+      return;
+    }
+    // Changed elsewhere, or typed since: the Edit screen shows both (spec: AC24).
+    handAddOver(latest.id, {
+      sent: sent.raw,
+      draft,
+      isChangedElsewhere: !match,
+    });
+    toast.add({
+      title: `${gearTitle(latest)} was added to your lenses.`,
+      type: 'success',
+    });
+    startTransition(() => router.replace(lensEditPath(latest.id)));
   }
 
   function refused(error: ApiError, title: string) {
@@ -83,10 +137,15 @@ export function useAddLensForm() {
       // Adding it again is the photographer's choice, with a new ID.
       setDraftId(crypto.randomUUID());
       setIsUnconfirmed(false);
+      setAttempts([]);
       setMessage({
         text: `${title} was saved and then deleted on another device. Press Add lens to add it again.`,
         isError: true,
       });
+      return;
+    }
+    if (isSessionEnded(error)) {
+      setMessage(SESSION_ENDED_MESSAGE);
       return;
     }
     const fields = fieldErrorsOf(error.fields);
@@ -104,13 +163,24 @@ export function useAddLensForm() {
       setMessage(null);
       const body = toCreateLensBody(draftId, values);
       const title = gearTitle({ ...body, nickname: body.nickname ?? null });
+      const attempt = {
+        raw: values,
+        saved: toLensFormValues(body as Lens),
+      };
       try {
-        added(await create(body));
+        const created = await send(() => create(body));
+        // Typed while it was sent: kept, on the Edit screen.
+        await finish(created, title, attempt);
       } catch (error) {
         if (error instanceof ApiError && error.code !== ERROR_CODES.ID_IN_USE) {
           refused(error, title);
+          // A refused retry settles only itself: an earlier add can still apply.
+          // ITEM_DELETED settles them all.
+          if (error.code !== ERROR_CODES.ITEM_DELETED && attempts.length > 0) {
+            await send(() => confirmAdd(title, attempts));
+          }
         } else {
-          await confirmAdd(title);
+          await send(() => confirmAdd(title, [...attempts, attempt]));
         }
       }
     },
@@ -131,6 +201,7 @@ export function useAddLensForm() {
     mounts,
     status,
     hasUnsavedChanges,
+    isSending,
     isSaving: isSubmitting || navigating,
     onSubmit,
     onChange,

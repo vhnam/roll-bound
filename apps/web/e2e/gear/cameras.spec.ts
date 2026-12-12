@@ -32,12 +32,9 @@ test('adds a camera with a built-in lens, its markings and its shutter speeds', 
   );
   await page.getByLabel('Built-in lens', { exact: true }).check();
 
-  // Leaving the name fills the focal length and maximum aperture (AC8).
   await page.getByLabel('Built-in lens name').fill('Canon Lens 40mm f/1.7');
-  await page.getByLabel('Lens serial number (optional)').click();
-  await expect(page.getByLabel('Focal length (mm)')).toHaveValue('40');
-  await expect(page.getByLabel('Maximum aperture')).toHaveValue('1.7');
-  await expect(page.getByText('Filled from the name')).toHaveCount(2);
+  await page.getByLabel('Focal length (mm)').fill('40');
+  await page.getByLabel('Maximum aperture').fill('1.7');
   await page.getByLabel('Lens serial number (optional)').fill('987654');
 
   await page.getByRole('button', { name: /Aperture markings/ }).click();
@@ -115,6 +112,8 @@ test('changing a saved camera to a built-in lens warns, then saves without the m
   await page.getByLabel('Built-in lens', { exact: true }).check();
 
   await page.getByLabel('Built-in lens name').fill('Nikkor 50mm f/1.4');
+  await page.getByLabel('Focal length (mm)').fill('50');
+  await page.getByLabel('Maximum aperture').fill('1.4');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page).toHaveURL(/\/gear\/cameras\/[\w-]+$/);
   await expect(page.getByText('Nikon S2 was saved.')).toBeVisible();

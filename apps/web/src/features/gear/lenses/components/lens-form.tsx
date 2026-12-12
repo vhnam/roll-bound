@@ -1,20 +1,27 @@
 'use client';
 
-import { cn } from 'cn';
 import Link from 'next/link';
 
+import { Badge } from '@roll-bound/ui/components/badge';
 import { buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 
 import {
   ApertureMarkingsSection,
+  OpticsInputs,
+  ownershipHint,
   OwnershipSection,
+  type GearEditSave,
+  SaveConflictNotice,
 } from '#/features/gear/common';
 import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
 import type { useAddLensForm } from '#/features/gear/lenses/hooks/use-add-lens-form';
+import type { Lens } from '#/features/gear/lenses/queries';
 import { mountOptions } from '#/features/gear/mounts';
 
+import { SignInLink } from '#/shared/components/auth/sign-in-link';
+import { FieldNotesContext } from '#/shared/components/form/field-note';
 import { InputField } from '#/shared/components/form/input-field';
 import { LeaveGuard } from '#/shared/components/form/leave-guard';
 import { SearchSelectField } from '#/shared/components/form/search-select-field';
@@ -22,10 +29,20 @@ import { SubmitButton } from '#/shared/components/form/submit-button';
 import { SwitchField } from '#/shared/components/form/switch-field';
 
 /** What useAddLensForm and useEditLensForm both return. */
-export type LensFormController = ReturnType<typeof useAddLensForm>;
+export type LensFormController = ReturnType<typeof useAddLensForm> & {
+  isUnconfirmed?: boolean;
+  isSaveBlocked?: boolean;
+  edit?: GearEditSave;
+  /** The lens an Edit screen started from. */
+  saved?: Lens;
+};
+
+const NO_NOTES = {};
 
 type LensFormProps = {
   heading: string;
+  /** Brand and model, under a heading that is the photographer's own name. */
+  subtitle?: string | null;
   /** What the submit button does, such as "Save changes". */
   submitLabel: string;
   controller: LensFormController;
@@ -36,6 +53,7 @@ type LensFormProps = {
 /** The Add lens and Edit lens screens: the same form, saved differently. */
 export function LensForm({
   heading,
+  subtitle,
   submitLabel,
   controller,
   cancelHref,
@@ -48,148 +66,156 @@ export function LensForm({
     isSaving,
     onSubmit,
     onChange,
+    isSending,
+    isUnconfirmed,
+    isSaveBlocked,
+    edit,
+    saved,
   } = controller;
   const { control } = form;
   const options = mountOptions(mounts.data ?? [], UNKNOWN_MOUNT);
 
   return (
-    // Save comes before the fields, and Enter in a text field also saves.
-    <form
-      className="flex flex-col"
-      onSubmit={onSubmit}
-      onChange={onChange}
-      noValidate
-    >
-      <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-8">
-        <h1 className="truncate font-heading text-2xl">{heading}</h1>
-        <div className="flex items-center gap-3">
-          <p
-            role="status"
-            className={cn(
-              'text-xs',
-              status?.isError ? 'text-destructive' : 'text-muted-foreground'
+    <FieldNotesContext value={edit?.notes ?? NO_NOTES}>
+      {/* Save comes before the fields, and Enter in a text field also saves. */}
+      <form
+        className="flex flex-col"
+        onSubmit={onSubmit}
+        onChange={onChange}
+        noValidate
+      >
+        <div className="sticky top-12 z-10 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b bg-background px-8 py-1">
+          <h1 className="min-w-0 flex-1 truncate font-heading text-2xl">
+            {heading}
+          </h1>
+          <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
+            {status && (
+              <Badge
+                role="status"
+                variant={status.isError ? 'destructive' : 'outline'}
+                className="h-auto max-w-md wrap-break-word whitespace-normal"
+              >
+                {status.text}
+              </Badge>
             )}
-          >
-            {status?.text}
-          </p>
-          {cancelHref && (
-            <Link
-              href={cancelHref}
-              className={buttonVariants({ variant: 'outline' })}
-            >
-              Cancel
-            </Link>
-          )}
-          <SubmitButton label={submitLabel} isSaving={isSaving} />
+            {status?.needsSignIn && <SignInLink />}
+            {cancelHref && (
+              <Link
+                href={cancelHref}
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                Cancel
+              </Link>
+            )}
+            <SubmitButton
+              label={submitLabel}
+              isSaving={isSaving}
+              disabled={isSaveBlocked}
+            />
+          </div>
         </div>
-      </div>
 
-      <div className="p-8">
-        <Card className="pt-0">
-          <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
-            Specifications
-          </h2>
-          <CardContent>
-            <FieldGroup>
-              <div className="grid grid-cols-2 gap-4">
+        <div
+          className="p-8 [&_button]:scroll-mt-28 [&_input]:scroll-mt-28 [&_textarea]:scroll-mt-28 **:[[contenteditable=true]]:scroll-mt-28"
+          inert={isSending}
+        >
+          {subtitle && (
+            <p className="-mt-4 mb-4 text-muted-foreground">{subtitle}</p>
+          )}
+          {edit && <SaveConflictNotice edit={edit} />}
+          <Card className="pt-0">
+            <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
+              Specifications
+            </h2>
+            <CardContent>
+              <FieldGroup>
+                <div className="grid grid-cols-2 gap-4">
+                  <InputField
+                    control={control}
+                    name="brand"
+                    label="Brand"
+                    placeholder="e.g. Nikon"
+                    aria-required
+                  />
+                  <InputField
+                    control={control}
+                    name="model"
+                    label="Model"
+                    placeholder="e.g. Nikkor 50mm f/1.8"
+                    description="Type it as written on the lens."
+                    aria-required
+                  />
+                </div>
                 <InputField
                   control={control}
-                  name="brand"
-                  label="Brand"
-                  placeholder="e.g. Nikon"
-                  aria-required
+                  name="nickname"
+                  label="Your name for this lens (optional)"
+                  placeholder="e.g. Dad's fifty"
+                  description="Used as the lens title in lists."
                 />
-                <InputField
+                <OpticsInputs form={form} />
+
+                <SearchSelectField
                   control={control}
-                  name="model"
-                  label="Model"
-                  placeholder="e.g. Nikkor 50mm f/1.8"
-                  description="Type it as written on the lens."
-                  aria-required
+                  name="mountId"
+                  label="Mount"
+                  options={options}
+                  noMatchText="No matching mount. Choose Unknown mount."
+                  placeholder={
+                    mounts.isPending
+                      ? 'Loading mounts…'
+                      : 'Search mounts, e.g. M, LTM, Nikon F…'
+                  }
+                  disabled={!mounts.data}
+                  required
+                  onValueChange={onChange}
+                  descriptionClassName={
+                    mounts.isError ? 'text-destructive' : undefined
+                  }
+                  description={
+                    mounts.isError ? (
+                      <>
+                        Couldn't load the mounts.{' '}
+                        <button
+                          type="button"
+                          className="underline"
+                          onClick={() => void mounts.refetch()}
+                        >
+                          Retry
+                        </button>
+                      </>
+                    ) : (
+                      'Not listed? Choose Unknown mount. Your administrator can add it.'
+                    )
+                  }
                 />
-              </div>
-              <InputField
-                control={control}
-                name="nickname"
-                label="Your name for this lens (optional)"
-                placeholder="e.g. Dad's fifty"
-                description="Used as the lens title in lists."
-              />
-              <div className="grid grid-cols-2 gap-4">
+
                 <InputField
                   control={control}
-                  name="focalLength"
-                  label="Focal length (mm)"
-                  placeholder="50 or 35-70"
-                  description="Prime: 50. Zoom: 35-70."
+                  name="serialNumber"
+                  label="Serial number (optional)"
+                  placeholder="e.g. 008412"
+                  description="Saved as typed, leading zeros included, to tell copies apart."
                   className="font-mono"
-                  aria-required
                 />
-                <InputField
+
+                <ApertureMarkingsSection form={form} onEdit={onChange} />
+                <OwnershipSection form={form} onEdit={onChange} />
+
+                <SwitchField
                   control={control}
-                  name="maxAperture"
-                  label="Maximum aperture"
-                  placeholder="1.8 or 3.5-4.5"
-                  description="One value: 2.8. Variable: 3.5-4.5."
-                  className="font-mono"
-                  aria-required
+                  name="previouslyOwned"
+                  label="I no longer own this"
+                  description={ownershipHint(saved)}
+                  className="items-center justify-between border-t pt-4"
+                  onValueChange={onChange}
                 />
-              </div>
-
-              <SearchSelectField
-                control={control}
-                name="mountId"
-                label="Mount"
-                options={options}
-                placeholder={
-                  mounts.isPending
-                    ? 'Loading mounts…'
-                    : 'Search mounts, e.g. M, LTM, Nikon F…'
-                }
-                disabled={!mounts.data}
-                required
-                onValueChange={onChange}
-                descriptionClassName={
-                  mounts.isError ? 'text-destructive' : undefined
-                }
-                description={
-                  mounts.isError ? (
-                    <>
-                      Couldn't load the mounts.{' '}
-                      <button
-                        type="button"
-                        className="underline"
-                        onClick={() => void mounts.refetch()}
-                      >
-                        Retry
-                      </button>
-                    </>
-                  ) : (
-                    'Not listed? Choose Unknown mount. Your administrator can add it.'
-                  )
-                }
-              />
-
-              <ApertureMarkingsSection form={form} onEdit={onChange} />
-              <OwnershipSection
-                form={form}
-                title="Ownership & condition (optional)"
-                onEdit={onChange}
-              />
-
-              <SwitchField
-                control={control}
-                name="previouslyOwned"
-                label="I no longer own this"
-                description="Turn on to save it under Previously owned."
-                className="items-center justify-between border-t pt-4"
-                onValueChange={onChange}
-              />
-            </FieldGroup>
-          </CardContent>
-        </Card>
-      </div>
-      <LeaveGuard when={hasUnsavedChanges} />
-    </form>
+              </FieldGroup>
+            </CardContent>
+          </Card>
+        </div>
+        <LeaveGuard when={hasUnsavedChanges} isUnconfirmed={isUnconfirmed} />
+      </form>
+    </FieldNotesContext>
   );
 }

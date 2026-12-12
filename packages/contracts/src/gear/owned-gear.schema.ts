@@ -34,13 +34,20 @@ export function omittableOnCreate<Schema extends z.ZodType>(
   return mode === 'create' ? schema.default(fallback as never) : schema;
 }
 
+// The ISO 4217 codes the runtime knows, the same list the web's currency picker offers.
+const CURRENCIES = new Set(Intl.supportedValuesOf('currency'));
+
 const purchasePrice = z.strictObject({
   amount: z
     .string()
+    .max(TEXT_MAX_LENGTH)
     .regex(/^\d+(\.\d+)?$/, 'Enter an amount such as 120 or 120.50.'),
   currency: z
     .string()
-    .regex(/^[A-Z]{3}$/, 'Enter a three-letter currency code such as EUR.'),
+    .refine(
+      (code) => CURRENCIES.has(code),
+      'Enter a three-letter currency code such as EUR.'
+    ),
 });
 
 // The latest purchase date the api accepts: tomorrow in UTC. Where the day starts

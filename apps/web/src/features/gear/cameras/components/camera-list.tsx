@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { CameraTable } from '#/features/gear/cameras/components/camera-table';
 import {
   ADD_CAMERA_ID,
+  CAMERAS_PATH,
   NEW_CAMERA_PATH,
 } from '#/features/gear/cameras/constants/cameras.constants';
 import { useCameraList } from '#/features/gear/cameras/hooks/use-camera-list';
@@ -20,6 +21,7 @@ import { EmptyList } from '#/shared/components/list/empty-list';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
+import { rememberReturn } from '#/shared/lib/list/list-return';
 
 export function CameraList() {
   const list = useCameraList();
@@ -36,6 +38,22 @@ export function CameraList() {
           id={ADD_CAMERA_ID}
           href={NEW_CAMERA_PATH}
           label="Add camera"
+          onClick={(event) => {
+            if (
+              event.button === 0 &&
+              !event.metaKey &&
+              !event.ctrlKey &&
+              !event.shiftKey &&
+              !event.altKey
+            ) {
+              rememberReturn({
+                path: CAMERAS_PATH,
+                itemId: null,
+                scrollY: window.scrollY,
+                isNew: false,
+              });
+            }
+          }}
         />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">

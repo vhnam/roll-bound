@@ -8,8 +8,8 @@ import {
   FieldError,
   FieldLabel,
 } from '@roll-bound/ui/components/field';
-import { Input } from '@roll-bound/ui/components/input';
 
+import { SpeedInput } from '#/features/gear/cameras/components/speed-input';
 import type { CameraForm } from '#/features/gear/cameras/hooks/use-camera-form-save';
 import {
   buildSpeeds,
@@ -22,17 +22,17 @@ import {
   SPEED_STEPS,
   SPEED_STEPS_LABELS,
   sortSpeeds,
-  type SpeedStepsValue,
+  suggestSpeeds,
   summarizeSpeeds,
 } from '#/features/gear/cameras/lib/shutter-speeds';
-import { FormSection } from '#/features/gear/common';
+import { FormSection, ListUndo, useListUndo } from '#/features/gear/common';
 
 import { CheckboxField } from '#/shared/components/form/checkbox-field';
+import { FieldNote, useFieldNotes } from '#/shared/components/form/field-note';
 import {
   SelectField,
   selectOptions,
 } from '#/shared/components/form/select-field';
-import { useListMessage } from '#/shared/hooks/use-list-message';
 
 const ADD_INPUT_ID = 'addSpeed';
 
@@ -62,9 +62,10 @@ export function ShutterSpeedsSection({
     'hasBulb',
     'hasTime',
   ]);
-  const messages = useListMessage();
+  const notes = useFieldNotes();
   const [addText, setAddText] = useState('');
   const [addError, setAddError] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState('');
   // The last preset list applied: speeds outside it are the photographer's own.
   // Null when none was applied yet (a new camera, or a saved custom list).
   const [initialPreset] = useState(() => {
@@ -79,6 +80,42 @@ export function ShutterSpeedsSection({
   // After a chip is removed: the index of the chip to focus, or the add field.
   const focusIndex = useRef<number | null>(null);
   const chipList = useRef<HTMLUListElement>(null);
+
+  const valuesNow = () => {
+    const [shutterSpeeds, slowestSpeed, fastestSpeed, speedSteps, bulb, time] =
+      getValues([
+        'shutterSpeeds',
+        'slowestSpeed',
+        'fastestSpeed',
+        'speedSteps',
+        'hasBulb',
+        'hasTime',
+      ]);
+    return {
+      shutterSpeeds,
+      slowestSpeed,
+      fastestSpeed,
+      speedSteps,
+      hasBulb: bulb,
+      hasTime: time,
+    };
+  };
+  // The section before its latest change, with the preset its list came from.
+  const previous = useRef({ ...valuesNow(), preset: initialPreset });
+  useEffect(() => {
+    previous.current = { ...valuesNow(), preset: lastPreset.current };
+  });
+  type Snapshot = typeof previous.current;
+  const { defaultValues } = form.formState;
+  const undo = useListUndo<Snapshot>(() => [
+    valuesNow(),
+    defaultValues?.shutterSpeeds,
+    defaultValues?.slowestSpeed,
+    defaultValues?.fastestSpeed,
+    defaultValues?.speedSteps,
+    defaultValues?.hasBulb,
+    defaultValues?.hasTime,
+  ]);
 
   // No dependencies: runs after every render, and acts only when a target is set.
   useEffect(() => {
@@ -133,14 +170,25 @@ export function ShutterSpeedsSection({
     lastPreset.current = preset;
   }
 
+  /** A new range or steps: Undo brings back a list that was edited by hand. */
   function changeRange() {
+    const before = previous.current;
+    const isByHand =
+      before.shutterSpeeds.length > 0 &&
+      (before.speedSteps === 'custom' ||
+        String(before.shutterSpeeds) !== String(before.preset));
     applyPreset(true);
+    // Several changes in a row: the list from before the first.
+    const saved = undo.offer?.saved ?? (isByHand ? before : null);
+    if (saved) undo.show('List rebuilt.', saved);
+    previous.current = { ...valuesNow(), preset: lastPreset.current };
     onEdit();
   }
 
   function remove(index: number) {
     setSpeeds(speeds.filter((_, position) => position !== index));
     focusIndex.current = index;
+    setAnnouncement(`${formatSpeed(speeds[index]!)} removed.`);
     onEdit();
   }
 
@@ -152,6 +200,15 @@ export function ShutterSpeedsSection({
     setValue(field, true, { shouldDirty: true });
     setAddText('');
     setAddError(null);
+    setAnnouncement(`${label} included.`);
+    onEdit();
+  }
+
+  function addSpeed(speed: string) {
+    setSpeeds(sortSpeeds([...getValues('shutterSpeeds'), speed]));
+    setAddText('');
+    setAddError(null);
+    setAnnouncement(`${formatSpeed(speed)} added.`);
     onEdit();
   }
 
@@ -165,42 +222,30 @@ export function ShutterSpeedsSection({
     } else if (speeds.includes(parsed.speed)) {
       setAddError(`${formatSpeed(parsed.speed)} is already recorded.`);
     } else {
-      setSpeeds(sortSpeeds([...speeds, parsed.speed]));
-      setAddText('');
-      setAddError(null);
-      onEdit();
+      addSpeed(parsed.speed);
     }
   }
 
-  function restore(saved: {
-    shutterSpeeds: string[];
-    slowestSpeed: string;
-    fastestSpeed: string;
-    speedSteps: SpeedStepsValue;
-    hasBulb: boolean;
-    hasTime: boolean;
-    preset: string[] | null;
-  }) {
-    const { preset, ...values } = saved;
+  function restore({ preset, ...saved }: Snapshot) {
     lastPreset.current = preset;
-    for (const [field, value] of Object.entries(values)) {
-      setValue(field as keyof typeof values, value as never, {
+    for (const [field, value] of Object.entries(saved)) {
+      setValue(field as keyof typeof saved, value as never, {
         shouldDirty: true,
       });
     }
   }
 
+  function reset() {
+    const before = { ...valuesNow(), preset: lastPreset.current };
+    applyPreset(false);
+    if (String(before.shutterSpeeds) !== String(getValues('shutterSpeeds'))) {
+      undo.show('List reset.', before);
+    }
+    onEdit();
+  }
+
   function clear() {
-    const values = getValues();
-    const saved = {
-      shutterSpeeds: values.shutterSpeeds,
-      slowestSpeed: values.slowestSpeed,
-      fastestSpeed: values.fastestSpeed,
-      speedSteps: values.speedSteps,
-      hasBulb: values.hasBulb,
-      hasTime: values.hasTime,
-      preset: lastPreset.current,
-    };
+    const before = { ...valuesNow(), preset: lastPreset.current };
     restore({
       shutterSpeeds: [],
       slowestSpeed: '',
@@ -210,18 +255,14 @@ export function ShutterSpeedsSection({
       hasTime: false,
       preset: null,
     });
+    const count = before.shutterSpeeds.length;
+    undo.show(
+      count > 0
+        ? `${count} ${count === 1 ? 'speed' : 'speeds'} cleared.`
+        : 'Speeds cleared.',
+      before
+    );
     onEdit();
-    messages.show({
-      title: `${speeds.length} ${speeds.length === 1 ? 'speed' : 'speeds'} cleared.`,
-      action: {
-        label: 'Undo clear',
-        onClick: () => {
-          restore(saved);
-          messages.close();
-          onEdit();
-        },
-      },
-    });
   }
 
   const listError =
@@ -252,13 +293,20 @@ export function ShutterSpeedsSection({
     <FormSection
       title="Shutter speeds (optional)"
       summary={summarizeSpeeds(speeds, hasBulb, hasTime)}
-      hasError={!!rangeError || !!listError}
+      hasError={
+        !!rangeError ||
+        !!listError ||
+        !!(notes.shutterSpeeds || notes.hasBulb || notes.hasTime)
+      }
     >
       <SelectField
         control={control}
         name="speedSteps"
         label="Dial steps"
-        options={selectOptions(SPEED_STEPS, SPEED_STEPS_LABELS)}
+        options={[
+          ...selectOptions(SPEED_STEPS, SPEED_STEPS_LABELS),
+          { value: 'custom', label: SPEED_STEPS_LABELS.custom, hidden: true },
+        ]}
         onValueChange={changeRange}
         description={
           steps === 'custom'
@@ -331,29 +379,34 @@ export function ShutterSpeedsSection({
           Changing the range or steps rebuilds the list and keeps speeds you
           added. Reset brings back the preset alone.
         </FieldDescription>
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+        <ListUndo
+          message={undo.offer?.message}
+          onUndo={() => {
+            if (undo.offer) restore(undo.offer.saved);
+            undo.close();
+            onEdit();
+          }}
+        />
+        <FieldNote name="shutterSpeeds" />
         {listError && <FieldError>{listError}</FieldError>}
       </Field>
 
       <div className="flex flex-col gap-2 border-t pt-4">
         <div className="flex items-center gap-2">
-          <Input
+          <SpeedInput
             id={ADD_INPUT_ID}
-            aria-label="Add a speed"
-            aria-invalid={!!addError}
-            aria-describedby={`${ADD_INPUT_ID}-hint`}
-            placeholder="Add speed (e.g. 1/160 or 0.7s)"
-            className="w-64 font-mono"
-            value={addText}
-            onChange={(event) => {
-              setAddText(event.target.value);
+            text={addText}
+            suggestions={suggestSpeeds(addText, speeds, slowest, fastest)}
+            isInvalid={!!addError}
+            onTextChange={(text) => {
+              setAddText(text);
               setAddError(null);
             }}
-            onKeyDown={(event) => {
-              // Enter adds the speed here; elsewhere in the form it saves.
-              if (event.key !== 'Enter') return;
-              event.preventDefault();
-              add();
-            }}
+            onPick={addSpeed}
+            onEnter={add}
           />
           <Button type="button" variant="outline" onClick={add}>
             Add
@@ -365,10 +418,7 @@ export function ShutterSpeedsSection({
               disabled={
                 steps === 'custom' || !slowest || !fastest || isReversed
               }
-              onClick={() => {
-                applyPreset(false);
-                onEdit();
-              }}
+              onClick={reset}
             >
               Reset
             </Button>

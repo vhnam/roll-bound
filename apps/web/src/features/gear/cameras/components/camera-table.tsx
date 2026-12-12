@@ -16,6 +16,7 @@ import {
   GearTable,
   gearTitle,
   OwnershipBadge,
+  RowNote,
 } from '#/features/gear/common';
 
 type CameraTableProps = {
@@ -55,6 +56,7 @@ function SerialNumbers({ camera }: { camera: Camera }) {
 function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
   const title = gearTitle(camera);
   const pending = list.pending.get(camera.id);
+  const note = list.rowNote(camera);
   const shortId = list.shortIdById.get(camera.id);
 
   return (
@@ -71,6 +73,7 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
         <FavoriteButton
           item={camera}
           pending={pending}
+          isBlocked={note?.isBlocked}
           onToggle={() => list.toggleFavorite(camera)}
         />
       </TableCell>
@@ -78,6 +81,7 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
         <Link
           id={cameraNameId(camera.id)}
           href={cameraDetailsPath(camera.id)}
+          onClick={() => list.remember(camera.id)}
           className="flex min-h-11 flex-col justify-center py-1 font-medium hover:underline focus-visible:underline focus-visible:outline-none"
         >
           {title}
@@ -92,6 +96,7 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
             </span>
           )}
         </Link>
+        <RowNote note={note} />
         {/* The Ownership column shows it in its badge. */}
         {pending === 'ownership' && !list.ownership.showColumn && (
           <span className="text-muted-foreground">Moving…</span>

@@ -35,6 +35,11 @@ import {
 } from '@roll-bound/ui/components/sidebar';
 
 import { withListQuery } from '#/shared/lib/list/list-query';
+import {
+  forgetReturn,
+  requestListHeadingFocus,
+  takeListHeadingFocus,
+} from '#/shared/lib/list/list-return';
 
 export type NavGroup = {
   label?: string;
@@ -44,6 +49,8 @@ export type NavGroup = {
     icon: ComponentType;
     /** Active only on its own path, not on the paths below it. */
     exact?: boolean;
+    /** The target list moves focus to its heading. */
+    focusHeading?: boolean;
   }[];
 };
 
@@ -88,18 +95,37 @@ export function AppShell({
               {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {items.map(({ title, href, icon: Icon, exact }) => (
-                    <SidebarMenuItem key={href}>
-                      <SidebarMenuButton
-                        isActive={isActiveLink(pathname, href, exact)}
-                        tooltip={title}
-                        render={<Link href={href} />}
-                      >
-                        <Icon />
-                        <span>{title}</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
+                  {items.map(
+                    ({ title, href, icon: Icon, exact, focusHeading }) => (
+                      <SidebarMenuItem key={href}>
+                        <SidebarMenuButton
+                          isActive={isActiveLink(pathname, href, exact)}
+                          tooltip={title}
+                          // A fresh list, not the way back to an earlier one.
+                          render={
+                            <Link
+                              href={href}
+                              onClick={() => {
+                                forgetReturn();
+                                if (focusHeading) {
+                                  requestListHeadingFocus(href);
+                                  if (window.location.pathname === href) {
+                                    takeListHeadingFocus(href);
+                                    document
+                                      .querySelector<HTMLElement>('main h1')
+                                      ?.focus();
+                                  }
+                                }
+                              }}
+                            />
+                          }
+                        >
+                          <Icon />
+                          <span>{title}</span>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    )
+                  )}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -111,7 +137,7 @@ export function AppShell({
         <SidebarRail />
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-12 items-center border-b px-4">
+        <header className="sticky top-0 z-20 flex h-12 items-center border-b bg-background px-4">
           <SidebarTrigger />
           <AppBreadcrumb crumbs={crumbsFor(pathname)} />
         </header>

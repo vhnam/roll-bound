@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   GEAR_NOUNS,
@@ -24,6 +24,7 @@ import {
 import {
   type Lens,
   lensesQuery,
+  lensQuery,
   useLensWrites,
 } from '#/features/gear/lenses/queries';
 import { mountsQuery } from '#/features/gear/mounts';
@@ -64,16 +65,19 @@ const columns = column.columns([
 ]);
 
 export function useLensList() {
+  const queryClient = useQueryClient();
   const mounts = useQuery(mountsQuery);
   return useGearList({
     result: useQuery(lensesQuery),
     columns,
-    filter: {
-      label: 'Mount',
-      param: 'mount',
-      valueOf: (lens) => lens.mountId ?? UNKNOWN_MOUNT,
-      options: (lenses) => mountChoices(lenses, mounts.data, UNKNOWN_MOUNT),
-    },
+    filters: [
+      {
+        label: 'Mount',
+        param: 'mount',
+        valueOf: (lens) => lens.mountId ?? UNKNOWN_MOUNT,
+        options: (lenses) => mountChoices(lenses, mounts.data, UNKNOWN_MOUNT),
+      },
+    ],
     noun: GEAR_NOUNS.lens,
     ids: {
       nameId: lensNameId,
@@ -82,6 +86,8 @@ export function useLensList() {
     },
     paths: { details: lensDetailsPath, edit: lensEditPath },
     writes: useLensWrites(),
+    cacheItem: (lens) =>
+      queryClient.setQueryData(lensQuery(lens.id).queryKey, lens),
   });
 }
 

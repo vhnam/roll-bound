@@ -136,6 +136,16 @@ describe('/api/gear/lenses (e2e)', () => {
     });
   });
 
+  it('refuses an unknown currency and an overlong amount', async () => {
+    for (const purchasePrice of [
+      { amount: '10', currency: 'ZZZ' },
+      { amount: '1'.repeat(201), currency: 'EUR' },
+    ]) {
+      const res = await create(owner, lens({ purchasePrice })).expect(400);
+      expect(res.body.code).toBe('INVALID_INPUT');
+    }
+  });
+
   it('refuses a mount that is not in the list', async () => {
     const unknown = await create(owner, lens({ mountId: randomUUID() })).expect(
       400

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import {
   ADD_CAMERA_ID,
@@ -16,6 +16,7 @@ import {
 import {
   type Camera,
   camerasQuery,
+  cameraQuery,
   useCameraWrites,
 } from '#/features/gear/cameras/queries';
 import {
@@ -25,6 +26,9 @@ import {
   gearTitle,
   useGearList,
 } from '#/features/gear/common';
+import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
+import { mountChoices } from '#/features/gear/lenses/lib/lens-inventory';
+import { mountsQuery } from '#/features/gear/mounts';
 
 const column = gearColumnHelper<Camera>();
 
@@ -57,15 +61,32 @@ const columns = column.columns([
 ]);
 
 export function useCameraList() {
+  const queryClient = useQueryClient();
+  const mounts = useQuery(mountsQuery);
   return useGearList({
     result: useQuery(camerasQuery),
     columns,
-    filter: {
-      label: 'Format',
-      param: 'format',
-      valueOf: (camera) => camera.format,
-      options: formatChoices,
-    },
+    filters: [
+      {
+        label: 'Format',
+        param: 'format',
+        valueOf: (camera) => camera.format,
+        options: formatChoices,
+      },
+      {
+        label: 'Mount',
+        param: 'mount',
+        // A built-in lens has no mount: it shows under All only.
+        valueOf: (camera) =>
+          camera.builtInLens ? '' : (camera.mountId ?? UNKNOWN_MOUNT),
+        options: (cameras) =>
+          mountChoices(
+            cameras.filter((camera) => !camera.builtInLens),
+            mounts.data,
+            UNKNOWN_MOUNT
+          ),
+      },
+    ],
     noun: GEAR_NOUNS.camera,
     ids: {
       nameId: cameraNameId,
@@ -74,6 +95,8 @@ export function useCameraList() {
     },
     paths: { details: cameraDetailsPath, edit: cameraEditPath },
     writes: useCameraWrites(),
+    cacheItem: (camera) =>
+      queryClient.setQueryData(cameraQuery(camera.id).queryKey, camera),
     inventoryFields: cameraInventoryFields,
   });
 }

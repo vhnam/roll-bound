@@ -9,6 +9,7 @@ import {
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 type InputFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -61,6 +62,11 @@ export function InputField<Values extends FieldValues, Output>({
         id={name}
         aria-invalid={!!message}
         {...props}
+        aria-describedby={
+          [props['aria-describedby'], message && `${name}-error`]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         name={name}
         ref={field.ref}
         value={field.value}
@@ -75,7 +81,8 @@ export function InputField<Values extends FieldValues, Output>({
       />
       {description && <FieldDescription>{description}</FieldDescription>}
       {children}
-      {message && <FieldError>{message}</FieldError>}
+      <FieldNote name={name} />
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

@@ -4,7 +4,7 @@ Rollbound tracks analog film photography.
 
 This document defines architectural responsibilities, boundaries and key decisions. Update it only when these change.
 
-For setup, see the [README](../README.md). For working rules, see [AGENTS.md](../AGENTS.md) and the `AGENTS.md` of each app.
+For setup, see the [README](../README.md). For working rules, see [AGENTS.md](../AGENTS.md), the [coding standard](rules/coding-standard.md) and the `AGENTS.md` of each app.
 
 ## System overview
 

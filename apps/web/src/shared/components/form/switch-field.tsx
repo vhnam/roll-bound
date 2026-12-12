@@ -8,6 +8,7 @@ import {
 } from '@roll-bound/ui/components/field';
 import { Switch } from '@roll-bound/ui/components/switch';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 type SwitchFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -37,6 +38,7 @@ export function SwitchField<Values extends FieldValues, Output>({
       <div className="flex flex-col gap-1">
         <FieldLabel htmlFor={name}>{label}</FieldLabel>
         {description && <FieldDescription>{description}</FieldDescription>}
+        <FieldNote name={name} />
       </div>
       <Switch
         id={name}

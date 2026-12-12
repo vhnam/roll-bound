@@ -11,12 +11,14 @@ import {
 } from '@roll-bound/ui/components/alert-dialog';
 import { Button } from '@roll-bound/ui/components/button';
 
+import type { GearNoun } from '#/features/gear/common/constants/gear.constants';
+import type { GearDeletion } from '#/features/gear/common/hooks/use-delete-gear';
 import {
   type GearItem,
   gearTitle,
-} from '#/features/gear/common/gear-inventory';
-import type { GearNoun } from '#/features/gear/common/gear.constants';
-import type { GearDeletion } from '#/features/gear/common/hooks/use-delete-gear';
+} from '#/features/gear/common/lib/gear-inventory';
+
+import { SignInLink } from '#/shared/components/auth/sign-in-link';
 
 type DeleteGearDialogProps<Item extends GearItem> = {
   deletion: GearDeletion<Item>;
@@ -35,6 +37,13 @@ export function DeleteGearDialog<Item extends GearItem>({
   const checkAgainRef = useRef<HTMLButtonElement>(null);
   const title = item ? gearTitle(item) : '';
   const isOwned = item?.ownership === 'owned';
+  // Tells copies apart.
+  const identity = [
+    item?.nickname && `${item.brand} ${item.model}`,
+    item?.serialNumber && `Serial number ${item.serialNumber}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const isUnsettled = phase === 'notConfirmed' || phase === 'checking';
 
   useEffect(() => {
@@ -53,6 +62,7 @@ export function DeleteGearDialog<Item extends GearItem>({
           <AlertDialogTitle>
             {isBlocked ? `${title} can't be deleted` : `Delete ${title}?`}
           </AlertDialogTitle>
+          {identity && <p className="text-xs">{identity}</p>}
           <AlertDialogDescription>
             {isBlocked
               ? `This ${noun} has been used on a roll, so it can't be deleted.`
@@ -64,6 +74,7 @@ export function DeleteGearDialog<Item extends GearItem>({
           {notice && (
             <p role="status" className="text-xs">
               {notice}
+              {deletion.needsSignIn && <SignInLink />}
             </p>
           )}
         </AlertDialogHeader>

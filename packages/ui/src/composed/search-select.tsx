@@ -16,6 +16,8 @@ export type SearchSelectOption = {
   label: string;
   /** What the open list shows, when more than the label. */
   content?: ReactNode;
+  /** Offered whatever was typed, after the matches. */
+  pinned?: boolean;
 };
 
 type SearchSelectProps = {
@@ -32,9 +34,12 @@ type SearchSelectProps = {
   placeholder?: string;
   /** Shown in the open list when nothing matches. */
   emptyText?: string;
+  /** Shown when only pinned options are left by what was typed. */
+  noMatchText?: string;
   disabled?: boolean;
   required?: boolean;
   invalid?: boolean;
+  'aria-describedby'?: string;
   className?: string;
   inputRef?: Ref<HTMLInputElement>;
   onBlur?: () => void;
@@ -49,9 +54,11 @@ export function SearchSelect({
   filter,
   placeholder,
   emptyText = 'No matches',
+  noMatchText,
   disabled,
   required,
   invalid,
+  'aria-describedby': ariaDescribedBy,
   className,
   inputRef,
   onBlur,
@@ -59,7 +66,11 @@ export function SearchSelect({
   const selected = options.find((option) => option.value === value) ?? null;
   // What was typed since the list opened. Empty shows every option, also after a choice.
   const [query, setQuery] = useState('');
-  const shown = filter && query ? filter(options, query) : options;
+  const matches = filter && query ? filter(options, query) : options;
+  const shown = [
+    ...matches,
+    ...options.filter((option) => option.pinned && !matches.includes(option)),
+  ];
 
   return (
     <Combobox
@@ -72,7 +83,6 @@ export function SearchSelect({
         chosen: SearchSelectOption
       ) => item.value === chosen.value}
       disabled={disabled}
-      autoHighlight
       onValueChange={(option: SearchSelectOption | null) => {
         if (option) onValueChange(option.value);
       }}
@@ -89,6 +99,7 @@ export function SearchSelect({
         ref={inputRef}
         placeholder={placeholder}
         aria-invalid={invalid}
+        aria-describedby={ariaDescribedBy}
         aria-required={required}
         disabled={disabled}
         onBlur={onBlur}
@@ -96,6 +107,11 @@ export function SearchSelect({
       />
       <ComboboxContent>
         <ComboboxEmpty>{emptyText}</ComboboxEmpty>
+        {noMatchText && query && matches.every((option) => option.pinned) && (
+          <p role="status" className="p-2 text-xs text-muted-foreground">
+            {noMatchText}
+          </p>
+        )}
         <ComboboxList>
           {(option: SearchSelectOption) => (
             <ComboboxItem key={option.value} value={option}>

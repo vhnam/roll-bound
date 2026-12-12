@@ -2,9 +2,21 @@
 
 Decisions that amend [Gears Management](../specs/spec-gears-management.md). The specification already includes them. Newest first.
 
+## Details screens, and Cancel on Edit
+
+**2026-12-12, Nam.** A name in the list opens a read-only details screen, not the Edit screen. Add and Edit return to it, Edit has Cancel, and Delete is on the details screen instead of the Edit screen.
+
+## Nothing is filled from a lens name
+
+**2026-12-12, Nam.** A lens model or built-in lens name no longer fills focal length and maximum aperture; the photographer types them. AC8 is removed, and the other IDs keep their numbers.
+
+## No reading of the optics fields
+
+**2026-12-12, Nam.** Focal length and maximum aperture show only their help text, not how the value was read, such as “Prime, 50 mm”. AC9 and “Entering a prime or a zoom” changed to match.
+
 ## Mounts from the mount catalog
 
-**2026-12-12, Nam.** Mount choice, matching and management follow [Mounts](../specs/spec-mounts.md): personal mounts, Unknown mount instead of Other, formats only as a hint, and a mount filter on cameras. AC28 moved to that specification.
+**2026-12-12, Nam.** Mount choice, matching and management follow [Mounts](../specs/spec-mounts.md): Unknown mount instead of Other, formats only as a hint, and a mount filter on cameras. AC28 moved to that specification.
 
 ## Ownership: All
 

@@ -8,6 +8,7 @@ import {
   rebuildSpeeds,
   speedSettingsOf,
   summarizeSpeeds,
+  suggestSpeeds,
 } from './shutter-speeds';
 
 describe('presets', () => {
@@ -100,5 +101,29 @@ describe('summarizeSpeeds', () => {
     );
     expect(summarizeSpeeds([], true, false)).toBe('B');
     expect(summarizeSpeeds([], false, false)).toBeNull();
+  });
+});
+
+describe('suggestSpeeds', () => {
+  const shown = (...args: Parameters<typeof suggestSpeeds>) =>
+    suggestSpeeds(...args).map(formatSpeed);
+
+  it('offers the missing speeds of the range before typing', () => {
+    expect(shown('', ['1/60'], '1/60', '1/125')).toEqual([
+      '1/75',
+      '1/80',
+      '1/90',
+      '1/100',
+      '1/125',
+    ]);
+  });
+
+  it('matches the start of the speed or of the number after "1/"', () => {
+    const matches = shown('3', [], '1/60', '1/125');
+    expect(matches).toContain('3s');
+    expect(matches).toContain('1/30');
+    expect(matches).toContain('1/350');
+    // What the text means comes first.
+    expect(shown('30', [], '', '')[0]).toBe('1/30');
   });
 });

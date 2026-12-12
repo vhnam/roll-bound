@@ -9,6 +9,7 @@ import {
 } from '@roll-bound/ui/components/field';
 import { RichTextEditor } from '@roll-bound/ui/composed/rich-text-editor';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 type RichTextFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -22,6 +23,7 @@ type RichTextFieldProps<Values extends FieldValues, Output> = FieldControlProps<
   /** Shown as a character count beside the label. */
   maxLength: number;
   onValueChange?: () => void;
+  variant?: 'full' | 'notes';
 };
 
 /** A labeled rich text (Markdown) editor controlled by React Hook Form. */
@@ -33,6 +35,7 @@ export function RichTextField<Values extends FieldValues, Output>({
   description,
   maxLength,
   onValueChange,
+  variant,
 }: RichTextFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
   const { length } = field.value;
@@ -56,8 +59,13 @@ export function RichTextField<Values extends FieldValues, Output>({
       <RichTextEditor
         id={name}
         aria-labelledby={`${name}Label`}
-        aria-describedby={`${name}Count ${name}Hint`}
+        aria-describedby={
+          fieldState.error
+            ? `${name}Count ${name}Hint ${name}-error`
+            : `${name}Count ${name}Hint`
+        }
         aria-invalid={!!fieldState.error}
+        variant={variant}
         placeholder={placeholder}
         value={field.value}
         onChange={(markdown) => {
@@ -67,7 +75,8 @@ export function RichTextField<Values extends FieldValues, Output>({
         onBlur={field.onBlur}
       />
       <FieldDescription id={`${name}Hint`}>{description}</FieldDescription>
-      <FieldError errors={[fieldState.error]} />
+      <FieldNote name={name} />
+      <FieldError id={`${name}-error`} errors={[fieldState.error]} />
     </Field>
   );
 }

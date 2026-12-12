@@ -47,20 +47,10 @@ describe('rebuildMarkings', () => {
     ]);
   });
 
-  it('keeps a removed preset value removed', () => {
+  it('brings a removed preset value back', () => {
     const current = oldPreset.filter((value) => value !== 4);
     const newPreset = presetMarkings(1.8, 22, 'full');
-    expect(rebuildMarkings(current, oldPreset, newPreset)).toEqual([
-      1.8, 2, 2.8, 5.6, 8, 11, 16, 22,
-    ]);
-  });
-
-  it('keeps it removed over two rebuilds', () => {
-    const current = oldPreset.filter((value) => value !== 4);
-    const middlePreset = presetMarkings(1.8, 22, 'full');
-    const middle = rebuildMarkings(current, oldPreset, middlePreset);
-    const newPreset = presetMarkings(1.8, 32, 'full');
-    expect(rebuildMarkings(middle, middlePreset, newPreset)).not.toContain(4);
+    expect(rebuildMarkings(current, oldPreset, newPreset)).toEqual(newPreset);
   });
 });
 
@@ -79,9 +69,9 @@ describe('parseFStop', () => {
 });
 
 describe('smallestApertureChoices', () => {
-  it('lists full stops from f/8, narrower than the widest', () => {
-    expect(smallestApertureChoices(1.8)).toEqual([8, 11, 16, 22, 32, 45, 64]);
+  it('lists every marking narrower than the widest', () => {
     expect(smallestApertureChoices(11)).toEqual([16, 22, 32, 45, 64]);
+    expect(smallestApertureChoices(8, 'half')[0]).toBe(9.5);
   });
 });
 
@@ -120,13 +110,13 @@ describe('presetSettingsOf', () => {
     });
   });
 
-  it('gives no preset for edited markings or none', () => {
+  it('calls edited markings custom, and none unset', () => {
     const edited = presetMarkings(1.8, 16, 'full').filter(
       (value) => value !== 4
     );
     expect(presetSettingsOf(edited, 1.8)).toEqual({
-      smallestAperture: '',
-      stopSpacing: 'full',
+      smallestAperture: '16',
+      stopSpacing: 'custom',
     });
     expect(presetSettingsOf([], 1.8)).toEqual({
       smallestAperture: '',

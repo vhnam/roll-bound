@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@roll-bound/ui/components/select';
 
+import { FieldNote, useFieldNotes } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 export type SelectOption = {
@@ -23,6 +24,8 @@ export type SelectOption = {
   label: string;
   /** What the open list shows, when more than the label. */
   content?: ReactNode;
+  /** Only names the value in the trigger; not offered in the list. */
+  hidden?: boolean;
 };
 
 type SelectFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -64,6 +67,7 @@ export function SelectField<Values extends FieldValues, Output>({
 }: SelectFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
   const message = error ?? fieldState.error?.message;
+  const fieldNotes = useFieldNotes();
   // The trigger's labels by value; a null value shows the placeholder.
   const items = Object.fromEntries(
     options.flatMap((option) =>
@@ -89,28 +93,40 @@ export function SelectField<Values extends FieldValues, Output>({
           className={className ?? 'w-full'}
           aria-invalid={!!message}
           aria-required={required}
+          aria-describedby={
+            [
+              description ? `${name}Hint` : undefined,
+              fieldNotes[name] ? `${name}-note` : undefined,
+              message ? `${name}-error` : undefined,
+            ]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
           onBlur={field.onBlur}
         >
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
-          {options.map((option) => (
-            <SelectItem
-              key={option.value ?? ''}
-              value={option.value}
-              className={itemClassName}
-            >
-              {option.content ?? option.label}
-            </SelectItem>
-          ))}
+          {options
+            .filter((option) => !option.hidden)
+            .map((option) => (
+              <SelectItem
+                key={option.value ?? ''}
+                value={option.value}
+                className={itemClassName}
+              >
+                {option.content ?? option.label}
+              </SelectItem>
+            ))}
         </SelectContent>
       </Select>
       {description && (
-        <FieldDescription className={descriptionClassName}>
+        <FieldDescription id={`${name}Hint`} className={descriptionClassName}>
           {description}
         </FieldDescription>
       )}
-      {message && <FieldError>{message}</FieldError>}
+      <FieldNote name={name} />
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

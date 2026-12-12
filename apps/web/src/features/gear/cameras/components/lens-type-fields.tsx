@@ -1,8 +1,4 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { useState } from 'react';
-
-import { Badge } from '@roll-bound/ui/components/badge';
-import { FieldDescription } from '@roll-bound/ui/components/field';
 
 import {
   LENS_TYPE_LABELS,
@@ -11,14 +7,7 @@ import {
 import type { CameraForm } from '#/features/gear/cameras/hooks/use-camera-form-save';
 import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
 import type { Camera } from '#/features/gear/cameras/queries';
-import {
-  ApertureMarkingsSection,
-  formatFocalLength,
-  formatMaxAperture,
-  parseFocalLength,
-  parseMaxAperture,
-  readOpticsFromName,
-} from '#/features/gear/common';
+import { ApertureMarkingsSection, OpticsInputs } from '#/features/gear/common';
 import { type Mount, mountOptions } from '#/features/gear/mounts';
 
 import { InputField } from '#/shared/components/form/input-field';
@@ -79,12 +68,7 @@ export function LensTypeFields({
         <MountField form={form} mounts={mounts} onEdit={onEdit} />
       )}
       {lensType === 'fixed' && (
-        <BuiltInLensFields
-          form={form}
-          // A lens already saved on the camera keeps its specifications (AC8).
-          fillsFromName={!savedCamera?.builtInLens}
-          onEdit={onEdit}
-        />
+        <BuiltInLensFields form={form} onEdit={onEdit} />
       )}
     </>
   );
@@ -107,6 +91,7 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
         name="mountId"
         label="Mount"
         options={options}
+        noMatchText="No matching mount. Choose Unknown mount."
         placeholder={
           mounts.isPending
             ? 'Loading mounts…'
@@ -139,98 +124,13 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
   );
 }
 
-type FilledField = 'focalLength' | 'maxAperture';
-
 type BuiltInLensFieldsProps = {
   form: CameraForm;
-  fillsFromName: boolean;
   onEdit: () => void;
 };
 
-function BuiltInLensFields({
-  form,
-  fillsFromName,
-  onEdit,
-}: BuiltInLensFieldsProps) {
-  const {
-    control,
-    watch,
-    setValue,
-    getValues,
-    formState: { errors },
-  } = form;
-  const [focalLength, maxAperture] = watch(['focalLength', 'maxAperture']);
-  // The values that came from the name; a field the photographer edited is never filled.
-  const [filled, setFilled] = useState<Partial<Record<FilledField, string>>>(
-    {}
-  );
-  const [edited, setEdited] = useState<ReadonlySet<FilledField>>(new Set());
-
-  // Read when the name field is left, or before a save from it (spec: AC8).
-  function fillFromName() {
-    if (!fillsFromName) return;
-    const read = readOpticsFromName(getValues('builtInLensName'));
-    const next: Partial<Record<FilledField, string>> = {};
-    for (const field of ['focalLength', 'maxAperture'] as const) {
-      if (edited.has(field)) continue;
-      setValue(field, read[field] ?? '', {
-        shouldDirty: true,
-        shouldValidate: form.formState.isSubmitted,
-      });
-      if (read[field]) next[field] = read[field];
-    }
-    setFilled(next);
-  }
-
-  const markEdited = (field: FilledField) => () => {
-    setEdited((current) => new Set(current).add(field));
-    setFilled((current) => {
-      const next = { ...current };
-      delete next[field];
-      return next;
-    });
-  };
-
-  const focal = parseFocalLength(focalLength);
-  const aperture = parseMaxAperture(maxAperture);
-  const readings: Record<FilledField, string | null> = {
-    focalLength:
-      focal &&
-      `${focal.focalMinMm === focal.focalMaxMm ? 'Prime' : 'Zoom'}, ${formatFocalLength(focal)}`,
-    maxAperture: aperture && formatMaxAperture(aperture),
-  };
-
-  const opticsField = (
-    field: FilledField,
-    label: string,
-    placeholder: string,
-    hint: string
-  ) => (
-    <InputField
-      control={control}
-      name={field}
-      label={label}
-      labelAside={
-        filled[field] !== undefined && (
-          <Badge id={`${field}-filled`} variant="secondary" aria-live="polite">
-            Filled from the name
-          </Badge>
-        )
-      }
-      placeholder={placeholder}
-      className="bg-background font-mono"
-      aria-required
-      aria-describedby={
-        filled[field] !== undefined ? `${field}-filled` : undefined
-      }
-      onChange={markEdited(field)}
-      description={hint}
-    >
-      {!errors[field] && readings[field] && (
-        <FieldDescription>{readings[field]}</FieldDescription>
-      )}
-    </InputField>
-  );
+function BuiltInLensFields({ form, onEdit }: BuiltInLensFieldsProps) {
+  const { control } = form;
 
   return (
     <div className="flex flex-col gap-4 border border-primary/30 bg-primary/5 p-4">
@@ -248,31 +148,9 @@ function BuiltInLensFields({
         placeholder="e.g. Canon Lens 40mm f/1.7"
         className="bg-background"
         aria-required
-        onBlur={fillFromName}
-        onKeyDown={(event) => {
-          // Enter saves: read the name first, as leaving the field would.
-          if (event.key === 'Enter') fillFromName();
-        }}
-        description={
-          fillsFromName &&
-          'Leaving this field fills the focal length and maximum aperture.'
-        }
       />
 
-      <div className="grid grid-cols-2 gap-4">
-        {opticsField(
-          'focalLength',
-          'Focal length (mm)',
-          '40 or 35-70',
-          'Prime: 40. Zoom: 35-70.'
-        )}
-        {opticsField(
-          'maxAperture',
-          'Maximum aperture',
-          '1.7 or 3.5-4.5',
-          'One value: 2.8. Variable: 3.5-4.5.'
-        )}
-      </div>
+      <OpticsInputs form={form} inputClassName="bg-background" />
 
       <InputField
         control={control}

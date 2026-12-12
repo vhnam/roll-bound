@@ -4,6 +4,7 @@ import { type FieldValues, useController } from 'react-hook-form';
 import { Field, FieldError, FieldLabel } from '@roll-bound/ui/components/field';
 import { DatePicker } from '@roll-bound/ui/composed/date-picker';
 
+import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
 type DatePickerFieldProps<
@@ -39,6 +40,7 @@ export function DatePickerField<Values extends FieldValues, Output>({
           onValueChange?.();
         }}
       />
+      <FieldNote name={name} />
       <FieldError errors={[fieldState.error]} />
     </Field>
   );

@@ -118,6 +118,10 @@ const toolbarGroups: ToolbarItem[][] = [
   ],
 ];
 
+const notesToolbar: ToolbarItem[][] = [
+  [...toolbarGroups[2]!.slice(0, 2), ...toolbarGroups[3]!.slice(0, 2)],
+];
+
 // An empty URL removes the link. Tiptap refuses unsafe schemes such as `javascript:`.
 function applyLink(editor: Editor, url: string) {
   const chain = editor.chain().focus().extendMarkRange('link');
@@ -163,6 +167,8 @@ type RichTextEditorProps = {
   'aria-labelledby'?: string;
   'aria-describedby'?: string;
   'aria-invalid'?: boolean;
+  /** Limit the editor to the formatting allowed for gear notes. */
+  variant?: 'full' | 'notes';
 };
 
 function RichTextEditor({
@@ -172,12 +178,23 @@ function RichTextEditor({
   placeholder,
   disabled = false,
   className,
+  variant = 'full',
   ...attributes
 }: RichTextEditorProps) {
+  const isNotes = variant === 'notes';
   const editor = useEditor({
     extensions: [
-      // Markdown has no underline.
-      StarterKit.configure({ underline: false, link: { openOnClick: false } }),
+      StarterKit.configure({
+        underline: false,
+        listKeymap: isNotes ? false : {},
+        link: isNotes ? false : { openOnClick: false },
+        heading: isNotes ? false : {},
+        code: isNotes ? false : {},
+        codeBlock: isNotes ? false : {},
+        blockquote: isNotes ? false : {},
+        horizontalRule: isNotes ? false : {},
+        strike: isNotes ? false : {},
+      }),
       Markdown,
       Placeholder.configure({ placeholder }),
     ],
@@ -189,6 +206,28 @@ function RichTextEditor({
     // The toolbar reads the editor during render.
     shouldRerenderOnTransaction: true,
     editorProps: {
+      handleKeyDown: (view, event) => {
+        if (!isNotes || event.key !== 'Tab') return false;
+
+        const tabbable = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter(
+          (element) =>
+            element.getClientRects().length > 0 &&
+            !element.closest('[inert], [aria-hidden="true"]')
+        );
+        const index = tabbable.indexOf(view.dom);
+        const direction = event.shiftKey ? -1 : 1;
+        const target =
+          tabbable[index + direction] ??
+          tabbable[direction < 0 ? tabbable.length - 1 : 0];
+        event.preventDefault();
+        event.stopPropagation();
+        target?.focus();
+        return true;
+      },
       attributes: {
         ...Object.fromEntries(
           Object.entries(attributes)
@@ -210,7 +249,7 @@ function RichTextEditor({
 
   const state = editor && {
     link: editor.isActive('link'),
-    items: toolbarGroups.map((group) =>
+    items: (isNotes ? notesToolbar : toolbarGroups).map((group) =>
       group.map(({ command, active }) => ({
         pressed: active && editor.isActive(...active),
         // `can()` wrongly refuses toggles that first clear the block, such as a list from a heading.
@@ -256,7 +295,7 @@ function RichTextEditor({
         aria-label="Formatting"
         className="flex flex-wrap gap-0.5 border-b border-input p-1"
       >
-        {toolbarGroups.map((group, groupIndex) => (
+        {(isNotes ? notesToolbar : toolbarGroups).map((group, groupIndex) => (
           <Fragment key={group[0]?.label}>
             {group.map(({ label, Icon, command, active }, index) => {
               const item = state?.items[groupIndex]?.[index];
@@ -282,24 +321,28 @@ function RichTextEditor({
             <Separator orientation="vertical" className="mx-0.5" />
           </Fragment>
         ))}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="aria-pressed:bg-muted"
-          aria-label="Link"
-          title="Link"
-          aria-pressed={state?.link ?? false}
-          aria-expanded={linkUrl !== null}
-          disabled={disabled || !editor}
-          onClick={() =>
-            setLinkUrl((open) =>
-              open === null ? (editor?.getAttributes('link').href ?? '') : null
-            )
-          }
-        >
-          <IconLink />
-        </Button>
+        {!isNotes && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="aria-pressed:bg-muted"
+            aria-label="Link"
+            title="Link"
+            aria-pressed={state?.link ?? false}
+            aria-expanded={linkUrl !== null}
+            disabled={disabled || !editor}
+            onClick={() =>
+              setLinkUrl((open) =>
+                open === null
+                  ? (editor?.getAttributes('link').href ?? '')
+                  : null
+              )
+            }
+          >
+            <IconLink />
+          </Button>
+        )}
       </div>
       {linkUrl !== null && !disabled && (
         <div className="flex gap-1 border-b border-input p-1">
@@ -336,13 +379,28 @@ type RichTextViewProps = {
   /** Markdown. */
   value: string;
   className?: string;
+  variant?: 'full' | 'notes';
 };
 
 /** Markdown from RichTextEditor, shown read-only: no toolbar, no border. */
-function RichTextView({ value, className }: RichTextViewProps) {
+function RichTextView({
+  value,
+  className,
+  variant = 'full',
+}: RichTextViewProps) {
+  const isNotes = variant === 'notes';
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ underline: false, link: { openOnClick: true } }),
+      StarterKit.configure({
+        underline: false,
+        link: isNotes ? false : { openOnClick: true },
+        heading: isNotes ? false : {},
+        code: isNotes ? false : {},
+        codeBlock: isNotes ? false : {},
+        blockquote: isNotes ? false : {},
+        horizontalRule: isNotes ? false : {},
+        strike: isNotes ? false : {},
+      }),
       Markdown,
     ],
     content: value,

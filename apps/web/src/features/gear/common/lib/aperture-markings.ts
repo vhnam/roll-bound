@@ -17,16 +17,24 @@ const SCALES = {
 export type StopSpacing = keyof typeof SCALES;
 
 export const STOP_SPACINGS = ['full', 'half', 'third'] as const;
+/** A saved list that matches no preset; not a choice in the spacing select. */
+export type StopSpacingValue = StopSpacing | 'custom';
 
-export const STOP_SPACING_LABELS: Record<StopSpacing, string> = {
+export const STOP_SPACING_LABELS: Record<StopSpacingValue, string> = {
   full: 'Full stops',
   half: 'Half stops',
   third: 'Third stops',
+  custom: 'Custom',
 };
 
-/** The choices for the smallest aperture: full stops narrower than the widest. */
-export const smallestApertureChoices = (widest: number) =>
-  SCALES.full.filter((value) => value >= 8 && value > widest);
+/** The choices for the smallest aperture: every marking narrower than the widest. */
+export const smallestApertureChoices = (
+  widest: number,
+  spacing: StopSpacingValue = 'full'
+) =>
+  SCALES[spacing === 'custom' ? 'full' : spacing].filter(
+    (value) => value > widest
+  );
 
 /** The ring's markings: the widest aperture, then each scale value up to the smallest. */
 export function presetMarkings(
@@ -42,9 +50,8 @@ export function presetMarkings(
 }
 
 /**
- * A new preset, carrying over the photographer's edits to the old one: values they
- * added stay if they still fit between the widest and the smallest, and preset
- * values they removed stay removed.
+ * A new preset list, keeping the values the photographer added (any value not in the
+ * previous preset) that still fit. Preset values they removed come back.
  */
 export function rebuildMarkings(
   current: readonly number[],
@@ -53,42 +60,35 @@ export function rebuildMarkings(
 ) {
   const widest = newPreset[0]!;
   const smallest = newPreset.at(-1)!;
-  const added = current.filter(
-    (value) =>
-      !oldPreset.includes(value) && value >= widest && value <= smallest
-  );
-  const removed = oldPreset.filter((value) => !current.includes(value));
   return sortMarkings([
-    ...newPreset.filter((value) => !removed.includes(value)),
-    ...added,
+    ...newPreset,
+    ...current.filter(
+      (value) =>
+        !oldPreset.includes(value) && value >= widest && value <= smallest
+    ),
   ]);
 }
 
-/**
- * The smallest aperture and spacing whose preset gives exactly these saved markings,
- * so editing them carries on from that preset. None fits (edited markings, or none):
- * no smallest aperture, and full stops.
- */
+/** The range and spacing a saved list came from; "custom" when no preset gives it. */
 export function presetSettingsOf(
   markings: readonly number[],
   widest: number
-): { smallestAperture: string; stopSpacing: StopSpacing } {
+): { smallestAperture: string; stopSpacing: StopSpacingValue } {
   const smallest = markings.at(-1);
-  if (
-    smallest !== undefined &&
-    smallestApertureChoices(widest).includes(smallest as never)
-  ) {
-    const spacing = STOP_SPACINGS.find((choice) => {
-      const preset = presetMarkings(widest, smallest, choice);
-      return (
-        preset.length === markings.length &&
-        preset.every((value, index) => value === markings[index])
-      );
-    });
-    if (spacing)
-      return { smallestAperture: String(smallest), stopSpacing: spacing };
+  if (smallest === undefined) {
+    return { smallestAperture: '', stopSpacing: 'full' };
   }
-  return { smallestAperture: '', stopSpacing: 'full' };
+  const spacing = STOP_SPACINGS.find((choice) => {
+    const preset = presetMarkings(widest, smallest, choice);
+    return (
+      preset.length === markings.length &&
+      preset.every((value, index) => value === markings[index])
+    );
+  });
+  return {
+    smallestAperture: String(smallest),
+    stopSpacing: spacing ?? 'custom',
+  };
 }
 
 /** Ascending, each value once: the order the contract requires. */
