@@ -52,7 +52,9 @@ export function SignUpForm({ next }: { next: string }) {
               name="password"
               label="Password"
               as={PasswordInput}
-              description="At least 8 characters."
+              description={
+                errors.password ? undefined : 'At least 8 characters.'
+              }
               placeholder="Create a password"
               autoComplete="new-password"
             />

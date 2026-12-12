@@ -52,7 +52,9 @@ export function ResetPasswordForm({ token }: { token?: string }) {
                   name="password"
                   label="New password"
                   as={PasswordInput}
-                  description="At least 8 characters."
+                  description={
+                    errors.password ? undefined : 'At least 8 characters.'
+                  }
                   autoFocus
                   placeholder="Create a new password"
                   autoComplete="new-password"
