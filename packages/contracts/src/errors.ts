@@ -21,6 +21,11 @@ export const ERROR_CODES = {
   // Mount management.
   MOUNT_NAME_IN_USE: 'MOUNT_NAME_IN_USE',
   MOUNT_IN_USE: 'MOUNT_IN_USE',
+  // Account management.
+  PASSWORD_ALREADY_SET: 'PASSWORD_ALREADY_SET',
+  PASSWORD_REQUIRED: 'PASSWORD_REQUIRED',
+  ADMIN_DELETE_BLOCKED: 'ADMIN_DELETE_BLOCKED',
+  ACCOUNT_UNAVAILABLE: 'ACCOUNT_UNAVAILABLE',
   // A storage failure: the write may still have happened.
   GEAR_UNAVAILABLE: 'GEAR_UNAVAILABLE',
 } as const;
