@@ -14,18 +14,8 @@ const navGroups: NavGroup[] = [
   {
     label: 'Gear',
     items: [
-      {
-        title: 'Cameras',
-        href: '/gear/cameras',
-        icon: IconCamera,
-        focusHeading: true,
-      },
-      {
-        title: 'Lenses',
-        href: '/gear/lenses',
-        icon: IconAperture,
-        focusHeading: true,
-      },
+      { title: 'Cameras', href: '/gear/cameras', icon: IconCamera },
+      { title: 'Lenses', href: '/gear/lenses', icon: IconAperture },
     ],
   },
 ];

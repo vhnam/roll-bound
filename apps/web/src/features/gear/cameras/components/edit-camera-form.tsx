@@ -12,7 +12,6 @@ import { type Camera, cameraQuery } from '#/features/gear/cameras/queries';
 import { EditScreenState, gearTitle } from '#/features/gear/common';
 
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
-import { isNotFound } from '#/shared/lib/api-client';
 
 type EditCameraFormProps = { id: string };
 
@@ -25,9 +24,8 @@ export function EditCameraForm({ id }: EditCameraFormProps) {
     refetchOnReconnect: false,
   });
 
-  // Show cached values at once. The edit hook replaces them after the fresh read
-  // only while the form is still clean.
-  if (query.data && !isNotFound(query.error)) {
+  // Not before this visit's own read: a cached version would make the next save stale.
+  if (query.data && query.isFetchedAfterMount) {
     return <EditLoadedCamera camera={query.data} />;
   }
 
@@ -35,7 +33,7 @@ export function EditCameraForm({ id }: EditCameraFormProps) {
     <EditScreenState
       noun="camera"
       list={{ path: CAMERAS_PATH, label: 'Back to cameras' }}
-      isLoading={query.isPending}
+      isLoading={query.isPending || !query.isFetchedAfterMount}
       error={query.error}
       isRetrying={query.isRefetching}
       onRetry={() => void query.refetch()}

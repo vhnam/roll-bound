@@ -77,7 +77,6 @@ words:
   - extensionless
   - frontmost
   - inlines
-  - keymap
   - omittable
   - Reauthentication
   - strikethrough

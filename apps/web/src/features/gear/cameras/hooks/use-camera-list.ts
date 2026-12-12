@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 
 import {
   ADD_CAMERA_ID,
@@ -16,7 +16,6 @@ import {
 import {
   type Camera,
   camerasQuery,
-  cameraQuery,
   useCameraWrites,
 } from '#/features/gear/cameras/queries';
 import {
@@ -61,7 +60,6 @@ const columns = column.columns([
 ]);
 
 export function useCameraList() {
-  const queryClient = useQueryClient();
   const mounts = useQuery(mountsQuery);
   return useGearList({
     result: useQuery(camerasQuery),
@@ -95,8 +93,6 @@ export function useCameraList() {
     },
     paths: { details: cameraDetailsPath, edit: cameraEditPath },
     writes: useCameraWrites(),
-    cacheItem: (camera) =>
-      queryClient.setQueryData(cameraQuery(camera.id).queryKey, camera),
     inventoryFields: cameraInventoryFields,
   });
 }

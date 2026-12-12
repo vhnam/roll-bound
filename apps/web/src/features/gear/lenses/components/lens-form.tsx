@@ -1,8 +1,8 @@
 'use client';
 
+import { cn } from 'cn';
 import Link from 'next/link';
 
-import { Badge } from '@roll-bound/ui/components/badge';
 import { buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
@@ -83,20 +83,18 @@ export function LensForm({
         onChange={onChange}
         noValidate
       >
-        <div className="sticky top-12 z-10 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b bg-background px-8 py-1">
-          <h1 className="min-w-0 flex-1 truncate font-heading text-2xl">
-            {heading}
-          </h1>
-          <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
-            {status && (
-              <Badge
-                role="status"
-                variant={status.isError ? 'destructive' : 'outline'}
-                className="h-auto max-w-md wrap-break-word whitespace-normal"
-              >
-                {status.text}
-              </Badge>
-            )}
+        <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-8">
+          <h1 className="truncate font-heading text-2xl">{heading}</h1>
+          <div className="flex items-center gap-3">
+            <p
+              role="status"
+              className={cn(
+                'text-xs',
+                status?.isError ? 'text-destructive' : 'text-muted-foreground'
+              )}
+            >
+              {status?.text}
+            </p>
             {cancelHref && (
               <Link
                 href={cancelHref}
@@ -113,10 +111,7 @@ export function LensForm({
           </div>
         </div>
 
-        <div
-          className="p-8 [&_button]:scroll-mt-28 [&_input]:scroll-mt-28 [&_textarea]:scroll-mt-28 **:[[contenteditable=true]]:scroll-mt-28"
-          inert={isSending}
-        >
+        <div className="p-8" inert={isSending}>
           {subtitle && (
             <p className="-mt-4 mb-4 text-muted-foreground">{subtitle}</p>
           )}

@@ -27,7 +27,6 @@ type RowActionsOptions<Item> = {
   ownershipFilterId: string;
   /** The item was read: the list must follow. */
   onRead?: () => void;
-  wasDeleteUnconfirmed?: (id: string) => boolean;
 };
 
 /** The star and the ownership action of a row, with Undo and recovery of lost responses. */
@@ -38,7 +37,6 @@ export function useGearRowActions<Item extends GearItem>({
   nameId,
   ownershipFilterId,
   onRead,
-  wasDeleteUnconfirmed,
 }: RowActionsOptions<Item>) {
   const [pending, setPending] = useState<ReadonlyMap<string, ChangedField>>(
     new Map()
@@ -94,10 +92,7 @@ export function useGearRowActions<Item extends GearItem>({
       if (isNotFound(error)) {
         setNote(before.id, null);
         onRead?.();
-        const suffix = wasDeleteUnconfirmed?.(before.id)
-          ? ''
-          : ' on another device';
-        messages.show({ title: `${title} was deleted${suffix}.` });
+        messages.show({ title: `${title} was deleted on another device.` });
       } else {
         keep(true);
         messages.show({

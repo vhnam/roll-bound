@@ -101,31 +101,6 @@ export function useGearEditSave<
     return notesFor('You entered', handoff.sent, differing);
   });
 
-  // Show the value cached by the list or details screen. A fresh read can replace
-  // it only before the photographer changes the form.
-  useEffect(() => {
-    if (
-      item.version === base.version ||
-      isSending ||
-      attempts.length > 0 ||
-      conflict ||
-      form.formState.isDirty
-    ) {
-      return;
-    }
-    form.reset(toValues(item) as FormValues);
-    // oxlint-disable-next-line react/set-state-in-effect -- Sync pristine form base with the fresh query result.
-    setBase(item);
-  }, [
-    item,
-    base.version,
-    isSending,
-    attempts.length,
-    conflict,
-    form,
-    toValues,
-  ]);
-
   const draft = () => ({ ...form.getValues() });
 
   /** Makes `latest` the saved values and puts `values` in the form as the draft. */

@@ -18,7 +18,7 @@ export function SaveConflictNotice({ edit }: { edit: GearEditSave }) {
   if (!conflict) return null;
 
   return (
-    <Alert ref={ref} tabIndex={-1} className="mb-4 scroll-mt-28">
+    <Alert ref={ref} tabIndex={-1} className="mb-4">
       <AlertDescription>
         <p>{notice}</p>
         {conflict.kind === 'changed' && (
