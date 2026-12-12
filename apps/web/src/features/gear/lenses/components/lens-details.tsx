@@ -31,11 +31,8 @@ import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 import {
   CONDITION_LABELS,
   DeleteGearDialog,
-  DetailsCard,
-  DetailsList,
   DetailsChips,
   FavoriteButton,
-  formatDate,
   formatFocalLength,
   formatMaxAperture,
   gearTitle,
@@ -48,6 +45,11 @@ import {
 import { useLensDetails } from '#/features/gear/lenses/hooks/use-lens-details';
 import { mountLabel } from '#/features/gear/lenses/lib/lens-inventory';
 import type { Lens } from '#/features/gear/lenses/queries';
+import {
+  DetailsCard,
+  DetailsList,
+  formatDate,
+} from '#/shared/components/details-card';
 
 /** The Lens details screen. */
 export function LensDetails({ id }: { id: string }) {

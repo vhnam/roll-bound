@@ -42,16 +42,18 @@ import type { Camera } from '#/features/gear/cameras/queries';
 import {
   CONDITION_LABELS,
   DeleteGearDialog,
-  DetailsCard,
-  DetailsList,
   DetailsChips,
   FavoriteButton,
-  formatDate,
   formatFocalLength,
   formatMaxAperture,
   gearTitle,
   OWNERSHIP_LABELS,
 } from '#/features/gear/common';
+import {
+  DetailsCard,
+  DetailsList,
+  formatDate,
+} from '#/shared/components/details-card';
 
 /** Recorded values as chips, or "Not recorded". */
 

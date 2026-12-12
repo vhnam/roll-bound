@@ -1,7 +1,6 @@
 export * from './aperture-markings';
 export * from './components/aperture-markings-section';
 export * from './components/delete-gear-dialog';
-export * from './components/details-card';
 export * from './components/details-chips';
 export * from './components/empty-result';
 export * from './components/favorite-button';
