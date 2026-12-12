@@ -33,6 +33,7 @@ import {
   DeleteGearDialog,
   DetailsCard,
   DetailsList,
+  DetailsChips,
   FavoriteButton,
   formatDate,
   formatFocalLength,
@@ -150,20 +151,10 @@ export function LensDetails({ id }: { id: string }) {
         </DetailsCard>
 
         <DetailsCard title="Aperture markings">
-          {lens.apertures.length > 0 ? (
-            <ul aria-label="Aperture markings" className="flex flex-wrap gap-2">
-              {lens.apertures.map((value) => (
-                <li
-                  key={value}
-                  className="flex h-8 items-center border border-primary/50 bg-primary/10 px-2.5 font-mono"
-                >
-                  f/{value}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-muted-foreground">Not recorded</p>
-          )}
+          <DetailsChips
+            label="Aperture markings"
+            values={lens.apertures.map((value) => `f/${value}`)}
+          />
         </DetailsCard>
 
         <DetailsCard title="Ownership & condition">
