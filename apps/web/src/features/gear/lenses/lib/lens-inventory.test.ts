@@ -45,7 +45,7 @@ describe('order and labels', () => {
     ]);
   });
 
-  it('puts Other last in mount order', () => {
+  it('puts Unknown mount last in mount order', () => {
     const other = lens({ id: 'a', mountId: null, mountName: null });
     const leica = lens({ id: 'b', mountId: 'mount-m', mountName: 'M' });
     expect([other, leica].sort(compareMount)).toEqual([leica, other]);
@@ -53,27 +53,17 @@ describe('order and labels', () => {
 });
 
 describe('mountChoices', () => {
-  it('lists only mounts in use, in mount list order, then Other', () => {
+  it('lists only mounts in use, in mount list order, then Unknown mount', () => {
     const mounts: Mount[] = [
       {
         id: 'mount-m',
         name: 'M',
         description: null,
-        aliases: [],
-        formats: ['35mm'],
-        position: 0,
-        version: 1,
-        status: 'active',
       },
       {
         id: 'mount-f',
         name: 'Nikon F',
         description: null,
-        aliases: [],
-        formats: ['35mm'],
-        position: 1,
-        version: 1,
-        status: 'active',
       },
     ];
     const items = [
@@ -82,10 +72,10 @@ describe('mountChoices', () => {
       lens({ id: 'c', mountId: 'mount-m', mountName: 'M' }),
       lens({ id: 'd' }),
     ];
-    expect(mountChoices(items, mounts, 'other')).toEqual([
+    expect(mountChoices(items, mounts, 'unknown')).toEqual([
       { value: 'mount-m', label: 'M' },
       { value: 'mount-f', label: 'Nikon F' },
-      { value: 'other', label: 'Other' },
+      { value: 'unknown', label: 'Unknown mount' },
     ]);
   });
 });

@@ -34,7 +34,7 @@ export const gearHasHistory = () =>
   );
 
 export const unknownMount = () =>
-  invalidInput({ mountId: 'Choose a mount from the list, or Other.' });
+  invalidInput({ mountId: 'This mount was removed. Choose another.' });
 
 // Claims a client-generated ID inside the create's transaction. The reservation
 // outlives the item, so a retried create after a deletion can't restore it: the
@@ -81,3 +81,18 @@ export function assertVersion<Row extends { version: number }>(
     throw staleVersion();
   }
 }
+
+export const mountNameInUse = () =>
+  new ApiError(
+    HttpStatus.CONFLICT,
+    ERROR_CODES.MOUNT_NAME_IN_USE,
+    'A mount with this name already exists.',
+    { name: 'A mount with this name already exists.' }
+  );
+
+export const mountInUse = (gearCount: number) =>
+  new ApiError(
+    HttpStatus.CONFLICT,
+    ERROR_CODES.MOUNT_IN_USE,
+    `Used by ${gearCount} ${gearCount === 1 ? 'camera or lens' : 'cameras and lenses'}, so it cannot be deleted.`
+  );

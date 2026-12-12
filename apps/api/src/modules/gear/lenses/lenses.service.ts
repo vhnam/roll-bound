@@ -69,7 +69,7 @@ export class LensesService {
       await reserveGearId(tx, ownerId, 'lenses', id, () =>
         this.lenses.exists(tx, ownerId, id)
       );
-      await this.mounts.assertSelectable(tx, input.mountId, null);
+      await this.mounts.assertSelectable(tx, input.mountId);
       await this.lenses.insert(tx, ownerId, id, toValues(input));
       return this.lenses.findOne(ownerId, id, tx);
     });
@@ -84,7 +84,7 @@ export class LensesService {
     const lens = await this.db.transaction(async (tx) => {
       const current = await this.lenses.lock(tx, ownerId, id);
       assertVersion(current, expectedVersion);
-      await this.mounts.assertSelectable(tx, input.mountId, current);
+      await this.mounts.assertSelectable(tx, input.mountId);
       await this.lenses.update(tx, ownerId, id, toValues(input));
       return this.lenses.findOne(ownerId, id, tx);
     });

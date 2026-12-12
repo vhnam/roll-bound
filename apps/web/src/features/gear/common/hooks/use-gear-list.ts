@@ -34,6 +34,7 @@ import {
 } from '#/features/gear/common/list-view';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { rememberListQuery } from '#/shared/lib/list-query';
+import { paginate } from '#/shared/lib/paging';
 
 import type { GearWrites } from './gear-writes';
 import { useDeleteGear } from './use-delete-gear';
@@ -112,6 +113,8 @@ export function useGearList<Item extends GearItem>({
     filterValue,
     favoritesOnly,
     sorting,
+    page,
+    pageSize,
   } = view;
   // The text being typed; it applies only on Search.
   const [searchText, setSearchText] = useState(appliedSearch);
@@ -193,6 +196,11 @@ export function useGearList<Item extends GearItem>({
     sortDescFirst: false,
   });
   const sortedRows = table.getRowModel().rows.map((row) => row.original);
+  const paging = {
+    ...paginate(sortedRows, { page, pageSize }),
+    setPage: (next: number) => changeView({ page: next }),
+    setPageSize: (next: number) => changeView({ pageSize: next, page: 1 }),
+  };
 
   const deletion = useDeleteGear({
     writes,
@@ -241,7 +249,11 @@ export function useGearList<Item extends GearItem>({
       new URLSearchParams(window.location.search),
       viewParams
     );
-    const query = writeListView({ ...current, ...change }, filter.param);
+    // Any change but a page change starts again at page 1.
+    const query = writeListView(
+      { ...current, page: 1, ...change },
+      filter.param
+    );
     const { pathname } = window.location;
     // Next.js syncs useSearchParams with replaceState, without a server request.
     window.history.replaceState(
@@ -310,6 +322,7 @@ export function useGearList<Item extends GearItem>({
     hasGear: items.length > 0,
     table,
     rows: sortedRows,
+    paging,
     shortIdById,
     search: { text: searchText, setText: setSearchText, apply: applySearch },
     ownership: {

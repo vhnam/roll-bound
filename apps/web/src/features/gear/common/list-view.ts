@@ -1,5 +1,12 @@
 import type { SortingState } from '@tanstack/react-table';
 
+import {
+  DEFAULT_PAGING,
+  type PagingView,
+  readPaging,
+  writePaging,
+} from '#/shared/lib/paging';
+
 import { type Ownership, OWNERSHIPS } from './gear.constants';
 
 /** The value of a filter that shows every item: Ownership, Mount or Format. */
@@ -9,7 +16,7 @@ export const ALL_VALUES = 'all';
 export type OwnershipFilter = Ownership | typeof ALL_VALUES;
 
 /** The applied search, filters and order of a gear list, as its query string holds them. */
-export type ListView = {
+export type ListView = PagingView & {
   search: string;
   ownership: OwnershipFilter;
   filterValue: string;
@@ -24,6 +31,7 @@ export const DEFAULT_LIST_VIEW: ListView = {
   filterValue: ALL_VALUES,
   favoritesOnly: false,
   sorting: [],
+  ...DEFAULT_PAGING,
 };
 
 type ListViewParams = {
@@ -43,6 +51,7 @@ export function readListView(
   const ownership = params.get('ownership') ?? '';
   const sort = params.get('sort') ?? '';
   return {
+    ...readPaging(params),
     search: params.get('q')?.trim() ?? '',
     ownership: OWNERSHIP_FILTERS.includes(ownership)
       ? (ownership as OwnershipFilter)
@@ -72,5 +81,6 @@ export function writeListView(view: ListView, filterParam: string): string {
     params.set('sort', order.id);
     if (order.desc) params.set('dir', 'desc');
   }
+  writePaging(params, view);
   return params.toString();
 }

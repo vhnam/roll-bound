@@ -12,7 +12,7 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { gearTitle } from '#/features/gear/common';
-import { LensFormScreen } from '#/features/gear/lenses/components/lens-form';
+import { LensForm } from '#/features/gear/lenses/components/lens-form';
 import {
   LENSES_PATH,
   lensDetailsPath,
@@ -84,7 +84,7 @@ type EditLoadedLensProps = { lens: Lens };
 
 function EditLoadedLens({ lens }: EditLoadedLensProps) {
   return (
-    <LensFormScreen
+    <LensForm
       heading={`Edit ${gearTitle(lens)}`}
       submitLabel="Save changes"
       controller={useEditLensForm(lens)}

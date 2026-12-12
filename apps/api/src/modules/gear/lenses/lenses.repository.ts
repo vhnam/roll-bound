@@ -7,7 +7,7 @@ import type {
   Executor,
   Transaction,
 } from '#/core/database/database.constants';
-import { mountNames } from '#/modules/gear/mounts/mounts.table';
+import { mounts } from '#/modules/gear/mounts/mounts.table';
 
 import { lenses } from './lenses.table';
 
@@ -39,16 +39,9 @@ export class LensesRepository {
 
   private select(executor: Executor) {
     return executor
-      .select({ ...lensColumns, mountName: mountNames.displayName })
+      .select({ ...lensColumns, mountName: mounts.name })
       .from(lenses)
-      .leftJoin(
-        mountNames,
-        and(
-          eq(mountNames.mountId, lenses.mountId),
-          eq(mountNames.isPrimary, true),
-          isNull(mountNames.deletedAt)
-        )
-      );
+      .leftJoin(mounts, eq(mounts.id, lenses.mountId));
   }
 
   findAll(ownerId: string) {

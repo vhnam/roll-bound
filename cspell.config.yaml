@@ -12,6 +12,7 @@ ignoreRegExpList:
   - /%[0-9A-F]{2}/gi
 words:
   - menuitemradio
+  - datname
   # Product and photography
   - Rollbound
   - Cinestill

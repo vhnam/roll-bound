@@ -44,6 +44,7 @@ import {
   DeleteGearDialog,
   DetailsCard,
   DetailsList,
+  DetailsChips,
   FavoriteButton,
   formatDate,
   formatFocalLength,
@@ -53,23 +54,6 @@ import {
 } from '#/features/gear/common';
 
 /** Recorded values as chips, or "Not recorded". */
-function Chips({ label, values }: { label: string; values: string[] }) {
-  if (values.length === 0) {
-    return <p className="text-muted-foreground">Not recorded</p>;
-  }
-  return (
-    <ul aria-label={label} className="flex flex-wrap gap-2">
-      {values.map((value) => (
-        <li
-          key={value}
-          className="flex h-8 items-center border border-primary/50 bg-primary/10 px-2.5 font-mono"
-        >
-          {value}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** The Camera details screen. */
 export function CameraDetails({ id }: { id: string }) {
@@ -186,7 +170,7 @@ export function CameraDetails({ id }: { id: string }) {
 
         {camera.builtInLens && (
           <DetailsCard title="Aperture markings">
-            <Chips
+            <DetailsChips
               label="Aperture markings"
               values={camera.builtInLens.apertures.map((value) => `f/${value}`)}
             />
@@ -194,7 +178,7 @@ export function CameraDetails({ id }: { id: string }) {
         )}
 
         <DetailsCard title="Shutter speeds">
-          <Chips
+          <DetailsChips
             label="Shutter speeds"
             values={[
               ...camera.shutterSpeeds.map(formatSpeed),

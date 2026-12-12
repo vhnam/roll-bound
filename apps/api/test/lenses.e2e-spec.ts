@@ -61,10 +61,10 @@ describe('/api/gear/lenses (e2e)', () => {
 
     owner = await signUp(emails[0]!);
     stranger = await signUp(emails[1]!);
-    const { rows } = await pool.query<{ mount_id: string }>(
-      `SELECT mount_id FROM mount_names WHERE normalized_name = 'nikon f'`
+    const { rows } = await pool.query<{ id: string }>(
+      `SELECT id FROM mounts WHERE lower(name) = 'nikon f'`
     );
-    nikonF = rows[0]!.mount_id;
+    nikonF = rows[0]!.id;
   });
 
   afterAll(async () => {
@@ -136,43 +136,11 @@ describe('/api/gear/lenses (e2e)', () => {
     });
   });
 
-  it('refuses an unknown or retired mount, and keeps a retired one on edit', async () => {
+  it('refuses a mount that is not in the list', async () => {
     const unknown = await create(owner, lens({ mountId: randomUUID() })).expect(
       400
     );
     expect(unknown.body.fields).toEqual({ mountId: expect.any(String) });
-
-    const body = lens({ mountId: nikonF });
-    await create(owner, body).expect(201);
-    await pool.query(`UPDATE mounts SET status = 'retired' WHERE id = $1`, [
-      nikonF,
-    ]);
-    try {
-      await create(owner, lens()).expect(400);
-      const { id: _, ...fields } = body;
-      await http()
-        .put(`/api/gear/lenses/${body.id}`)
-        .set('Origin', origin)
-        .set('Cookie', owner)
-        .send({
-          ...fields,
-          model: 'Renamed',
-          serialNumber: null,
-          ownership: 'owned',
-          favorite: false,
-          purchaseDate: null,
-          purchasePrice: null,
-          condition: null,
-          notes: null,
-          apertures: [],
-          expectedVersion: 1,
-        })
-        .expect(200);
-    } finally {
-      await pool.query(`UPDATE mounts SET status = 'active' WHERE id = $1`, [
-        nikonF,
-      ]);
-    }
   });
 
   it("hides one photographer's lens from another", async () => {
@@ -266,8 +234,9 @@ describe('/api/gear/lenses (e2e)', () => {
   it('refuses a deleted mount', async () => {
     // Inserted already deleted, so parallel suites never see it in the mount list.
     const { rows } = await pool.query<{ id: string }>(
-      `INSERT INTO mounts (formats, position, deleted_at)
-       VALUES ('{35mm}', 99, now()) RETURNING id`
+      `INSERT INTO mounts (name, deleted_at)
+       VALUES ($1, now()) RETURNING id`,
+      [`Deleted ${randomUUID()}`]
     );
     try {
       const res = await create(owner, lens({ mountId: rows[0]!.id })).expect(

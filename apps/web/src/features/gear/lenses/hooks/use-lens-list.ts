@@ -12,7 +12,7 @@ import {
   lensDetailsPath,
   lensEditPath,
   lensNameId,
-  OTHER_MOUNT,
+  UNKNOWN_MOUNT,
   OWNERSHIP_FILTER_ID,
 } from '#/features/gear/lenses/constants/lenses.constants';
 import {
@@ -71,8 +71,8 @@ export function useLensList() {
     filter: {
       label: 'Mount',
       param: 'mount',
-      valueOf: (lens) => lens.mountId ?? OTHER_MOUNT,
-      options: (lenses) => mountChoices(lenses, mounts.data, OTHER_MOUNT),
+      valueOf: (lens) => lens.mountId ?? UNKNOWN_MOUNT,
+      options: (lenses) => mountChoices(lenses, mounts.data, UNKNOWN_MOUNT),
     },
     noun: GEAR_NOUNS.lens,
     ids: {

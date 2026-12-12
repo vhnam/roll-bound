@@ -115,7 +115,7 @@ export class CamerasService {
       await reserveGearId(tx, ownerId, 'cameras', id, () =>
         this.cameras.exists(tx, ownerId, id)
       );
-      await this.mounts.assertSelectable(tx, input.mountId, null, input.format);
+      await this.mounts.assertSelectable(tx, input.mountId);
       await this.cameras.insert(tx, ownerId, id, toValues(input));
       return this.cameras.findOne(ownerId, id, tx);
     });
@@ -130,12 +130,7 @@ export class CamerasService {
     const camera = await this.db.transaction(async (tx) => {
       const current = await this.cameras.lock(tx, ownerId, id);
       assertVersion(current, expectedVersion);
-      await this.mounts.assertSelectable(
-        tx,
-        input.mountId,
-        current,
-        input.format
-      );
+      await this.mounts.assertSelectable(tx, input.mountId);
       await this.cameras.update(tx, ownerId, id, toValues(input));
       return this.cameras.findOne(ownerId, id, tx);
     });

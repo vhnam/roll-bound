@@ -38,14 +38,20 @@ import { withListQuery } from '#/shared/lib/list-query';
 
 export type NavGroup = {
   label?: string;
-  items: { title: string; href: string; icon: ComponentType }[];
+  items: {
+    title: string;
+    href: string;
+    icon: ComponentType;
+    /** Active only on its own path, not on the paths below it. */
+    exact?: boolean;
+  }[];
 };
 
 export type Crumb = { title: string; href?: string };
 
 // A section link stays active on its Add and Edit screens.
-const isActiveLink = (pathname: string, href: string) =>
-  href === '/'
+const isActiveLink = (pathname: string, href: string, exact = false) =>
+  exact || href === '/'
     ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -82,10 +88,10 @@ export function AppShell({
               {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {items.map(({ title, href, icon: Icon }) => (
+                  {items.map(({ title, href, icon: Icon, exact }) => (
                     <SidebarMenuItem key={href}>
                       <SidebarMenuButton
-                        isActive={isActiveLink(pathname, href)}
+                        isActive={isActiveLink(pathname, href, exact)}
                         tooltip={title}
                         render={<Link href={href} />}
                       >

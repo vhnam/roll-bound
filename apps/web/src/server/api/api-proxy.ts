@@ -4,9 +4,9 @@ import type { NextRequest } from 'next/server';
 import { env } from '#/server/env';
 import { HTTP_STATUS } from '#/shared/constants/http-status.constants';
 
-// The gear routes the web app uses; anything else answers 404 without reaching the api.
+// The gear and admin mount routes the web app uses; anything else answers 404 without reaching the api.
 const ALLOWED_PATH =
-  /^\/api\/(?:mounts|gear\/(?:cameras|lenses)(?:\/[\w-]+)?)$/;
+  /^\/api\/(?:mounts|admin\/mounts(?:\/[\w-]+)?|gear\/(?:cameras|lenses)(?:\/[\w-]+)?)$/;
 // The api checks the origin of writes itself (TrustedOriginGuard), so it is forwarded.
 const FORWARDED_REQUEST_HEADERS = [
   'cookie',

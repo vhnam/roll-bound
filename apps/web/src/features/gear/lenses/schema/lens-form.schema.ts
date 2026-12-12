@@ -17,7 +17,7 @@ import {
   toDetailsBody,
   toDetailsFields,
 } from '#/features/gear/common';
-import { OTHER_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
+import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
 import type { CreateLensBody, Lens } from '#/features/gear/lenses/queries';
 
 // The form holds text as typed; toCreateLensBody turns it into the contract's values.
@@ -29,8 +29,8 @@ export const lensFormSchema = z
     nickname: optionalText,
     focalLength: focalLengthText,
     maxAperture: maxApertureText,
-    // A mount ID or OTHER_MOUNT; empty until one is chosen.
-    mountId: z.string().min(1, 'Choose a mount, or Other.'),
+    // A mount ID or UNKNOWN_MOUNT; empty until one is chosen.
+    mountId: z.string().min(1, 'Choose a mount, or Unknown mount.'),
     // The smallest aperture as typed by the select ('' until chosen), the spacing and
     // the recorded markings: the preset plus any the photographer added.
     smallestAperture: z.string(),
@@ -74,7 +74,7 @@ export function toCreateLensBody(id: string, values: LensFormValues) {
     brand: values.brand.trim(),
     model: values.model.trim(),
     nickname: values.nickname.trim() || null,
-    mountId: values.mountId === OTHER_MOUNT ? null : values.mountId,
+    mountId: values.mountId === UNKNOWN_MOUNT ? null : values.mountId,
     ...parseFocalLength(values.focalLength)!,
     ...parseMaxAperture(values.maxAperture)!,
     ownership: values.previouslyOwned ? 'previouslyOwned' : 'owned',
@@ -96,7 +96,7 @@ export function toLensFormValues(lens: Lens): LensFormValues {
     nickname: lens.nickname ?? '',
     focalLength: focalLengthTextOf(lens),
     maxAperture: maxApertureTextOf(lens),
-    mountId: lens.mountId ?? OTHER_MOUNT,
+    mountId: lens.mountId ?? UNKNOWN_MOUNT,
     ...presetSettingsOf(lens.apertures, widest),
     apertures: lens.apertures,
     ...toDetailsFields(lens),

@@ -1,9 +1,15 @@
 'use client';
 
-import { Combobox } from '@base-ui/react/combobox';
-import { IconCheck, IconChevronDown, IconSearch } from '@tabler/icons-react';
-
 import { Button } from '@roll-bound/ui/components/button';
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from '@roll-bound/ui/components/combobox';
 
 type Option = { value: string; label: string };
 
@@ -29,62 +35,33 @@ export function FilterCombobox({
   onValueChange,
 }: FilterComboboxProps) {
   return (
-    <Combobox.Root
+    <Combobox
       items={options}
       value={options.find((option) => option.value === value) ?? null}
       onValueChange={(option) => option && onValueChange(option.value)}
     >
-      <Combobox.Trigger
+      <ComboboxTrigger
         aria-label={triggerLabel}
         render={<Button variant="ghost" />}
       >
         {triggerLabel}
-        <IconChevronDown aria-hidden data-icon="inline-end" />
-      </Combobox.Trigger>
-      <Combobox.Portal>
-        <Combobox.Positioner
-          align="end"
-          sideOffset={4}
-          className="isolate z-50"
-        >
-          <Combobox.Popup
-            aria-label={title}
-            className="w-72 origin-(--transform-origin) bg-popover text-xs text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden"
-          >
-            <div className="px-3 pt-3 text-sm font-medium">{title}</div>
-            <div className="m-2 flex items-center gap-2 border px-2 focus-within:ring-1 focus-within:ring-ring">
-              <IconSearch
-                aria-hidden
-                className="size-4 text-muted-foreground"
-              />
-              <Combobox.Input
-                aria-label={searchLabel}
-                placeholder={searchLabel}
-                className="h-8 w-full bg-transparent outline-none"
-              />
-            </div>
-            <Combobox.Empty className="px-3 pb-3 text-muted-foreground empty:p-0">
-              No matches
-            </Combobox.Empty>
-            <Combobox.List className="max-h-72 overflow-y-auto border-t empty:border-0">
-              {(option: Option) => (
-                <Combobox.Item
-                  key={option.value}
-                  value={option}
-                  className="flex cursor-default items-center gap-2 border-b px-3 py-2 outline-none last:border-b-0 data-highlighted:bg-muted"
-                >
-                  <span className="size-4">
-                    <Combobox.ItemIndicator>
-                      <IconCheck aria-hidden className="size-4" />
-                    </Combobox.ItemIndicator>
-                  </span>
-                  {option.label}
-                </Combobox.Item>
-              )}
-            </Combobox.List>
-          </Combobox.Popup>
-        </Combobox.Positioner>
-      </Combobox.Portal>
-    </Combobox.Root>
+      </ComboboxTrigger>
+      <ComboboxContent align="end" aria-label={title} className="w-72">
+        <div className="px-3 pt-3 text-sm font-medium">{title}</div>
+        <ComboboxInput
+          aria-label={searchLabel}
+          placeholder={searchLabel}
+          showTrigger={false}
+        />
+        <ComboboxEmpty>No matches</ComboboxEmpty>
+        <ComboboxList>
+          {(option: Option) => (
+            <ComboboxItem key={option.value} value={option}>
+              {option.label}
+            </ComboboxItem>
+          )}
+        </ComboboxList>
+      </ComboboxContent>
+    </Combobox>
   );
 }

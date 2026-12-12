@@ -8,9 +8,6 @@
   "imports": {
     "#/*": "./src/*.ts"
   },
-  "imports": {
-    "#/*": "./src/*.ts"
-  },
   "scripts": {
     "build": "nest build",
     "deploy": "nest deploy",
@@ -22,7 +19,7 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "test:e2e": "node scripts/with-e2e-db.ts vitest run --config ./vitest.config.e2e.ts",
     "type-check": "tsc --noEmit",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
@@ -30,7 +27,9 @@
     "db:migrate": "drizzle-kit migrate",
     "auth:migrate": "auth migrate --config src/modules/auth/auth.cli.ts --yes",
     "user:set-role": "node src/modules/auth/set-role.cli.ts",
-    "user:set-role": "node src/modules/auth/set-role.cli.ts"
+    "user:set-role:e2e": "node scripts/with-e2e-db.ts node src/modules/auth/set-role.cli.ts",
+    "db:e2e:setup": "node scripts/with-e2e-db.ts --create sh -c 'pnpm auth:migrate && drizzle-kit migrate'",
+    "start:e2e": "node scripts/with-e2e-db.ts nest start"
   },
   "dependencies": {
     "@nestjs/common": "12.6.3",

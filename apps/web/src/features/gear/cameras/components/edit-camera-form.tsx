@@ -11,7 +11,7 @@ import {
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
-import { CameraFormScreen } from '#/features/gear/cameras/components/camera-form';
+import { CameraForm } from '#/features/gear/cameras/components/camera-form';
 import {
   CAMERAS_PATH,
   cameraDetailsPath,
@@ -84,7 +84,7 @@ type EditLoadedCameraProps = { camera: Camera };
 
 function EditLoadedCamera({ camera }: EditLoadedCameraProps) {
   return (
-    <CameraFormScreen
+    <CameraForm
       heading={`Edit ${gearTitle(camera)}`}
       submitLabel="Save changes"
       controller={useEditCameraForm(camera)}

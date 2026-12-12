@@ -17,7 +17,7 @@ Where a shared component goes is in `packages/ui/AGENTS.md`.
 
 - Order: heading with the add action, search, results line, then one frame.
 - The frame header holds the ownership tabs with counts, then the filters and Sort. The table or empty message sits inside the frame.
-- Column headings are for screen readers only. The Sort menu changes the order.
+- Column headings are for screen readers only, because the Sort menu changes the order. A list with no Sort menu, such as the mounts list, shows its headings.
 - Stripe even rows with `bg-muted/50`. Hover and keyboard focus use `bg-primary/5`.
 - Give a column a fixed width when its content changes in place.
 

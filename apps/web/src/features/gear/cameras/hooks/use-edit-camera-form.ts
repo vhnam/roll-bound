@@ -30,7 +30,7 @@ export function useEditCameraForm(camera: Camera) {
   const title = gearTitle(camera);
 
   const { form, mounts, message, setMessage, showRefusal, onSubmit, onChange } =
-    useCameraFormSave(toCameraFormValues(camera), camera.mountId, save);
+    useCameraFormSave(toCameraFormValues(camera), save);
 
   // A declaration, called only on submit: it reads the form after it exists.
   async function save(values: CameraFormValues) {
