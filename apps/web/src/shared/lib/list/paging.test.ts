@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { paginate, readPaging, writePaging } from '#/shared/lib/paging';
+import { paginate, readPaging, writePaging } from '#/shared/lib/list/paging';
 
 const rowsOf = (count: number) =>
   Array.from({ length: count }, (_, row) => row);

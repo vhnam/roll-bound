@@ -7,7 +7,7 @@ import {
   AppShell,
   type Crumb,
   type NavGroup,
-} from '#/shared/components/app-shell';
+} from '#/shared/components/layout/app-shell';
 
 const navGroups: NavGroup[] = [
   { items: [{ title: 'Home', href: '/', icon: IconHome }] },

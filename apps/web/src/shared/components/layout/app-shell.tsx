@@ -34,7 +34,7 @@ import {
   SidebarTrigger,
 } from '@roll-bound/ui/components/sidebar';
 
-import { withListQuery } from '#/shared/lib/list-query';
+import { withListQuery } from '#/shared/lib/list/list-query';
 
 export type NavGroup = {
   label?: string;

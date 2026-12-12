@@ -1,7 +1,7 @@
 import type { SessionUser } from '@roll-bound/contracts';
 
 import { DetailsCard } from '#/shared/components/details-card';
-import { ListHeader } from '#/shared/components/list-header';
+import { ListHeader } from '#/shared/components/list/list-header';
 import { UserAvatar } from '#/shared/components/user-avatar';
 
 import { CloseAccountSection } from './close-account-section';

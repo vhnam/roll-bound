@@ -5,7 +5,7 @@ import {
   type PagingView,
   readPaging,
   writePaging,
-} from '#/shared/lib/paging';
+} from '#/shared/lib/list/paging';
 
 import { type Ownership, OWNERSHIPS } from './gear.constants';
 

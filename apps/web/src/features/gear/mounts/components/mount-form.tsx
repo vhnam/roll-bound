@@ -13,9 +13,9 @@ import {
 } from '#/features/gear/mounts/constants/mounts.constants';
 import type { useAddMountForm } from '#/features/gear/mounts/hooks/use-add-mount-form';
 import { InputField } from '#/shared/components/form/input-field';
+import { LeaveGuard } from '#/shared/components/form/leave-guard';
 import { RichTextField } from '#/shared/components/form/rich-text-field';
-import { LeaveGuard } from '#/shared/components/leave-guard';
-import { SubmitButton } from '#/shared/components/submit-button';
+import { SubmitButton } from '#/shared/components/form/submit-button';
 
 /** What useAddMountForm and useEditMountForm both return. */
 export type MountFormController = ReturnType<typeof useAddMountForm>;

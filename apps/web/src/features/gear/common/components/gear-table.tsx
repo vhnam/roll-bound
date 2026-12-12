@@ -10,7 +10,7 @@ import {
 
 import { type GearItem } from '#/features/gear/common/gear-inventory';
 import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
-import { ListPagination } from '#/shared/components/list-pagination';
+import { ListPagination } from '#/shared/components/list/list-pagination';
 
 type GearTableProps<Item extends GearItem> = {
   list: GearList<Item>;

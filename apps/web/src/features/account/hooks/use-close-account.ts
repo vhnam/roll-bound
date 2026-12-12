@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { apiRequest } from '#/shared/lib/api-client';
-import { authClient } from '#/shared/lib/auth-client';
+import { authClient } from '#/shared/lib/auth/auth-client';
 
 export type CloseAction = 'archive' | 'delete';
 

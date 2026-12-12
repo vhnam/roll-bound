@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { authClient } from '#/shared/lib/auth-client';
+import { authClient } from '#/shared/lib/auth/auth-client';
 
 /** Whether the account signs in with a password; an account made with Google alone does not. */
 export function useHasPassword() {

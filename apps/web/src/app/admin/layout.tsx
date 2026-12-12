@@ -4,8 +4,8 @@ import { type PropsWithChildren, Suspense } from 'react';
 import { SidebarAccount } from '#/features/auth';
 import { AdminShell } from '#/features/workspaces';
 import { requireAdmin } from '#/server/auth/session';
-import { WorkspaceHeader } from '#/shared/components/workspace-header';
-import { WorkspaceShellPlaceholder } from '#/shared/components/workspace-placeholder';
+import { WorkspaceHeader } from '#/shared/components/layout/workspace-header';
+import { WorkspaceShellPlaceholder } from '#/shared/components/layout/workspace-placeholder';
 import { QueryProvider } from '#/shared/providers/query-provider';
 
 async function Frame({ children }: PropsWithChildren) {

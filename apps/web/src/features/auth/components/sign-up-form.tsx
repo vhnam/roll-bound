@@ -11,8 +11,8 @@ import {
 
 import { useSignUpForm } from '#/features/auth/hooks/use-sign-up-form';
 import { InputField } from '#/shared/components/form/input-field';
-import { PasswordInput } from '#/shared/components/password-input';
-import { withNext } from '#/shared/lib/next-path';
+import { PasswordInput } from '#/shared/components/form/password-input';
+import { withNext } from '#/shared/lib/auth/next-path';
 
 import { GoogleSignInButton } from './google-sign-in-button';
 

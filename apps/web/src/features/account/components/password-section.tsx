@@ -8,10 +8,10 @@ import { useChangePasswordForm } from '#/features/account/hooks/use-change-passw
 import { useCreatePasswordForm } from '#/features/account/hooks/use-create-password-form';
 import { useHasPassword } from '#/features/account/hooks/use-has-password';
 import { InputField } from '#/shared/components/form/input-field';
-import { ListLoadError } from '#/shared/components/list-load-error';
-import { ListSkeleton } from '#/shared/components/list-skeleton';
-import { PasswordInput } from '#/shared/components/password-input';
-import { SubmitButton } from '#/shared/components/submit-button';
+import { PasswordInput } from '#/shared/components/form/password-input';
+import { SubmitButton } from '#/shared/components/form/submit-button';
+import { ListLoadError } from '#/shared/components/list/list-load-error';
+import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 
 // Stable, so it runs once when the message appears and never steals focus again.
 const focusOnMount = (node: HTMLElement | null) => node?.focus();

@@ -14,13 +14,13 @@ import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.co
 import type { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-form';
 import { OwnershipSection } from '#/features/gear/common';
 import { InputField } from '#/shared/components/form/input-field';
+import { LeaveGuard } from '#/shared/components/form/leave-guard';
 import {
   SelectField,
   selectOptions,
 } from '#/shared/components/form/select-field';
+import { SubmitButton } from '#/shared/components/form/submit-button';
 import { SwitchField } from '#/shared/components/form/switch-field';
-import { LeaveGuard } from '#/shared/components/leave-guard';
-import { SubmitButton } from '#/shared/components/submit-button';
 
 /** What useAddCameraForm and useEditCameraForm both return. */
 export type CameraFormController = ReturnType<typeof useAddCameraForm>;

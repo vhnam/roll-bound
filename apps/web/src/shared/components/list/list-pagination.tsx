@@ -18,7 +18,7 @@ import {
   DEFAULT_PAGE_SIZE,
   PAGE_SIZES,
   type Paging,
-} from '#/shared/lib/paging';
+} from '#/shared/lib/list/paging';
 
 const SIZE_ITEMS = Object.fromEntries(
   PAGE_SIZES.map((size) => [String(size), String(size)])

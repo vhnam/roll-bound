@@ -33,8 +33,8 @@ import {
   writeListView,
 } from '#/features/gear/common/list-view';
 import { useListMessage } from '#/shared/hooks/use-list-message';
-import { rememberListQuery } from '#/shared/lib/list-query';
-import { paginate } from '#/shared/lib/paging';
+import { rememberListQuery } from '#/shared/lib/list/list-query';
+import { paginate } from '#/shared/lib/list/paging';
 
 import type { GearWrites } from './gear-writes';
 import { useDeleteGear } from './use-delete-gear';

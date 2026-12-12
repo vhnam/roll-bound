@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { authClient } from '#/shared/lib/auth-client';
+import { authClient } from '#/shared/lib/auth/auth-client';
 
 /**
  * Reloads the page when the session no longer belongs to `userId`: signed out,

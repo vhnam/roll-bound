@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
-import { authClient } from '#/shared/lib/auth-client';
+import { authClient } from '#/shared/lib/auth/auth-client';
 import { newPasswordFormSchema } from '#/shared/schema/new-password-form.schema';
 
 export function useResetPasswordForm(token: string | undefined) {

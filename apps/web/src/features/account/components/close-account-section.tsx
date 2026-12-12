@@ -17,10 +17,10 @@ import { Separator } from '@roll-bound/ui/components/separator';
 import { useCloseAccount } from '#/features/account/hooks/use-close-account';
 import { useHasPassword } from '#/features/account/hooks/use-has-password';
 import { InputField } from '#/shared/components/form/input-field';
-import { ListLoadError } from '#/shared/components/list-load-error';
-import { ListSkeleton } from '#/shared/components/list-skeleton';
-import { PasswordInput } from '#/shared/components/password-input';
-import { SubmitButton } from '#/shared/components/submit-button';
+import { PasswordInput } from '#/shared/components/form/password-input';
+import { SubmitButton } from '#/shared/components/form/submit-button';
+import { ListLoadError } from '#/shared/components/list/list-load-error';
+import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { useSignOut } from '#/shared/hooks/use-sign-out';
 
 export function CloseAccountSection({ role }: { role: Role }) {

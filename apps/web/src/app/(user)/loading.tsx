@@ -1,3 +1,3 @@
-import { WorkspacePlaceholder } from '#/shared/components/workspace-placeholder';
+import { WorkspacePlaceholder } from '#/shared/components/layout/workspace-placeholder';
 
 export default WorkspacePlaceholder;
