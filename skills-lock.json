@@ -7,6 +7,13 @@
       "source": "danyuchn/asd-ste100-skill",
       "sourceType": "github"
     },
+    "code-review": {
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
     "microinteractions": {
       "commit": "436074a61568d7805e94607bdedec4a73784a6da",
       "computedHash": "b700f050fe93f71f4588d0a8ec9992c5d7476128b16fcd011268f884010d6292",
