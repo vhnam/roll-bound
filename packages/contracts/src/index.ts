@@ -1,6 +1,8 @@
 // The wire contract between apps/api and apps/web: request and response schemas,
 // value lists and error codes. No database or framework code.
-export * from './account.schema';
+export * from './account/account.schema';
+export * from './account/roles';
+export * from './account/session';
 export * from './errors';
 export * from './gear/cameras.schema';
 export * from './gear/gear.constants';
@@ -8,5 +10,3 @@ export * from './gear/lenses.schema';
 export * from './gear/mounts.schema';
 export * from './gear/optics.schema';
 export * from './gear/owned-gear.schema';
-export * from './roles';
-export * from './session';
