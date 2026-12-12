@@ -46,12 +46,12 @@ Each workspace has its own shell: its own sidebar navigation, top bar breadcrumb
 
 ### User Workspace
 
-- Home, then Gear with Cameras and Lenses, then Film with Inventory, Rolls, Stocks, Labs and Scanners. New personal features add their links here.
+- Home, then Gear with Cameras and Lenses. The Film group (Inventory, Rolls, Stocks, Labs and Scanners) follows as those features ship. New personal features add their links here.
 - It shows no admin navigation, actions or screens, whatever the role.
 
 ### Admin Workspace
 
-- `/admin` opens the admin home, with its title, “Admin”. The sidebar has Admin home, then the admin features that have shipped, starting with Film stocks. Before any has shipped, it has only Admin home.
+- `/admin` opens the admin home, with its title, “Admin”. The sidebar has Admin home, then the admin features that have shipped, such as Mounts. Before any has shipped, it has only Admin home.
 - The sidebar and breadcrumbs start at Admin, so an administrator can always tell which workspace they are in.
 - New admin features add their links here, without changing the User Workspace.
 
@@ -66,7 +66,7 @@ Each workspace has its own shell: its own sidebar navigation, top bar breadcrumb
 - A `user` gets “not found”, not “forbidden”, so the admin addresses are not confirmed to exist. The page is the app's “not found” page, shown with status 200, because the shell placeholder has already started the response when the role is known.
 - After sign-in, a visitor who was sent from an admin address returns there, and then sees the screen or “not found” by role.
 - Each request checks the session and the role again. A session that has expired, or a role that was removed, takes effect on the next screen or request: a removed admin who opens or reloads an admin address gets “not found”, and their next admin API request is refused.
-- When an admin API request is refused with 403 on a screen that is already open, the screen says “You no longer have admin access.” with **Go to My workspace**, keeps any unsaved values visible, and sends nothing more.
+- When an admin API request is refused with 403 on a screen that is already open, the app shows the “not found” page, as when the address is reloaded. Unsaved values are dropped.
 - The “not found” page offers a link to Home, so a `user` sent there after sign-in is not stuck.
 
 ### Switching workspaces
@@ -143,11 +143,11 @@ src/features/workspaces/
 ```
 
 - `shared/components/layout/app-shell.tsx` takes the nav groups, the breadcrumbs and the account slot as props, and keeps only the frame. The gear nav and the gear breadcrumbs move to `user-shell.tsx`. This removes today's dependency of `shared/` on the User Workspace's screens.
-- The shells live in `features/workspaces/`, not in `app/`, which holds routes only. They are client modules because nav items carry icon components, which cannot cross from a Server Component. The layouts import them through the feature's `index.ts`.
-- `server/auth/session.ts` adds `requireAdmin()`: `requireSessionUser()`, then `notFound()` unless the role is `admin`. `SessionUser` gains `role`, typed from contracts.
+- The shells live in `features/workspaces/`, not in `app/`, which holds routes only. They are client modules because nav items carry icon components, which cannot cross from a Server Component. The layouts import them through the feature's `admin.ts` and `user.ts`.
+- `server/auth/session.ts` adds `requireAdmin()`: `requireSessionUser()`, then `notFound()` unless the role is `admin`. The admin layout calls it, and so does every admin page, because a layout does not run again on navigation. `SessionUser` gains `role`, typed from contracts.
 - `AppShell` takes a `header` slot. The User Workspace layout passes the tagline header, a link to Home, for a `user`, and the workspace switcher for an administrator; the Admin Workspace layout always passes the switcher. The switcher follows the shadcn sidebar team-switcher pattern: `SidebarMenuButton` with size `lg` as the trigger of a `DropdownMenu`. Its items are `Link`s with `prefetch={false}`. A plain click navigates in a transition, whose pending state drives the header's spinner; a modified click keeps the link's own behavior.
 - Each workspace layout is synchronous and checks the session in an async child under `<Suspense>`, whose fallback is the shell placeholder. Without that, the old screen would wait for the check, and the placeholder would show only for the page. `app/admin/loading.tsx` and `app/(user)/loading.tsx` cover the page area while its data loads.
-- Import single feature files from layouts and shells, not a feature's `index.ts`, where the barrel would pull screens the shell does not need.
+- Code that only one workspace uses is exported from the feature's `admin.ts` or `user.ts`, not from a shared `index.ts`, which would put both workspaces' code in one script.
 
 ### API
 
@@ -177,15 +177,15 @@ src/features/workspaces/
 | WS7  | An administrator requests another account's camera by ID.                                                         | Not found, as for any user.                                                                                                                                                         |
 | WS8  | The operator sets an administrator back to `user` while they are in the Admin Workspace.                          | Their next admin API request is refused with 403. Reloading or opening an admin address shows “not found”.                                                                          |
 | WS9  | A `user` and an admin open and use the User Workspace in a production build.                                      | No script, style or request that belongs only to the Admin Workspace loads, including prefetches.                                                                                   |
-| WS10 | An admin opens and uses the Admin Workspace in a production build.                                                | No script or request that belongs only to User Workspace features, such as gear lists or the Tiptap editor, loads.                                                                  |
+| WS10 | An admin opens and uses the Admin Workspace in a production build.                                                | No script or request that belongs only to User Workspace features, such as the gear lists and gear forms, loads.                                                                    |
 | WS11 | A link is added to one workspace's navigation.                                                                    | No file of the other workspace's layout or shell changes.                                                                                                                           |
-| WS12 | The operator sets an administrator back to `user` while an admin form has unsaved values, then the form is saved. | “You no longer have admin access.” with Go to My workspace. The values stay visible. Nothing is saved.                                                                              |
+| WS12 | The operator sets an administrator back to `user` while an admin form has unsaved values, then the form is saved. | The app shows the “not found” page. Nothing is saved.                                                                                                                               |
 
 ## Verification
 
 - **API tests (Vitest):** WS2, WS5 and WS6 against a real admin route; WS7 against the existing camera routes with an admin session; WS8 by changing the role between two requests of one session.
 - **Web end-to-end (Playwright):** WS1, WS3, WS4, WS8 and WS12 in the browser.
-- **Resource isolation (WS9, WS10):** in `next build` + `next start`, a Playwright test records every script, style and `/api/` request on each workspace's screens, and fails if one belongs only to the other workspace. Which chunks belong only to a workspace is read from the build's per-route client manifests; confirm their names and format for Next.js 16.5.1 in the plan, before writing the test. Check the same pages once by hand in the browser's network panel and record the result in the pull request.
+- **Resource isolation (WS9, WS10):** in `next build` + `next start`, a Playwright test records every script, style and `/api/` request on each workspace's screens, and fails if one belongs only to the other workspace. A script belongs to a workspace when it holds text that only that workspace shows. The build's client manifests cannot tell: a script that both workspaces load is listed under both. Check the same pages once by hand in the browser's network panel and record the result in the pull request.
 - WS11 is checked in review.
 
 ## Out of scope
