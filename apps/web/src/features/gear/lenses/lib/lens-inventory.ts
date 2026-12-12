@@ -3,7 +3,9 @@ import { compareBrandModel, compareText } from '#/features/gear/common';
 import type { Lens } from '#/features/gear/lenses/queries';
 import { type Mount } from '#/features/gear/mounts';
 
-export const mountLabel = (lens: Lens) =>
+type Mounted = Pick<Lens, 'mountId' | 'mountName'>;
+
+export const mountLabel = (lens: Mounted) =>
   lens.mountId === null ? 'Unknown mount' : (lens.mountName ?? 'Unknown mount');
 
 // Ascending comparators; the table reverses them for descending order.
@@ -28,12 +30,12 @@ export const compareMount = (left: Lens, right: Lens) =>
  * order (retired ones included), then Other. `otherValue` is the choice for Other.
  */
 export function mountChoices(
-  items: Lens[],
+  items: Mounted[],
   mounts: Mount[] | undefined,
   otherValue: string
 ) {
   const position = new Map(mounts?.map((mount, index) => [mount.id, index]));
-  const choices = new Map<string, Lens>();
+  const choices = new Map<string, Mounted>();
   for (const item of items) {
     const value = item.mountId ?? otherValue;
     if (!choices.has(value)) choices.set(value, item);

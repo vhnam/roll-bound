@@ -20,6 +20,8 @@ type DeleteOptions<Item> = {
   writes: GearWrites<Item>;
   noun: GearNoun['one'];
   onDeleted: (item: Item) => void;
+  /** The item was read: the list must follow. */
+  onRead?: () => void;
 };
 
 /** The delete dialog of a camera or lens (spec: Deleting gear). */
@@ -27,6 +29,7 @@ export function useDeleteGear<Item extends GearItem>({
   writes,
   noun,
   onDeleted,
+  onRead,
 }: DeleteOptions<Item>) {
   // Kept after closing, so the dialog keeps its text while it animates out.
   const [target, setTarget] = useState<Item | null>(null);
@@ -34,6 +37,45 @@ export function useDeleteGear<Item extends GearItem>({
   const [phase, setPhase] = useState<DeletePhase>('confirm');
   const [isBlocked, setIsBlocked] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // Closed without an answer: the rows keep Check again.
+  const [unsettled, setUnsettled] = useState<
+    ReadonlyMap<string, { item: Item; isBlocked: boolean }>
+  >(new Map());
+  const [isUnreadable, setIsUnreadable] = useState(false);
+
+  function keep(item: Item, value: { isBlocked: boolean } | null) {
+    setUnsettled((current) => {
+      const next = new Map(current);
+      if (value) next.set(item.id, { item, ...value });
+      else next.delete(item.id);
+      return next;
+    });
+  }
+
+  async function checkRow(item: Item) {
+    try {
+      const latest = await writes.fetchLatest(item.id);
+      keep(item, latest.version === item.version ? { isBlocked: false } : null);
+      onRead?.();
+    } catch (error) {
+      if (isNotFound(error)) {
+        keep(item, null);
+        onDeleted(item);
+      } else keep(item, { isBlocked: true });
+    }
+  }
+
+  /** A newer version of the row has settled it. */
+  function rowNote(item: Item) {
+    const left = unsettled.get(item.id);
+    if (!left || left.item.version !== item.version) return undefined;
+    return {
+      text: 'Deletion not confirmed',
+      isBlocked: left.isBlocked,
+      checkAgain: () => void checkRow(left.item),
+    };
+  }
 
   function open(item: Item) {
     setTarget(item);
@@ -44,10 +86,15 @@ export function useDeleteGear<Item extends GearItem>({
   }
 
   function close() {
-    if (phase !== 'deleting') setIsOpen(false);
+    if (phase === 'deleting') return;
+    if (target && (phase === 'notConfirmed' || phase === 'checking')) {
+      keep(target, { isBlocked: isUnreadable });
+    }
+    setIsOpen(false);
   }
 
   function finish(item: Item) {
+    keep(item, null);
     setIsOpen(false);
     onDeleted(item);
   }
@@ -57,6 +104,8 @@ export function useDeleteGear<Item extends GearItem>({
   async function check(item: Item) {
     try {
       const latest = await writes.fetchLatest(item.id);
+      setIsUnreadable(false);
+      onRead?.();
       if (latest.version === item.version) {
         setPhase('notConfirmed');
         setNotice(
@@ -75,6 +124,7 @@ export function useDeleteGear<Item extends GearItem>({
         finish(item);
         return;
       }
+      setIsUnreadable(true);
       setPhase('notConfirmed');
       setNotice(
         `Couldn't confirm whether ${gearTitle(item)} was deleted. It may still be deleted.`
@@ -122,6 +172,7 @@ export function useDeleteGear<Item extends GearItem>({
     close,
     confirm,
     checkAgain,
+    rowNote,
   };
 }
 

@@ -13,6 +13,7 @@ type FavoriteButtonProps = {
   /** The field this item is saving, if any. */
   pending: 'favorite' | 'ownership' | undefined;
   onToggle: () => void;
+  isBlocked?: boolean;
 };
 
 /** The star of a camera or lens: shows the new value at once and keeps focus while it saves. */
@@ -20,6 +21,7 @@ export function FavoriteButton({
   item,
   pending,
   onToggle,
+  isBlocked,
 }: FavoriteButtonProps) {
   // Shows the new value while it saves; a failed save puts the saved one back.
   const favorite = pending === 'favorite' ? !item.favorite : item.favorite;
@@ -36,7 +38,7 @@ export function FavoriteButton({
       aria-pressed={favorite}
       // Stays focusable while saving, so a keyboard user keeps their place.
       focusableWhenDisabled
-      disabled={pending !== undefined}
+      disabled={pending !== undefined || isBlocked}
       onClick={onToggle}
     >
       {favorite ? (

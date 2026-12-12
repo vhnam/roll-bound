@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { RowNoteValue } from '#/features/gear/common/components/row-note';
 import { OWNERSHIP_LABELS } from '#/features/gear/common/constants/gear.constants';
 import {
   type GearItem,
@@ -24,6 +25,8 @@ type RowActionsOptions<Item> = {
   focusAfterRender: (elementId: string | null) => void;
   nameId: (id: string) => string;
   ownershipFilterId: string;
+  /** The item was read: the list must follow. */
+  onRead?: () => void;
 };
 
 /** The star and the ownership action of a row, with Undo and recovery of lost responses. */
@@ -33,10 +36,26 @@ export function useGearRowActions<Item extends GearItem>({
   focusAfterRender,
   nameId,
   ownershipFilterId,
+  onRead,
 }: RowActionsOptions<Item>) {
   const [pending, setPending] = useState<ReadonlyMap<string, ChangedField>>(
     new Map()
   );
+
+  // Still unanswered: Check again stays in the row until settled.
+  const [unsettled, setUnsettled] = useState<
+    ReadonlyMap<string, RowNoteValue & { version: number }>
+  >(new Map());
+  const setNote = (
+    id: string,
+    note: (RowNoteValue & { version: number }) | null
+  ) =>
+    setUnsettled((current) => {
+      const next = new Map(current);
+      if (note) next.set(id, note);
+      else next.delete(id);
+      return next;
+    });
 
   const setRowPending = (id: string, field: ChangedField | null) =>
     setPending((current) => {
@@ -59,13 +78,23 @@ export function useGearRowActions<Item extends GearItem>({
       label: 'Check again',
       onClick: () => void settle(before, change, onSaved),
     };
+    const keep = (isBlocked: boolean) =>
+      setNote(before.id, {
+        text: 'Change not confirmed',
+        isBlocked,
+        version: before.version,
+        checkAgain: () => void settle(before, change, onSaved),
+      });
     let latest: Item;
     try {
       latest = await writes.fetchLatest(before.id);
     } catch (error) {
       if (isNotFound(error)) {
+        setNote(before.id, null);
+        onRead?.();
         messages.show({ title: `${title} was deleted on another device.` });
       } else {
+        keep(true);
         messages.show({
           title: `Couldn't confirm the change to ${title}. Check your connection.`,
           type: 'error',
@@ -74,15 +103,19 @@ export function useGearRowActions<Item extends GearItem>({
       }
       return;
     }
+    onRead?.();
 
     if (latest[change.field] === change.value) {
+      setNote(before.id, null);
       onSaved(latest);
     } else if (latest.version > before.version) {
+      setNote(before.id, null);
       messages.show({
         title: `${title} was changed on another device. Choose the action again.`,
         type: 'error',
       });
     } else {
+      keep(false);
       messages.show({
         title: `Couldn't confirm the change to ${title}. It may still take effect.`,
         type: 'error',
@@ -102,9 +135,11 @@ export function useGearRowActions<Item extends GearItem>({
         ...item,
         [change.field]: change.value,
       });
+      setNote(item.id, null);
       onSaved(saved);
     } catch (error) {
       if (isRefusal(error)) {
+        setNote(item.id, null);
         messages.show({
           title: `Couldn't change ${gearTitle(item)}. ${error.message}`,
           type: 'error',
@@ -156,5 +191,11 @@ export function useGearRowActions<Item extends GearItem>({
     );
   }
 
-  return { pending, toggleFavorite, changeOwnership };
+  /** A newer version of the row has settled it. */
+  const rowNote = (item: Item) => {
+    const note = unsettled.get(item.id);
+    return note?.version === item.version ? note : undefined;
+  };
+
+  return { pending, rowNote, toggleFavorite, changeOwnership };
 }

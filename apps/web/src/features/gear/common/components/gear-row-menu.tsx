@@ -25,7 +25,7 @@ export function GearRowMenu<Item extends GearItem>({
   item,
   list,
 }: GearRowMenuProps<Item>) {
-  const pending = list.pending.get(item.id);
+  const isOff = list.pending.has(item.id) || !!list.rowNote(item)?.isBlocked;
   return (
     <DropdownMenu>
       {/* Not disabled while a change saves: that would drop keyboard focus. The changing items are disabled instead. */}
@@ -46,7 +46,7 @@ export function GearRowMenu<Item extends GearItem>({
           Edit
         </DropdownMenuItem>
         <DropdownMenuItem
-          disabled={pending !== undefined}
+          disabled={isOff}
           onClick={() => list.changeOwnership(item)}
         >
           {item.ownership === 'owned' ? 'Mark as no longer owned' : 'Restore'}
@@ -54,7 +54,7 @@ export function GearRowMenu<Item extends GearItem>({
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          disabled={pending !== undefined}
+          disabled={isOff}
           onClick={() => list.deletion.open(item)}
         >
           Delete

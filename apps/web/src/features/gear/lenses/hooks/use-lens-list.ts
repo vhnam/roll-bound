@@ -68,12 +68,14 @@ export function useLensList() {
   return useGearList({
     result: useQuery(lensesQuery),
     columns,
-    filter: {
-      label: 'Mount',
-      param: 'mount',
-      valueOf: (lens) => lens.mountId ?? UNKNOWN_MOUNT,
-      options: (lenses) => mountChoices(lenses, mounts.data, UNKNOWN_MOUNT),
-    },
+    filters: [
+      {
+        label: 'Mount',
+        param: 'mount',
+        valueOf: (lens) => lens.mountId ?? UNKNOWN_MOUNT,
+        options: (lenses) => mountChoices(lenses, mounts.data, UNKNOWN_MOUNT),
+      },
+    ],
     noun: GEAR_NOUNS.lens,
     ids: {
       nameId: lensNameId,

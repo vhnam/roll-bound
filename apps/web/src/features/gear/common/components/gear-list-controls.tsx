@@ -37,11 +37,7 @@ export function GearListControls<Item extends GearItem>({
   onClear,
   children,
 }: GearListControlsProps<Item>) {
-  const { search, ownership, filter, favoritesOnly } = list;
-  const filterLabel =
-    filter.options.find((option) => option.value === filter.value)?.label ??
-    'All';
-
+  const { search, ownership, filters, favoritesOnly } = list;
   return (
     // Fades in, so the list does not pop in after a load.
     <div className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none">
@@ -106,18 +102,26 @@ export function GearListControls<Item extends GearItem>({
           </div>
 
           <div className="flex flex-wrap items-center gap-1">
-            {filter.isVisible && (
-              <FilterCombobox
-                triggerLabel={`${filter.label}: ${filterLabel}`}
-                title={`Filter by ${filter.label.toLowerCase()}`}
-                searchLabel={`Filter ${filter.label.toLowerCase()}s`}
-                options={[
-                  { value: ALL_VALUES, label: 'All' },
-                  ...filter.options,
-                ]}
-                value={filter.value}
-                onValueChange={filter.set}
-              />
+            {filters.map(
+              (filter) =>
+                filter.isVisible && (
+                  <FilterCombobox
+                    key={filter.label}
+                    triggerLabel={`${filter.label}: ${
+                      filter.options.find(
+                        (option) => option.value === filter.value
+                      )?.label ?? 'All'
+                    }`}
+                    title={`Filter by ${filter.label.toLowerCase()}`}
+                    searchLabel={`Filter ${filter.label.toLowerCase()}s`}
+                    options={[
+                      { value: ALL_VALUES, label: 'All' },
+                      ...filter.options,
+                    ]}
+                    value={filter.value}
+                    onValueChange={filter.set}
+                  />
+                )
             )}
 
             <Button

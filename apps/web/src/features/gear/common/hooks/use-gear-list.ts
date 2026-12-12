@@ -35,6 +35,11 @@ import {
 
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { rememberListQuery } from '#/shared/lib/list/list-query';
+import {
+  type ListReturn,
+  rememberReturn,
+  takeReturn,
+} from '#/shared/lib/list/list-return';
 import { paginate } from '#/shared/lib/list/paging';
 
 import type { GearWrites } from './gear-writes';
@@ -59,8 +64,8 @@ type GearListConfig<Item extends GearItem> = {
   // The library's own column type: each column has its own value type.
   // oxlint-disable-next-line typescript/no-explicit-any
   columns: ColumnDef<typeof features, Item, any>[];
-  /** The filter after Ownership: Mount for lenses, Format for cameras. */
-  filter: {
+  /** The filters after Ownership: Format and Mount for cameras, Mount for lenses. */
+  filters: {
     label: string;
     /** Its query parameter: "mount" or "format". */
     param: string;
@@ -68,7 +73,7 @@ type GearListConfig<Item extends GearItem> = {
     valueOf: (item: Item) => string;
     /** Only values some item has, in their set order. */
     options: (items: Item[]) => FilterOption[];
-  };
+  }[];
   noun: GearNoun;
   ids: {
     nameId: (id: string) => string;
@@ -83,11 +88,16 @@ type GearListConfig<Item extends GearItem> = {
 
 const NO_IDS: ReadonlySet<string> = new Set();
 
+const without = (values: Record<string, string>, keys: string[]) =>
+  Object.fromEntries(
+    Object.entries(values).filter(([key]) => !keys.includes(key))
+  );
+
 /** A camera or lens list: search, filters, order, the star, row actions and delete. */
 export function useGearList<Item extends GearItem>({
   result,
   columns,
-  filter,
+  filters,
   noun,
   ids,
   paths,
@@ -100,7 +110,7 @@ export function useGearList<Item extends GearItem>({
 
   // The applied search, filters and order live in the query string, so Back, a reload and a link keep them.
   const viewParams = {
-    filterParam: filter.param,
+    filterParams: filters.map((filter) => filter.param),
     sortableIds: new Set(
       columns.flatMap((column) =>
         column.id && column.sortFn ? [column.id] : []
@@ -111,7 +121,7 @@ export function useGearList<Item extends GearItem>({
   const {
     search: appliedSearch,
     ownership,
-    filterValue,
+    filterValues,
     favoritesOnly,
     sorting,
     page,
@@ -134,24 +144,34 @@ export function useGearList<Item extends GearItem>({
     focusAfterRender,
     nameId: ids.nameId,
     ownershipFilterId: ids.ownershipFilterId,
+    onRead: () => void result.refetch(),
   });
 
-  const filterOptions = filter.options(items);
-  const showFilter = filterOptions.length >= 2;
-  // A value no item has any more (after a deletion or a reload) counts as All.
-  const isFilterPresent = filterOptions.some(
-    (option) => option.value === filterValue
-  );
-  const effectiveFilter =
-    showFilter && isFilterPresent ? filterValue : ALL_VALUES;
+  const activeFilters = filters.map((filter) => {
+    const options = filter.options(items);
+    const isVisible = options.length >= 2;
+    const chosen = filterValues[filter.param] ?? ALL_VALUES;
+    // A value no item has any more (after a deletion or a reload) counts as All.
+    const isPresent = options.some((option) => option.value === chosen);
+    return {
+      ...filter,
+      options,
+      isVisible,
+      value: isVisible && isPresent ? chosen : ALL_VALUES,
+    };
+  });
   const shortIdById = shortIds(items.map(inventoryFields));
 
   const isFiltered =
-    appliedSearch !== '' || effectiveFilter !== ALL_VALUES || favoritesOnly;
+    appliedSearch !== '' ||
+    activeFilters.some((filter) => filter.value !== ALL_VALUES) ||
+    favoritesOnly;
   const matches = (item: Item) =>
     matchesSearch(inventoryFields(item), appliedSearch) &&
-    (effectiveFilter === ALL_VALUES ||
-      filter.valueOf(item) === effectiveFilter) &&
+    activeFilters.every(
+      (filter) =>
+        filter.value === ALL_VALUES || filter.valueOf(item) === filter.value
+    ) &&
     (!favoritesOnly || item.favorite || keptIds.has(item.id));
 
   const counts = {
@@ -206,29 +226,110 @@ export function useGearList<Item extends GearItem>({
   const deletion = useDeleteGear({
     writes,
     noun: noun.one,
+    onRead: () => void result.refetch(),
     onDeleted: (item) => {
       const nextId = nextFocusId(item.id);
       focusAfterRender(nextId ? ids.nameId(nextId) : ids.addId);
-      // Was the deleted item the last one with the chosen filter value?
-      const leftFilter =
-        filterValue !== ALL_VALUES &&
-        filter.valueOf(item) === filterValue &&
-        !items.some(
-          (other) =>
-            other.id !== item.id && filter.valueOf(other) === filterValue
+      // Filters whose chosen value only the deleted item had.
+      const left = filters.filter((filter) => {
+        const chosen = filterValues[filter.param];
+        return (
+          chosen === filter.valueOf(item) &&
+          !items.some(
+            (other) => other.id !== item.id && filter.valueOf(other) === chosen
+          )
         );
-      if (leftFilter) changeView({ filterValue: ALL_VALUES });
-      messages.show({
-        title: `${gearTitle(item)} was deleted${leftFilter ? `. The ${filter.label.toLowerCase()} filter now shows all ${noun.many}.` : ''}`,
       });
+      if (left.length > 0) {
+        changeView({
+          filterValues: without(
+            filterValues,
+            left.map((filter) => filter.param)
+          ),
+        });
+      }
+      const note = left
+        .map(
+          (filter) =>
+            `. The ${filter.label.toLowerCase()} filter now shows all ${noun.many}.`
+        )
+        .join('');
+      messages.show({ title: `${gearTitle(item)} was deleted${note}` });
     },
   });
 
   // For the breadcrumb on this list's item screens.
-  const viewQuery = writeListView(view, filter.param);
+  const viewQuery = writeListView(view);
   useEffect(() => {
     rememberListQuery(window.location.pathname, viewQuery);
   }, [viewQuery]);
+
+  // Where the photographer left from: undefined until looked up, null once applied.
+  const arrival = useRef<ListReturn | null>(undefined);
+  const searchParams = useSearchParams();
+
+  // No dependencies: it waits for the items, then for the view and page to follow.
+  // Each setState below is guarded, so it cannot loop.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (result.isPending || arrival.current === null) return;
+    // The address has changed and this render has not caught up.
+    const address = new URLSearchParams(window.location.search).toString();
+    if (searchParams.toString() !== address) return;
+    const isFirst = arrival.current === undefined;
+    if (isFirst) arrival.current = takeReturn(window.location.pathname);
+    const back = arrival.current;
+    if (!back) {
+      arrival.current = null;
+      return;
+    }
+    const item = items.find((other) => other.id === back.itemId);
+    if (!item) {
+      if (!result.isFetching) arrival.current = null;
+      return;
+    }
+    // A new item: show it, whatever was filtered before (spec: moving between the list and a form).
+    if (back.isNew && (isFiltered || ownership !== item.ownership)) {
+      setSearchText('');
+      changeView({
+        search: '',
+        ownership: item.ownership,
+        filterValues: {},
+        favoritesOnly: false,
+      });
+      return;
+    }
+    const index = sortedRows.findIndex((other) => other.id === item.id);
+    if (index < 0) {
+      messages.show({
+        title:
+          ownership !== ALL_VALUES && ownership !== item.ownership
+            ? `${gearTitle(item)} is now under ${OWNERSHIP_LABELS[item.ownership]}.`
+            : `${gearTitle(item)} doesn't match the current search or filters.`,
+      });
+    } else {
+      const itemPage = Math.floor(index / pageSize) + 1;
+      if (itemPage !== paging.page) {
+        changeView({ page: itemPage });
+        return;
+      }
+      if (!back.isNew) window.scrollTo(0, back.scrollY);
+      document
+        .getElementById(ids.nameId(item.id))
+        ?.focus({ preventScroll: !back.isNew });
+    }
+    arrival.current = null;
+  });
+
+  /** Before leaving for an item's screens. */
+  function remember(itemId: string) {
+    rememberReturn({
+      path: window.location.pathname,
+      itemId,
+      scrollY: window.scrollY,
+      isNew: false,
+    });
+  }
 
   // No dependencies: runs after every render, and acts only when a target is set.
   useEffect(() => {
@@ -251,10 +352,7 @@ export function useGearList<Item extends GearItem>({
       viewParams
     );
     // Any change but a page change starts again at page 1.
-    const query = writeListView(
-      { ...current, page: 1, ...change },
-      filter.param
-    );
+    const query = writeListView({ ...current, page: 1, ...change });
     const { pathname } = window.location;
     // Next.js syncs useSearchParams with replaceState, without a server request.
     window.history.replaceState(
@@ -275,8 +373,13 @@ export function useGearList<Item extends GearItem>({
     changeView({ ownership: value });
   }
 
-  function changeFilter(value: string) {
-    changeView({ filterValue: value });
+  function changeFilter(param: string, value: string) {
+    changeView({
+      filterValues:
+        value === ALL_VALUES
+          ? without(filterValues, [param])
+          : { ...filterValues, [param]: value },
+    });
   }
 
   function toggleFavoritesOnly() {
@@ -289,7 +392,7 @@ export function useGearList<Item extends GearItem>({
     changeView({
       search: '',
       ownership: ALL_VALUES,
-      filterValue: ALL_VALUES,
+      filterValues: {},
       favoritesOnly: false,
     });
   }
@@ -339,13 +442,15 @@ export function useGearList<Item extends GearItem>({
       showColumn: showOwnershipColumn,
       filterId: ids.ownershipFilterId,
     },
-    filter: {
-      label: filter.label,
-      isVisible: showFilter,
-      value: effectiveFilter,
-      set: changeFilter,
-      options: filterOptions,
-    },
+    filters: activeFilters.map(
+      ({ label, param, value, options, isVisible }) => ({
+        label,
+        value,
+        options,
+        isVisible,
+        set: (next: string) => changeFilter(param, next),
+      })
+    ),
     favoritesOnly: { value: favoritesOnly, toggle: toggleFavoritesOnly },
     isFiltered,
     showClear: isFiltered || ownership !== ALL_VALUES || searchText !== '',
@@ -353,6 +458,8 @@ export function useGearList<Item extends GearItem>({
     resultsLine,
     totalInOwnership: total,
     pending: rowActions.pending,
+    /** What is still unanswered for a row. */
+    rowNote: (item: Item) => deletion.rowNote(item) ?? rowActions.rowNote(item),
     toggleFavorite,
     // Under All the row stays, so its name keeps focus.
     changeOwnership: (item: Item) =>
@@ -361,8 +468,15 @@ export function useGearList<Item extends GearItem>({
         ownership === ALL_VALUES ? item.id : nextFocusId(item.id)
       ),
     deletion,
-    openItem: (id: string) => router.push(paths.details(id)),
-    editItem: (id: string) => router.push(paths.edit(id)),
+    remember,
+    openItem: (id: string) => {
+      remember(id);
+      router.push(paths.details(id));
+    },
+    editItem: (id: string) => {
+      remember(id);
+      router.push(paths.edit(id));
+    },
   };
 }
 

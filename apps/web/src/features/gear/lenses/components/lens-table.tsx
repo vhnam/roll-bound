@@ -10,6 +10,7 @@ import {
   GearTable,
   gearTitle,
   OwnershipBadge,
+  RowNote,
 } from '#/features/gear/common';
 import {
   lensDetailsPath,
@@ -35,6 +36,7 @@ export function LensTable({ list }: LensTableProps) {
 function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
   const title = gearTitle(lens);
   const pending = list.pending.get(lens.id);
+  const note = list.rowNote(lens);
   const shortId = list.shortIdById.get(lens.id);
 
   return (
@@ -51,6 +53,7 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
         <FavoriteButton
           item={lens}
           pending={pending}
+          isBlocked={note?.isBlocked}
           onToggle={() => list.toggleFavorite(lens)}
         />
       </TableCell>
@@ -58,6 +61,7 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
         <Link
           id={lensNameId(lens.id)}
           href={lensDetailsPath(lens.id)}
+          onClick={() => list.remember(lens.id)}
           className="flex min-h-11 flex-col justify-center py-1 font-medium hover:underline focus-visible:underline focus-visible:outline-none"
         >
           {title}
@@ -72,6 +76,7 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
             </span>
           )}
         </Link>
+        <RowNote note={note} />
         {/* The Ownership column shows it in its badge. */}
         {pending === 'ownership' && !list.ownership.showColumn && (
           <span className="text-muted-foreground">Moving…</span>

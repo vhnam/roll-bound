@@ -14,6 +14,7 @@ export * from './components/gear-table';
 export * from './components/optics-inputs';
 export * from './components/ownership-badge';
 export * from './components/ownership-section';
+export * from './components/row-note';
 export * from './components/save-conflict';
 export * from '#/features/gear/common/lib/describe-value';
 export * from '#/features/gear/common/lib/draft-merge';

@@ -35,6 +35,7 @@ import {
 } from '@roll-bound/ui/components/sidebar';
 
 import { withListQuery } from '#/shared/lib/list/list-query';
+import { forgetReturn } from '#/shared/lib/list/list-return';
 
 export type NavGroup = {
   label?: string;
@@ -93,7 +94,8 @@ export function AppShell({
                       <SidebarMenuButton
                         isActive={isActiveLink(pathname, href, exact)}
                         tooltip={title}
-                        render={<Link href={href} />}
+                        // A fresh list, not the way back to an earlier one.
+                        render={<Link href={href} onClick={forgetReturn} />}
                       >
                         <Icon />
                         <span>{title}</span>
