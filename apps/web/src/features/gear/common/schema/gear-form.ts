@@ -34,7 +34,7 @@ export const detailsFields = {
     .refine((value) => value === '' || value <= localToday(), {
       message: "The purchase date can't be in the future.",
     }),
-  purchaseAmount: z.string().trim(),
+  purchaseAmount: z.string().trim().max(TEXT_MAX_LENGTH, tooLong),
   purchaseCurrency: z.string().trim().toUpperCase(),
   notes: z
     .string()
