@@ -2,6 +2,10 @@
 
 Decisions that amend [Gears Management](../specs/spec-gears-management.md). The specification already includes them. Newest first.
 
+## Details screens, and Cancel on Edit
+
+**2026-12-12, Nam.** A name in the list opens a read-only details screen, not the Edit screen. Add and Edit return to it, Edit has Cancel, and Delete is on the details screen instead of the Edit screen.
+
 ## Nothing is filled from a lens name
 
 **2026-12-12, Nam.** A lens model or built-in lens name no longer fills focal length and maximum aperture; the photographer types them. AC8 is removed, and the other IDs keep their numbers.
