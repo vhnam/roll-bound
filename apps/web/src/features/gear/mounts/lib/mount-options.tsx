@@ -33,6 +33,7 @@ export function mountOptions(
     {
       value: unknownValue,
       label: 'Unknown mount',
+      pinned: true,
       content: (
         <>
           Unknown mount

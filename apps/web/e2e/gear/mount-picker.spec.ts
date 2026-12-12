@@ -19,7 +19,10 @@ test('the mount picker narrows as you type, and a chosen mount fills the field',
   expect(matches).toBeLessThan(10);
 
   await mount.fill('zzz');
-  await expect(page.getByText('No matches')).toBeVisible();
+  // Unknown mount stays offered, whatever was typed.
+  await expect(
+    page.getByRole('option', { name: 'Unknown mount' })
+  ).toBeVisible();
 
   await mount.fill('nikon f');
   await page.getByRole('option', { name: /^Nikon F/ }).click();
@@ -52,6 +55,6 @@ test('the camera form searches the same mounts', async ({ page }) => {
   await page.goto('/gear/cameras/new');
   await page.getByLabel('Interchangeable lens').check();
   await page.getByRole('combobox', { name: 'Mount' }).fill('hasselblad');
-  await expect(page.getByRole('option')).toHaveCount(1);
-  await expect(page.getByRole('option')).toContainText('Hasselblad V');
+  await expect(page.getByRole('option')).toHaveCount(2);
+  await expect(page.getByRole('option').first()).toContainText('Hasselblad V');
 });

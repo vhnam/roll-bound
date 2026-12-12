@@ -34,7 +34,7 @@ export const lensFormSchema = z
     // The smallest aperture as typed by the select ('' until chosen), the spacing and
     // the recorded markings: the preset plus any the photographer added.
     smallestAperture: z.string(),
-    stopSpacing: z.enum(STOP_SPACINGS),
+    stopSpacing: z.enum([...STOP_SPACINGS, 'custom']),
     apertures: z.array(z.number()),
     ...detailsFields,
     previouslyOwned: z.boolean(),

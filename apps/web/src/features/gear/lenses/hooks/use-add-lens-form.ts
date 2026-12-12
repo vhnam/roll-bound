@@ -17,6 +17,7 @@ import {
 import {
   lensDetailsPath,
   lensEditPath,
+  LENSES_PATH,
 } from '#/features/gear/lenses/constants/lenses.constants';
 import {
   type Lens,
@@ -32,7 +33,9 @@ import {
 } from '#/features/gear/lenses/schema/lens-form.schema';
 import { useMounts } from '#/features/gear/mounts';
 
+import { useSending } from '#/shared/hooks/use-sending';
 import { ApiError } from '#/shared/lib/api-client';
+import { rememberReturn } from '#/shared/lib/list/list-return';
 
 type Attempt = { raw: FormValues; saved: FormValues };
 
@@ -54,12 +57,15 @@ export function useAddLensForm() {
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
   // What was sent without an answer: any of them may be what was saved.
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const { isSending, send } = useSending();
   const { mutateAsync: create } = useCreateLensMutation();
   const queryClient = useQueryClient();
   const mounts = useMounts();
 
   const form = useForm({
     resolver: zodResolver(lensFormSchema),
+    // Checked on leaving a field, then as it's typed.
+    mode: 'onTouched',
     defaultValues: EMPTY_LENS_FORM,
   });
   const { isDirty, isSubmitting } = form.formState;
@@ -70,6 +76,12 @@ export function useAddLensForm() {
       title: `${gearTitle(lens)} was added to your lenses.`,
       type: 'success',
     });
+    rememberReturn({
+      path: LENSES_PATH,
+      itemId: lens.id,
+      scrollY: 0,
+      isNew: true,
+    });
     startTransition(() => router.replace(lensDetailsPath(lens.id)));
   }
 
@@ -79,6 +91,11 @@ export function useAddLensForm() {
       text: `Couldn't confirm whether ${title} was saved. It may still be saved. Press Add lens to try again.`,
       isError: true,
     });
+  }
+
+  async function finish(lens: Lens, title: string, attempt: Attempt) {
+    if (isSameForm({ ...form.getValues() }, attempt.raw)) added(lens);
+    else await confirmAdd(title, [attempt]);
   }
 
   // After a lost response or ID_IN_USE. The ID was made for this draft, so an
@@ -145,12 +162,14 @@ export function useAddLensForm() {
         saved: toLensFormValues(body as Lens),
       };
       try {
-        added(await create(body));
+        const created = await send(() => create(body));
+        // Typed while it was sent: kept, on the Edit screen.
+        await finish(created, title, attempt);
       } catch (error) {
         if (error instanceof ApiError && error.code !== ERROR_CODES.ID_IN_USE) {
           refused(error, title);
         } else {
-          await confirmAdd(title, [...attempts, attempt]);
+          await send(() => confirmAdd(title, [...attempts, attempt]));
         }
       }
     },
@@ -171,6 +190,7 @@ export function useAddLensForm() {
     mounts,
     status,
     hasUnsavedChanges,
+    isSending,
     isSaving: isSubmitting || navigating,
     onSubmit,
     onChange,

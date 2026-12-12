@@ -40,6 +40,8 @@ const NO_NOTES = {};
 
 type LensFormProps = {
   heading: string;
+  /** Brand and model, under a heading that is the photographer's own name. */
+  subtitle?: string | null;
   /** What the submit button does, such as "Save changes". */
   submitLabel: string;
   controller: LensFormController;
@@ -50,6 +52,7 @@ type LensFormProps = {
 /** The Add lens and Edit lens screens: the same form, saved differently. */
 export function LensForm({
   heading,
+  subtitle,
   submitLabel,
   controller,
   cancelHref,
@@ -62,6 +65,7 @@ export function LensForm({
     isSaving,
     onSubmit,
     onChange,
+    isSending,
     isUnconfirmed,
     isSaveBlocked,
     edit,
@@ -107,7 +111,10 @@ export function LensForm({
           </div>
         </div>
 
-        <div className="p-8">
+        <div className="p-8" inert={isSending}>
+          {subtitle && (
+            <p className="-mt-4 mb-4 text-muted-foreground">{subtitle}</p>
+          )}
           {edit && <SaveConflictNotice edit={edit} />}
           <Card className="pt-0">
             <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
@@ -146,6 +153,7 @@ export function LensForm({
                   name="mountId"
                   label="Mount"
                   options={options}
+                  noMatchText="No matching mount. Choose Unknown mount."
                   placeholder={
                     mounts.isPending
                       ? 'Loading mounts…'

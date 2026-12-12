@@ -8,6 +8,7 @@ import { toast } from '@roll-bound/ui/components/toast';
 import {
   cameraDetailsPath,
   cameraEditPath,
+  CAMERAS_PATH,
 } from '#/features/gear/cameras/constants/cameras.constants';
 import {
   type SaveMessage,
@@ -30,7 +31,9 @@ import {
   isSameForm,
 } from '#/features/gear/common';
 
+import { useSending } from '#/shared/hooks/use-sending';
 import { ApiError } from '#/shared/lib/api-client';
+import { rememberReturn } from '#/shared/lib/list/list-return';
 
 type Attempt = { raw: FormValues; saved: FormValues };
 
@@ -45,6 +48,7 @@ export function useAddCameraForm() {
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
   // What was sent without an answer: any of them may be what was saved.
   const [attempts, setAttempts] = useState<Attempt[]>([]);
+  const { isSending, send } = useSending();
   const { mutateAsync: create } = useCreateCameraMutation();
   const queryClient = useQueryClient();
 
@@ -57,12 +61,14 @@ export function useAddCameraForm() {
         saved: toCameraFormValues(body as Camera),
       };
       try {
-        added(await create(body));
+        const created = await send(() => create(body));
+        // Typed while it was sent: kept, on the Edit screen.
+        await finish(created, title, attempt);
       } catch (error) {
         if (error instanceof ApiError && error.code !== ERROR_CODES.ID_IN_USE) {
           refused(error, title);
         } else {
-          await confirmAdd(title, [...attempts, attempt]);
+          await send(() => confirmAdd(title, [...attempts, attempt]));
         }
       }
     });
@@ -74,7 +80,18 @@ export function useAddCameraForm() {
       title: `${gearTitle(camera)} was added to your cameras.`,
       type: 'success',
     });
+    rememberReturn({
+      path: CAMERAS_PATH,
+      itemId: camera.id,
+      scrollY: 0,
+      isNew: true,
+    });
     startTransition(() => router.replace(cameraDetailsPath(camera.id)));
+  }
+
+  async function finish(camera: Camera, title: string, attempt: Attempt) {
+    if (isSameForm({ ...form.getValues() }, attempt.raw)) added(camera);
+    else await confirmAdd(title, [attempt]);
   }
 
   // After a lost response or ID_IN_USE. The ID was made for this draft, so an
@@ -139,6 +156,7 @@ export function useAddCameraForm() {
     mounts,
     status,
     hasUnsavedChanges,
+    isSending,
     isSaving: isSubmitting || navigating,
     onSubmit,
     onChange,

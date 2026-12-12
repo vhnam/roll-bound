@@ -17,6 +17,7 @@ import {
   gearTitle,
 } from '#/features/gear/common/lib/gear-inventory';
 
+import { useSending } from '#/shared/hooks/use-sending';
 import { ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
 
 export type SaveMessage = { text: string; isError: boolean };
@@ -89,6 +90,7 @@ export function useGearEditSave<
   const [conflict, setConflict] = useState<SaveConflict | null>(
     handoff?.isChangedElsewhere ? { kind: 'addedThenChanged' } : null
   );
+  const { isSending, send } = useSending();
   const valuesOf = (of: Item) => toValues(of) as FormValues;
   const [notes, setNotes] = useState<Record<string, string>>(() => {
     if (!handoff?.isChangedElsewhere) return {};
@@ -121,6 +123,7 @@ export function useGearEditSave<
   function saved(latest: Item, sent: FormValues) {
     const mine = draft();
     setNotes({});
+    setConflict(null);
     if (isSameForm(mine, sent)) {
       form.reset(mine);
       setBase(latest);
@@ -183,13 +186,15 @@ export function useGearEditSave<
     const next = toItem(base, values);
     const raw: FormValues = { ...values };
     try {
-      saved(await update(next), raw);
+      saved(await send(() => update(next)), raw);
     } catch (error) {
       if (isRefusal(error)) onRefused(error);
       else {
         const lost = !(error instanceof ApiError);
-        await recover(
-          lost ? [...attempts, { raw, saved: valuesOf(next) }] : attempts
+        await send(() =>
+          recover(
+            lost ? [...attempts, { raw, saved: valuesOf(next) }] : attempts
+          )
         );
       }
     }
@@ -242,6 +247,7 @@ export function useGearEditSave<
   return {
     base,
     save,
+    isSending,
     notes,
     conflict,
     notice: conflict && noticeTitle[conflict.kind],

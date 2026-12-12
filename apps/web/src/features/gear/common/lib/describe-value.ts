@@ -3,6 +3,11 @@ import {
   type Condition,
 } from '#/features/gear/common/constants/gear.constants';
 
+import {
+  STOP_SPACING_LABELS,
+  type StopSpacingValue,
+} from './aperture-markings';
+
 /** How a field's saved value reads under the field, such as “Other device: 0012345”. */
 export function describeValue(
   field: string,
@@ -20,6 +25,20 @@ export function describeValue(
   if (field === 'condition') return CONDITION_LABELS[value as Condition];
   if (field === 'apertures') {
     return (value as number[]).map((stop) => `f/${stop}`).join(', ');
+  }
+  if (field === 'smallestAperture') return `f/${String(value)}`;
+  if (field === 'stopSpacing') {
+    return STOP_SPACING_LABELS[value as StopSpacingValue];
+  }
+  if (field === 'purchaseDate') {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeZone: 'UTC',
+    }).format(new Date(String(value)));
+  }
+  // Notes are Markdown: drop the marks of the formats it can hold.
+  if (field === 'notes') {
+    return String(value).replaceAll(/^\s*(?:[-*+]|\d+\.|#+|>)\s+|[*_~`]/gm, '');
   }
   return String(value);
 }

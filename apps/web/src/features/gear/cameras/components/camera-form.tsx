@@ -40,6 +40,8 @@ const NO_NOTES = {};
 
 type CameraFormProps = {
   heading: string;
+  /** Brand and model, under a heading that is the photographer's own name. */
+  subtitle?: string | null;
   /** What the submit button does, such as "Save changes". */
   submitLabel: string;
   controller: CameraFormController;
@@ -50,6 +52,7 @@ type CameraFormProps = {
 /** The Add camera and Edit camera screens: the same form, saved differently. */
 export function CameraForm({
   heading,
+  subtitle,
   submitLabel,
   controller,
   cancelHref,
@@ -62,6 +65,7 @@ export function CameraForm({
     isSaving,
     onSubmit,
     onChange,
+    isSending,
     isUnconfirmed,
     isSaveBlocked,
     edit,
@@ -107,7 +111,10 @@ export function CameraForm({
           </div>
         </div>
 
-        <div className="p-8">
+        <div className="p-8" inert={isSending}>
+          {subtitle && (
+            <p className="-mt-4 mb-4 text-muted-foreground">{subtitle}</p>
+          )}
           {edit && <SaveConflictNotice edit={edit} />}
           <Card className="pt-0">
             <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">

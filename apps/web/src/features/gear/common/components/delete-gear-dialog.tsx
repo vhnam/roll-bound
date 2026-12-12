@@ -35,6 +35,13 @@ export function DeleteGearDialog<Item extends GearItem>({
   const checkAgainRef = useRef<HTMLButtonElement>(null);
   const title = item ? gearTitle(item) : '';
   const isOwned = item?.ownership === 'owned';
+  // Tells copies apart.
+  const identity = [
+    item?.nickname && `${item.brand} ${item.model}`,
+    item?.serialNumber && `Serial number ${item.serialNumber}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const isUnsettled = phase === 'notConfirmed' || phase === 'checking';
 
   useEffect(() => {
@@ -53,6 +60,7 @@ export function DeleteGearDialog<Item extends GearItem>({
           <AlertDialogTitle>
             {isBlocked ? `${title} can't be deleted` : `Delete ${title}?`}
           </AlertDialogTitle>
+          {identity && <p className="text-xs">{identity}</p>}
           <AlertDialogDescription>
             {isBlocked
               ? `This ${noun} has been used on a roll, so it can't be deleted.`

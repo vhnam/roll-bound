@@ -57,7 +57,11 @@ export function RichTextField<Values extends FieldValues, Output>({
       <RichTextEditor
         id={name}
         aria-labelledby={`${name}Label`}
-        aria-describedby={`${name}Count ${name}Hint`}
+        aria-describedby={
+          fieldState.error
+            ? `${name}Count ${name}Hint ${name}-error`
+            : `${name}Count ${name}Hint`
+        }
         aria-invalid={!!fieldState.error}
         placeholder={placeholder}
         value={field.value}
@@ -69,7 +73,7 @@ export function RichTextField<Values extends FieldValues, Output>({
       />
       <FieldDescription id={`${name}Hint`}>{description}</FieldDescription>
       <FieldNote name={name} />
-      <FieldError errors={[fieldState.error]} />
+      <FieldError id={`${name}-error`} errors={[fieldState.error]} />
     </Field>
   );
 }

@@ -19,7 +19,7 @@ import {
   smallestApertureChoices,
   sortMarkings,
   STOP_SPACING_LABELS,
-  type StopSpacing,
+  type StopSpacingValue,
   STOP_SPACINGS,
   summarizeMarkings,
 } from '#/features/gear/common/lib/aperture-markings';
@@ -33,9 +33,9 @@ import {
   SelectField,
   selectOptions,
 } from '#/shared/components/form/select-field';
-import { useListMessage } from '#/shared/hooks/use-list-message';
 
 import { FormSection } from './form-section';
+import { ListUndo, useListUndo } from './list-undo';
 
 const ADD_INPUT_ID = 'addFStop';
 
@@ -58,10 +58,10 @@ function presetOf({
 }: {
   maxAperture: string;
   smallestAperture: string;
-  stopSpacing: StopSpacing;
+  stopSpacing: StopSpacingValue;
 }) {
   const widest = widestOf(maxAperture);
-  return widest === null || smallestAperture === ''
+  return widest === null || smallestAperture === '' || stopSpacing === 'custom'
     ? null
     : presetMarkings(widest, Number(smallestAperture), stopSpacing);
 }
@@ -71,7 +71,7 @@ export type MarkingsFields = {
   focalLength: string;
   maxAperture: string;
   smallestAperture: string;
-  stopSpacing: StopSpacing;
+  stopSpacing: StopSpacingValue;
   apertures: number[];
 };
 
@@ -108,14 +108,17 @@ export function ApertureMarkingsSection<
   const widest = widestOf(maxAperture);
   const smallest = watch('smallestAperture');
   const apertures = watch('apertures');
-  const smallestOptions = (
-    widest === null ? [] : smallestApertureChoices(widest)
-  ).map((value) => ({ value: String(value), label: `f/${value}` }));
+  const spacing = watch('stopSpacing');
+  const smallestOptions = sortMarkings([
+    ...(widest === null ? [] : smallestApertureChoices(widest, spacing)),
+    // The current value stays offered, such as the last marking of a custom list.
+    ...(widest !== null && Number(smallest) > widest ? [Number(smallest)] : []),
+  ]).map((value) => ({ value: String(value), label: `f/${value}` }));
 
-  const messages = useListMessage();
   const notes = useFieldNotes();
   const [addText, setAddText] = useState('');
   const [addError, setAddError] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState('');
   // The last preset applied: values outside it are the photographer's own additions.
   // A saved lens starts from the preset its markings came from.
   const [initialPreset] = useState(() => presetOf(getValues()) ?? []);
@@ -131,6 +134,30 @@ export function ApertureMarkingsSection<
       shouldValidate: form.formState.isSubmitted,
     });
 
+  const valuesNow = () => {
+    const values = getValues();
+    return {
+      maxAperture: values.maxAperture,
+      smallestAperture: values.smallestAperture,
+      stopSpacing: values.stopSpacing,
+      apertures: values.apertures,
+    };
+  };
+  // The section before its latest change, with the preset its list came from.
+  const previous = useRef({ ...valuesNow(), preset: initialPreset });
+  useEffect(() => {
+    previous.current = { ...valuesNow(), preset: lastPreset.current };
+  });
+  type Snapshot = typeof previous.current;
+  const { defaultValues } = form.formState;
+  const undo = useListUndo<Snapshot>(() => [
+    valuesNow(),
+    defaultValues?.apertures,
+    defaultValues?.smallestAperture,
+    defaultValues?.stopSpacing,
+  ]);
+  const restoring = useRef(false);
+
   /** Builds the preset from the current range and spacing; with keepAdded, keeps additions that fit. */
   function applyPreset(keepAdded: boolean) {
     const values = getValues();
@@ -143,9 +170,24 @@ export function ApertureMarkingsSection<
     );
     lastPreset.current = preset;
   }
-  const applyPresetRef = useRef(applyPreset);
+
+  /** A new range or spacing: Undo brings back a list that was edited by hand. */
+  function changeRange() {
+    if (restoring.current) return;
+    const before = previous.current;
+    const isByHand =
+      before.apertures.length > 0 &&
+      (before.stopSpacing === 'custom' ||
+        String(before.apertures) !== String(before.preset));
+    applyPreset(true);
+    // Several changes in a row: the list from before the first.
+    const saved = undo.offer?.saved ?? (isByHand ? before : null);
+    if (saved) undo.show('List rebuilt.', saved);
+    previous.current = { ...valuesNow(), preset: lastPreset.current };
+  }
+  const changeRangeRef = useRef(changeRange);
   useEffect(() => {
-    applyPresetRef.current = applyPreset;
+    changeRangeRef.current = changeRange;
   });
 
   // A new maximum aperture, smallest aperture or spacing rebuilds the preset.
@@ -155,7 +197,7 @@ export function ApertureMarkingsSection<
         name: ['maxAperture', 'smallestAperture', 'stopSpacing'],
         exact: true,
         formState: { values: true },
-        callback: () => applyPresetRef.current(true),
+        callback: () => changeRangeRef.current(),
       }),
     [form]
   );
@@ -174,6 +216,7 @@ export function ApertureMarkingsSection<
   function remove(index: number) {
     setMarkings(apertures.filter((_, position) => position !== index));
     focusIndex.current = index;
+    setAnnouncement(`f/${apertures[index]} removed.`);
     onEdit();
   }
 
@@ -191,50 +234,49 @@ export function ApertureMarkingsSection<
       setMarkings(sortMarkings([...apertures, value]));
       setAddText('');
       setAddError(null);
+      setAnnouncement(`f/${value} added.`);
       onEdit();
     }
   }
 
-  function restore(saved: {
-    apertures: number[];
-    smallestAperture: string;
-    stopSpacing: StopSpacing;
-    preset: number[];
-  }) {
-    // Markings and preset first: the range's rebuild below then gives the same list.
-    lastPreset.current = saved.preset;
-    setMarkings(saved.apertures);
-    setValue('smallestAperture', saved.smallestAperture, { shouldDirty: true });
-    setValue('stopSpacing', saved.stopSpacing, { shouldDirty: true });
-    setMarkings(saved.apertures);
+  function restore({ preset, ...saved }: Snapshot) {
+    restoring.current = true;
+    lastPreset.current = preset;
+    for (const [field, value] of Object.entries(saved)) {
+      setValue(field as keyof typeof saved, value as never, {
+        shouldDirty: true,
+        shouldValidate: form.formState.isSubmitted,
+      });
+    }
+    restoring.current = false;
+  }
+
+  function reset() {
+    const before = { ...valuesNow(), preset: lastPreset.current };
+    applyPreset(false);
+    if (String(before.apertures) !== String(getValues('apertures'))) {
+      undo.show('List reset.', before);
+    }
+    onEdit();
   }
 
   function clear() {
-    const values = getValues();
-    const saved = {
-      apertures: values.apertures,
-      smallestAperture: values.smallestAperture,
-      stopSpacing: values.stopSpacing,
-      preset: lastPreset.current,
-    };
+    const before = { ...valuesNow(), preset: lastPreset.current };
     restore({
+      ...before,
       apertures: [],
       smallestAperture: '',
       stopSpacing: 'full',
       preset: [],
     });
+    const count = before.apertures.length;
+    undo.show(
+      count > 0
+        ? `${count} ${count === 1 ? 'marking' : 'markings'} cleared.`
+        : 'Range cleared.',
+      before
+    );
     onEdit();
-    messages.show({
-      title: 'Aperture markings cleared.',
-      action: {
-        label: 'Undo clear',
-        onClick: () => {
-          restore(saved);
-          messages.close();
-          onEdit();
-        },
-      },
-    });
   }
 
   const markingsError =
@@ -285,8 +327,19 @@ export function ApertureMarkingsSection<
         control={control}
         name="stopSpacing"
         label="Stop spacing"
-        options={selectOptions(STOP_SPACINGS, STOP_SPACING_LABELS)}
-        description="The ring's click stops."
+        options={[
+          ...selectOptions(STOP_SPACINGS, STOP_SPACING_LABELS),
+          {
+            value: 'custom',
+            label: STOP_SPACING_LABELS.custom,
+            hidden: true,
+          },
+        ]}
+        description={
+          spacing === 'custom'
+            ? 'This list matches no preset. Choose a spacing to rebuild it; f-stops you added stay.'
+            : "The ring's click stops."
+        }
         onValueChange={onEdit}
       />
 
@@ -323,10 +376,20 @@ export function ApertureMarkingsSection<
           )}
         </div>
         <FieldDescription>
-          Changing the range or spacing updates the markings. F-stops you added
-          stay if they still fit, and ones you removed stay removed. Reset
-          brings back the full preset.
+          Changing the range or spacing rebuilds the list and keeps f-stops you
+          added. Reset brings back the preset alone.
         </FieldDescription>
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
+        <ListUndo
+          message={undo.offer?.message}
+          onUndo={() => {
+            if (undo.offer) restore(undo.offer.saved);
+            undo.close();
+            onEdit();
+          }}
+        />
         <FieldNote name="apertures" />
         {markingsError && <FieldError>{markingsError}</FieldError>}
       </Field>
@@ -359,11 +422,10 @@ export function ApertureMarkingsSection<
             <Button
               type="button"
               variant="ghost"
-              disabled={widest === null || smallest === ''}
-              onClick={() => {
-                applyPreset(false);
-                onEdit();
-              }}
+              disabled={
+                widest === null || smallest === '' || spacing === 'custom'
+              }
+              onClick={reset}
             >
               Reset
             </Button>

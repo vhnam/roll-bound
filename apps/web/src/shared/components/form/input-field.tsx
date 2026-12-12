@@ -62,6 +62,11 @@ export function InputField<Values extends FieldValues, Output>({
         id={name}
         aria-invalid={!!message}
         {...props}
+        aria-describedby={
+          [props['aria-describedby'], message && `${name}-error`]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         name={name}
         ref={field.ref}
         value={field.value}
@@ -77,7 +82,7 @@ export function InputField<Values extends FieldValues, Output>({
       {description && <FieldDescription>{description}</FieldDescription>}
       {children}
       <FieldNote name={name} />
-      {message && <FieldError>{message}</FieldError>}
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

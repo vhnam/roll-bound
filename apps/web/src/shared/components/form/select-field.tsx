@@ -24,6 +24,8 @@ export type SelectOption = {
   label: string;
   /** What the open list shows, when more than the label. */
   content?: ReactNode;
+  /** Only names the value in the trigger; not offered in the list. */
+  hidden?: boolean;
 };
 
 type SelectFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -95,15 +97,17 @@ export function SelectField<Values extends FieldValues, Output>({
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
-          {options.map((option) => (
-            <SelectItem
-              key={option.value ?? ''}
-              value={option.value}
-              className={itemClassName}
-            >
-              {option.content ?? option.label}
-            </SelectItem>
-          ))}
+          {options
+            .filter((option) => !option.hidden)
+            .map((option) => (
+              <SelectItem
+                key={option.value ?? ''}
+                value={option.value}
+                className={itemClassName}
+              >
+                {option.content ?? option.label}
+              </SelectItem>
+            ))}
         </SelectContent>
       </Select>
       {description && (

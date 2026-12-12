@@ -35,6 +35,7 @@ type SearchSelectFieldProps<
   error?: string;
   disabled?: boolean;
   required?: boolean;
+  noMatchText?: string;
   /** For the input. */
   className?: string;
   /** Called after the form holds the new value. */
@@ -53,6 +54,7 @@ export function SearchSelectField<Values extends FieldValues, Output>({
   error,
   disabled,
   required,
+  noMatchText,
   className,
   onValueChange,
 }: SearchSelectFieldProps<Values, Output>) {
@@ -72,6 +74,7 @@ export function SearchSelectField<Values extends FieldValues, Output>({
           rankOptions(all as readonly SearchOption[], query)
         }
         placeholder={placeholder}
+        noMatchText={noMatchText}
         disabled={disabled}
         required={required}
         invalid={!!message}

@@ -43,7 +43,7 @@ export const cameraFormSchema = z
     focalLength: z.string(),
     maxAperture: z.string(),
     smallestAperture: z.string(),
-    stopSpacing: z.enum(STOP_SPACINGS),
+    stopSpacing: z.enum([...STOP_SPACINGS, 'custom']),
     apertures: z.array(z.number()),
     lensSerialNumber: optionalText,
     // The range and steps are editor controls; the list is what is saved.

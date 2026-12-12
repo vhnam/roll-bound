@@ -142,6 +142,46 @@ export const rebuildSpeeds = (
     ...current.filter((speed) => !oldPreset.includes(speed)),
   ]);
 
+const SUGGESTIONS = sortSpeeds([
+  ...SPEED_STEPS.flatMap((steps) => PRESETS[steps]),
+  '1/75',
+  '1/300',
+]);
+
+/**
+ * The missing speeds to offer in Add speed: before typing, those in the range (all
+ * without one); while typing, every one whose text, or number after "1/", starts
+ * that way, with what the text means first.
+ */
+export function suggestSpeeds(
+  text: string,
+  speeds: readonly string[],
+  slowest: string,
+  fastest: string
+) {
+  const missing = SUGGESTIONS.filter((speed) => !speeds.includes(speed));
+  const typed = text.trim().toLowerCase().replaceAll(' ', '');
+  if (!typed) {
+    if (!slowest || !fastest) return missing;
+    return missing.filter(
+      (speed) =>
+        isRangeInOrder(slowest, speed) && isRangeInOrder(speed, fastest)
+    );
+  }
+  const matches = missing.filter((speed) => {
+    const shown = formatSpeed(speed);
+    return (
+      shown.startsWith(typed) ||
+      (shown.startsWith('1/') && shown.slice(2).startsWith(typed))
+    );
+  });
+  const parsed = parseSpeed(typed);
+  const meant = 'speed' in parsed ? parsed.speed : null;
+  return meant && matches.includes(meant)
+    ? [meant, ...matches.filter((speed) => speed !== meant)]
+    : matches;
+}
+
 /** The range and steps a saved list came from; "custom" when no preset gives it. */
 export function speedSettingsOf(speeds: readonly string[]): {
   slowestSpeed: string;

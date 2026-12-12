@@ -28,6 +28,8 @@ export function useCameraFormSave(
   const mounts = useMounts();
   const form = useForm({
     resolver: zodResolver(cameraFormSchema),
+    // Checked on leaving a field, then as it's typed.
+    mode: 'onTouched',
     defaultValues,
   });
 

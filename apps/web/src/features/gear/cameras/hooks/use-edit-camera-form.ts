@@ -12,7 +12,11 @@ import {
   type SaveMessage,
   useCameraFormSave,
 } from '#/features/gear/cameras/hooks/use-camera-form-save';
-import { formatSpeed } from '#/features/gear/cameras/lib/shutter-speeds';
+import {
+  formatSpeed,
+  SPEED_STEPS_LABELS,
+  type SpeedStepsValue,
+} from '#/features/gear/cameras/lib/shutter-speeds';
 import { type Camera, useCameraWrites } from '#/features/gear/cameras/queries';
 import {
   type CameraFormValues,
@@ -79,14 +83,22 @@ export function useEditCameraForm(camera: Camera) {
       new Set(sides.map((side) => side.lensType)).size > 1
         ? [LENS_TYPE_GROUP, ...GROUPS]
         : GROUPS,
-    describe: (field, value) =>
-      field === 'format' && value
-        ? FILM_FORMAT_LABELS[value as Camera['format']]
-        : field === 'lensType' && value
-          ? LENS_TYPE_LABELS[value as Camera['lensType']]
-          : field === 'shutterSpeeds' && (value as string[]).length > 0
-            ? (value as string[]).map(formatSpeed).join(', ')
-            : describeValue(field, value, mounts.data),
+    describe: (field, value) => {
+      const labels: Record<string, (value: string) => string> = {
+        format: (format) => FILM_FORMAT_LABELS[format as Camera['format']],
+        lensType: (type) => LENS_TYPE_LABELS[type as Camera['lensType']],
+        speedSteps: (steps) => SPEED_STEPS_LABELS[steps as SpeedStepsValue],
+        slowestSpeed: formatSpeed,
+        fastestSpeed: formatSpeed,
+      };
+      if (field === 'shutterSpeeds' && (value as string[]).length > 0) {
+        return (value as string[]).map(formatSpeed).join(', ');
+      }
+      const label = labels[field];
+      return label && value
+        ? label(value as string)
+        : describeValue(field, value, mounts.data);
+    },
     onSaved: (saved, before) => {
       toast.add({
         title: savedMessage(saved, before),
@@ -113,6 +125,7 @@ export function useEditCameraForm(camera: Camera) {
     hasUnsavedChanges,
     isUnconfirmed: edit.isUnconfirmed,
     isSaveBlocked: edit.isBlocked,
+    isSending: edit.isSending,
     isSaving: isSubmitting || navigating,
     onSubmit,
     onChange,

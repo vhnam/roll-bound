@@ -91,6 +91,7 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
         name="mountId"
         label="Mount"
         options={options}
+        noMatchText="No matching mount. Choose Unknown mount."
         placeholder={
           mounts.isPending
             ? 'Loading mounts…'

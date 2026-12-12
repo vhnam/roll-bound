@@ -42,6 +42,8 @@ export function useEditLensForm(lens: Lens) {
 
   const form = useForm({
     resolver: zodResolver(lensFormSchema),
+    // Checked on leaving a field, then as it's typed.
+    mode: 'onTouched',
     defaultValues: toLensFormValues(lens),
   });
   const { isDirty, isSubmitting } = form.formState;
@@ -107,6 +109,7 @@ export function useEditLensForm(lens: Lens) {
     hasUnsavedChanges,
     isUnconfirmed: edit.isUnconfirmed,
     isSaveBlocked: edit.isBlocked,
+    isSending: edit.isSending,
     isSaving: isSubmitting || navigating,
     onSubmit,
     onChange,

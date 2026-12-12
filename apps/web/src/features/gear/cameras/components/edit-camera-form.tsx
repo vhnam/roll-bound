@@ -1,15 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import Link from 'next/link';
-
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-} from '@roll-bound/ui/components/alert';
-import { Button, buttonVariants } from '@roll-bound/ui/components/button';
-import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { CameraForm } from '#/features/gear/cameras/components/camera-form';
 import {
@@ -18,10 +9,9 @@ import {
 } from '#/features/gear/cameras/constants/cameras.constants';
 import { useEditCameraForm } from '#/features/gear/cameras/hooks/use-edit-camera-form';
 import { type Camera, cameraQuery } from '#/features/gear/cameras/queries';
-import { gearTitle } from '#/features/gear/common';
+import { EditScreenState, gearTitle } from '#/features/gear/common';
 
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
-import { isNotFound } from '#/shared/lib/api-client';
 
 type EditCameraFormProps = { id: string };
 
@@ -34,51 +24,20 @@ export function EditCameraForm({ id }: EditCameraFormProps) {
     refetchOnReconnect: false,
   });
 
-  if (query.data) return <EditLoadedCamera camera={query.data} />;
-
-  if (query.isPending) {
-    return (
-      <div
-        role="status"
-        aria-busy="true"
-        aria-label="Loading the camera"
-        className="flex flex-col gap-4 p-8"
-      >
-        <Skeleton className="h-8 w-80" />
-        <Skeleton className="h-96 w-full" />
-      </div>
-    );
+  // Not before this visit's own read: a cached version would make the next save stale.
+  if (query.data && query.isFetchedAfterMount) {
+    return <EditLoadedCamera camera={query.data} />;
   }
 
   return (
-    <div className="p-8">
-      <Alert variant="destructive">
-        <AlertDescription>
-          {isNotFound(query.error)
-            ? 'This camera was not found. It may have been deleted.'
-            : "Couldn't load this camera."}
-        </AlertDescription>
-        <AlertAction>
-          {isNotFound(query.error) ? (
-            <Link
-              href={CAMERAS_PATH}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              Back to cameras
-            </Link>
-          ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={query.isRefetching}
-              onClick={() => void query.refetch()}
-            >
-              {query.isRefetching ? 'Retrying…' : 'Retry'}
-            </Button>
-          )}
-        </AlertAction>
-      </Alert>
-    </div>
+    <EditScreenState
+      noun="camera"
+      list={{ path: CAMERAS_PATH, label: 'Back to cameras' }}
+      isLoading={query.isPending || !query.isFetchedAfterMount}
+      error={query.error}
+      isRetrying={query.isRefetching}
+      onRetry={() => void query.refetch()}
+    />
   );
 }
 
@@ -92,6 +51,11 @@ function EditLoadedCamera({ camera }: EditLoadedCameraProps) {
   return (
     <CameraForm
       heading={heading}
+      subtitle={
+        controller.savedCamera!.nickname
+          ? `${controller.savedCamera!.brand} ${controller.savedCamera!.model}`
+          : null
+      }
       submitLabel="Save changes"
       controller={controller}
       cancelHref={cameraDetailsPath(camera.id)}
