@@ -38,6 +38,7 @@ import { rememberListQuery } from '#/shared/lib/list/list-query';
 import {
   type ListReturn,
   rememberReturn,
+  takeListHeadingFocus,
   takeReturn,
 } from '#/shared/lib/list/list-return';
 import { paginate } from '#/shared/lib/list/paging';
@@ -82,6 +83,8 @@ type GearListConfig<Item extends GearItem> = {
   };
   paths: { details: (id: string) => string; edit: (id: string) => string };
   writes: GearWrites<Item>;
+  /** Seeds the item's detail query before opening its address. */
+  cacheItem?: (item: Item) => void;
   /** What search and short IDs read; a camera adds its built-in lens's serial number. */
   inventoryFields?: (item: Item) => OwnedGear;
 };
@@ -102,6 +105,7 @@ export function useGearList<Item extends GearItem>({
   ids,
   paths,
   writes,
+  cacheItem,
   inventoryFields = (item) => item,
 }: GearListConfig<Item>) {
   const router = useRouter();
@@ -138,14 +142,6 @@ export function useGearList<Item extends GearItem>({
   };
 
   const messages = useListMessage();
-  const rowActions = useGearRowActions({
-    writes,
-    messages,
-    focusAfterRender,
-    nameId: ids.nameId,
-    ownershipFilterId: ids.ownershipFilterId,
-    onRead: () => void result.refetch(),
-  });
 
   const activeFilters = filters.map((filter) => {
     const options = filter.options(items);
@@ -258,6 +254,16 @@ export function useGearList<Item extends GearItem>({
     },
   });
 
+  const rowActions = useGearRowActions({
+    writes,
+    messages,
+    focusAfterRender,
+    nameId: ids.nameId,
+    ownershipFilterId: ids.ownershipFilterId,
+    onRead: () => void result.refetch(),
+    wasDeleteUnconfirmed: deletion.wasUnconfirmed,
+  });
+
   // For the breadcrumb on this list's item screens.
   const viewQuery = writeListView(view);
   useEffect(() => {
@@ -272,10 +278,14 @@ export function useGearList<Item extends GearItem>({
   // Each setState below is guarded, so it cannot loop.
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (result.isPending || arrival.current === null) return;
+    if (result.isPending) return;
     // The address has changed and this render has not caught up.
     const address = new URLSearchParams(window.location.search).toString();
     if (searchParams.toString() !== address) return;
+    if (takeListHeadingFocus(window.location.pathname)) {
+      document.querySelector<HTMLElement>('main h1')?.focus();
+    }
+    if (arrival.current === null) return;
     const isFirst = arrival.current === undefined;
     if (isFirst) arrival.current = takeReturn(window.location.pathname);
     const back = arrival.current;
@@ -319,9 +329,10 @@ export function useGearList<Item extends GearItem>({
         return;
       }
       if (!back.isNew) window.scrollTo(0, back.scrollY);
-      document
-        .getElementById(ids.nameId(item.id))
-        ?.focus({ preventScroll: !back.isNew });
+      const target = document.getElementById(ids.nameId(item.id));
+      requestAnimationFrame(() =>
+        target?.focus({ preventScroll: !back.isNew })
+      );
     }
     arrival.current = null;
   });
@@ -476,10 +487,14 @@ export function useGearList<Item extends GearItem>({
     remember,
     openItem: (id: string) => {
       remember(id);
+      const item = items.find((candidate) => candidate.id === id);
+      if (item) cacheItem?.(item);
       router.push(paths.details(id));
     },
     editItem: (id: string) => {
       remember(id);
+      const item = items.find((candidate) => candidate.id === id);
+      if (item) cacheItem?.(item);
       router.push(paths.edit(id));
     },
   };

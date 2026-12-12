@@ -186,6 +186,7 @@ function RichTextEditor({
     extensions: [
       StarterKit.configure({
         underline: false,
+        listKeymap: isNotes ? false : {},
         link: isNotes ? false : { openOnClick: false },
         heading: isNotes ? false : {},
         code: isNotes ? false : {},
@@ -205,6 +206,28 @@ function RichTextEditor({
     // The toolbar reads the editor during render.
     shouldRerenderOnTransaction: true,
     editorProps: {
+      handleKeyDown: (view, event) => {
+        if (!isNotes || event.key !== 'Tab') return false;
+
+        const tabbable = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter(
+          (element) =>
+            element.getClientRects().length > 0 &&
+            !element.closest('[inert], [aria-hidden="true"]')
+        );
+        const index = tabbable.indexOf(view.dom);
+        const direction = event.shiftKey ? -1 : 1;
+        const target =
+          tabbable[index + direction] ??
+          tabbable[direction < 0 ? tabbable.length - 1 : 0];
+        event.preventDefault();
+        event.stopPropagation();
+        target?.focus();
+        return true;
+      },
       attributes: {
         ...Object.fromEntries(
           Object.entries(attributes)

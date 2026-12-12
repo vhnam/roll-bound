@@ -11,12 +11,8 @@ type ListHeaderProps = {
 /** The title and the add action of a list screen. Sticky, as the header of an add or edit screen is. */
 export function ListHeader({ title, headingRef, children }: ListHeaderProps) {
   return (
-    <div className="sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-6">
-      <h1
-        ref={headingRef}
-        tabIndex={headingRef ? -1 : undefined}
-        className="font-heading text-lg"
-      >
+    <div className="sticky top-12 z-10 flex h-12 shrink-0 items-center justify-between gap-4 border-b bg-background px-6">
+      <h1 ref={headingRef} tabIndex={-1} className="font-heading text-lg">
         {title}
       </h1>
       {children}
