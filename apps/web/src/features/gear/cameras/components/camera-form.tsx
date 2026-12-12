@@ -17,6 +17,7 @@ import {
   OwnershipSection,
   type GearEditSave,
   SaveConflictNotice,
+  SignInLink,
 } from '#/features/gear/common';
 
 import { FieldNotesContext } from '#/shared/components/form/field-note';
@@ -97,6 +98,7 @@ export function CameraForm({
                 {status.text}
               </Badge>
             )}
+            {status?.needsSignIn && <SignInLink />}
             {cancelHref && (
               <Link
                 href={cancelHref}

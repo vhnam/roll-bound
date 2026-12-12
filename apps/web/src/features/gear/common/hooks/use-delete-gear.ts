@@ -8,7 +8,12 @@ import {
   gearTitle,
 } from '#/features/gear/common/lib/gear-inventory';
 
-import { ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
+import {
+  ApiError,
+  isNotFound,
+  isRefusal,
+  isSessionEnded,
+} from '#/shared/lib/api-client';
 
 import type { GearWrites } from './gear-writes';
 
@@ -37,6 +42,7 @@ export function useDeleteGear<Item extends GearItem>({
   const [phase, setPhase] = useState<DeletePhase>('confirm');
   const [isBlocked, setIsBlocked] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   // Closed without an answer: the rows keep Check again.
   const [unsettled, setUnsettled] = useState<
@@ -85,6 +91,7 @@ export function useDeleteGear<Item extends GearItem>({
     setPhase('confirm');
     setIsBlocked(!item.canDelete);
     setNotice(null);
+    setNeedsSignIn(false);
   }
 
   function close() {
@@ -107,6 +114,7 @@ export function useDeleteGear<Item extends GearItem>({
     try {
       const latest = await writes.fetchLatest(item.id);
       setIsUnreadable(false);
+      setNeedsSignIn(false);
       onRead?.();
       if (latest.version === item.version) {
         setPhase('notConfirmed');
@@ -128,8 +136,12 @@ export function useDeleteGear<Item extends GearItem>({
       }
       setIsUnreadable(true);
       setPhase('notConfirmed');
+      setNeedsSignIn(isSessionEnded(error));
+      const next = isSessionEnded(error)
+        ? ' Your session ended. Sign in, then check again.'
+        : '';
       setNotice(
-        `Couldn't confirm whether ${gearTitle(item)} was deleted. It may still be deleted.`
+        `Couldn't confirm whether ${gearTitle(item)} was deleted. It may still be deleted.${next}`
       );
     }
   }
@@ -139,6 +151,7 @@ export function useDeleteGear<Item extends GearItem>({
     const item = target;
     setPhase('deleting');
     setNotice(null);
+    setNeedsSignIn(false);
     try {
       await writes.remove(item);
       finish(item);
@@ -154,7 +167,11 @@ export function useDeleteGear<Item extends GearItem>({
         // A refused retry settles only itself: check, as an earlier one can still apply.
         unsettled.get(item.id)?.item.version !== item.version
       ) {
-        setNotice(`Couldn't delete ${gearTitle(item)}. Try again.`);
+        setNeedsSignIn(isSessionEnded(error));
+        const next = isSessionEnded(error)
+          ? 'Your session ended. Sign in, then try again.'
+          : 'Try again.';
+        setNotice(`Couldn't delete ${gearTitle(item)}. ${next}`);
         setPhase('confirm');
       } else {
         await check(item);
@@ -174,6 +191,7 @@ export function useDeleteGear<Item extends GearItem>({
     phase,
     isBlocked,
     notice,
+    needsSignIn,
     open,
     close,
     confirm,

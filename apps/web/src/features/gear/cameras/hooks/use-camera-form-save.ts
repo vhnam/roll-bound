@@ -7,10 +7,13 @@ import {
   cameraFormSchema,
   fieldErrorsOf,
 } from '#/features/gear/cameras/schema/camera-form.schema';
-import type { SaveMessage } from '#/features/gear/common';
+import {
+  SESSION_ENDED_MESSAGE,
+  type SaveMessage,
+} from '#/features/gear/common';
 import { useMounts } from '#/features/gear/mounts';
 
-import type { ApiError } from '#/shared/lib/api-client';
+import { type ApiError, isSessionEnded } from '#/shared/lib/api-client';
 
 export type { SaveMessage };
 
@@ -43,6 +46,10 @@ export function useCameraFormSave(
 
   /** Shows the api's refusal: its field errors inline, or its reason. */
   function showRefusal(error: ApiError) {
+    if (isSessionEnded(error)) {
+      setMessage(SESSION_ENDED_MESSAGE);
+      return;
+    }
     const fields = fieldErrorsOf(error.fields);
     fields.forEach(({ field, reason }, index) =>
       form.setError(field, { message: reason }, { shouldFocus: index === 0 })

@@ -12,7 +12,9 @@ import {
   gearTitle,
   handAddOver,
   isSameForm,
+  SESSION_ENDED_MESSAGE,
   type SaveMessage,
+  unconfirmedMessage,
 } from '#/features/gear/common';
 import {
   lensDetailsPath,
@@ -34,7 +36,7 @@ import {
 import { useMounts } from '#/features/gear/mounts';
 
 import { useSending } from '#/shared/hooks/use-sending';
-import { ApiError } from '#/shared/lib/api-client';
+import { ApiError, isSessionEnded } from '#/shared/lib/api-client';
 import { rememberReturn } from '#/shared/lib/list/list-return';
 
 type Attempt = { raw: FormValues; saved: FormValues };
@@ -85,12 +87,11 @@ export function useAddLensForm() {
     startTransition(() => router.replace(lensDetailsPath(lens.id)));
   }
 
-  function notConfirmed(title: string) {
+  function notConfirmed(title: string, error: unknown) {
     setIsUnconfirmed(true);
-    setMessage({
-      text: `Couldn't confirm whether ${title} was saved. It may still be saved. Press Add lens to try again.`,
-      isError: true,
-    });
+    setMessage(
+      unconfirmedMessage(title, 'Press Add lens to try again.', error)
+    );
   }
 
   async function finish(lens: Lens, title: string, attempt: Attempt) {
@@ -105,9 +106,9 @@ export function useAddLensForm() {
     let latest: Lens;
     try {
       latest = await queryClient.fetchQuery(lensQuery(draftId));
-    } catch {
+    } catch (error) {
       setAttempts(sentValues);
-      notConfirmed(title);
+      notConfirmed(title, error);
       return;
     }
     const found = toLensFormValues(latest);
@@ -141,6 +142,10 @@ export function useAddLensForm() {
         text: `${title} was saved and then deleted on another device. Press Add lens to add it again.`,
         isError: true,
       });
+      return;
+    }
+    if (isSessionEnded(error)) {
+      setMessage(SESSION_ENDED_MESSAGE);
       return;
     }
     const fields = fieldErrorsOf(error.fields);

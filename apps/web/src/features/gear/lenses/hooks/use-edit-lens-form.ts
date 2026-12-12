@@ -8,6 +8,7 @@ import { toast } from '@roll-bound/ui/components/toast';
 import {
   describeValue,
   savedMessage,
+  SESSION_ENDED_MESSAGE,
   useGearEditSave,
 } from '#/features/gear/common';
 import { lensDetailsPath } from '#/features/gear/lenses/constants/lenses.constants';
@@ -21,7 +22,7 @@ import {
 } from '#/features/gear/lenses/schema/lens-form.schema';
 import { useMounts } from '#/features/gear/mounts';
 
-import type { ApiError } from '#/shared/lib/api-client';
+import { type ApiError, isSessionEnded } from '#/shared/lib/api-client';
 
 const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
 
@@ -49,6 +50,10 @@ export function useEditLensForm(lens: Lens) {
   const { isDirty, isSubmitting } = form.formState;
 
   function refused(error: ApiError) {
+    if (isSessionEnded(error)) {
+      setMessage(SESSION_ENDED_MESSAGE);
+      return;
+    }
     const fields = fieldErrorsOf(error.fields);
     fields.forEach(({ field, reason }, index) =>
       form.setError(field, { message: reason }, { shouldFocus: index === 0 })

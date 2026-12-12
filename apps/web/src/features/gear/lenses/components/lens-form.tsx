@@ -14,6 +14,7 @@ import {
   OwnershipSection,
   type GearEditSave,
   SaveConflictNotice,
+  SignInLink,
 } from '#/features/gear/common';
 import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants';
 import type { useAddLensForm } from '#/features/gear/lenses/hooks/use-add-lens-form';
@@ -97,6 +98,7 @@ export function LensForm({
                 {status.text}
               </Badge>
             )}
+            {status?.needsSignIn && <SignInLink />}
             {cancelHref && (
               <Link
                 href={cancelHref}

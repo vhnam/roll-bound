@@ -9,15 +9,14 @@ test.beforeEach(async ({ page, registeredUser }) => {
   await signInTo(page, registeredUser);
 });
 
-/** The first write gets no answer; a retry is refused, as after a session ends. */
+/** The first write gets no answer; from the retry on, the session has ended. */
 async function loseThenRefuse(page: Page) {
-  let isFirst = true;
+  let writes = 0;
   await page.route('**/api/gear/lenses**', async (route: Route) => {
-    if (route.request().method() === 'GET') return route.continue();
-    if (isFirst) {
-      isFirst = false;
-      return route.abort();
-    }
+    const isRead = route.request().method() === 'GET';
+    if (!isRead) writes += 1;
+    if (!isRead && writes === 1) return route.abort();
+    if (writes < 2) return route.continue();
     await route.fulfill({
       status: 401,
       json: { code: 'UNAUTHENTICATED', message: 'Unauthorized' },
@@ -39,6 +38,7 @@ async function retryAndAwaitRead(page: Page, button: string) {
 async function expectUnconfirmed(page: Page, message: RegExp) {
   // The replaced toast can still be closing.
   await expect(page.getByText(message).first()).toBeVisible();
+  await expect(page.getByText(/Your session ended/).first()).toBeVisible();
   await expect(
     page.getByText(/Not saved|Couldn't (delete|change)/)
   ).toHaveCount(0);
@@ -102,4 +102,35 @@ test('a refused retry of a row action stays unconfirmed', async ({ page }) => {
 
   await retryAndAwaitRead(page, star);
   await expectUnconfirmed(page, /Couldn't confirm the change/);
+});
+
+test('signing in from a new tab keeps the draft', async ({
+  page,
+  context,
+  registeredUser,
+}) => {
+  await addLens(page);
+  await page.goto('/gear/lenses');
+  await page.getByRole('link', { name: TITLE }).click();
+  await page.getByRole('link', { name: 'Edit' }).click();
+  await page.getByLabel('Model').fill('Changed');
+  await context.clearCookies();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText(/Not saved. Your session ended/)).toBeVisible();
+
+  const newTab = context.waitForEvent('page');
+  await page.getByRole('link', { name: 'Sign in' }).click();
+  const signInPage = await newTab;
+  await signInTo(signInPage, registeredUser);
+  await signInPage.close();
+
+  // Coming back to the tab checks the session again.
+  const check = page.waitForResponse('**/api/auth/get-session**');
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event('visibilitychange'))
+  );
+  await check;
+  await expect(page.getByLabel('Model')).toHaveValue('Changed');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Nikon Changed was saved.')).toBeVisible();
 });

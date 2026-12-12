@@ -651,6 +651,8 @@ For shutter input, 160 and 1/160 both mean 1/160 second. The suffix in 0.7s make
 
 Use the existing error envelope with code. For 400 INVALID_INPUT, add optional fields mapping field paths to validation reasons. Use 401 UNAUTHENTICATED for an invalid session and 403 ORIGIN_DENIED for a rejected browser origin. Missing and foreign item IDs both return 404 NOT_FOUND. Scope ID collision errors to the owner. Mount write errors are defined in [Mounts](spec-mounts.md).
 
+On 401, say that the session ended and offer **Sign in** in a new tab, so that the draft stays. A write without a result stays unconfirmed.
+
 On 409 ITEM_DELETED, keep the draft and say that the item was saved and then deleted. Offer to discard the draft or add the item again. Adding it again is an explicit action and uses a new ID. Never retry with a new ID automatically. Return 409 STALE_VERSION for a stale edit or deletion, and 409 GEAR_HAS_HISTORY for deletion of gear used on a roll. If both apply, return GEAR_HAS_HISTORY. On a stale edit, or a 404 NOT_FOUND for an item that was open for editing, follow “Changed or deleted on another device”. Require another explicit save. Refresh before the user confirms deletion again. A storage failure returns 503 GEAR_UNAVAILABLE. Preserve the draft. After a lost response, follow Unconfirmed writes. Absence establishes the deletion of an item previously read by its owner.
 
 **Unconfirmed writes.** These rules apply to every add, edit, star, ownership action, Undo and deletion. A write can still be waiting on the server after the app stops waiting for it. Never say that a write failed, was not saved or was not deleted while it can still take effect.

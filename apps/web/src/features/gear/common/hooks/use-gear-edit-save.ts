@@ -18,9 +18,42 @@ import {
 } from '#/features/gear/common/lib/gear-inventory';
 
 import { useSending } from '#/shared/hooks/use-sending';
-import { ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
+import {
+  ApiError,
+  isNotFound,
+  isRefusal,
+  isSessionEnded,
+} from '#/shared/lib/api-client';
 
-export type SaveMessage = { text: string; isError: boolean };
+export type SaveMessage = {
+  text: string;
+  isError: boolean;
+  /** Shows a Sign in link beside the text. */
+  needsSignIn?: boolean;
+};
+
+export const SESSION_ENDED_MESSAGE: SaveMessage = {
+  text: 'Not saved. Your session ended. Sign in, then save again.',
+  isError: true,
+  needsSignIn: true,
+};
+
+/** For a save without an answer. `error` is why it couldn't be checked. */
+export function unconfirmedMessage(
+  title: string,
+  retry: string,
+  error?: unknown
+): SaveMessage {
+  const needsSignIn = isSessionEnded(error);
+  const next = needsSignIn
+    ? 'Your session ended. Sign in, then save again.'
+    : retry;
+  return {
+    text: `Couldn't confirm whether ${title} was saved. It may still be saved. ${next}`,
+    isError: true,
+    needsSignIn,
+  };
+}
 
 /** What the Edit screen shows above the form about the item on the server. */
 export type SaveConflict =
@@ -173,12 +206,11 @@ export function useGearEditSave<
     setMessage({ text: 'Not saved', isError: true });
   }
 
-  function unconfirmed(sent: Attempt[]) {
+  function unconfirmed(sent: Attempt[], error?: unknown) {
     setAttempts(sent);
-    setMessage({
-      text: `Couldn't confirm whether ${gearTitle(base)} was saved. It may still be saved. Press Save changes again.`,
-      isError: true,
-    });
+    setMessage(
+      unconfirmedMessage(gearTitle(base), 'Press Save changes again.', error)
+    );
   }
 
   // After a lost response or a stale refusal: read the item and compare it with
@@ -189,7 +221,7 @@ export function useGearEditSave<
       latest = await fetchLatest(base.id);
     } catch (error) {
       if (isNotFound(error)) deleted();
-      else if (sent.length > 0) unconfirmed(sent);
+      else if (sent.length > 0) unconfirmed(sent, error);
       else changedElsewhere();
       return;
     }

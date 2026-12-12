@@ -11,6 +11,7 @@ import {
 } from '@roll-bound/ui/components/alert-dialog';
 import { Button } from '@roll-bound/ui/components/button';
 
+import { SignInLink } from '#/features/gear/common/components/sign-in-link';
 import type { GearNoun } from '#/features/gear/common/constants/gear.constants';
 import type { GearDeletion } from '#/features/gear/common/hooks/use-delete-gear';
 import {
@@ -72,6 +73,7 @@ export function DeleteGearDialog<Item extends GearItem>({
           {notice && (
             <p role="status" className="text-xs">
               {notice}
+              {deletion.needsSignIn && <SignInLink />}
             </p>
           )}
         </AlertDialogHeader>

@@ -31,6 +31,9 @@ export const isRefusal = (error: unknown): error is ApiError =>
   error.code !== ERROR_CODES.STALE_VERSION &&
   error.code !== ERROR_CODES.NOT_FOUND;
 
+export const isSessionEnded = (error: unknown) =>
+  error instanceof ApiError && error.code === ERROR_CODES.UNAUTHENTICATED;
+
 export const isNotFound = (error: unknown) =>
   error instanceof ApiError && error.code === ERROR_CODES.NOT_FOUND;
 

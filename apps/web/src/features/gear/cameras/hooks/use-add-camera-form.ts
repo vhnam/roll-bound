@@ -29,6 +29,7 @@ import {
   gearTitle,
   handAddOver,
   isSameForm,
+  unconfirmedMessage,
 } from '#/features/gear/common';
 
 import { useSending } from '#/shared/hooks/use-sending';
@@ -106,13 +107,12 @@ export function useAddCameraForm() {
     let latest: Camera;
     try {
       latest = await queryClient.fetchQuery(cameraQuery(draftId));
-    } catch {
+    } catch (error) {
       setAttempts(sentValues);
       setIsUnconfirmed(true);
-      setMessage({
-        text: `Couldn't confirm whether ${title} was saved. It may still be saved. Press Add camera to try again.`,
-        isError: true,
-      });
+      setMessage(
+        unconfirmedMessage(title, 'Press Add camera to try again.', error)
+      );
       return;
     }
     const found = toCameraFormValues(latest);

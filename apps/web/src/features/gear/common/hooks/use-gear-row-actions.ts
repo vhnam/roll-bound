@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import type { RowNoteValue } from '#/features/gear/common/components/row-note';
+import { openSignIn } from '#/features/gear/common/components/sign-in-link';
 import { OWNERSHIP_LABELS } from '#/features/gear/common/constants/gear.constants';
 import {
   type GearItem,
@@ -8,7 +9,7 @@ import {
 } from '#/features/gear/common/lib/gear-inventory';
 
 import type { ListMessages } from '#/shared/hooks/use-list-message';
-import { isNotFound, isRefusal } from '#/shared/lib/api-client';
+import { isNotFound, isRefusal, isSessionEnded } from '#/shared/lib/api-client';
 
 import type { GearWrites } from './gear-writes';
 
@@ -29,6 +30,8 @@ type RowActionsOptions<Item> = {
   onRead?: () => void;
   wasDeleteUnconfirmed?: (id: string) => boolean;
 };
+
+const signIn = { label: 'Sign in', onClick: openSignIn };
 
 /** The star and the ownership action of a row, with Undo and recovery of lost responses. */
 export function useGearRowActions<Item extends GearItem>({
@@ -100,10 +103,15 @@ export function useGearRowActions<Item extends GearItem>({
         messages.show({ title: `${title} was deleted${suffix}.` });
       } else {
         keep(true);
+        // Check again stays in the row.
+        const isEnded = isSessionEnded(error);
+        const next = isEnded
+          ? 'Your session ended. Sign in, then check again.'
+          : 'Check your connection.';
         messages.show({
-          title: `Couldn't confirm the change to ${title}. Check your connection.`,
+          title: `Couldn't confirm the change to ${title}. ${next}`,
           type: 'error',
-          action: checkAgain,
+          action: isEnded ? signIn : checkAgain,
         });
       }
       return;
@@ -149,9 +157,14 @@ export function useGearRowActions<Item extends GearItem>({
         unsettled.get(item.id)?.version !== item.version
       ) {
         setNote(item.id, null);
+        const isEnded = isSessionEnded(error);
+        const reason = isEnded
+          ? 'Your session ended. Sign in, then try again.'
+          : error.message;
         messages.show({
-          title: `Couldn't change ${gearTitle(item)}. ${error.message}`,
+          title: `Couldn't change ${gearTitle(item)}. ${reason}`,
           type: 'error',
+          action: isEnded ? signIn : undefined,
         });
       } else {
         await settle(item, change, onSaved);
