@@ -6,6 +6,8 @@ import type { Pool } from 'pg';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
+import { filmStockSchema, type FilmStock } from '@roll-bound/contracts';
+
 import { AppModule } from '#/app.module';
 import { env } from '#/core/config/env';
 import { PG_POOL } from '#/core/database/database.constants';
@@ -391,5 +393,199 @@ describe('/api/film-stocks (e2e)', () => {
     await postCatalog(stock({ scope: 'personal', ownerId: 'forged' })).expect(
       400
     );
+  });
+
+  function updateBody(stock: FilmStock) {
+    const {
+      id: _id,
+      scope: _scope,
+      version,
+      originalStock: _original,
+      ...fields
+    } = stock;
+    return { ...fields, expectedVersion: version };
+  }
+
+  const putCatalog = (id: string, body: object, cookie = administrator) =>
+    http()
+      .put(`/api/admin/film-stocks/${id}`)
+      .set('Cookie', cookie)
+      .set('Origin', origin)
+      .send(body);
+
+  it('guards admin detail and update routes and keeps writes in their scope', async () => {
+    const input = stock({ name: 'Scope boundaries' });
+    publicStockIds.push(input.id);
+    const created = filmStockSchema.parse(
+      (await postCatalog(input).expect(201)).body
+    );
+    const body = updateBody(created);
+    await http().get(`/api/admin/film-stocks/${input.id}`).expect(401);
+    await http()
+      .put(`/api/admin/film-stocks/${input.id}`)
+      .set('Origin', origin)
+      .send(body)
+      .expect(401);
+    const refusedRead = await http()
+      .get(`/api/admin/film-stocks/${input.id}`)
+      .set('Cookie', owner)
+      .expect(403);
+    expect(refusedRead.body.code).toBe('FORBIDDEN');
+    const refusedWrite = await putCatalog(input.id, body, owner).expect(403);
+    expect(refusedWrite.body.code).toBe('FORBIDDEN');
+    await http()
+      .put(`/api/film-stocks/${input.id}`)
+      .set('Cookie', administrator)
+      .set('Origin', origin)
+      .send({ ...body, originalStockId: input.id })
+      .expect(404);
+    const personal = filmStockSchema.parse(
+      (await post(administrator, stock()).expect(201)).body
+    );
+    await http()
+      .get(`/api/admin/film-stocks/${personal.id}`)
+      .set('Cookie', administrator)
+      .expect(404);
+    await putCatalog(personal.id, {
+      ...updateBody(personal),
+      originalStockId: personal.id,
+    }).expect(404);
+    await putCatalog(input.id, {
+      ...body,
+      originalStockId: personal.id,
+    }).expect(404);
+    const unchanged = await http()
+      .get(`/api/admin/film-stocks/${input.id}`)
+      .set('Cookie', administrator)
+      .expect(200)
+      .expect('Cache-Control', 'no-store');
+    expect(unchanged.body).toEqual(created);
+    await http()
+      .put(`/api/film-stocks/${input.id}`)
+      .set('Cookie', owner)
+      .set('Origin', origin)
+      .send(body)
+      .expect(404);
+  });
+
+  it('serializes competing public edits and rejects stale writes', async () => {
+    const input = stock({ name: 'Concurrent catalog' });
+    publicStockIds.push(input.id);
+    const created = filmStockSchema.parse(
+      (await postCatalog(input).expect(201)).body
+    );
+    const responses = await Promise.all([
+      putCatalog(input.id, { ...updateBody(created), name: 'First edit' }),
+      putCatalog(input.id, { ...updateBody(created), name: 'Second edit' }),
+    ]);
+    expect(
+      responses
+        .map((response) => response.status)
+        .sort((left, right) => left - right)
+    ).toEqual([200, 409]);
+    expect(
+      responses.find((response) => response.status === 409)!.body.code
+    ).toBe('STALE_VERSION');
+    const saved = responses.find((response) => response.status === 200)!.body;
+    expect(saved.version).toBe(2);
+    const latest = await http()
+      .get(`/api/admin/film-stocks/${input.id}`)
+      .set('Cookie', administrator)
+      .expect(200);
+    expect(latest.body).toEqual(saved);
+  });
+
+  it('archives and restores public stocks without losing details or deleting them', async () => {
+    const input = stock({
+      name: 'Archive catalog',
+      productionStatus: 'discontinued',
+    });
+    publicStockIds.push(input.id);
+    const created = filmStockSchema.parse(
+      (await postCatalog(input).expect(201)).body
+    );
+    for (const cookie of [owner, stranger]) {
+      const list = await http()
+        .get('/api/film-stocks')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(list.body).toContainEqual(created);
+    }
+    const archived = filmStockSchema.parse(
+      (
+        await putCatalog(input.id, {
+          ...updateBody(created),
+          status: 'archived',
+        }).expect(200)
+      ).body
+    );
+    expect(archived).toMatchObject({
+      status: 'archived',
+      version: 2,
+      productionStatus: 'discontinued',
+    });
+    for (const cookie of [owner, stranger]) {
+      const list = await http()
+        .get('/api/film-stocks')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(list.body.map((item: { id: string }) => item.id)).not.toContain(
+        input.id
+      );
+      const detail = await http()
+        .get(`/api/film-stocks/${input.id}`)
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(detail.body).toEqual(archived);
+    }
+    const restored = filmStockSchema.parse(
+      (
+        await putCatalog(input.id, {
+          ...updateBody(archived),
+          status: 'active',
+        }).expect(200)
+      ).body
+    );
+    expect(restored.version).toBe(3);
+    const list = await http()
+      .get('/api/film-stocks')
+      .set('Cookie', stranger)
+      .expect(200);
+    expect(list.body).toContainEqual(restored);
+    const rows = await pool.query(
+      'SELECT deleted_at FROM film_stocks WHERE id = $1',
+      [input.id]
+    );
+    expect(rows.rows).toEqual([{ deleted_at: null }]);
+  });
+
+  it('rejects cycles formed by concurrent public original-stock edits', async () => {
+    const first = stock({ name: 'Original A' });
+    const second = stock({ name: 'Original B' });
+    publicStockIds.push(first.id, second.id);
+    const firstStock = filmStockSchema.parse(
+      (await postCatalog(first).expect(201)).body
+    );
+    const secondStock = filmStockSchema.parse(
+      (await postCatalog(second).expect(201)).body
+    );
+    const responses = await Promise.all([
+      putCatalog(first.id, {
+        ...updateBody(firstStock),
+        originalStockId: second.id,
+      }),
+      putCatalog(second.id, {
+        ...updateBody(secondStock),
+        originalStockId: first.id,
+      }),
+    ]);
+    expect(
+      responses
+        .map((response) => response.status)
+        .sort((left, right) => left - right)
+    ).toEqual([200, 400]);
+    expect(
+      responses.find((response) => response.status === 400)!.body.code
+    ).toBe('INVALID_INPUT');
   });
 });

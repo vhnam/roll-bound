@@ -56,7 +56,6 @@ async function validateOriginalStock(
   transaction: Transaction
 ) {
   if (!originalStockId) return;
-  await stocks.lockOriginalStockLineage(transaction);
   if (stockId === originalStockId) {
     throw invalidInput({
       originalStockId: 'A stock cannot be its own original.',
@@ -150,6 +149,8 @@ export class FilmStocksService {
   ) {
     try {
       await this.db.transaction(async (transaction) => {
+        if (input.originalStockId)
+          await this.stocks.lockOriginalStockLineage(transaction);
         await validateOriginalStock(
           this.stocks,
           ownerId,
@@ -165,12 +166,25 @@ export class FilmStocksService {
     return this.findOne(ownerId, id);
   }
 
-  async update(
-    ownerId: string,
+  update(ownerId: string, id: string, input: UpdateFilmStock) {
+    return this.updateStock(ownerId, id, input);
+  }
+
+  updatePublic(id: string, input: UpdateFilmStock) {
+    return this.updateStock(null, id, input);
+  }
+
+  private async updateStock(
+    ownerId: string | null,
     id: string,
     { expectedVersion, status, ...input }: UpdateFilmStock
   ) {
     await this.db.transaction(async (transaction) => {
+      if (input.originalStockId)
+        await this.stocks.lockOriginalStockLineage(transaction);
+      const current = await this.stocks.lock(transaction, ownerId, id);
+      if (!current) throw notFound();
+      if (current.version !== expectedVersion) throw staleVersion();
       await validateOriginalStock(
         this.stocks,
         ownerId,
@@ -178,10 +192,7 @@ export class FilmStocksService {
         input.originalStockId,
         transaction
       );
-      const current = await this.stocks.lockPersonal(transaction, ownerId, id);
-      if (!current) throw notFound();
-      if (current.version !== expectedVersion) throw staleVersion();
-      await this.stocks.updatePersonal(transaction, ownerId, id, {
+      await this.stocks.update(transaction, ownerId, id, {
         ...toValues(input),
         status,
       });

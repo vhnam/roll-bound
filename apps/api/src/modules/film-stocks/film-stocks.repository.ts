@@ -188,15 +188,20 @@ export class FilmStocksRepository {
     return result.rows[0]?.cycle ?? false;
   }
 
-  async lockPersonal(executor: Transaction, ownerId: string, id: string) {
+  private writableScope(ownerId: string | null) {
+    return ownerId === null
+      ? eq(filmStocks.scope, 'public')
+      : and(eq(filmStocks.scope, 'personal'), eq(filmStocks.ownerId, ownerId));
+  }
+
+  async lock(executor: Transaction, ownerId: string | null, id: string) {
     const [stock] = await executor
       .select({ version: filmStocks.version })
       .from(filmStocks)
       .where(
         and(
           eq(filmStocks.id, id),
-          eq(filmStocks.scope, 'personal'),
-          eq(filmStocks.ownerId, ownerId),
+          this.writableScope(ownerId),
           isNull(filmStocks.deletedAt)
         )
       )
@@ -218,9 +223,9 @@ export class FilmStocksRepository {
     });
   }
 
-  async updatePersonal(
+  async update(
     executor: Transaction,
-    ownerId: string,
+    ownerId: string | null,
     id: string,
     values: FilmStockValues & { status: string }
   ) {
@@ -230,8 +235,7 @@ export class FilmStocksRepository {
       .where(
         and(
           eq(filmStocks.id, id),
-          eq(filmStocks.scope, 'personal'),
-          eq(filmStocks.ownerId, ownerId),
+          this.writableScope(ownerId),
           isNull(filmStocks.deletedAt)
         )
       );
