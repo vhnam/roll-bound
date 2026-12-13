@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-import { apertures, checkOptics, opticsFields } from './optics.schema';
 import {
   createKey,
   omittableOnCreate,
-  ownedGearFields,
   updateKey,
   type WriteMode,
-} from './owned-gear.schema';
+} from '../common/write.schema';
+import { apertures, checkOptics, opticsFields } from './optics.schema';
+import { ownedGearFields } from './owned-gear.schema';
 
 function lensFields(mode: WriteMode) {
   return {
