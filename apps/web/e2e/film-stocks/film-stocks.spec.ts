@@ -90,12 +90,16 @@ test('source, search and combined stock filters survive browser navigation', asy
   await expect(page.getByRole('table').getByRole('link')).toHaveCount(2);
   await page.getByRole('combobox', { name: 'Type: All' }).click();
   await page.getByRole('option', { name: 'Type: Color negative' }).click();
+  await expect(page).toHaveURL(/type=colorNegative/);
   await page.getByRole('combobox', { name: 'Format: All' }).click();
   await page.getByRole('option', { name: 'Format: Still: 120' }).click();
+  await expect(page).toHaveURL(/format=still%3A120/);
   await page.getByRole('combobox', { name: 'ISO: All' }).click();
   await page.getByRole('option', { name: 'ISO: 100-400' }).click();
+  await expect(page).toHaveURL(/iso=100-400/);
   await page.getByRole('combobox', { name: 'Process: All' }).click();
   await page.getByRole('option', { name: 'Process: C-41' }).click();
+  await expect(page).toHaveURL(/process=C-41/);
   await page.getByLabel('Search film stocks').fill('Lomo');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
 
