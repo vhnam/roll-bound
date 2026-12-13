@@ -11,6 +11,7 @@ export type FilmStockSort = 'title' | 'boxIso' | 'productionStatus';
 
 export type FilmStockFilters = {
   source: FilmStockSource;
+  status: 'all' | 'active' | 'archived';
   search: string;
   filmType: string;
   format: string;
@@ -23,6 +24,7 @@ export type FilmStockFilters = {
 
 export const DEFAULT_FILM_STOCK_FILTERS: FilmStockFilters = {
   source: 'all',
+  status: 'all',
   search: '',
   filmType: '',
   format: '',
@@ -75,16 +77,26 @@ function normalize(value: string) {
   return value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
 }
 
-export function matchesFilmStock(stock: FilmStock, filters: FilmStockFilters) {
-  if (filters.source === 'catalog' && stock.scope !== 'public') return false;
-  if (filters.source === 'mine' && stock.scope !== 'personal') return false;
-  if (stock.scope === 'public' && stock.status !== 'active') return false;
-  if (
-    stock.scope === 'personal' &&
-    stock.status === 'archived' &&
-    !(filters.source === 'mine' && filters.showArchived)
-  ) {
-    return false;
+export function matchesFilmStock(
+  stock: FilmStock,
+  filters: FilmStockFilters,
+  catalog = false
+) {
+  if (catalog) {
+    if (stock.scope !== 'public') return false;
+    if (filters.status !== 'all' && stock.status !== filters.status)
+      return false;
+  } else {
+    if (filters.source === 'catalog' && stock.scope !== 'public') return false;
+    if (filters.source === 'mine' && stock.scope !== 'personal') return false;
+    if (stock.scope === 'public' && stock.status !== 'active') return false;
+    if (
+      stock.scope === 'personal' &&
+      stock.status === 'archived' &&
+      !(filters.source === 'mine' && filters.showArchived)
+    ) {
+      return false;
+    }
   }
   const needle = normalize(filters.search);
   if (
@@ -165,10 +177,11 @@ export function compareFilmStocks(
 
 export function filterFilmStocks(
   stocks: FilmStock[],
-  filters: FilmStockFilters
+  filters: FilmStockFilters,
+  catalog = false
 ) {
   return stocks
-    .filter((stock) => matchesFilmStock(stock, filters))
+    .filter((stock) => matchesFilmStock(stock, filters, catalog))
     .sort((left, right) =>
       compareFilmStocks(left, right, filters.sort, filters.direction)
     );
@@ -186,10 +199,12 @@ export function readFilmStockFilters(
   params: URLSearchParams
 ): FilmStockFilters {
   const source = params.get('source');
+  const status = params.get('status');
   const sort = params.get('sort');
   const direction = params.get('direction');
   return {
     source: source === 'catalog' || source === 'mine' ? source : 'all',
+    status: status === 'active' || status === 'archived' ? status : 'all',
     search: params.get('search') ?? '',
     filmType: params.get('type') ?? '',
     format: params.get('format') ?? '',
@@ -203,6 +218,7 @@ export function readFilmStockFilters(
 
 export function writeFilmStockFilters(filters: FilmStockFilters) {
   const params = new URLSearchParams();
+  if (filters.status !== 'all') params.set('status', filters.status);
   if (filters.source !== 'all') params.set('source', filters.source);
   if (filters.search) params.set('search', filters.search);
   if (filters.filmType) params.set('type', filters.filmType);

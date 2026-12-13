@@ -9,6 +9,8 @@ const ADMIN_ONLY = [
   'Admin home',
   'Add the first mount for photographers to choose.',
   'Every photographer sees this name.',
+  'Film stock catalog',
+  'Visible to every account.',
 ];
 const USER_ONLY = ['Add lens', 'Shutter speeds', 'Aperture markings'];
 
@@ -19,12 +21,16 @@ const USER_SCREENS = [
   '/gear/lenses',
   '/gear/lenses/new',
   '/account',
+  '/film/stocks',
+  '/film/stocks/new',
 ];
 const ADMIN_SCREENS = [
   '/admin',
   '/admin/mounts',
   '/admin/mounts/new',
   '/admin/account',
+  '/admin/film-stocks',
+  '/admin/film-stocks/new',
 ];
 
 /** Opens each screen and returns every script and style body, and every api path, it asked for. */

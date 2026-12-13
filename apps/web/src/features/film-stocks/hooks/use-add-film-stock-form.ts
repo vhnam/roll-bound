@@ -5,8 +5,11 @@ import { useState, useTransition } from 'react';
 import { ERROR_CODES } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
-import { filmStockEditPath } from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockFormState } from '#/features/film-stocks/hooks/use-film-stock-form-state';
+import {
+  useFilmStockWorkspace,
+  workspaceStocksQuery,
+} from '#/features/film-stocks/hooks/use-film-stock-workspace';
 import {
   type FilmStock,
   filmStockQuery,
@@ -22,34 +25,46 @@ import { ApiError } from '#/shared/lib/api-client';
 
 export function useAddFilmStockForm() {
   const router = useRouter();
+  const workspace = useFilmStockWorkspace();
   const queryClient = useQueryClient();
   const [draftId] = useState(() => crypto.randomUUID());
   const [navigating, startTransition] = useTransition();
   const [isUnconfirmed, setIsUnconfirmed] = useState(false);
-  const { mutateAsync: create } = useCreateFilmStockMutation();
+  const { mutateAsync: create } = useCreateFilmStockMutation(
+    workspace.createStock
+  );
   const state = useFilmStockFormState(EMPTY_FILM_STOCK_FORM);
   const { form, setMessage } = state;
   const { isDirty, isSubmitting } = form.formState;
 
   function added(stock: FilmStock) {
     toast.add({
-      title: `${stock.brand} ${stock.name} was added to your stocks.`,
+      title: `${stock.brand} ${stock.name} was added.`,
       type: 'success',
     });
-    startTransition(() => router.replace(filmStockEditPath(stock.id)));
+    startTransition(() => router.replace(workspace.savedPath(stock.id)));
   }
 
   async function confirmAdd(fields: ReturnType<typeof toFilmStockFields>) {
     try {
-      const saved = await queryClient.fetchQuery(filmStockQuery(draftId));
+      const saved =
+        workspace.scope === 'personal'
+          ? await queryClient.fetchQuery(filmStockQuery(draftId))
+          : (
+              await queryClient.fetchQuery({
+                ...workspaceStocksQuery(workspace),
+                staleTime: 0,
+              })
+            ).find((stock) => stock.id === draftId);
+      if (!saved) throw new Error('Save not confirmed.');
       if (
-        saved.scope === 'personal' &&
+        saved.scope === workspace.scope &&
         JSON.stringify(toFilmStockFormValues(saved)) ===
           JSON.stringify(
             toFilmStockFormValues({
               ...fields,
               id: draftId,
-              scope: 'personal',
+              scope: workspace.scope,
               status: 'active',
               version: 1,
             } as FilmStock)
@@ -66,7 +81,7 @@ export function useAddFilmStockForm() {
     } catch {
       setIsUnconfirmed(true);
       setMessage({
-        text: 'Could not confirm whether this stock was saved. It may still be saved. Press Add film stock to try again.',
+        text: `Could not confirm whether this stock was saved. It may still be saved. Press ${workspace.addLabel} to try again.`,
         isError: true,
       });
     }

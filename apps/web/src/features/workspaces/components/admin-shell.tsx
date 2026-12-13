@@ -1,6 +1,6 @@
 'use client';
 
-import { IconHome, IconPlugConnected } from '@tabler/icons-react';
+import { IconCamera, IconHome, IconPlugConnected } from '@tabler/icons-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 import {
@@ -14,6 +14,7 @@ const navGroups: NavGroup[] = [
     items: [
       { title: 'Admin home', href: '/admin', icon: IconHome, exact: true },
       { title: 'Mounts', href: '/admin/mounts', icon: IconPlugConnected },
+      { title: 'Film stocks', href: '/admin/film-stocks', icon: IconCamera },
     ],
   },
 ];
@@ -22,6 +23,15 @@ const navGroups: NavGroup[] = [
 const breadcrumbs: Record<string, Crumb[]> = {
   '/admin': [{ title: 'Admin' }],
   '/admin/account': [{ title: 'Admin', href: '/admin' }, { title: 'Account' }],
+  '/admin/film-stocks': [
+    { title: 'Admin', href: '/admin' },
+    { title: 'Film stocks' },
+  ],
+  '/admin/film-stocks/new': [
+    { title: 'Admin', href: '/admin' },
+    { title: 'Film stocks', href: '/admin/film-stocks' },
+    { title: 'Add catalog stock' },
+  ],
   '/admin/mounts': [{ title: 'Admin', href: '/admin' }, { title: 'Mounts' }],
   '/admin/mounts/new': [
     { title: 'Admin', href: '/admin' },

@@ -2,12 +2,14 @@
 
 import { FilmStockForm } from '#/features/film-stocks/components/film-stock-form';
 import { useAddFilmStockForm } from '#/features/film-stocks/hooks/use-add-film-stock-form';
+import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
 
 export function AddFilmStockForm() {
+  const workspace = useFilmStockWorkspace();
   return (
     <FilmStockForm
-      heading="Add film stock"
-      submitLabel="Add film stock"
+      heading={workspace.addLabel}
+      submitLabel={workspace.addLabel}
       controller={useAddFilmStockForm()}
     />
   );

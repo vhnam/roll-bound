@@ -30,7 +30,13 @@ import {
   STILL_FILM_FORMAT_LABELS,
 } from '#/shared/constants/film-format-labels';
 
-export function FilmStockTable({ stocks }: { stocks: FilmStock[] }) {
+export function FilmStockTable({
+  stocks,
+  catalog = false,
+}: {
+  stocks: FilmStock[];
+  catalog?: boolean;
+}) {
   return (
     <Table>
       <TableCaption className="sr-only">Film stocks</TableCaption>
@@ -50,12 +56,18 @@ export function FilmStockTable({ stocks }: { stocks: FilmStock[] }) {
         {stocks.map((stock) => (
           <TableRow key={stock.id} className="even:bg-muted/50">
             <TableCell className="whitespace-normal">
-              <Link
-                href={filmStockPath(stock.id)}
-                className="font-medium underline-offset-4 hover:underline focus-visible:underline"
-              >
-                {stock.brand} {stock.name}
-              </Link>
+              {catalog ? (
+                <span className="font-medium">
+                  {stock.brand} {stock.name}
+                </span>
+              ) : (
+                <Link
+                  href={filmStockPath(stock.id)}
+                  className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+                >
+                  {stock.brand} {stock.name}
+                </Link>
+              )}
               {stock.manufacturer && stock.manufacturer !== stock.brand && (
                 <p className="text-xs text-muted-foreground">
                   {stock.manufacturer}
@@ -98,7 +110,9 @@ export function FilmStockTable({ stocks }: { stocks: FilmStock[] }) {
               {PRODUCTION_STATUS_LABELS[stock.productionStatus]}
             </TableCell>
             <TableCell className="w-12 text-right">
-              {stock.scope === 'personal' && <FilmStockRowMenu stock={stock} />}
+              {!catalog && stock.scope === 'personal' && (
+                <FilmStockRowMenu stock={stock} />
+              )}
             </TableCell>
           </TableRow>
         ))}

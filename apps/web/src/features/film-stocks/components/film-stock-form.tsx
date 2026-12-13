@@ -23,13 +23,13 @@ import {
   FILM_PROCESS_LABELS,
   FILM_TYPE_LABELS,
   PRODUCTION_STATUS_LABELS,
-  FILM_STOCKS_PATH,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import type { useAddFilmStockForm } from '#/features/film-stocks/hooks/use-add-film-stock-form';
 import {
-  filmStocksQuery,
-  type FilmStock,
-} from '#/features/film-stocks/queries';
+  useFilmStockWorkspace,
+  workspaceStocksQuery,
+} from '#/features/film-stocks/hooks/use-film-stock-workspace';
+import type { FilmStock } from '#/features/film-stocks/queries';
 import { getRecommendedIsoFromBoxIso } from '#/features/film-stocks/schema/film-stock-form.schema';
 
 import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
@@ -73,7 +73,8 @@ export function FilmStockForm({
   const { form, message, hasUnsavedChanges, isSaving, onSubmit, onChange } =
     controller;
   const { control, getFieldState, getValues, setValue } = form;
-  const originalStocks = useQuery(filmStocksQuery);
+  const workspace = useFilmStockWorkspace();
+  const originalStocks = useQuery(workspaceStocksQuery(workspace));
   const defaultProcess = useWatch({
     control,
     name: 'processRecommendations.0.process',
@@ -93,7 +94,11 @@ export function FilmStockForm({
   const originalStockOptions = [
     { value: null, label: 'No linked original stock' },
     ...(originalStocks.data ?? [])
-      .filter((stock) => stock.id !== currentStockId)
+      .filter(
+        (stock) =>
+          stock.id !== currentStockId &&
+          (workspace.scope === 'personal' || stock.scope === 'public')
+      )
       .map((stock) => ({
         value: stock.id,
         label: `${stock.brand} ${stock.name}`,
@@ -131,7 +136,7 @@ export function FilmStockForm({
             </Badge>
           )}
           <Link
-            href={FILM_STOCKS_PATH}
+            href={workspace.listPath}
             className={buttonVariants({ variant: 'outline' })}
           >
             Cancel
@@ -141,6 +146,11 @@ export function FilmStockForm({
       </div>
 
       <div className="flex flex-col gap-6 p-8">
+        {workspace.visibilityNote && (
+          <p className="text-sm text-muted-foreground">
+            {workspace.visibilityNote}
+          </p>
+        )}
         <Card className="pt-0">
           <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
             Film stock

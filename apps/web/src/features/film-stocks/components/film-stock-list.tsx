@@ -20,7 +20,6 @@ import { FilmStockTable } from '#/features/film-stocks/components/film-stock-tab
 import {
   FILM_PROCESS_LABELS,
   FILM_TYPE_LABELS,
-  NEW_FILM_STOCK_PATH,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
 import {
@@ -112,8 +111,11 @@ export function FilmStockList() {
 
   return (
     <div className="flex flex-col">
-      <ListHeader title="Film stocks">
-        <AddLinkButton href={NEW_FILM_STOCK_PATH} label="Add film stock" />
+      <ListHeader title={list.workspace.listTitle}>
+        <AddLinkButton
+          href={`${list.workspace.listPath}/new`}
+          label={list.workspace.addLabel}
+        />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
         {list.query.isPending && <ListSkeleton label="Loading film stocks" />}
@@ -161,30 +163,22 @@ export function FilmStockList() {
             <ListFrame
               toolbar={
                 <>
-                  <div role="group" aria-label="Source" className="flex gap-1">
-                    {(
-                      [
-                        ['all', 'All'],
-                        ['catalog', 'Catalog'],
-                        ['mine', 'Mine'],
-                      ] as const
-                    ).map(([source, label]) => (
+                  <div
+                    role="group"
+                    aria-label={list.catalog ? 'Status' : 'Source'}
+                    className="flex gap-1"
+                  >
+                    {list.tabs.map(({ value, label, selected, count }) => (
                       <Button
-                        key={source}
+                        key={value}
                         variant="ghost"
-                        aria-pressed={list.filters.source === source}
+                        aria-pressed={selected}
                         className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
-                        onClick={() => list.apply({ ...list.filters, source })}
+                        onClick={() => list.selectTab(value)}
                       >
                         {label}{' '}
-                        <Badge
-                          variant={
-                            list.filters.source === source
-                              ? 'default'
-                              : 'secondary'
-                          }
-                        >
-                          {list.counts[source]}
+                        <Badge variant={selected ? 'default' : 'secondary'}>
+                          {count}
                         </Badge>
                       </Button>
                     ))}
@@ -294,7 +288,7 @@ export function FilmStockList() {
                         }
                       />
                     )}
-                    {list.filters.source === 'mine' && (
+                    {!list.catalog && list.filters.source === 'mine' && (
                       <Button
                         variant="ghost"
                         aria-pressed={list.filters.showArchived}
@@ -341,10 +335,14 @@ export function FilmStockList() {
                 <EmptyList
                   icon={<IconCamera aria-hidden />}
                   title="No film stocks yet"
-                  description="Add your own to see it here."
+                  description={
+                    list.catalog
+                      ? 'Add a catalog stock to see it here.'
+                      : 'Add your own to see it here.'
+                  }
                 />
               ) : list.rows.length ? (
-                <FilmStockTable stocks={list.rows} />
+                <FilmStockTable stocks={list.rows} catalog={list.catalog} />
               ) : (
                 <Empty>
                   <EmptyHeader>

@@ -86,8 +86,8 @@ test('source, search and combined stock filters survive browser navigation', asy
   });
 
   await page.goto('/film/stocks');
-  await expect(page.getByText('2 film stocks', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Mine/ }).click();
+  await expect(page.getByRole('table').getByRole('link')).toHaveCount(2);
   await page.getByRole('combobox', { name: 'Type: All' }).click();
   await page.getByRole('option', { name: 'Type: Color negative' }).click();
   await page.getByRole('combobox', { name: 'Format: All' }).click();
@@ -105,7 +105,7 @@ test('source, search and combined stock filters survive browser navigation', asy
   await expect(page).toHaveURL(/iso=100-400/);
   await expect(page).toHaveURL(/process=C-41/);
   await expect(page).toHaveURL(/search=Lomo/);
-  await expect(page.getByText('1 of 2 film stocks match “Lomo”')).toBeVisible();
+  await expect(page.getByRole('table').getByRole('link')).toHaveCount(1);
   await expect(
     page.getByRole('row', { name: /Lomography LomoChrome Purple/ })
   ).toBeVisible();

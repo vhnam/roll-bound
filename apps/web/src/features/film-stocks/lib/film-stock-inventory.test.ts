@@ -95,4 +95,60 @@ describe('film stock inventory', () => {
       readFilmStockFilters(new URLSearchParams('source=bad&sort=bad'))
     ).toEqual(DEFAULT_FILM_STOCK_FILTERS);
   });
+
+  it('filters the admin catalog by status without including personal stocks', () => {
+    const archivedPublic = {
+      ...publicStock,
+      id: '44b37c44-ef83-4989-b6b1-ab8a3bd0d665',
+      status: 'archived' as const,
+    };
+    const stocks = [publicStock, personalStock, archivedPublic, archivedStock];
+    expect(filterFilmStocks(stocks, DEFAULT_FILM_STOCK_FILTERS, true)).toEqual([
+      publicStock,
+      archivedPublic,
+    ]);
+    expect(
+      filterFilmStocks(
+        stocks,
+        {
+          ...DEFAULT_FILM_STOCK_FILTERS,
+          status: 'archived',
+          search: '  KODAK  ',
+          format: 'still:135',
+          process: 'C-41',
+          boxIso: '200',
+        },
+        true
+      )
+    ).toEqual([archivedPublic]);
+    expect(
+      filterFilmStocks(
+        stocks,
+        { ...DEFAULT_FILM_STOCK_FILTERS, status: 'active' },
+        true
+      )
+    ).toEqual([publicStock]);
+    expect(
+      filterFilmStocks(stocks, {
+        ...DEFAULT_FILM_STOCK_FILTERS,
+        status: 'archived',
+      })
+    ).not.toContain(archivedPublic);
+  });
+
+  it('preserves catalog status and sorting in the URL', () => {
+    const filters = {
+      ...DEFAULT_FILM_STOCK_FILTERS,
+      status: 'archived' as const,
+      search: 'Kodak',
+      sort: 'productionStatus' as const,
+      direction: 'desc' as const,
+    };
+    expect(
+      readFilmStockFilters(new URLSearchParams(writeFilmStockFilters(filters)))
+    ).toEqual(filters);
+    expect(
+      readFilmStockFilters(new URLSearchParams('status=invalid')).status
+    ).toBe('all');
+  });
 });

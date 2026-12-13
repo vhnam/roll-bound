@@ -8,9 +8,9 @@ function useRefetchFilmStocks() {
   return () => queryClient.invalidateQueries({ queryKey: filmStockKeys.all });
 }
 
-export function useCreateFilmStockMutation() {
+export function useCreateFilmStockMutation(createStock = createFilmStock) {
   const onSettled = useRefetchFilmStocks();
-  return useMutation({ mutationFn: createFilmStock, onSettled });
+  return useMutation({ mutationFn: createStock, onSettled });
 }
 
 export function useUpdateFilmStockMutation() {
