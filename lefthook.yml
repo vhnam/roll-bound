@@ -24,5 +24,9 @@ pre-push:
       root: apps/api/
       glob: '*.ts'
       run: pnpm test
+    - name: contracts unit tests
+      root: packages/contracts/
+      glob: '*.ts'
+      run: pnpm test
     - name: vulnerabilities
       run: trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs '**/node_modules' --quiet .
