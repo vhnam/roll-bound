@@ -34,24 +34,24 @@ In scope:
 
 Only brand and name are required, so a stock with unknown specifications can still be recorded.
 
-| Field             | Required | Values and rules                                                                                                                                                                                                              |
-| ----------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand             | Yes      | Text, up to 200 characters. The label on the box, such as “Cinestill” or “Kodak”.                                                                                                                                             |
-| Name              | Yes      | Text, up to 200 characters, such as “Portra 400”.                                                                                                                                                                             |
-| Manufacturer      | No       | Text, up to 200 characters. Who actually made the film, when known. Kept apart from brand, for rebranded and respooled film.                                                                                                  |
-| Film type         | No       | Color negative, black-and-white negative, color reversal, black-and-white reversal, or other.                                                                                                                                 |
-| Nominal ISO       | No       | A whole number from 1 to 3,200, as rated by the manufacturer.                                                                                                                                                                 |
-| ISO range         | No       | A lowest and a highest ISO, both whole numbers from 1 to 25,600, lowest ≤ highest. With a nominal ISO, the range contains it. Both or neither. The top can exceed 3,200, because a range can include advertised push ratings. |
-| Formats           | No       | Any of 35mm, 120, 110, 127 and sheet film. An empty list means unknown.                                                                                                                                                       |
-| Process           | No       | The recommended development process: C-41, E-6, ECN-2, black-and-white, or other.                                                                                                                                             |
-| Color balance     | Yes      | Daylight, tungsten, or unspecified. Starts at unspecified.                                                                                                                                                                    |
-| Production status | Yes      | In production, discontinued, or unknown. Starts at unknown.                                                                                                                                                                   |
-| Description       | No       | Rich text, with the same Tiptap field and 2,000-character Markdown limit as gear notes.                                                                                                                                       |
-| Product website   | No       | An `https://` address, up to 500 characters. Opens in a new tab.                                                                                                                                                              |
-| Product images    | No       | See “Product images”.                                                                                                                                                                                                         |
-| Status            | Yes      | Active or archived. Starts at active. Set by Archive and Restore, not by the form.                                                                                                                                            |
+| Field             | Required | Values and rules                                                                                                                                                          |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand             | Yes      | Text, up to 200 characters. The label on the box, such as “Cinestill” or “Kodak”.                                                                                         |
+| Name              | Yes      | Text, up to 200 characters, such as “Portra 400”.                                                                                                                         |
+| Manufacturer      | No       | Text, up to 200 characters. Who actually made the film, when known. Kept apart from brand, for rebranded and respooled film.                                              |
+| Film type         | No       | Color negative, black-and-white negative, color reversal, black-and-white reversal, or other.                                                                             |
+| Box ISO           | No       | One whole number, or a lowest and highest whole number from 1 to 25,600. For a single value, both endpoints are equal. For a range, the lowest cannot exceed the highest. |
+| Formats           | No       | Any of 35mm, 120, 110, 127 and sheet film. An empty list means unknown.                                                                                                   |
+| Process           | No       | The recommended development process: C-41, E-6, ECN-2, black-and-white, or other.                                                                                         |
+| Color balance     | Yes      | Daylight, tungsten, or unspecified. Starts at unspecified.                                                                                                                |
+| Production status | Yes      | In production, discontinued, or unknown. Starts at unknown.                                                                                                               |
+| Description       | No       | Rich text, with the same Tiptap field and 2,000-character Markdown limit as gear notes.                                                                                   |
+| Product website   | No       | An `https://` address, up to 500 characters. Opens in a new tab.                                                                                                          |
+| Product images    | No       | See “Product images”.                                                                                                                                                     |
+| Status            | Yes      | Active or archived. Starts at active. Set by Archive and Restore, not by the form.                                                                                        |
 
-- A stock holds nothing about a particular roll: no purchase, expiry, storage, exposure index or shooting details. Those belong to the roll.
+- Box ISO records the ISO printed on the film box. A roll's shooting ISO starts at Box ISO when it is one value, or at the geometric midpoint when Box ISO is a range; the photographer can change it on the roll.
+- A stock holds nothing about a particular roll: no purchase, expiry, storage, shooting ISO or shooting details. Those belong to the roll.
 - Production status and status are independent. A discontinued stock stays active and can be chosen for new rolls, because photographers still own and buy discontinued film. Only archiving removes a stock from new rolls.
 - The format values are the real formats that mounts already use. “Depends on the film back” and “Other” are camera formats, not film formats.
 - A stock's title is brand and name, such as “Kodak Portra 400”.
@@ -72,7 +72,7 @@ Only brand and name are required, so a stock with unknown specifications can sti
 
 ### Changing a stock
 
-A change to a stock shows on every roll that uses it, because a roll shows its stock's current brand, name and specifications. It never changes what the roll recorded itself: format, exposure index, process, expiry or any other roll field (see the film rolls spec).
+A change to a stock shows on every roll that uses it, because a roll shows its stock's current brand, name and specifications. It never changes what the roll recorded itself: format, shooting ISO, process, expiry or any other roll field (see the film rolls spec).
 
 ## Discovering film stocks (User Workspace)
 
@@ -92,7 +92,7 @@ The sidebar has a **Film** group with **Inventory**, **Rolls**, **Stocks**, **La
 | Search        | On Enter or the Search button. Matches brand, name and manufacturer, ignoring case and extra spaces. |
 | Film type     | Single choice, starts at All.                                                                        |
 | Format        | Single choice, starts at All. A stock matches when its formats include the choice.                   |
-| ISO           | Single choice of the nominal ISOs present, starts at All.                                            |
+| ISO           | Single choice of the Box ISO values present, starts at All.                                          |
 | Process       | Single choice, starts at All.                                                                        |
 | Show archived | Under Mine only: also shows the photographer's archived personal stocks, labelled “Archived”.        |
 | Sort          | Title (default), ISO, or production status, ascending or descending. Ties break by title, then ID.   |
@@ -199,7 +199,7 @@ This section is a recommendation for the plan, not a requirement.
 ## Verification
 
 - **API tests (Vitest):** FS2, FS3, FS5, stale versions, and `rollCount` only on admin routes.
-- **Contract tests:** ISO range containing nominal ISO, both-or-neither range ends, `https://` only, the nominal ISO bound.
+- **Contract tests:** Box ISO point and range values, ordered endpoints, shooting ISO default, `https://` only.
 - **Web end-to-end (Playwright):** FS1, FS4, FS6 to FS9, and the Add film stock round trip from Add rolls.
 - FS10 is checked with the workspaces resource isolation test.
 

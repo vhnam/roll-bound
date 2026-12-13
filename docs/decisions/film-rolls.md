@@ -14,6 +14,6 @@ Decisions behind [Film Rolls](../specs/spec-film-rolls.md). The specification al
 
 **2026-12-11, Nam.** A roll of sheet film is one box.
 
-## Exposure index up to 25,600
+## Shooting ISO up to 25,600
 
-**2026-12-11, Claude.** Nominal ISO stops at 3,200 (Nam), but a roll's exposure index goes up to 25,600, because high-speed film is pushed beyond its nominal ISO. Nam has not confirmed this yet.
+**2026-12-13, Nam.** A roll stores its shooting ISO, from 1 to 25,600, separately from the stock's Box ISO. It starts from the Box ISO value or the geometric midpoint of its range. The photographer can change it; changing the stock does not change an already saved roll's shooting ISO.

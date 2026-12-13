@@ -20,13 +20,15 @@ Three things about a roll are separate and never derived from each other:
 
 And three sensitivities are separate:
 
-| Value                | Belongs to | Meaning                                                |
-| -------------------- | ---------- | ------------------------------------------------------ |
-| Nominal ISO          | Film stock | The manufacturer's rating.                             |
-| Exposure index (EI)  | Roll       | What the photographer rated the roll at when shooting. |
-| Push/pull adjustment | Roll       | What the photographer asks the lab for, in stops.      |
+| Value                | Belongs to | Meaning                                           |
+| -------------------- | ---------- | ------------------------------------------------- |
+| Box ISO              | Film stock | One ISO value or a range printed on the film box. |
+| Shooting ISO         | Roll       | ISO value the photographer uses for the roll.     |
+| Push/pull adjustment | Roll       | What the photographer asks the lab for, in stops. |
 
-A roll shot at an EI other than the nominal ISO gets no automatic push or pull. The processing form shows the EI and the nominal ISO beside the adjustment as a reference only.
+Box ISO is stored on the film stock. Each `film_rolls` record stores its own shooting ISO.
+
+Shooting ISO starts at the stock's Box ISO when it is one value, or at the geometric midpoint when it is a range. The photographer can change it. Shooting ISO does not set push or pull; the processing form shows it beside the adjustment as a reference.
 
 ## Roll fields
 
@@ -56,10 +58,10 @@ Only film stock, format and status are required. Every other field is optional, 
 
 ### Shooting
 
-| Field          | Required | Values and rules                                                                                                                 |
-| -------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Exposure index | No       | Whole number from 1 to 25,600. Starts at the stock's nominal ISO when the roll is added, and is the roll's own value after that. |
-| Loadings       | No       | The roll's loading sessions: see “Loading sessions”.                                                                             |
+| Field        | Required | Values and rules                                                                                                                                                    |
+| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shooting ISO | No       | Whole number from 1 to 25,600. Starts at the stock's Box ISO when it is one value, or at the geometric midpoint of a range, and is the roll's own value after that. |
+| Loadings     | No       | The roll's loading sessions: see “Loading sessions”.                                                                                                                |
 
 ### Processing
 
@@ -81,7 +83,7 @@ A roll has a list of scans, each one time it was digitized, such as a lab scan a
 - A roll shows the current name of each lab it names. A change to a lab never changes a roll field.
 
 - A roll's title is its stock's title and format, such as “Kodak Portra 400 · 120”. Rolls with the same title are told apart by a short ID, as gear copies are (AC17 of the gear spec).
-- A change to the stock shows on the roll, because the roll shows the stock's current brand, name and specifications. It never changes a roll field: format, EI, process, push/pull or any other.
+- A change to the stock shows on the roll, because the roll shows the stock's current brand, name and specifications. It never changes a roll field: format, shooting ISO, process, push/pull or any other.
 
 ### Film stock rules
 
@@ -136,7 +138,7 @@ Actions follow the usual workflow. Each one changes the status and records its i
 
 | Action          | From                                    | Asks for                                                                                                        | To                                      |
 | --------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Load            | In stock, Partially exposed             | Camera (compatible, free and owned), loaded date, and EI if not set                                             | Loaded                                  |
+| Load            | In stock, Partially exposed             | Camera (compatible, free and owned), loaded date, and shooting ISO if not set                                   | Loaded                                  |
 | Unload          | Loaded                                  | What happened: Finished, Partially exposed, or Not used. Unloaded date, exposed frames, shooting notes          | Exposed, Partially exposed, or In stock |
 | Send to lab     | Exposed, Partially exposed              | Development lab, submission date, process, push/pull, processing notes                                          | Sent to lab                             |
 | Mark developed  | Sent to lab, Exposed, Partially exposed | Developed date, processing cost, and the processing fields if not yet recorded, with Self-developed as a choice | Developed                               |
@@ -206,7 +208,7 @@ Every roll, in any status. It follows the gear list frame: the header row “Fil
 
 - The form shows only the fields of the chosen status: identification, acquisition and storage always; shooting from Loaded on; processing from Sent to lab on; one scan from Developed on.
 - Quantity above 1 is not offered with the status Loaded, because a camera holds one roll.
-- When the stock changes before the first save, the EI and the process follow the new stock unless the photographer has edited them.
+- When the stock changes before the first save, the shooting ISO and the process follow the new stock unless the photographer has edited them.
 
 ### Roll details and Edit roll
 
@@ -217,7 +219,7 @@ Every roll, in any status. It follows the gear list frame: the header row “Fil
 
 ### Camera screens (gear)
 
-- The camera's Edit screen shows a **Film** area with the loaded roll, if any: its title, loaded date and EI, a link to the roll, and **Unload**.
+- The camera's Edit screen shows a **Film** area with the loaded roll, if any: its title, loaded date and shooting ISO, a link to the roll, and **Unload**.
 - Below it, the camera's past sessions are listed, newest first, each with the roll's title, dates and a link to the roll.
 - The camera list shows “Loaded” beside a camera with an open session.
 - As the gear spec requires once rolls exist, a loaded camera cannot be deleted or marked as no longer owned (409 CAMERA_LOADED), and a camera with any session cannot be deleted (GEAR_HAS_HISTORY). The first session that names a camera sets its `everUsedOnRoll`.
@@ -296,12 +298,12 @@ This section is a recommendation for the plan, not a requirement.
 | FR6  | Two requests load two rolls into the same camera at the same time.                                                                   | One succeeds. The other gets CAMERA_IN_USE.                                                                         |
 | FR7  | Unload a roll as Partially exposed with 10 frames, then load it into another camera and unload it as Finished with 26.               | Two sessions, both kept, with “36 frames”. The roll is Exposed. Each camera lists its session.                      |
 | FR8  | Unload a roll as Not used.                                                                                                           | It is In stock again and counted as available. The session stays on the camera's history.                           |
-| FR9  | Shoot a 400 stock at EI 800, then send it to a lab with push/pull 0 and another process.                                             | The roll keeps EI 800, push/pull 0 and its process. Nothing is pushed automatically.                                |
+| FR9  | Shoot a 400 stock at shooting ISO 800, then send it to a lab with push/pull 0 and another process.                                   | The roll keeps shooting ISO 800, push/pull 0 and its process. Nothing is pushed automatically.                      |
 | FR10 | Send a roll to a lab, then mark it developed.                                                                                        | It is Sent to lab until marked developed, and is listed under each tab in turn. Lab, dates and cost are kept.       |
 | FR11 | Discard a Loaded roll, then look for it.                                                                                             | Its session is closed. It is under Discarded with its history, and never counted as available.                      |
 | FR12 | Add a past roll as Developed, with one session on a previously owned camera.                                                         | It saves with no intermediate statuses. The camera is labelled “Previously owned” on the roll.                      |
 | FR13 | Correct a Developed roll's lab, a session's dates, and its status back to Exposed.                                                   | Each correction saves without an action. Session rules still apply.                                                 |
-| FR14 | Rename a camera used in a session, and change the roll's stock's nominal ISO and process.                                            | The session shows the recorded camera title. The roll's EI, process and push/pull do not change.                    |
+| FR14 | Rename a camera used in a session, and change the roll's stock's Box ISO and process.                                                | The session shows the recorded camera title. The roll's shooting ISO, process and push/pull do not change.          |
 | FR15 | Archive a stock that rolls use.                                                                                                      | The rolls keep it, labelled “Archived”. It cannot be chosen for new rolls.                                          |
 | FR16 | Update storage for 3 selected rolls, one of which changed on another device.                                                         | Nothing is saved, and the list asks to try again. After reloading, the update saves for all 3.                      |
 | FR17 | Another account, an administrator included, requests, edits, loads or deletes a roll it does not own.                                | 404 NOT_FOUND. Nothing changes.                                                                                     |
@@ -310,7 +312,7 @@ This section is a recommendation for the plan, not a requirement.
 ## Verification
 
 - **API tests (Vitest):** FR4, FR6, FR17, FR18, every action from an allowed and a refused status, a 100-roll add that fails on one used ID and saves nothing, the storage update all-or-nothing, and correction rules for the open session.
-- **Contract tests:** the action table, date order, EI, capacity, frames and push/pull bounds.
+- **Contract tests:** the action table, date order, shooting ISO, capacity, frames and push/pull bounds.
 - **Web end-to-end (Playwright):** FR1 to FR3, FR5, FR7 to FR16.
 
 ## Out of scope
