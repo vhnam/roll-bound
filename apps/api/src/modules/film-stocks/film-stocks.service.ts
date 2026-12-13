@@ -50,7 +50,7 @@ function toResponse(stock: FilmStockRow): FilmStock {
 
 async function validateOriginalStock(
   stocks: FilmStocksRepository,
-  ownerId: string,
+  ownerId: string | null,
   stockId: string,
   originalStockId: string | null,
   transaction: Transaction
@@ -126,13 +126,28 @@ export class FilmStocksService {
     return (await this.stocks.findAll(ownerId)).map(toResponse);
   }
 
-  async findOne(ownerId: string, id: string): Promise<FilmStock> {
+  async findOne(ownerId: string | null, id: string): Promise<FilmStock> {
     const stock = await this.stocks.findOne(ownerId, id);
     if (!stock) throw notFound();
     return toResponse(stock);
   }
 
-  async create(ownerId: string, { id, ...input }: CreateFilmStock) {
+  async listPublic(): Promise<FilmStock[]> {
+    return (await this.stocks.findAllPublic()).map(toResponse);
+  }
+
+  create(ownerId: string, input: CreateFilmStock) {
+    return this.createStock(ownerId, input);
+  }
+
+  createPublic(input: CreateFilmStock) {
+    return this.createStock(null, input);
+  }
+
+  private async createStock(
+    ownerId: string | null,
+    { id, ...input }: CreateFilmStock
+  ) {
     try {
       await this.db.transaction(async (transaction) => {
         await validateOriginalStock(
@@ -142,12 +157,7 @@ export class FilmStocksService {
           input.originalStockId,
           transaction
         );
-        await this.stocks.insertPersonal(
-          transaction,
-          ownerId,
-          id,
-          toValues(input)
-        );
+        await this.stocks.insert(transaction, ownerId, id, toValues(input));
       });
     } catch (error) {
       throw asConflict(error);

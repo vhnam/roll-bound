@@ -54,8 +54,8 @@ export type FilmStockValues = Omit<
 export class FilmStocksRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  findAll(ownerId: string) {
-    return this.db
+  private selectStocks(ownerId: string | null, executor: Executor = this.db) {
+    return executor
       .select({
         ...stockColumns,
         originalStock: {
@@ -70,15 +70,27 @@ export class FilmStocksRepository {
         and(
           eq(originalStocks.id, filmStocks.originalStockId),
           isNull(originalStocks.deletedAt),
-          or(
-            eq(originalStocks.scope, 'public'),
-            and(
-              eq(originalStocks.scope, 'personal'),
-              eq(originalStocks.ownerId, ownerId)
-            )
-          )
+          this.accessibleScope(ownerId, originalStocks)
         )
-      )
+      );
+  }
+
+  private accessibleScope(
+    ownerId: string | null,
+    table:
+      | Pick<typeof filmStocks, 'scope' | 'ownerId'>
+      | Pick<typeof originalStocks, 'scope' | 'ownerId'> = filmStocks
+  ) {
+    return or(
+      eq(table.scope, 'public'),
+      ownerId === null
+        ? undefined
+        : and(eq(table.scope, 'personal'), eq(table.ownerId, ownerId))
+    );
+  }
+
+  findAll(ownerId: string) {
+    return this.selectStocks(ownerId)
       .where(
         and(
           isNull(filmStocks.deletedAt),
@@ -101,50 +113,34 @@ export class FilmStocksRepository {
       );
   }
 
-  async findOne(ownerId: string, id: string, executor: Executor = this.db) {
-    const [stock] = await executor
-      .select({
-        ...stockColumns,
-        originalStock: {
-          id: originalStocks.id,
-          brand: originalStocks.brand,
-          name: originalStocks.name,
-        },
-      })
-      .from(filmStocks)
-      .leftJoin(
-        originalStocks,
-        and(
-          eq(originalStocks.id, filmStocks.originalStockId),
-          isNull(originalStocks.deletedAt),
-          or(
-            eq(originalStocks.scope, 'public'),
-            and(
-              eq(originalStocks.scope, 'personal'),
-              eq(originalStocks.ownerId, ownerId)
-            )
-          )
-        )
-      )
-      .where(
-        and(
-          eq(filmStocks.id, id),
-          isNull(filmStocks.deletedAt),
-          or(
-            eq(filmStocks.scope, 'public'),
-            and(
-              eq(filmStocks.scope, 'personal'),
-              eq(filmStocks.ownerId, ownerId)
-            )
-          )
-        )
+  findAllPublic() {
+    return this.selectStocks(null)
+      .where(and(isNull(filmStocks.deletedAt), eq(filmStocks.scope, 'public')))
+      .orderBy(
+        asc(sql`lower(${filmStocks.brand})`),
+        asc(sql`lower(${filmStocks.name})`),
+        asc(filmStocks.id)
       );
+  }
+
+  async findOne(
+    ownerId: string | null,
+    id: string,
+    executor: Executor = this.db
+  ) {
+    const [stock] = await this.selectStocks(ownerId, executor).where(
+      and(
+        eq(filmStocks.id, id),
+        isNull(filmStocks.deletedAt),
+        this.accessibleScope(ownerId)
+      )
+    );
     return stock;
   }
 
   async findAccessibleOriginal(
     executor: Transaction,
-    ownerId: string,
+    ownerId: string | null,
     id: string
   ) {
     const [stock] = await executor
@@ -154,13 +150,7 @@ export class FilmStocksRepository {
         and(
           eq(filmStocks.id, id),
           isNull(filmStocks.deletedAt),
-          or(
-            eq(filmStocks.scope, 'public'),
-            and(
-              eq(filmStocks.scope, 'personal'),
-              eq(filmStocks.ownerId, ownerId)
-            )
-          )
+          this.accessibleScope(ownerId)
         )
       );
     return stock;
@@ -175,7 +165,7 @@ export class FilmStocksRepository {
 
   async originalChainContains(
     executor: Transaction,
-    ownerId: string,
+    ownerId: string | null,
     originalStockId: string,
     stockId: string
   ) {
@@ -214,16 +204,16 @@ export class FilmStocksRepository {
     return stock;
   }
 
-  async insertPersonal(
+  async insert(
     executor: Transaction,
-    ownerId: string,
+    ownerId: string | null,
     id: string,
     values: FilmStockValues
   ) {
     await executor.insert(filmStocks).values({
       ...values,
       id,
-      scope: 'personal',
+      scope: ownerId === null ? 'public' : 'personal',
       ownerId,
     });
   }

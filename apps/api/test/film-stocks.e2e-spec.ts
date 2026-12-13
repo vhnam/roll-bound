@@ -62,6 +62,11 @@ describe('/api/film-stocks (e2e)', () => {
   });
 
   afterAll(async () => {
+    await pool.query(
+      `UPDATE film_stocks SET original_stock_id = null
+       WHERE id = ANY($1) OR owner_id IN (SELECT id FROM "user" WHERE email = ANY($2))`,
+      [publicStockIds, emails]
+    );
     await pool.query('DELETE FROM film_stocks WHERE id = ANY($1)', [
       publicStockIds,
     ]);
@@ -233,6 +238,158 @@ describe('/api/film-stocks (e2e)', () => {
       .expect(200);
     expect(list.body.map((item: { id: string }) => item.id)).not.toContain(
       created.body.id
+    );
+  });
+
+  const postCatalog = (body: object, cookie = administrator) =>
+    http()
+      .post('/api/admin/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', cookie)
+      .send(body);
+
+  it('requires an admin session on catalog list and create', async () => {
+    await http().get('/api/admin/film-stocks').expect(401);
+    await http()
+      .post('/api/admin/film-stocks')
+      .set('Origin', origin)
+      .send(stock())
+      .expect(401);
+    const list = await http()
+      .get('/api/admin/film-stocks')
+      .set('Cookie', owner)
+      .expect(403);
+    expect(list.body.code).toBe('FORBIDDEN');
+    const body = stock();
+    const create = await postCatalog(body, owner).expect(403);
+    expect(create.body.code).toBe('FORBIDDEN');
+    const persisted = await pool.query(
+      'SELECT id FROM film_stocks WHERE id = $1',
+      [body.id]
+    );
+    expect(persisted.rowCount).toBe(0);
+    await http()
+      .post('/api/admin/film-stocks')
+      .set('Origin', 'https://evil.example')
+      .set('Cookie', administrator)
+      .send(stock())
+      .expect(403);
+  });
+
+  it('creates public stocks visible to both accounts without exposing ownership', async () => {
+    const body = stock({ name: 'Shared catalog' });
+    publicStockIds.push(body.id);
+    const created = await postCatalog(body)
+      .expect(201)
+      .expect('Cache-Control', 'no-store');
+    expect(created.body).toMatchObject({
+      ...body,
+      scope: 'public',
+      status: 'active',
+      version: 1,
+    });
+    const persisted = await pool.query(
+      'SELECT owner_id FROM film_stocks WHERE id = $1',
+      [body.id]
+    );
+    expect(persisted.rows[0].owner_id).toBeNull();
+    for (const cookie of [owner, stranger]) {
+      const list = await http()
+        .get('/api/film-stocks')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(list.body).toContainEqual(created.body);
+      const detail = await http()
+        .get(`/api/film-stocks/${body.id}`)
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(detail.body).toEqual(created.body);
+      expect(detail.body).not.toHaveProperty('ownerId');
+      expect(detail.body).not.toHaveProperty('rollCount');
+    }
+    const duplicate = await postCatalog(body).expect(409);
+    expect(duplicate.body.code).toBe('ID_IN_USE');
+  });
+
+  it('lists every public status while excluding every personal stock from admin reads', async () => {
+    const body = stock({ name: 'Archived catalog' });
+    publicStockIds.push(body.id);
+    await postCatalog(body).expect(201);
+    await pool.query(
+      "UPDATE film_stocks SET status = 'archived' WHERE id = $1",
+      [body.id]
+    );
+    const personal = await post(
+      administrator,
+      stock({ name: 'Admin private' })
+    ).expect(201);
+    const list = await http()
+      .get('/api/admin/film-stocks')
+      .set('Cookie', administrator)
+      .expect(200)
+      .expect('Cache-Control', 'no-store');
+    expect(list.body).toContainEqual(
+      expect.objectContaining({ id: body.id, status: 'archived' })
+    );
+    expect(
+      list.body.every((item: { scope: string }) => item.scope === 'public')
+    ).toBe(true);
+    expect(list.body.map((item: { id: string }) => item.id)).not.toContain(
+      personal.body.id
+    );
+    const userList = await http()
+      .get('/api/film-stocks')
+      .set('Cookie', owner)
+      .expect(200);
+    expect(userList.body.map((item: { id: string }) => item.id)).not.toContain(
+      body.id
+    );
+  });
+
+  it('allows only public originals on public stocks, including archived originals', async () => {
+    const personal = await post(administrator, stock()).expect(201);
+    const otherPersonal = await post(owner, stock()).expect(201);
+    for (const originalStockId of [
+      personal.body.id,
+      otherPersonal.body.id,
+      randomUUID(),
+    ]) {
+      const body = stock({ originalStockId });
+      const refused = await postCatalog(body).expect(404);
+      expect(refused.body.code).toBe('NOT_FOUND');
+      const persisted = await pool.query(
+        'SELECT id FROM film_stocks WHERE id = $1',
+        [body.id]
+      );
+      expect(persisted.rowCount).toBe(0);
+    }
+    const original = stock({ name: 'Public original' });
+    publicStockIds.push(original.id);
+    await postCatalog(original).expect(201);
+    await pool.query(
+      "UPDATE film_stocks SET status = 'archived' WHERE id = $1",
+      [original.id]
+    );
+    const derived = stock({ originalStockId: original.id });
+    publicStockIds.push(derived.id);
+    const created = await postCatalog(derived).expect(201);
+    expect(created.body.originalStock).toEqual({
+      id: original.id,
+      brand: original.brand,
+      name: original.name,
+    });
+    const list = await http()
+      .get('/api/admin/film-stocks')
+      .set('Cookie', administrator)
+      .expect(200);
+    expect(list.body).toContainEqual(created.body);
+    await post(owner, stock({ originalStockId: original.id })).expect(201);
+  });
+
+  it('rejects client-supplied public scope and ownership on photographer creates', async () => {
+    await post(owner, stock({ scope: 'public', ownerId: null })).expect(400);
+    await postCatalog(stock({ scope: 'personal', ownerId: 'forged' })).expect(
+      400
     );
   });
 });
