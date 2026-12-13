@@ -12,6 +12,7 @@ ignoreRegExpList:
   - /%[0-9A-F]{2}/gi
 words:
   - networkidle
+  - vercel
   - Tiếng
   - Việt
   - menuitemradio
