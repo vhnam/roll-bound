@@ -24,6 +24,8 @@ pre-push:
       root: apps/api/
       glob: '*.ts'
       run: pnpm test
+    - name: web unit tests
+      run: pnpm --filter @roll-bound/web test
     - name: contracts unit tests
       root: packages/contracts/
       glob: '*.ts'
