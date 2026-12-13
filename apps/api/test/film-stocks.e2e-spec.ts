@@ -1,0 +1,230 @@
+import { randomUUID } from 'node:crypto';
+
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { Pool } from 'pg';
+import request from 'supertest';
+import { App } from 'supertest/types';
+
+import { AppModule } from '#/app.module';
+import { env } from '#/core/config/env';
+import { PG_POOL } from '#/core/database/database.constants';
+
+const origin = env.BETTER_AUTH_TRUSTED_ORIGINS[0]!;
+
+describe('/api/film-stocks (e2e)', () => {
+  let app: INestApplication<App>;
+  let pool: Pool;
+  let owner: string[];
+  let stranger: string[];
+  let administrator: string[];
+  const publicStockIds: string[] = [];
+  const emails = [randomUUID(), randomUUID(), randomUUID()].map(
+    (id) => `film-stocks-${id}@example.com`
+  );
+
+  const stock = (values: Record<string, unknown> = {}) => ({
+    id: randomUUID(),
+    brand: 'Kodak',
+    name: 'Gold 200',
+    ...values,
+  });
+  const http = () => request(app.getHttpServer());
+  const post = (cookie: string[], body: object) =>
+    http()
+      .post('/api/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', cookie)
+      .send(body);
+  const signUp = async (email: string) => {
+    const response = await http()
+      .post('/api/auth/sign-up/email')
+      .set('Origin', origin)
+      .send({ name: 'Film stocks', email, password: 'film-stocks-password' })
+      .expect(200);
+    return response.headers['set-cookie'] as unknown as string[];
+  };
+
+  beforeAll(async () => {
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleFixture.createNestApplication({ bodyParser: false });
+    await app.init();
+    pool = app.get<Pool>(PG_POOL);
+    owner = await signUp(emails[0]!);
+    stranger = await signUp(emails[1]!);
+    administrator = await signUp(emails[2]!);
+    await pool.query('UPDATE "user" SET role = $1 WHERE email = $2', [
+      'admin',
+      emails[2],
+    ]);
+  });
+
+  afterAll(async () => {
+    await pool.query('DELETE FROM film_stocks WHERE id = ANY($1)', [
+      publicStockIds,
+    ]);
+    await pool.query('DELETE FROM "user" WHERE email = ANY($1)', [emails]);
+    await app.close();
+  });
+
+  it('requires a session and a trusted origin for writes', async () => {
+    await http().get('/api/film-stocks').expect(401);
+    const response = await http()
+      .post('/api/film-stocks')
+      .set('Origin', 'https://evil.example')
+      .set('Cookie', owner)
+      .send(stock())
+      .expect(403);
+    expect(response.body.code).toBe('ORIGIN_DENIED');
+  });
+
+  it('creates a minimal personal stock with defaults', async () => {
+    const body = stock();
+    const response = await post(owner, body)
+      .expect(201)
+      .expect('Cache-Control', 'no-store');
+    expect(response.body).toMatchObject({
+      ...body,
+      scope: 'personal',
+      status: 'active',
+      version: 1,
+      manufacturer: null,
+      boxIso: null,
+      formats: [],
+      colorBalance: 'unspecified',
+      productionStatus: 'unknown',
+    });
+  });
+
+  it('returns active catalog stocks and only the caller’s personal stocks', async () => {
+    const personal = await post(owner, stock({ name: 'Mine only' })).expect(
+      201
+    );
+    const publicId = randomUUID();
+    const archivedPublicId = randomUUID();
+    publicStockIds.push(publicId, archivedPublicId);
+    await pool.query(
+      `INSERT INTO film_stocks (id, scope, owner_id, brand, name, status)
+       VALUES ($1, 'public', null, 'Sample', 'Public active', 'active'),
+              ($2, 'public', null, 'Sample', 'Public archived', 'archived')`,
+      [publicId, archivedPublicId]
+    );
+
+    const list = await http()
+      .get('/api/film-stocks')
+      .set('Cookie', owner)
+      .expect(200);
+    expect(list.body.map((item: { id: string }) => item.id)).toEqual(
+      expect.arrayContaining([personal.body.id, publicId])
+    );
+    expect(list.body.map((item: { id: string }) => item.id)).not.toContain(
+      archivedPublicId
+    );
+    const strangerList = await http()
+      .get('/api/film-stocks')
+      .set('Cookie', stranger)
+      .expect(200);
+    expect(
+      strangerList.body.map((item: { id: string }) => item.id)
+    ).not.toContain(personal.body.id);
+  });
+
+  it('allows duplicate names, but refuses a repeated ID', async () => {
+    const body = stock();
+    await post(owner, body).expect(201);
+    await post(owner, { ...body, id: randomUUID() }).expect(201);
+    const repeated = await post(owner, { ...body, name: 'Other' }).expect(409);
+    expect(repeated.body.code).toBe('ID_IN_USE');
+  });
+
+  it('updates with a version and keeps archived stocks in Mine', async () => {
+    const created = await post(
+      owner,
+      stock({ boxIso: { min: 100, max: 400 } })
+    ).expect(201);
+    const body = {
+      brand: created.body.brand,
+      name: created.body.name,
+      manufacturer: created.body.manufacturer,
+      filmType: created.body.filmType,
+      boxIso: created.body.boxIso,
+      formats: created.body.formats,
+      process: created.body.process,
+      colorBalance: created.body.colorBalance,
+      productionStatus: created.body.productionStatus,
+      description: created.body.description,
+      productWebsite: created.body.productWebsite,
+    };
+    const updated = await http()
+      .put(`/api/film-stocks/${created.body.id}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ...body, status: 'archived', expectedVersion: 1 })
+      .expect(200);
+    expect(updated.body).toMatchObject({ status: 'archived', version: 2 });
+    expect(updated.body.boxIso).toEqual({ min: 100, max: 400 });
+    const mine = await http()
+      .get('/api/film-stocks')
+      .set('Cookie', owner)
+      .expect(200);
+    expect(mine.body.map((item: { id: string }) => item.id)).toContain(
+      created.body.id
+    );
+    const stale = await http()
+      .put(`/api/film-stocks/${created.body.id}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ...body, status: 'active', expectedVersion: 1 })
+      .expect(409);
+    expect(stale.body.code).toBe('STALE_VERSION');
+  });
+
+  it('hides another photographer’s stock from details and updates', async () => {
+    const created = await post(owner, stock()).expect(201);
+    await http()
+      .get(`/api/film-stocks/${created.body.id}`)
+      .set('Cookie', stranger)
+      .expect(404);
+    const strangerUpdate = await http()
+      .put(`/api/film-stocks/${created.body.id}`)
+      .set('Origin', origin)
+      .set('Cookie', stranger)
+      .send({
+        brand: created.body.brand,
+        name: created.body.name,
+        manufacturer: null,
+        filmType: null,
+        boxIso: null,
+        formats: [],
+        process: null,
+        colorBalance: 'unspecified',
+        productionStatus: 'unknown',
+        description: null,
+        productWebsite: null,
+        status: 'active',
+        expectedVersion: 1,
+      })
+      .expect(404);
+    expect(strangerUpdate.body.code).toBe('NOT_FOUND');
+  });
+
+  it('keeps an administrator’s personal stock private', async () => {
+    const created = await post(
+      administrator,
+      stock({ name: 'Admin personal' })
+    ).expect(201);
+    await http()
+      .get(`/api/film-stocks/${created.body.id}`)
+      .set('Cookie', stranger)
+      .expect(404);
+    const list = await http()
+      .get('/api/film-stocks')
+      .set('Cookie', stranger)
+      .expect(200);
+    expect(list.body.map((item: { id: string }) => item.id)).not.toContain(
+      created.body.id
+    );
+  });
+});

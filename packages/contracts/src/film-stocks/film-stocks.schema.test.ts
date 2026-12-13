@@ -9,9 +9,11 @@ import {
   FILM_TYPES,
 } from '../common/film-stocks.constants';
 import {
+  createFilmStockSchema,
   filmStockFieldsSchema,
   filmStockSchema,
   getDefaultShootingIso,
+  updateFilmStockSchema,
 } from './film-stocks.schema';
 
 const minimalStock = { brand: ' Kodak ', name: ' Portra 400 ' };
@@ -146,6 +148,30 @@ describe('filmStockFieldsSchema', () => {
     expect(getDefaultShootingIso({ min: 100, max: 400 })).toBe(200);
     expect(getDefaultShootingIso({ min: 50, max: 200 })).toBe(100);
     expect(getDefaultShootingIso(null)).toBeNull();
+  });
+
+  it('accepts minimal personal stock creation and versioned updates', () => {
+    const id = 'bb99be5c-e4f3-48bb-81a2-491e4501c530';
+    expect(createFilmStockSchema.parse({ ...minimalStock, id })).toMatchObject({
+      id,
+      brand: 'Kodak',
+      name: 'Portra 400',
+      boxIso: null,
+    });
+    expect(
+      updateFilmStockSchema.parse({
+        ...filmStockFieldsSchema.parse(minimalStock),
+        status: 'archived',
+        expectedVersion: 1,
+      })
+    ).toMatchObject({ status: 'archived', expectedVersion: 1 });
+    expect(
+      updateFilmStockSchema.safeParse({
+        ...filmStockFieldsSchema.parse(minimalStock),
+        status: 'active',
+        expectedVersion: 0,
+      }).success
+    ).toBe(false);
   });
 
   it('limits descriptions and accepts HTTPS product websites only', () => {

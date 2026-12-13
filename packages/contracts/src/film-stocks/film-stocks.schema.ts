@@ -66,6 +66,18 @@ export const filmStockFieldsSchema = z
   .strictObject(writableFields)
   .superRefine(checkBoxIso);
 
+export const createFilmStockSchema = z
+  .strictObject({ id: z.uuid(), ...writableFields })
+  .superRefine(checkBoxIso);
+
+export const updateFilmStockSchema = z
+  .strictObject({
+    ...writableFields,
+    status: z.enum(FILM_STOCK_STATUSES),
+    expectedVersion: z.int().positive(),
+  })
+  .superRefine(checkBoxIso);
+
 export const filmStockSchema = z
   .strictObject({
     ...writableFields,
@@ -77,6 +89,10 @@ export const filmStockSchema = z
   .superRefine(checkBoxIso);
 
 export type FilmStockFields = z.output<typeof filmStockFieldsSchema>;
+export type CreateFilmStock = z.output<typeof createFilmStockSchema>;
+export type CreateFilmStockBody = z.input<typeof createFilmStockSchema>;
+export type UpdateFilmStock = z.output<typeof updateFilmStockSchema>;
+export type UpdateFilmStockBody = z.input<typeof updateFilmStockSchema>;
 export type FilmStock = z.output<typeof filmStockSchema>;
 
 export function getDefaultShootingIso(
