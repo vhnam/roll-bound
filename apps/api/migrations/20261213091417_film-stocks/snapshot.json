@@ -1,0 +1,622 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a7ffaea3-7dc2-4f7b-915a-dd78f2980eb2",
+  "prevIds": [
+    "55c8cbf1-7a13-4527-9988-0ebef1b1da57"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|tbl|public.film_stocks",
+        "n|tbl|public.film_stocks",
+        "e|tbl|public.film_stocks",
+        "n|rel|public.film_stocks",
+        "n|type|public.film_stocks",
+        "n|rel|public.film_stocks_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "film_stocks",
+        "film_stocks_scope_status_index"
+      ],
+      "writes": [
+        "s|idx|public.film_stocks_scope_status_index",
+        "n|idx|public.film_stocks_scope_status_index",
+        "e|idx|public.film_stocks_scope_status_index",
+        "n|rel|public.film_stocks_scope_status_index"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.scope",
+        "n|col|public.film_stocks.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "film_stocks",
+        "film_stocks_owner_status_index"
+      ],
+      "writes": [
+        "s|idx|public.film_stocks_owner_status_index",
+        "n|idx|public.film_stocks_owner_status_index",
+        "e|idx|public.film_stocks_owner_status_index",
+        "n|rel|public.film_stocks_owner_status_index"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.owner_id",
+        "n|col|public.film_stocks.status"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "film_stocks",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "owner_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "brand",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "manufacturer",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "nominal_iso",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "iso_range_min",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "iso_range_max",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "formats",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "process",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "color_balance",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unspecified'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "production_status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'unknown'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "product_website",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'active'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_scope_status_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_owner_status_index",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "owner_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_scope_owner_check",
+        "value": "(\"scope\" = 'public' and \"owner_id\" is null) or (\"scope\" = 'personal' and \"owner_id\" is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_nominal_iso_check",
+        "value": "\"nominal_iso\" is null or \"nominal_iso\" between 1 and 3200",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_iso_range_check",
+        "value": "(\"iso_range_min\" is null and \"iso_range_max\" is null) or (\"iso_range_min\" is not null and \"iso_range_max\" is not null and \"iso_range_min\" between 1 and 25600 and \"iso_range_max\" between \"iso_range_min\" and 25600)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_iso_contains_nominal_check",
+        "value": "\"nominal_iso\" is null or \"iso_range_min\" is null or \"nominal_iso\" between \"iso_range_min\" and \"iso_range_max\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_scope_value_check",
+        "value": "\"scope\" in ('public', 'personal')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_film_type_check",
+        "value": "\"film_type\" is null or \"film_type\" in ('colorNegative', 'blackAndWhiteNegative', 'colorReversal', 'blackAndWhiteReversal', 'other')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_process_check",
+        "value": "\"process\" is null or \"process\" in ('C-41', 'E-6', 'ECN-2', 'blackAndWhite', 'other')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_color_balance_check",
+        "value": "\"color_balance\" in ('daylight', 'tungsten', 'unspecified')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_production_status_check",
+        "value": "\"production_status\" in ('inProduction', 'discontinued', 'unknown')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_formats_check",
+        "value": "\"formats\" <@ array['35mm', '120', '110', '127', 'sheet']::text[]",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_text_limits_check",
+        "value": "char_length(\"brand\") between 1 and 200 and char_length(\"name\") between 1 and 200 and (\"manufacturer\" is null or char_length(\"manufacturer\") <= 200) and (\"description\" is null or char_length(\"description\") <= 2000) and (\"product_website\" is null or (char_length(\"product_website\") <= 500 and lower(\"product_website\") like 'https://%'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_status_check",
+        "value": "\"status\" in ('active', 'archived')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_version_check",
+        "value": "\"version\" >= 1",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
