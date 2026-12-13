@@ -1,11 +1,15 @@
+import type { FieldPath } from 'react-hook-form';
 import { z } from 'zod';
 
 import {
   COLOR_BALANCES,
+  FILM_FORMAT_FAMILIES,
   FILM_PROCESSES,
   FILM_PRODUCTION_STATUSES,
-  FILM_SIZES,
   FILM_TYPES,
+  MOTION_PICTURE_FILM_FORMATS,
+  STILL_FILM_FORMATS,
+  getDefaultShootingIso,
   filmStockFieldsSchema,
   type FilmStock,
 } from '@roll-bound/contracts';
@@ -20,7 +24,7 @@ const boxIsoText = z
   .trim()
   .superRefine((value, context) => {
     if (!value) return;
-    const match = /^(\d+)(?:-(\d+))?$/.exec(value);
+    const match = /^(\d+)(?:-(\d+))?[A-Za-z]?$/.exec(value);
     if (!match) {
       context.addIssue({
         code: 'custom',
@@ -56,10 +60,45 @@ export const filmStockFormSchema = z.strictObject({
     .min(1, 'Enter the name.')
     .max(TEXT_MAX_LENGTH, 'Use 200 characters or fewer.'),
   manufacturer: z.string().max(TEXT_MAX_LENGTH, 'Use 200 characters or fewer.'),
+  originalStockId: z.string().uuid().or(z.literal('')),
   filmType: z.enum(FILM_TYPES).or(z.literal('')),
+  formatFamily: z.enum(FILM_FORMAT_FAMILIES),
   boxIso: boxIsoText,
-  formats: z.array(z.enum(FILM_SIZES)),
-  process: z.enum(FILM_PROCESSES).or(z.literal('')),
+  formats: z.array(z.enum(STILL_FILM_FORMATS)),
+  motionPictureFormats: z.array(z.enum(MOTION_PICTURE_FILM_FORMATS)),
+  processRecommendations: z
+    .array(
+      z.strictObject({
+        process: z
+          .enum(FILM_PROCESSES)
+          .or(z.literal(''))
+          .refine(Boolean, 'Choose a process.'),
+        recommendedShootingIso: z
+          .string()
+          .trim()
+          .refine(
+            (value) => !value || /^\d+$/.test(value),
+            'Enter a whole ISO value.'
+          )
+          .refine(
+            (value) => !value || (Number(value) >= 1 && Number(value) <= 25600),
+            'Use an ISO value from 1 to 25,600.'
+          ),
+      })
+    )
+    .superRefine((items, context) => {
+      const seen = new Set<string>();
+      items.forEach((item, index) => {
+        if (item.process && seen.has(item.process)) {
+          context.addIssue({
+            code: 'custom',
+            path: [index, 'process'],
+            message: 'Choose each process once.',
+          });
+        }
+        if (item.process) seen.add(item.process);
+      });
+    }),
   colorBalance: z.enum(COLOR_BALANCES),
   productionStatus: z.enum(FILM_PRODUCTION_STATUSES),
   description: z
@@ -85,10 +124,13 @@ export const EMPTY_FILM_STOCK_FORM: FilmStockFormValues = {
   brand: '',
   name: '',
   manufacturer: '',
-  filmType: '',
+  originalStockId: '',
+  filmType: 'colorNegative',
+  formatFamily: 'still',
   boxIso: '',
   formats: [],
-  process: '',
+  motionPictureFormats: [],
+  processRecommendations: [{ process: 'C-41', recommendedShootingIso: '' }],
   colorBalance: 'unspecified',
   productionStatus: 'unknown',
   description: '',
@@ -97,9 +139,17 @@ export const EMPTY_FILM_STOCK_FORM: FilmStockFormValues = {
 
 function parseBoxIso(value: string) {
   if (!value.trim()) return null;
-  const match = /^(\d+)(?:-(\d+))?$/.exec(value.trim());
+  const match = /^(\d+)(?:-(\d+))?([A-Za-z]?)$/.exec(value.trim());
   if (!match) return null;
-  return { min: Number(match[1]), max: Number(match[2] ?? match[1]) };
+  return {
+    min: Number(match[1]),
+    max: Number(match[2] ?? match[1]),
+    label: value.trim(),
+  };
+}
+
+export function getRecommendedIsoFromBoxIso(value: string) {
+  return getDefaultShootingIso(parseBoxIso(value));
 }
 
 export function toFilmStockFormValues(stock?: FilmStock): FilmStockFormValues {
@@ -109,15 +159,19 @@ export function toFilmStockFormValues(stock?: FilmStock): FilmStockFormValues {
     brand: stock.brand,
     name: stock.name,
     manufacturer: stock.manufacturer ?? '',
+    originalStockId: stock.originalStockId ?? '',
     filmType: stock.filmType ?? '',
-    boxIso:
-      boxIso === null
-        ? ''
-        : boxIso.min === boxIso.max
-          ? String(boxIso.min)
-          : `${boxIso.min}-${boxIso.max}`,
+    formatFamily: stock.formatFamily,
+    boxIso: boxIso === null ? '' : boxIso.label,
     formats: [...stock.formats],
-    process: stock.process ?? '',
+    motionPictureFormats: [...stock.motionPictureFormats],
+    processRecommendations: stock.processRecommendations.map((item) => ({
+      process: item.process,
+      recommendedShootingIso:
+        item.recommendedShootingIso === null
+          ? ''
+          : String(item.recommendedShootingIso),
+    })),
     colorBalance: stock.colorBalance,
     productionStatus: stock.productionStatus,
     description: stock.description ?? '',
@@ -130,10 +184,27 @@ export function toFilmStockFields(values: FilmStockFormValues) {
     brand: values.brand,
     name: values.name,
     manufacturer: values.manufacturer || null,
+    originalStockId: values.originalStockId || null,
     filmType: values.filmType || null,
+    formatFamily: values.formatFamily,
     boxIso: parseBoxIso(values.boxIso),
-    formats: values.formats,
-    process: values.process || null,
+    formats: values.formatFamily === 'still' ? values.formats : [],
+    motionPictureFormats:
+      values.formatFamily === 'motionPicture'
+        ? values.motionPictureFormats
+        : [],
+    processRecommendations: values.processRecommendations.flatMap((item) =>
+      item.process
+        ? [
+            {
+              process: item.process,
+              recommendedShootingIso: item.recommendedShootingIso
+                ? Number(item.recommendedShootingIso)
+                : null,
+            },
+          ]
+        : []
+    ),
     colorBalance: values.colorBalance,
     productionStatus: values.productionStatus,
     description: values.description || null,
@@ -146,8 +217,16 @@ export function filmStockFieldErrors(
 ) {
   return Object.entries(fields ?? {}).flatMap(([field, reason]) => {
     const formField = field.startsWith('boxIso.') ? 'boxIso' : field;
-    return formField in EMPTY_FILM_STOCK_FORM
-      ? [{ field: formField as keyof FilmStockFormValues, reason }]
-      : [];
+    if (formField in EMPTY_FILM_STOCK_FORM) {
+      return [{ field: formField as keyof FilmStockFormValues, reason }];
+    }
+    if (
+      /^processRecommendations\.\d+\.(process|recommendedShootingIso)$/.test(
+        field
+      )
+    ) {
+      return [{ field: field as FieldPath<FilmStockFormValues>, reason }];
+    }
+    return [];
   });
 }

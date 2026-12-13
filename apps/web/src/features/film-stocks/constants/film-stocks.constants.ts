@@ -2,7 +2,6 @@ import type {
   COLOR_BALANCES,
   FILM_PROCESSES,
   FILM_PRODUCTION_STATUSES,
-  FILM_SIZES,
   FILM_TYPES,
 } from '@roll-bound/contracts';
 
@@ -19,14 +18,6 @@ export const FILM_TYPE_LABELS = {
   blackAndWhiteReversal: 'Black-and-white reversal',
   other: 'Other',
 } satisfies Record<(typeof FILM_TYPES)[number], string>;
-
-export const FILM_SIZE_LABELS = {
-  '35mm': '35mm',
-  '120': '120',
-  '110': '110',
-  '127': '127',
-  sheet: 'Sheet film',
-} satisfies Record<(typeof FILM_SIZES)[number], string>;
 
 export const FILM_PROCESS_LABELS = {
   'C-41': 'C-41',

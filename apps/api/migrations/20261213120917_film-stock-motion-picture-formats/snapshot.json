@@ -1,0 +1,76 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6f76c0f3-202d-476d-a88a-a0f04e2d9159",
+  "prevIds": [
+    "500dd635-e592-4122-8fbc-cd7a83c332e0"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_stocks",
+        "motion_picture_formats"
+      ],
+      "writes": [
+        "s|col|public.film_stocks.motion_picture_formats",
+        "n|col|public.film_stocks.motion_picture_formats",
+        "e|col|public.film_stocks.motion_picture_formats"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|ck|public.film_stocks.film_stocks_motion_picture_formats_check",
+        "n|ck|public.film_stocks.film_stocks_motion_picture_formats_check",
+        "e|ck|public.film_stocks.film_stocks_motion_picture_formats_check",
+        "n|con|public.film_stocks.film_stocks_motion_picture_formats_check"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.motion_picture_formats"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "motion_picture_formats",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_motion_picture_formats_check",
+        "value": "\"motion_picture_formats\" <@ array['8mm', 'Super 8', '16mm', 'Super 16', '35mm', '65mm']::text[]",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

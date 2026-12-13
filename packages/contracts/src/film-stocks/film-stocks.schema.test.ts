@@ -4,10 +4,12 @@ import {
   COLOR_BALANCES,
   FILM_PROCESSES,
   FILM_PRODUCTION_STATUSES,
-  FILM_SIZES,
   FILM_STOCK_STATUSES,
   FILM_TYPES,
-} from '../common/film-stocks.constants';
+  MOTION_PICTURE_FILM_FORMATS,
+  STILL_FILM_FORMATS,
+} from '#/common/film-stocks.constants';
+
 import {
   createFilmStockSchema,
   filmStockFieldsSchema,
@@ -38,10 +40,13 @@ describe('filmStockFieldsSchema', () => {
       brand: 'Kodak',
       name: 'Portra 400',
       manufacturer: null,
+      originalStockId: null,
       filmType: null,
+      formatFamily: 'still',
       boxIso: null,
       formats: [],
-      process: null,
+      motionPictureFormats: [],
+      processRecommendations: [],
       colorBalance: 'unspecified',
       productionStatus: 'unknown',
       description: null,
@@ -75,15 +80,27 @@ describe('filmStockFieldsSchema', () => {
         filmStockFieldsSchema.safeParse({ ...minimalStock, filmType }).success
       ).toBe(true);
     }
-    for (const size of FILM_SIZES) {
+    for (const size of STILL_FILM_FORMATS) {
       expect(
         filmStockFieldsSchema.safeParse({ ...minimalStock, formats: [size] })
           .success
       ).toBe(true);
     }
+    for (const format of MOTION_PICTURE_FILM_FORMATS) {
+      expect(
+        filmStockFieldsSchema.safeParse({
+          ...minimalStock,
+          formatFamily: 'motionPicture',
+          motionPictureFormats: [format],
+        }).success
+      ).toBe(true);
+    }
     for (const process of FILM_PROCESSES) {
       expect(
-        filmStockFieldsSchema.safeParse({ ...minimalStock, process }).success
+        filmStockFieldsSchema.safeParse({
+          ...minimalStock,
+          processRecommendations: [{ process }],
+        }).success
       ).toBe(true);
     }
     for (const colorBalance of COLOR_BALANCES) {
@@ -105,9 +122,15 @@ describe('filmStockFieldsSchema', () => {
     expect(issuePaths({ ...minimalStock, formats: ['large'] })).toContain(
       'formats.0'
     );
-    expect(issuePaths({ ...minimalStock, process: 'D-76' })).toContain(
-      'process'
-    );
+    expect(
+      issuePaths({ ...minimalStock, motionPictureFormats: ['large'] })
+    ).toContain('motionPictureFormats.0');
+    expect(
+      issuePaths({
+        ...minimalStock,
+        processRecommendations: [{ process: 'D-76' }],
+      })
+    ).toContain('processRecommendations.0.process');
     expect(issuePaths({ ...minimalStock, colorBalance: 'auto' })).toContain(
       'colorBalance'
     );
@@ -126,9 +149,9 @@ describe('filmStockFieldsSchema', () => {
     expect(
       filmStockFieldsSchema.safeParse({
         ...minimalStock,
-        boxIso: { min: 3200, max: 3200 },
-      }).success
-    ).toBe(true);
+        boxIso: { min: 320, max: 320, label: '320D' },
+      }).data?.boxIso
+    ).toEqual({ min: 320, max: 320, label: '320D' });
   });
 
   it('validates Box ISO bounds and order', () => {

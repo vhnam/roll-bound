@@ -5,7 +5,6 @@ import { toast } from '@roll-bound/ui/components/toast';
 
 import {
   cameraDetailsPath,
-  FILM_FORMAT_LABELS,
   LENS_TYPE_LABELS,
 } from '#/features/gear/cameras/constants/cameras.constants';
 import {
@@ -28,6 +27,8 @@ import {
   savedMessage,
   useGearEditSave,
 } from '#/features/gear/common';
+
+import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 
 // The fields that count as one when changes from two devices are merged.
 const GROUPS = [

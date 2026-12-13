@@ -1,0 +1,2 @@
+ALTER TABLE "film_stocks" ADD COLUMN "motion_picture_formats" text[] DEFAULT '{}'::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "film_stocks" ADD CONSTRAINT "film_stocks_motion_picture_formats_check" CHECK ("motion_picture_formats" <@ array['8mm', 'Super 8', '16mm', 'Super 16', '35mm', '65mm']::text[]);

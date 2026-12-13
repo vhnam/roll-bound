@@ -13,13 +13,15 @@ const publicStock = filmStockSchema.parse({
   brand: 'Kodak',
   name: 'Gold 200',
   manufacturer: null,
+  originalStockId: null,
   filmType: 'colorNegative',
   boxIso: {
     min: 200,
     max: 200,
+    label: '200',
   },
-  formats: ['35mm'],
-  process: 'C-41',
+  formats: ['135'],
+  processRecommendations: [{ process: 'C-41', recommendedShootingIso: null }],
   colorBalance: 'daylight',
   productionStatus: 'inProduction',
   description: null,
@@ -36,7 +38,7 @@ const personalStock = filmStockSchema.parse({
   brand: 'Lomography',
   name: 'LomoChrome',
   manufacturer: 'Lomography',
-  boxIso: { min: 100, max: 400 },
+  boxIso: { min: 100, max: 400, label: '100-400' },
   scope: 'personal',
 });
 
@@ -55,7 +57,7 @@ describe('film stock inventory', () => {
         search: '  lomoChrome ',
         source: 'mine',
         filmType: 'colorNegative',
-        format: '35mm',
+        format: '135',
         boxIso: '100-400',
         process: 'C-41',
       })

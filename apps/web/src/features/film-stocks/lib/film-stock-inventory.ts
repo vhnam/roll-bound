@@ -1,4 +1,10 @@
+import { FILM_PROCESS_LABELS } from '#/features/film-stocks/constants/film-stocks.constants';
 import type { FilmStock } from '#/features/film-stocks/queries';
+
+import {
+  MOTION_PICTURE_FILM_FORMAT_LABELS,
+  STILL_FILM_FORMAT_LABELS,
+} from '#/shared/constants/film-format-labels';
 
 export type FilmStockSource = 'all' | 'catalog' | 'mine';
 export type FilmStockSort = 'title' | 'boxIso' | 'productionStatus';
@@ -27,15 +33,43 @@ export const DEFAULT_FILM_STOCK_FILTERS: FilmStockFilters = {
   direction: 'asc',
 };
 
-export const boxIsoKey = (stock: FilmStock) =>
-  stock.boxIso ? `${stock.boxIso.min}-${stock.boxIso.max}` : '';
+export const boxIsoKey = (stock: FilmStock) => stock.boxIso?.label ?? '';
 
 export const boxIsoLabel = (stock: FilmStock) => {
   if (!stock.boxIso) return 'Not set';
-  return stock.boxIso.min === stock.boxIso.max
-    ? String(stock.boxIso.min)
-    : `${stock.boxIso.min}–${stock.boxIso.max}`;
+  return stock.boxIso.label;
 };
+
+export function filmStockProcessRecommendationsLabel(
+  recommendations: FilmStock['processRecommendations']
+) {
+  if (recommendations.length === 0) return 'Not set';
+  const showIso = recommendations.length > 2;
+  return recommendations
+    .map(({ process, recommendedShootingIso }) => {
+      const processLabel = FILM_PROCESS_LABELS[process];
+      return showIso && recommendedShootingIso !== null
+        ? `${processLabel} · ISO ${recommendedShootingIso}`
+        : processLabel;
+    })
+    .join(', ');
+}
+
+export function filmStockFormatOptions(stocks: FilmStock[]) {
+  const stillFormats = availableValues(
+    stocks.flatMap((stock) => stock.formats)
+  ).map((format) => ({
+    value: `still:${format}`,
+    label: `Still: ${STILL_FILM_FORMAT_LABELS[format]}`,
+  }));
+  const motionPictureFormats = availableValues(
+    stocks.flatMap((stock) => stock.motionPictureFormats)
+  ).map((format) => ({
+    value: `cine:${format}`,
+    label: `Cine: ${MOTION_PICTURE_FILM_FORMAT_LABELS[format]}`,
+  }));
+  return [...stillFormats, ...motionPictureFormats];
+}
 
 function normalize(value: string) {
   return value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
@@ -62,11 +96,36 @@ export function matchesFilmStock(stock: FilmStock, filters: FilmStockFilters) {
     return false;
   }
   if (filters.filmType && stock.filmType !== filters.filmType) return false;
-  if (filters.format && !stock.formats.includes(filters.format as never)) {
-    return false;
+  if (filters.format) {
+    const separator = filters.format.indexOf(':');
+    const family = separator < 0 ? 'still' : filters.format.slice(0, separator);
+    const format =
+      separator < 0 ? filters.format : filters.format.slice(separator + 1);
+    if (family === 'cine') {
+      if (
+        !stock.motionPictureFormats.includes(
+          format as FilmStock['motionPictureFormats'][number]
+        )
+      ) {
+        return false;
+      }
+    } else if (
+      !stock.formats.includes(
+        (format === '35mm' ? '135' : format) as FilmStock['formats'][number]
+      )
+    ) {
+      return false;
+    }
   }
   if (filters.boxIso && boxIsoKey(stock) !== filters.boxIso) return false;
-  if (filters.process && stock.process !== filters.process) return false;
+  if (
+    filters.process &&
+    !stock.processRecommendations.some(
+      (recommendation) => recommendation.process === filters.process
+    )
+  ) {
+    return false;
+  }
   return true;
 }
 

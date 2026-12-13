@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 
 import type {
   Database,
@@ -10,6 +11,8 @@ import type {
 
 import { filmStocks } from './film-stocks.table';
 
+const originalStocks = alias(filmStocks, 'original_stock');
+
 const stockColumns = {
   id: filmStocks.id,
   scope: filmStocks.scope,
@@ -18,11 +21,15 @@ const stockColumns = {
   brand: filmStocks.brand,
   name: filmStocks.name,
   manufacturer: filmStocks.manufacturer,
+  originalStockId: filmStocks.originalStockId,
   filmType: filmStocks.filmType,
+  formatFamily: filmStocks.formatFamily,
   boxIsoMin: filmStocks.boxIsoMin,
   boxIsoMax: filmStocks.boxIsoMax,
+  boxIsoLabel: filmStocks.boxIsoLabel,
   formats: filmStocks.formats,
-  process: filmStocks.process,
+  motionPictureFormats: filmStocks.motionPictureFormats,
+  processRecommendations: filmStocks.processRecommendations,
   colorBalance: filmStocks.colorBalance,
   productionStatus: filmStocks.productionStatus,
   description: filmStocks.description,
@@ -49,8 +56,29 @@ export class FilmStocksRepository {
 
   findAll(ownerId: string) {
     return this.db
-      .select(stockColumns)
+      .select({
+        ...stockColumns,
+        originalStock: {
+          id: originalStocks.id,
+          brand: originalStocks.brand,
+          name: originalStocks.name,
+        },
+      })
       .from(filmStocks)
+      .leftJoin(
+        originalStocks,
+        and(
+          eq(originalStocks.id, filmStocks.originalStockId),
+          isNull(originalStocks.deletedAt),
+          or(
+            eq(originalStocks.scope, 'public'),
+            and(
+              eq(originalStocks.scope, 'personal'),
+              eq(originalStocks.ownerId, ownerId)
+            )
+          )
+        )
+      )
       .where(
         and(
           isNull(filmStocks.deletedAt),
@@ -75,7 +103,52 @@ export class FilmStocksRepository {
 
   async findOne(ownerId: string, id: string, executor: Executor = this.db) {
     const [stock] = await executor
-      .select(stockColumns)
+      .select({
+        ...stockColumns,
+        originalStock: {
+          id: originalStocks.id,
+          brand: originalStocks.brand,
+          name: originalStocks.name,
+        },
+      })
+      .from(filmStocks)
+      .leftJoin(
+        originalStocks,
+        and(
+          eq(originalStocks.id, filmStocks.originalStockId),
+          isNull(originalStocks.deletedAt),
+          or(
+            eq(originalStocks.scope, 'public'),
+            and(
+              eq(originalStocks.scope, 'personal'),
+              eq(originalStocks.ownerId, ownerId)
+            )
+          )
+        )
+      )
+      .where(
+        and(
+          eq(filmStocks.id, id),
+          isNull(filmStocks.deletedAt),
+          or(
+            eq(filmStocks.scope, 'public'),
+            and(
+              eq(filmStocks.scope, 'personal'),
+              eq(filmStocks.ownerId, ownerId)
+            )
+          )
+        )
+      );
+    return stock;
+  }
+
+  async findAccessibleOriginal(
+    executor: Transaction,
+    ownerId: string,
+    id: string
+  ) {
+    const [stock] = await executor
+      .select({ id: filmStocks.id })
       .from(filmStocks)
       .where(
         and(
@@ -91,6 +164,38 @@ export class FilmStocksRepository {
         )
       );
     return stock;
+  }
+
+  async lockOriginalStockLineage(executor: Transaction) {
+    // Serialize changes that add lineage edges so concurrent writes cannot form a cycle.
+    await executor.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended('roll-bound:film-stock-lineage', 0))`
+    );
+  }
+
+  async originalChainContains(
+    executor: Transaction,
+    ownerId: string,
+    originalStockId: string,
+    stockId: string
+  ) {
+    const result = await executor.execute<{ cycle: boolean }>(sql`
+      with recursive original_chain as (
+        select id, original_stock_id
+        from film_stocks
+        where id = ${originalStockId}
+          and deleted_at is null
+          and (scope = 'public' or (scope = 'personal' and owner_id = ${ownerId}))
+        union
+        select source.id, source.original_stock_id
+        from film_stocks as source
+        inner join original_chain on source.id = original_chain.original_stock_id
+        where source.deleted_at is null
+          and (source.scope = 'public' or (source.scope = 'personal' and source.owner_id = ${ownerId}))
+      )
+      select exists(select 1 from original_chain where id = ${stockId}) as cycle
+    `);
+    return result.rows[0]?.cycle ?? false;
   }
 
   async lockPersonal(executor: Transaction, ownerId: string, id: string) {

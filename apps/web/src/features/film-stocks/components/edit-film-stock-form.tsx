@@ -72,6 +72,8 @@ function LoadedFilmStockForm({ stock }: { stock: FilmStock }) {
       heading={`Edit ${stock.brand} ${stock.name}`}
       submitLabel="Save changes"
       controller={useEditFilmStockForm(stock)}
+      currentStockId={stock.id}
+      currentOriginalStock={stock.originalStock}
     />
   );
 }

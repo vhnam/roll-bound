@@ -94,7 +94,7 @@ describe('camera list rules', () => {
         interchangeable({ format: '120' }),
       ])
     ).toEqual([
-      { value: '35mm', label: '35mm' },
+      { value: '35mm', label: '135 (35 mm)' },
       { value: '120', label: '120' },
     ]);
   });

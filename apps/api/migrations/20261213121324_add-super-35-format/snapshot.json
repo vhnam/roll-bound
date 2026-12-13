@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "046016e7-6935-4245-b45f-a84c541e666a",
+  "prevIds": [
+    "6f76c0f3-202d-476d-a88a-a0f04e2d9159"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|ck|public.film_stocks.film_stocks_motion_picture_formats_check"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.motion_picture_formats",
+        "e|col|public.film_stocks.motion_picture_formats"
+      ],
+      "sqlHash": "53f5a1246f14e929"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"film_stocks\",\"film_stocks_motion_picture_formats_check\"]",
+      "set": {
+        "value": "\"motion_picture_formats\" <@ array['8mm', 'Super 8', '16mm', 'Super 16', '35mm', 'Super 35', '65mm']::text[]"
+      }
+    }
+  ]
+}

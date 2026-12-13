@@ -9,8 +9,8 @@ import {
   ERROR_CODES,
 } from '@roll-bound/contracts';
 
-import type { Database } from '#/core/database/database.constants';
-import { ApiError } from '#/core/http/api-error';
+import type { Database, Transaction } from '#/core/database/database.constants';
+import { ApiError, invalidInput } from '#/core/http/api-error';
 
 import {
   type FilmStockRow,
@@ -25,18 +25,64 @@ function toValues({ boxIso, ...fields }: Omit<CreateFilmStock, 'id'>) {
     ...fields,
     boxIsoMin: boxIso?.min ?? null,
     boxIsoMax: boxIso?.max ?? null,
+    boxIsoLabel: boxIso?.label ?? null,
   } satisfies FilmStockValues;
 }
 
 function toResponse(stock: FilmStockRow): FilmStock {
-  const { boxIsoMin, boxIsoMax, ...fields } = stock;
+  const { boxIsoMin, boxIsoMax, boxIsoLabel, ...fields } = stock;
   return {
     ...fields,
     boxIso:
       boxIsoMin === null || boxIsoMax === null
         ? null
-        : { min: boxIsoMin, max: boxIsoMax },
+        : {
+            min: boxIsoMin,
+            max: boxIsoMax,
+            label:
+              boxIsoLabel ??
+              (boxIsoMin === boxIsoMax
+                ? String(boxIsoMin)
+                : `${boxIsoMin}-${boxIsoMax}`),
+          },
   } as FilmStock;
+}
+
+async function validateOriginalStock(
+  stocks: FilmStocksRepository,
+  ownerId: string,
+  stockId: string,
+  originalStockId: string | null,
+  transaction: Transaction
+) {
+  if (!originalStockId) return;
+  await stocks.lockOriginalStockLineage(transaction);
+  if (stockId === originalStockId) {
+    throw invalidInput({
+      originalStockId: 'A stock cannot be its own original.',
+    });
+  }
+  if (
+    !(await stocks.findAccessibleOriginal(
+      transaction,
+      ownerId,
+      originalStockId
+    ))
+  ) {
+    throw notFound();
+  }
+  if (
+    await stocks.originalChainContains(
+      transaction,
+      ownerId,
+      originalStockId,
+      stockId
+    )
+  ) {
+    throw invalidInput({
+      originalStockId: 'Choose an original stock without creating a cycle.',
+    });
+  }
 }
 
 function asConflict(error: unknown): unknown {
@@ -88,9 +134,21 @@ export class FilmStocksService {
 
   async create(ownerId: string, { id, ...input }: CreateFilmStock) {
     try {
-      await this.db.transaction((transaction) =>
-        this.stocks.insertPersonal(transaction, ownerId, id, toValues(input))
-      );
+      await this.db.transaction(async (transaction) => {
+        await validateOriginalStock(
+          this.stocks,
+          ownerId,
+          id,
+          input.originalStockId,
+          transaction
+        );
+        await this.stocks.insertPersonal(
+          transaction,
+          ownerId,
+          id,
+          toValues(input)
+        );
+      });
     } catch (error) {
       throw asConflict(error);
     }
@@ -103,6 +161,13 @@ export class FilmStocksService {
     { expectedVersion, status, ...input }: UpdateFilmStock
   ) {
     await this.db.transaction(async (transaction) => {
+      await validateOriginalStock(
+        this.stocks,
+        ownerId,
+        id,
+        input.originalStockId,
+        transaction
+      );
       const current = await this.stocks.lockPersonal(transaction, ownerId, id);
       if (!current) throw notFound();
       if (current.version !== expectedVersion) throw staleVersion();

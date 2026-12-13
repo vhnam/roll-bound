@@ -5,7 +5,6 @@ import { TableCell, TableRow } from '@roll-bound/ui/components/table';
 import {
   cameraDetailsPath,
   cameraNameId,
-  FILM_FORMAT_LABELS,
 } from '#/features/gear/cameras/constants/cameras.constants';
 import type { CameraList } from '#/features/gear/cameras/hooks/use-camera-list';
 import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
@@ -18,6 +17,8 @@ import {
   OwnershipBadge,
   RowNote,
 } from '#/features/gear/common';
+
+import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 
 type CameraTableProps = {
   list: CameraList;

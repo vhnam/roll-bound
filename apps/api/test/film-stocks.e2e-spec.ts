@@ -148,10 +148,13 @@ describe('/api/film-stocks (e2e)', () => {
       brand: created.body.brand,
       name: created.body.name,
       manufacturer: created.body.manufacturer,
+      originalStockId: created.body.originalStockId,
       filmType: created.body.filmType,
+      formatFamily: created.body.formatFamily,
       boxIso: created.body.boxIso,
       formats: created.body.formats,
-      process: created.body.process,
+      motionPictureFormats: created.body.motionPictureFormats,
+      processRecommendations: created.body.processRecommendations,
       colorBalance: created.body.colorBalance,
       productionStatus: created.body.productionStatus,
       description: created.body.description,
@@ -164,7 +167,11 @@ describe('/api/film-stocks (e2e)', () => {
       .send({ ...body, status: 'archived', expectedVersion: 1 })
       .expect(200);
     expect(updated.body).toMatchObject({ status: 'archived', version: 2 });
-    expect(updated.body.boxIso).toEqual({ min: 100, max: 400 });
+    expect(updated.body.boxIso).toEqual({
+      min: 100,
+      max: 400,
+      label: '100-400',
+    });
     const mine = await http()
       .get('/api/film-stocks')
       .set('Cookie', owner)
@@ -195,10 +202,11 @@ describe('/api/film-stocks (e2e)', () => {
         brand: created.body.brand,
         name: created.body.name,
         manufacturer: null,
+        originalStockId: null,
         filmType: null,
         boxIso: null,
         formats: [],
-        process: null,
+        processRecommendations: [],
         colorBalance: 'unspecified',
         productionStatus: 'unknown',
         description: null,

@@ -1,6 +1,7 @@
 import type { FieldValues } from 'react-hook-form';
 import { useController } from 'react-hook-form';
 
+import { Checkbox } from '@roll-bound/ui/components/checkbox';
 import {
   Field,
   FieldDescription,
@@ -33,17 +34,26 @@ export function CheckboxGroupField<Values extends FieldValues, Output>({
   return (
     <Field>
       <FieldLabel>{label}</FieldLabel>
-      <div className="flex flex-wrap gap-x-5 gap-y-2">
+      <div
+        role="group"
+        aria-label={label}
+        data-slot="checkbox-group"
+        className="flex flex-wrap gap-x-5 gap-y-2"
+      >
         {options.map((option) => (
-          <label key={option.value} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
+          <label
+            key={option.value}
+            htmlFor={`${name}-${option.value}`}
+            className="flex items-center gap-2 text-sm"
+          >
+            <Checkbox
+              id={`${name}-${option.value}`}
+              inputRef={field.ref}
               checked={selected.includes(option.value)}
               onBlur={field.onBlur}
-              onChange={(event) => {
+              onCheckedChange={(checked) => {
                 field.onChange(
-                  event.target.checked
+                  checked === true
                     ? [...selected, option.value]
                     : selected.filter((value) => value !== option.value)
                 );

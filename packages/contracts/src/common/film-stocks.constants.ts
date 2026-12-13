@@ -6,7 +6,25 @@ export const FILM_TYPES = [
   'other',
 ] as const;
 
-export const FILM_SIZES = ['35mm', '120', '110', '127', 'sheet'] as const;
+export const STILL_FILM_FORMATS = [
+  '135',
+  '120',
+  '110',
+  '127',
+  'sheet',
+] as const;
+
+export const FILM_FORMAT_FAMILIES = ['still', 'motionPicture'] as const;
+
+export const MOTION_PICTURE_FILM_FORMATS = [
+  '8mm',
+  'Super 8',
+  '16mm',
+  'Super 16',
+  '35mm',
+  'Super 35',
+  '65mm',
+] as const;
 
 export const FILM_PROCESSES = [
   'C-41',
@@ -27,7 +45,10 @@ export const FILM_PRODUCTION_STATUSES = [
 export const FILM_STOCK_STATUSES = ['active', 'archived'] as const;
 
 export type FilmType = (typeof FILM_TYPES)[number];
-export type FilmSize = (typeof FILM_SIZES)[number];
+export type StillFilmFormat = (typeof STILL_FILM_FORMATS)[number];
+export type FilmFormatFamily = (typeof FILM_FORMAT_FAMILIES)[number];
+export type MotionPictureFilmFormat =
+  (typeof MOTION_PICTURE_FILM_FORMATS)[number];
 export type FilmProcess = (typeof FILM_PROCESSES)[number];
 export type ColorBalance = (typeof COLOR_BALANCES)[number];
 export type FilmProductionStatus = (typeof FILM_PRODUCTION_STATUSES)[number];

@@ -23,6 +23,9 @@ words:
   - Lomo
   - Lomography
   - Alaris
+  - GmbH
+  - InovisCoat
+  - ORWO
   - rebranded
   - respooled
   - respooling
@@ -70,12 +73,14 @@ words:
   - vite
   - vitest
   # Postgres and networking
+  - hashtextextended
   - btrim
   - fkey
   - healthcheck
   - isready
   - opclass
   - pkey
+  - xact
   - smtps
   # Code terms
   - extensionless

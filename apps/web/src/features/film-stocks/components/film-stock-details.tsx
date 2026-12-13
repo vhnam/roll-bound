@@ -14,18 +14,21 @@ import { Badge } from '@roll-bound/ui/components/badge';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { toast } from '@roll-bound/ui/components/toast';
+import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import {
   COLOR_BALANCE_LABELS,
-  FILM_PROCESS_LABELS,
-  FILM_SIZE_LABELS,
   FILM_STOCKS_PATH,
   FILM_TYPE_LABELS,
   PRODUCTION_STATUS_LABELS,
   filmStockEditPath,
+  filmStockPath,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockDetails } from '#/features/film-stocks/hooks/use-film-stock-details';
-import { boxIsoLabel } from '#/features/film-stocks/lib/film-stock-inventory';
+import {
+  boxIsoLabel,
+  filmStockProcessRecommendationsLabel,
+} from '#/features/film-stocks/lib/film-stock-inventory';
 import {
   filmStockKeys,
   filmStockQuery,
@@ -38,6 +41,10 @@ import {
 } from '#/features/film-stocks/schema/film-stock-form.schema';
 
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
+import {
+  MOTION_PICTURE_FILM_FORMAT_LABELS,
+  STILL_FILM_FORMAT_LABELS,
+} from '#/shared/constants/film-format-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
 export function FilmStockDetails({ id }: { id: string }) {
@@ -191,6 +198,20 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
                     ReactNode,
                   ][])
                 : []),
+              ...(stock.originalStock
+                ? ([
+                    [
+                      'Original film stock',
+                      <Link
+                        key="original-stock"
+                        href={filmStockPath(stock.originalStock.id)}
+                        className="underline underline-offset-4"
+                      >
+                        {stock.originalStock.brand} {stock.originalStock.name}
+                      </Link>,
+                    ],
+                  ] as [string, ReactNode][])
+                : []),
               [
                 'Film type',
                 stock.filmType ? FILM_TYPE_LABELS[stock.filmType] : 'Not set',
@@ -204,16 +225,30 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
               ...(stock.formats.length
                 ? ([
                     [
-                      'Formats',
+                      'Still formats',
                       stock.formats
-                        .map((format) => FILM_SIZE_LABELS[format])
+                        .map((format) => STILL_FILM_FORMAT_LABELS[format])
+                        .join(', '),
+                    ],
+                  ] as [string, ReactNode][])
+                : []),
+              ...(stock.motionPictureFormats.length
+                ? ([
+                    [
+                      'Motion-picture formats',
+                      stock.motionPictureFormats
+                        .map(
+                          (format) => MOTION_PICTURE_FILM_FORMAT_LABELS[format]
+                        )
                         .join(', '),
                     ],
                   ] as [string, ReactNode][])
                 : []),
               [
-                'Process',
-                stock.process ? FILM_PROCESS_LABELS[stock.process] : 'Not set',
+                'Process recommendations',
+                filmStockProcessRecommendationsLabel(
+                  stock.processRecommendations
+                ),
               ],
               ['Color balance', COLOR_BALANCE_LABELS[stock.colorBalance]],
               [
@@ -221,10 +256,15 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
                 PRODUCTION_STATUS_LABELS[stock.productionStatus],
               ],
               ...(stock.description
-                ? ([['Description', stock.description]] as [
-                    string,
-                    ReactNode,
-                  ][])
+                ? ([
+                    [
+                      'Description',
+                      <RichTextView
+                        key="description-content"
+                        value={stock.description}
+                      />,
+                    ],
+                  ] as [string, ReactNode][])
                 : []),
               ...(stock.productWebsite
                 ? ([

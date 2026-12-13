@@ -4,6 +4,7 @@ import { IconCamera, IconSearch } from '@tabler/icons-react';
 import { useRef, useState, type RefObject } from 'react';
 
 import type { FilmProcess, FilmType } from '@roll-bound/contracts';
+import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Empty,
@@ -13,18 +14,11 @@ import {
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 import { Input } from '@roll-bound/ui/components/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@roll-bound/ui/components/select';
+import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
 import {
   FILM_PROCESS_LABELS,
-  FILM_SIZE_LABELS,
   FILM_TYPE_LABELS,
   NEW_FILM_STOCK_PATH,
 } from '#/features/film-stocks/constants/film-stocks.constants';
@@ -34,7 +28,7 @@ import {
   boxIsoKey,
   boxIsoLabel,
   DEFAULT_FILM_STOCK_FILTERS,
-  type FilmStockSort,
+  filmStockFormatOptions,
 } from '#/features/film-stocks/lib/film-stock-inventory';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
@@ -43,6 +37,7 @@ import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
+import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
 
 type FilterOption = { value: string; label: string };
 
@@ -80,7 +75,7 @@ function FilmStockSearch({
   );
 }
 
-function FilterSelect({
+function FilmStockFilter({
   label,
   value,
   options,
@@ -91,32 +86,25 @@ function FilterSelect({
   options: FilterOption[];
   onChange: (value: string) => void;
 }) {
-  const items = Object.fromEntries(
-    options.map((option) => [option.value, option.label])
-  );
+  const triggerLabel =
+    options.find((option) => option.value === value)?.label ?? label;
+  const searchLabel = label.replace(/^Filter by /, 'Search ');
   return (
-    <Select
-      items={items}
+    <FilterCombobox
+      triggerLabel={triggerLabel}
+      title={label}
+      searchLabel={searchLabel}
+      options={options}
       value={value}
-      onValueChange={(next) => next && onChange(next)}
-    >
-      <SelectTrigger aria-label={label} className="w-auto min-w-28">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      onValueChange={onChange}
+    />
   );
 }
 
 export function FilmStockList() {
   const list = useFilmStockList();
   const searchRef = useRef<HTMLInputElement>(null);
+  const formatOptions = filmStockFormatOptions(list.sourceStocks);
   const clear = () => {
     list.apply(DEFAULT_FILM_STOCK_FILTERS);
     searchRef.current?.focus();
@@ -189,9 +177,15 @@ export function FilmStockList() {
                         onClick={() => list.apply({ ...list.filters, source })}
                       >
                         {label}{' '}
-                        <span className="ml-1 tabular-nums">
+                        <Badge
+                          variant={
+                            list.filters.source === source
+                              ? 'default'
+                              : 'secondary'
+                          }
+                        >
                           {list.counts[source]}
-                        </span>
+                        </Badge>
                       </Button>
                     ))}
                   </div>
@@ -200,8 +194,8 @@ export function FilmStockList() {
                       list.sourceStocks.flatMap((stock) =>
                         stock.filmType ? [stock.filmType] : []
                       )
-                    ).length > 1 && (
-                      <FilterSelect
+                    ).length > 0 && (
+                      <FilmStockFilter
                         label="Filter by film type"
                         value={list.filters.filmType || 'all'}
                         options={[
@@ -223,19 +217,15 @@ export function FilmStockList() {
                         }
                       />
                     )}
-                    {availableValues(
-                      list.sourceStocks.flatMap((stock) => stock.formats)
-                    ).length > 1 && (
-                      <FilterSelect
+                    {formatOptions.length > 0 && (
+                      <FilmStockFilter
                         label="Filter by format"
                         value={list.filters.format || 'all'}
                         options={[
                           { value: 'all', label: 'Format: All' },
-                          ...availableValues(
-                            list.sourceStocks.flatMap((stock) => stock.formats)
-                          ).map((value) => ({
-                            value,
-                            label: `Format: ${FILM_SIZE_LABELS[value]}`,
+                          ...formatOptions.map((option) => ({
+                            value: option.value,
+                            label: `Format: ${option.label}`,
                           })),
                         ]}
                         onChange={(value) =>
@@ -250,8 +240,8 @@ export function FilmStockList() {
                       list.sourceStocks.flatMap((stock) =>
                         stock.boxIso ? [boxIsoKey(stock)] : []
                       )
-                    ).length > 1 && (
-                      <FilterSelect
+                    ).length > 0 && (
+                      <FilmStockFilter
                         label="Filter by Box ISO"
                         value={list.filters.boxIso || 'all'}
                         options={[
@@ -275,17 +265,21 @@ export function FilmStockList() {
                     )}
                     {availableValues(
                       list.sourceStocks.flatMap((stock) =>
-                        stock.process ? [stock.process] : []
+                        stock.processRecommendations.map(
+                          (recommendation) => recommendation.process
+                        )
                       )
-                    ).length > 1 && (
-                      <FilterSelect
+                    ).length > 0 && (
+                      <FilmStockFilter
                         label="Filter by process"
                         value={list.filters.process || 'all'}
                         options={[
                           { value: 'all', label: 'Process: All' },
                           ...availableValues(
                             list.sourceStocks.flatMap((stock) =>
-                              stock.process ? [stock.process] : []
+                              stock.processRecommendations.map(
+                                (recommendation) => recommendation.process
+                              )
                             )
                           ).map((value) => ({
                             value,
@@ -315,9 +309,9 @@ export function FilmStockList() {
                         Show archived
                       </Button>
                     )}
-                    <FilterSelect
-                      label="Sort film stocks by"
+                    <ListSortMenu
                       value={list.filters.sort}
+                      direction={list.filters.direction}
                       options={[
                         { value: 'title', label: 'Title' },
                         { value: 'boxIso', label: 'ISO' },
@@ -326,24 +320,16 @@ export function FilmStockList() {
                           label: 'Production status',
                         },
                       ]}
-                      onChange={(value) =>
+                      onValueChange={(sort) =>
                         list.apply({
                           ...list.filters,
-                          sort: value as FilmStockSort,
+                          sort,
                         })
                       }
-                    />
-                    <FilterSelect
-                      label="Sort direction"
-                      value={list.filters.direction}
-                      options={[
-                        { value: 'asc', label: 'Ascending' },
-                        { value: 'desc', label: 'Descending' },
-                      ]}
-                      onChange={(value) =>
+                      onDirectionChange={(direction) =>
                         list.apply({
                           ...list.filters,
-                          direction: value as 'asc' | 'desc',
+                          direction,
                         })
                       }
                     />

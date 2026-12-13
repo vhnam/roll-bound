@@ -25,9 +25,14 @@ async function addStock(
   await page.getByLabel('Box ISO (optional)').fill(values.boxIso);
   await page.getByLabel('Film type (optional)').click();
   await page.getByRole('option', { name: values.filmType }).click();
-  await page.getByLabel(values.format, { exact: true }).check();
-  await page.getByLabel('Process (optional)').click();
-  await page.getByRole('option', { name: values.process }).click();
+  await page
+    .getByRole('checkbox', { name: values.format, exact: true })
+    .check();
+  if (values.process !== 'C-41') {
+    await page.getByRole('button', { name: 'Add process' }).click();
+    await page.getByLabel('Process', { exact: true }).last().click();
+    await page.getByRole('option', { name: values.process }).click();
+  }
   await page.getByRole('button', { name: 'Add film stock' }).click();
   await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
 }
@@ -46,7 +51,7 @@ test('creates, views, edits and searches a personal film stock', async ({
   await page.getByLabel('Name').fill('LomoChrome Purple XR');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+$/);
-  await expect(page.getByText('100–400', { exact: true })).toBeVisible();
+  await expect(page.getByText('100-400', { exact: true })).toBeVisible();
   await expect(
     page.getByRole('definition').filter({ hasText: 'Mine' })
   ).toBeVisible();
@@ -76,27 +81,27 @@ test('source, search and combined stock filters survive browser navigation', asy
     name: 'HP5 Plus',
     boxIso: '400',
     filmType: 'Black-and-white negative',
-    format: '35mm',
+    format: '135 (35 mm)',
     process: 'Black-and-white',
   });
 
   await page.goto('/film/stocks');
   await expect(page.getByText('2 film stocks', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Mine/ }).click();
-  await page.getByLabel('Filter by film type').click();
+  await page.getByRole('combobox', { name: 'Type: All' }).click();
   await page.getByRole('option', { name: 'Type: Color negative' }).click();
-  await page.getByLabel('Filter by format').click();
-  await page.getByRole('option', { name: 'Format: 120' }).click();
-  await page.getByLabel('Filter by Box ISO').click();
-  await page.getByRole('option', { name: 'ISO: 100–400' }).click();
-  await page.getByLabel('Filter by process').click();
+  await page.getByRole('combobox', { name: 'Format: All' }).click();
+  await page.getByRole('option', { name: 'Format: Still: 120' }).click();
+  await page.getByRole('combobox', { name: 'ISO: All' }).click();
+  await page.getByRole('option', { name: 'ISO: 100-400' }).click();
+  await page.getByRole('combobox', { name: 'Process: All' }).click();
   await page.getByRole('option', { name: 'Process: C-41' }).click();
   await page.getByLabel('Search film stocks').fill('Lomo');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
 
   await expect(page).toHaveURL(/source=mine/);
   await expect(page).toHaveURL(/type=colorNegative/);
-  await expect(page).toHaveURL(/format=120/);
+  await expect(page).toHaveURL(/format=still%3A120/);
   await expect(page).toHaveURL(/iso=100-400/);
   await expect(page).toHaveURL(/process=C-41/);
   await expect(page).toHaveURL(/search=Lomo/);
