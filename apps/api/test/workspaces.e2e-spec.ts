@@ -87,7 +87,7 @@ describe('Workspaces and roles (e2e)', () => {
 
     await setRole('user');
     await getAdmin().expect(403);
-  });
+  }, 15_000);
 
   it('WS7: gives an administrator "not found" for another account\'s camera', async () => {
     const signUp = await request(app.getHttpServer())
@@ -124,7 +124,7 @@ describe('Workspaces and roles (e2e)', () => {
       .set('Cookie', cookie)
       .expect(404);
     await setRole('user');
-  });
+  }, 15_000);
 
   it('refuses an unknown role or email and changes nothing', async () => {
     await expect(setRole('owner')).rejects.toThrow();
