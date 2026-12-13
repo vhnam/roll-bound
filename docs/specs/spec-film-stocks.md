@@ -51,6 +51,7 @@ Only brand and name are required, so a stock with unknown specifications can sti
 | Product images          | No       | See “Product images”.                                                                                                                                                                                                                    |
 | Status                  | Yes      | Active or archived. Starts at active. Set by Archive and Restore, not by the form.                                                                                                                                                       |
 
+- A public stock can link only to a public original stock. A personal stock can link to a public stock or its owner's personal stock.
 - Manufacturer records who made the film. Original stock links to the film product the brand repackaged or respooled; it can be left empty when unknown.
 - Box ISO keeps both numeric values for filtering and defaults, and the exact printed label for display. A label suffix such as `D` does not change the numeric ISO.
 - Process recommendations record stock-specific exposure ISO by development process. They do not change the ISO already recorded on a roll.
