@@ -8,17 +8,18 @@ import {
   parseMaxAperture,
 } from '#/features/gear/common/lib/optics';
 
+import {
+  NOTES_MAX_LENGTH,
+  optionalText,
+  requiredText,
+  TEXT_MAX_LENGTH,
+  TOO_LONG,
+} from '#/shared/schema/text-form.schema';
+
 // The form rules a camera and a lens share. Each form holds text as typed; the
 // api applies the same rules again (@roll-bound/contracts).
 
-// The contract's limit for brand, model, nickname and serial numbers.
-const TEXT_MAX_LENGTH = 200;
-const tooLong = `Use ${TEXT_MAX_LENGTH} characters or fewer.`;
-export const NOTES_MAX_LENGTH = 2000;
-
-export const requiredText = (message: string) =>
-  z.string().trim().min(1, message).max(TEXT_MAX_LENGTH, tooLong);
-export const optionalText = z.string().max(TEXT_MAX_LENGTH, tooLong);
+export { NOTES_MAX_LENGTH, optionalText, requiredText };
 
 // Today in the browser's time zone, yyyy-mm-dd; read at each check.
 const localToday = () => toIsoDate(new Date());
@@ -34,7 +35,7 @@ export const detailsFields = {
     .refine((value) => value === '' || value <= localToday(), {
       message: "The purchase date can't be in the future.",
     }),
-  purchaseAmount: z.string().trim().max(TEXT_MAX_LENGTH, tooLong),
+  purchaseAmount: z.string().trim().max(TEXT_MAX_LENGTH, TOO_LONG),
   purchaseCurrency: z.string().trim().toUpperCase(),
   notes: z
     .string()
