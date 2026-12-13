@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { optionalText, requiredText } from '../common/write.schema';
+import { optionalText, requiredText } from '#/common/write.schema';
 
 const DESCRIPTION_MAX_LENGTH = 2000;
 

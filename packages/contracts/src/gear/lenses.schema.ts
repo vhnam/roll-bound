@@ -5,7 +5,8 @@ import {
   omittableOnCreate,
   updateKey,
   type WriteMode,
-} from '../common/write.schema';
+} from '#/common/write.schema';
+
 import { apertures, checkOptics, opticsFields } from './optics.schema';
 import { ownedGearFields } from './owned-gear.schema';
 

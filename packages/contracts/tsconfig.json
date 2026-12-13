@@ -6,7 +6,10 @@
     "moduleResolution": "Bundler",
     "lib": ["es2023"],
     "types": ["node"],
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "#/*": ["./src/*"]
+    }
   },
   "include": ["src"]
 }

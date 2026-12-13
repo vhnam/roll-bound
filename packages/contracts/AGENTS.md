@@ -11,4 +11,6 @@ The root `AGENTS.md` rules apply here too.
 ## Rules
 
 - Keep Drizzle tables, Nest code and UI text out of this package: it holds only what the api and the web app send each other.
-- Write relative imports without a file extension. swc adds `.js` when it builds `dist/`, which the api runs.
+- Import from a parent folder with `#/`, not `../`. You can use `./`.
+- Do not write file extensions in imports. The swc build makes each `#/` import relative and adds `.js`. The api runs this output in `dist/`.
+- The `.d.ts` files in `dist/` keep `#/`. The `imports` field in `package.json` resolves it.

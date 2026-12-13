@@ -3,14 +3,15 @@ import { z } from 'zod';
 import {
   purchaseDateSchema,
   purchasePriceSchema,
-} from '../common/purchase.schema';
+} from '#/common/purchase.schema';
 import {
   NOTES_MAX_LENGTH,
   omittableOnCreate,
   optionalText,
   requiredText,
   type WriteMode,
-} from '../common/write.schema';
+} from '#/common/write.schema';
+
 import { CONDITIONS, OWNERSHIPS } from './gear.constants';
 
 // The fields a camera and a standalone lens share.

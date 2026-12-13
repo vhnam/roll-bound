@@ -7,7 +7,8 @@ import {
   requiredText,
   updateKey,
   type WriteMode,
-} from '../common/write.schema';
+} from '#/common/write.schema';
+
 import { FILM_FORMATS } from './gear.constants';
 import { apertures, checkOptics, opticsFields } from './optics.schema';
 import { ownedGearFields } from './owned-gear.schema';
