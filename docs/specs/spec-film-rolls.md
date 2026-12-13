@@ -20,15 +20,15 @@ Three things about a roll are separate and never derived from each other:
 
 And three sensitivities are separate:
 
-| Value                | Belongs to | Meaning                                           |
-| -------------------- | ---------- | ------------------------------------------------- |
-| Box ISO              | Film stock | One ISO value or a range printed on the film box. |
-| Shooting ISO         | Roll       | ISO value the photographer uses for the roll.     |
-| Push/pull adjustment | Roll       | What the photographer asks the lab for, in stops. |
+| Value                | Belongs to | Meaning                                                         |
+| -------------------- | ---------- | --------------------------------------------------------------- |
+| Box ISO              | Film stock | Numeric value or range, plus its printed label, such as `320D`. |
+| Shooting ISO         | Roll       | ISO value the photographer uses for the roll.                   |
+| Push/pull adjustment | Roll       | What the photographer asks the lab for, in stops.               |
 
-Box ISO is stored on the film stock. Each `film_rolls` record stores its own shooting ISO.
+Box ISO and process-specific exposure recommendations are stored on the film stock. Each `film_rolls` record stores its own shooting ISO and the process actually used.
 
-Shooting ISO starts at the stock's Box ISO when it is one value, or at the geometric midpoint when it is a range. The photographer can change it. Shooting ISO does not set push or pull; the processing form shows it beside the adjustment as a reference.
+Shooting ISO starts at the selected process recommendation when one is available. Otherwise, it starts at the stock's numeric Box ISO when that is one value, or at the geometric midpoint when Box ISO is a range. The photographer can change it. Shooting ISO does not set push or pull; the processing form shows it beside the adjustment as a reference.
 
 ## Roll fields
 
@@ -36,12 +36,12 @@ Only film stock, format and status are required. Every other field is optional, 
 
 ### Identification
 
-| Field             | Required | Values and rules                                                                                                       |
-| ----------------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Film stock        | Yes      | A stock the owner can use: see “Film stock rules”.                                                                     |
-| Format            | Yes      | 35mm, 120, 110, 127 or sheet film. When the stock lists formats, only those. When it lists one, it is chosen at first. |
-| Exposure capacity | No       | Whole number from 1 to 999: the intended number of exposures, such as 36 or 12. For sheet film, the sheets in the box. |
-| Notes             | No       | Rich text, the same Tiptap field and 2,000-character limit as gear notes.                                              |
+| Field             | Required | Values and rules                                                                                                                                             |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Film stock        | Yes      | A stock the owner can use: see “Film stock rules”.                                                                                                           |
+| Format            | Yes      | A still or motion-picture format listed on the stock. Still 35mm and cine 35mm are distinct choices. When the stock lists one format, it is chosen at first. |
+| Exposure capacity | No       | Whole number from 1 to 999: the intended number of exposures, such as 36 or 12. For sheet film, the sheets in the box.                                       |
+| Notes             | No       | Rich text, the same Tiptap field and 2,000-character limit as gear notes.                                                                                    |
 
 ### Acquisition and storage
 
@@ -65,15 +65,15 @@ Only film stock, format and status are required. Every other field is optional, 
 
 ### Processing
 
-| Field                | Required | Values and rules                                                                                                                                               |
-| -------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Development by       | No       | A lab ([Labs](spec-labs.md)), **Self-developed**, or not recorded.                                                                                             |
-| Submission date      | No       | A date, not in the future.                                                                                                                                     |
-| Process              | No       | C-41, E-6, ECN-2, black-and-white or other, the same values as a stock's process. Starts at the stock's recommended process when processing is first recorded. |
-| Push/pull adjustment | No       | Whole stops from −3 to +3. Starts at 0.                                                                                                                        |
-| Processing notes     | No       | Plain text, up to 1,000 characters, such as special instructions for the lab.                                                                                  |
-| Developed date       | No       | A date, not in the future, and not before the submission date.                                                                                                 |
-| Processing cost      | No       | Amount and currency, with the same rules as the purchase price.                                                                                                |
+| Field                | Required | Values and rules                                                                                                                                           |
+| -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Development by       | No       | A lab ([Labs](spec-labs.md)), **Self-developed**, or not recorded.                                                                                         |
+| Submission date      | No       | A date, not in the future.                                                                                                                                 |
+| Process              | No       | C-41, E-6, ECN-2, black-and-white or other. Starts unset when the stock has multiple recommendations; starts at its only recommendation when there is one. |
+| Push/pull adjustment | No       | Whole stops from −3 to +3. Starts at 0.                                                                                                                    |
+| Processing notes     | No       | Plain text, up to 1,000 characters, such as special instructions for the lab.                                                                              |
+| Developed date       | No       | A date, not in the future, and not before the submission date.                                                                                             |
+| Processing cost      | No       | Amount and currency, with the same rules as the purchase price.                                                                                            |
 
 ### Scans
 
@@ -208,7 +208,8 @@ Every roll, in any status. It follows the gear list frame: the header row “Fil
 
 - The form shows only the fields of the chosen status: identification, acquisition and storage always; shooting from Loaded on; processing from Sent to lab on; one scan from Developed on.
 - Quantity above 1 is not offered with the status Loaded, because a camera holds one roll.
-- When the stock changes before the first save, the shooting ISO and the process follow the new stock unless the photographer has edited them.
+- Before the first save, choosing a process selects its matching shooting ISO recommendation when available. Without a match, shooting ISO falls back to the numeric Box ISO value or range midpoint.
+- Changing the process after the roll is saved never changes its shooting ISO. A photographer can edit either value independently.
 
 ### Roll details and Edit roll
 
