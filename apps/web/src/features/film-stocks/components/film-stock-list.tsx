@@ -194,7 +194,7 @@ export function FilmStockList() {
                       list.sourceStocks.flatMap((stock) =>
                         stock.filmType ? [stock.filmType] : []
                       )
-                    ).length > 0 && (
+                    ).length > 1 && (
                       <FilmStockFilter
                         label="Filter by film type"
                         value={list.filters.filmType || 'all'}
@@ -217,7 +217,7 @@ export function FilmStockList() {
                         }
                       />
                     )}
-                    {formatOptions.length > 0 && (
+                    {formatOptions.length > 1 && (
                       <FilmStockFilter
                         label="Filter by format"
                         value={list.filters.format || 'all'}
@@ -240,7 +240,7 @@ export function FilmStockList() {
                       list.sourceStocks.flatMap((stock) =>
                         stock.boxIso ? [boxIsoKey(stock)] : []
                       )
-                    ).length > 0 && (
+                    ).length > 1 && (
                       <FilmStockFilter
                         label="Filter by Box ISO"
                         value={list.filters.boxIso || 'all'}
@@ -269,7 +269,7 @@ export function FilmStockList() {
                           (recommendation) => recommendation.process
                         )
                       )
-                    ).length > 0 && (
+                    ).length > 1 && (
                       <FilmStockFilter
                         label="Filter by process"
                         value={list.filters.process || 'all'}
