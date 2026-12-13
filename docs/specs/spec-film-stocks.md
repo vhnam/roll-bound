@@ -135,6 +135,7 @@ The Admin Workspace sidebar has **Film stocks**. It lists only public stocks, ac
 - The list title is “Film stock catalog”. Its add action and the Add screen's title and main action are **Add catalog stock**, so they never read like the personal **Add film stock**.
 - Add and Edit use the same form as personal stocks. Above its fields, the form says “Visible to every account.” Everything created here is public.
 - Each row menu has Edit, and Archive or Restore. Archive and Restore save immediately and offer Undo.
+- The Admin Edit screen also offers Archive or Restore in its header and shows the current Active or Archived status. The screen stays open after a status change. Save or discard an unsaved draft before changing status. A pending or unconfirmed status change blocks form edits and Save until it is resolved; Undo and Check again follow the row-action rules.
 - The Archive confirmation says how many rolls use the stock, across all accounts, as a number only: “Used on 42 rolls. They keep it.” It names no account.
 - Saving a public stock makes it available to every account on their next load of the list.
 
@@ -159,6 +160,7 @@ All writes use a client-generated ID for creation and `expectedVersion` for upda
 | POST /api/film-stocks           | Any account | ID and every writable field                          | 201 with the saved personal stock.                                                                     |
 | PUT /api/film-stocks/{id}       | Owner       | Every writable field, `status` and `expectedVersion` | 200 with the updated personal stock. Archive and Restore are this route with a new `status`.           |
 | GET /api/admin/film-stocks      | Admin       | Session only                                         | 200 with every public stock, active and archived, each with `rollCount`.                               |
+| GET /api/admin/film-stocks/{id} | Admin       | Session only                                         | 200 with one public stock, archived included.                                                          |
 | POST /api/admin/film-stocks     | Admin       | ID and every writable field                          | 201 with the saved public stock.                                                                       |
 | PUT /api/admin/film-stocks/{id} | Admin       | Every writable field, `status` and `expectedVersion` | 200 with the updated public stock.                                                                     |
 
