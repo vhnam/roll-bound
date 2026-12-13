@@ -1,0 +1,157 @@
+import type { FilmStock } from '#/features/film-stocks/queries';
+
+export type FilmStockSource = 'all' | 'catalog' | 'mine';
+export type FilmStockSort = 'title' | 'boxIso' | 'productionStatus';
+
+export type FilmStockFilters = {
+  source: FilmStockSource;
+  search: string;
+  filmType: string;
+  format: string;
+  boxIso: string;
+  process: string;
+  showArchived: boolean;
+  sort: FilmStockSort;
+  direction: 'asc' | 'desc';
+};
+
+export const DEFAULT_FILM_STOCK_FILTERS: FilmStockFilters = {
+  source: 'all',
+  search: '',
+  filmType: '',
+  format: '',
+  boxIso: '',
+  process: '',
+  showArchived: false,
+  sort: 'title',
+  direction: 'asc',
+};
+
+export const boxIsoKey = (stock: FilmStock) =>
+  stock.boxIso ? `${stock.boxIso.min}-${stock.boxIso.max}` : '';
+
+export const boxIsoLabel = (stock: FilmStock) => {
+  if (!stock.boxIso) return 'Not set';
+  return stock.boxIso.min === stock.boxIso.max
+    ? String(stock.boxIso.min)
+    : `${stock.boxIso.min}–${stock.boxIso.max}`;
+};
+
+function normalize(value: string) {
+  return value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+}
+
+export function matchesFilmStock(stock: FilmStock, filters: FilmStockFilters) {
+  if (filters.source === 'catalog' && stock.scope !== 'public') return false;
+  if (filters.source === 'mine' && stock.scope !== 'personal') return false;
+  if (stock.scope === 'public' && stock.status !== 'active') return false;
+  if (
+    stock.scope === 'personal' &&
+    stock.status === 'archived' &&
+    !(filters.source === 'mine' && filters.showArchived)
+  ) {
+    return false;
+  }
+  const needle = normalize(filters.search);
+  if (
+    needle &&
+    ![stock.brand, stock.name, stock.manufacturer ?? ''].some((value) =>
+      normalize(value).includes(needle)
+    )
+  ) {
+    return false;
+  }
+  if (filters.filmType && stock.filmType !== filters.filmType) return false;
+  if (filters.format && !stock.formats.includes(filters.format as never)) {
+    return false;
+  }
+  if (filters.boxIso && boxIsoKey(stock) !== filters.boxIso) return false;
+  if (filters.process && stock.process !== filters.process) return false;
+  return true;
+}
+
+const compareText = (left: string, right: string) =>
+  left.localeCompare(right, undefined, { sensitivity: 'base' });
+
+function compareBoxIso(left: FilmStock, right: FilmStock) {
+  const leftIso = left.boxIso?.min ?? Number.POSITIVE_INFINITY;
+  const rightIso = right.boxIso?.min ?? Number.POSITIVE_INFINITY;
+  return leftIso - rightIso;
+}
+
+export function compareFilmStocks(
+  left: FilmStock,
+  right: FilmStock,
+  sort: FilmStockSort,
+  direction: 'asc' | 'desc'
+) {
+  let comparison = 0;
+  if (sort === 'title') {
+    comparison = compareText(
+      `${left.brand} ${left.name}`,
+      `${right.brand} ${right.name}`
+    );
+  } else if (sort === 'boxIso') {
+    comparison = compareBoxIso(left, right);
+  } else {
+    comparison = compareText(left.productionStatus, right.productionStatus);
+  }
+  if (direction === 'desc') comparison *= -1;
+  return (
+    comparison ||
+    compareText(`${left.brand} ${left.name}`, `${right.brand} ${right.name}`) ||
+    left.id.localeCompare(right.id)
+  );
+}
+
+export function filterFilmStocks(
+  stocks: FilmStock[],
+  filters: FilmStockFilters
+) {
+  return stocks
+    .filter((stock) => matchesFilmStock(stock, filters))
+    .sort((left, right) =>
+      compareFilmStocks(left, right, filters.sort, filters.direction)
+    );
+}
+
+export function availableValues<Value extends string | number>(
+  values: Value[]
+) {
+  return [...new Set(values)].sort((left, right) =>
+    String(left).localeCompare(String(right), undefined, { numeric: true })
+  );
+}
+
+export function readFilmStockFilters(
+  params: URLSearchParams
+): FilmStockFilters {
+  const source = params.get('source');
+  const sort = params.get('sort');
+  const direction = params.get('direction');
+  return {
+    source: source === 'catalog' || source === 'mine' ? source : 'all',
+    search: params.get('search') ?? '',
+    filmType: params.get('type') ?? '',
+    format: params.get('format') ?? '',
+    boxIso: params.get('iso') ?? '',
+    process: params.get('process') ?? '',
+    showArchived: params.get('archived') === 'true',
+    sort: sort === 'boxIso' || sort === 'productionStatus' ? sort : 'title',
+    direction: direction === 'desc' ? 'desc' : 'asc',
+  };
+}
+
+export function writeFilmStockFilters(filters: FilmStockFilters) {
+  const params = new URLSearchParams();
+  if (filters.source !== 'all') params.set('source', filters.source);
+  if (filters.search) params.set('search', filters.search);
+  if (filters.filmType) params.set('type', filters.filmType);
+  if (filters.format) params.set('format', filters.format);
+  if (filters.boxIso) params.set('iso', filters.boxIso);
+  if (filters.process) params.set('process', filters.process);
+  if (filters.showArchived) params.set('archived', 'true');
+  if (filters.sort !== 'title') params.set('sort', filters.sort);
+  if (filters.direction !== 'asc') params.set('direction', filters.direction);
+  return params.toString();
+}

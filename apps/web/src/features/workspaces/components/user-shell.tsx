@@ -28,6 +28,17 @@ const navGroups: NavGroup[] = [
       },
     ],
   },
+  {
+    label: 'Film',
+    items: [
+      {
+        title: 'Stocks',
+        href: '/film/stocks',
+        icon: IconCamera,
+        focusHeading: true,
+      },
+    ],
+  },
 ];
 
 // The trail for each screen; the last crumb is the screen itself. Crumbs with an href lead back.
@@ -45,10 +56,17 @@ const breadcrumbs: Record<string, Crumb[]> = {
     { title: 'Lenses', href: '/gear/lenses' },
     { title: 'Add lens' },
   ],
+  '/film/stocks': [{ title: 'Film' }, { title: 'Stocks' }],
+  '/film/stocks/new': [
+    { title: 'Film' },
+    { title: 'Stocks', href: '/film/stocks' },
+    { title: 'Add film stock' },
+  ],
 };
 
 // One item: the shell can't know its name, so the trail says "Camera" or "Lens".
 const ITEM_PATH = /^\/gear\/(cameras|lenses)\/([^/]+)(\/edit)?$/;
+const FILM_STOCK_PATH = /^\/film\/stocks\/([^/]+)(\/edit)?$/;
 const SECTIONS = {
   cameras: { list: 'Cameras', item: 'Camera' },
   lenses: { list: 'Lenses', item: 'Lens' },
@@ -57,20 +75,35 @@ const SECTIONS = {
 function crumbsFor(pathname: string): Crumb[] | undefined {
   if (breadcrumbs[pathname]) return breadcrumbs[pathname];
   const match = ITEM_PATH.exec(pathname);
-  if (!match) return undefined;
-  const [itemPath, section, , edit] = match;
-  const { list, item } = SECTIONS[section as keyof typeof SECTIONS];
+  if (match) {
+    const [itemPath, section, , edit] = match;
+    const { list, item } = SECTIONS[section as keyof typeof SECTIONS];
+    const trail: Crumb[] = [
+      { title: 'Gear' },
+      { title: list, href: `/gear/${section}` },
+    ];
+    return edit
+      ? [
+          ...trail,
+          { title: item, href: itemPath.slice(0, -edit.length) },
+          { title: 'Edit' },
+        ]
+      : [...trail, { title: item }];
+  }
+  const filmStockMatch = FILM_STOCK_PATH.exec(pathname);
+  if (!filmStockMatch) return undefined;
+  const [stockPath, , edit] = filmStockMatch;
   const trail: Crumb[] = [
-    { title: 'Gear' },
-    { title: list, href: `/gear/${section}` },
+    { title: 'Film' },
+    { title: 'Stocks', href: '/film/stocks' },
   ];
   return edit
     ? [
         ...trail,
-        { title: item, href: itemPath.slice(0, -edit.length) },
+        { title: 'Film stock', href: stockPath.slice(0, -edit.length) },
         { title: 'Edit' },
       ]
-    : [...trail, { title: item }];
+    : [...trail, { title: 'Film stock' }];
 }
 
 type UserShellProps = PropsWithChildren<{
