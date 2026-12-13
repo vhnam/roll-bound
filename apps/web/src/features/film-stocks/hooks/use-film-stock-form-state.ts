@@ -8,9 +8,13 @@ import {
   filmStockFieldErrors,
 } from '#/features/film-stocks/schema/film-stock-form.schema';
 
-import type { ApiError } from '#/shared/lib/api-client';
+import {
+  type SaveMessage,
+  SESSION_ENDED_MESSAGE,
+} from '#/shared/hooks/use-edit-save';
+import { type ApiError, isSessionEnded } from '#/shared/lib/api-client';
 
-export type FilmStockSaveMessage = { text: string; isError: boolean };
+export type FilmStockSaveMessage = SaveMessage;
 
 export function useFilmStockFormState(defaultValues: FilmStockFormValues) {
   const [message, setMessage] = useState<FilmStockSaveMessage | null>(null);
@@ -20,6 +24,10 @@ export function useFilmStockFormState(defaultValues: FilmStockFormValues) {
   });
 
   function showRefusal(error: ApiError) {
+    if (isSessionEnded(error)) {
+      setMessage(SESSION_ENDED_MESSAGE);
+      return;
+    }
     const fields = filmStockFieldErrors(error.fields);
     fields.forEach(({ field, reason }, index) =>
       form.setError(field, { message: reason }, { shouldFocus: index === 0 })

@@ -40,10 +40,18 @@ const breadcrumbs: Record<string, Crumb[]> = {
   ],
 };
 
+const CATALOG_EDIT_PATH = /^\/admin\/film-stocks\/[^/]+\/edit$/;
 const EDIT_PATH = /^\/admin\/mounts\/[^/]+\/edit$/;
 
 const crumbsFor = (pathname: string): Crumb[] | undefined =>
   breadcrumbs[pathname] ??
+  (CATALOG_EDIT_PATH.test(pathname)
+    ? [
+        { title: 'Admin', href: '/admin' },
+        { title: 'Film stocks', href: '/admin/film-stocks' },
+        { title: 'Edit catalog stock' },
+      ]
+    : undefined) ??
   (EDIT_PATH.test(pathname)
     ? [
         { title: 'Admin', href: '/admin' },

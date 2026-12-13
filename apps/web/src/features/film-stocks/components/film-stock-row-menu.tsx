@@ -11,42 +11,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@roll-bound/ui/components/dropdown-menu';
-import { toast } from '@roll-bound/ui/components/toast';
+import { Spinner } from '@roll-bound/ui/components/spinner';
 
-import { filmStockEditPath } from '#/features/film-stocks/constants/film-stocks.constants';
+import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
+import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
 import type { FilmStock } from '#/features/film-stocks/queries';
-import { useUpdateFilmStockMutation } from '#/features/film-stocks/queries';
-import {
-  toFilmStockFields,
-  toFilmStockFormValues,
-} from '#/features/film-stocks/schema/film-stock-form.schema';
 
-export function FilmStockRowMenu({ stock }: { stock: FilmStock }) {
-  const updateStock = useUpdateFilmStockMutation();
-  const isPending = updateStock.isPending;
-
-  async function changeArchiveStatus() {
-    try {
-      await updateStock.mutateAsync({
-        id: stock.id,
-        ...toFilmStockFields(toFilmStockFormValues(stock)),
-        status: stock.status === 'active' ? 'archived' : 'active',
-        expectedVersion: stock.version,
-      });
-      toast.add({
-        title:
-          stock.status === 'active'
-            ? 'Film stock archived.'
-            : 'Film stock restored.',
-        type: 'success',
-      });
-    } catch {
-      toast.add({
-        title: 'Could not change the film stock status.',
-        type: 'error',
-      });
-    }
-  }
+export function FilmStockRowMenu({
+  stock,
+  actions,
+}: {
+  stock: FilmStock;
+  actions: FilmStockStatusActions;
+}) {
+  const workspace = useFilmStockWorkspace();
+  const isPending = actions.isPending(stock.id);
 
   return (
     <DropdownMenu>
@@ -60,17 +39,21 @@ export function FilmStockRowMenu({ stock }: { stock: FilmStock }) {
           />
         }
       >
-        <IconDots />
+        {isPending ? <Spinner aria-hidden /> : <IconDots />}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-30">
         <DropdownMenuItem
           disabled={isPending}
-          render={<Link href={filmStockEditPath(stock.id)} />}
+          render={<Link href={workspace.editPath(stock.id)} />}
         >
           Edit
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled={isPending} onClick={changeArchiveStatus}>
+        <DropdownMenuItem
+          disabled={isPending}
+          onClick={() => actions.changeStatus(stock)}
+        >
+          {isPending && <Spinner aria-hidden />}
           {stock.status === 'active' ? 'Archive' : 'Restore'}
         </DropdownMenuItem>
       </DropdownMenuContent>

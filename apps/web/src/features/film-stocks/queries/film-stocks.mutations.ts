@@ -13,7 +13,7 @@ export function useCreateFilmStockMutation(createStock = createFilmStock) {
   return useMutation({ mutationFn: createStock, onSettled });
 }
 
-export function useUpdateFilmStockMutation() {
+export function useUpdateFilmStockMutation(updateStock = updateFilmStock) {
   const onSettled = useRefetchFilmStocks();
-  return useMutation({ mutationFn: updateFilmStock, onSettled });
+  return useMutation({ mutationFn: updateStock, onSettled });
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 
 import { Badge } from '@roll-bound/ui/components/badge';
+import { Button } from '@roll-bound/ui/components/button';
 import {
   Table,
   TableBody,
@@ -14,11 +15,14 @@ import {
 } from '@roll-bound/ui/components/table';
 
 import { FilmStockRowMenu } from '#/features/film-stocks/components/film-stock-row-menu';
+import { FilmStockStatusBadge } from '#/features/film-stocks/components/film-stock-status';
 import {
   FILM_TYPE_LABELS,
   PRODUCTION_STATUS_LABELS,
   filmStockPath,
 } from '#/features/film-stocks/constants/film-stocks.constants';
+import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
+import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
 import {
   boxIsoLabel,
   filmStockProcessRecommendationsLabel,
@@ -33,10 +37,13 @@ import {
 export function FilmStockTable({
   stocks,
   catalog = false,
+  actions,
 }: {
   stocks: FilmStock[];
   catalog?: boolean;
+  actions: FilmStockStatusActions;
 }) {
+  const workspace = useFilmStockWorkspace();
   return (
     <Table>
       <TableCaption className="sr-only">Film stocks</TableCaption>
@@ -56,17 +63,24 @@ export function FilmStockTable({
         {stocks.map((stock) => (
           <TableRow key={stock.id} className="even:bg-muted/50">
             <TableCell className="whitespace-normal">
-              {catalog ? (
-                <span className="font-medium">
-                  {stock.brand} {stock.name}
-                </span>
-              ) : (
-                <Link
-                  href={filmStockPath(stock.id)}
-                  className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+              <Link
+                href={
+                  catalog
+                    ? workspace.editPath(stock.id)
+                    : filmStockPath(stock.id)
+                }
+                className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+              >
+                {stock.brand} {stock.name}
+              </Link>
+              {actions.isUnconfirmed(stock.id) && (
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => actions.checkAgain(stock.id)}
                 >
-                  {stock.brand} {stock.name}
-                </Link>
+                  Check again
+                </Button>
               )}
               {stock.manufacturer && stock.manufacturer !== stock.brand && (
                 <p className="text-xs text-muted-foreground">
@@ -81,9 +95,7 @@ export function FilmStockTable({
                 {stock.scope === 'personal' ? 'Mine' : 'Catalog'}
               </Badge>
               {stock.status === 'archived' && (
-                <Badge variant="secondary" className="ml-2">
-                  Archived
-                </Badge>
+                <FilmStockStatusBadge status={stock.status} className="ml-2" />
               )}
             </TableCell>
             <TableCell>
@@ -110,8 +122,8 @@ export function FilmStockTable({
               {PRODUCTION_STATUS_LABELS[stock.productionStatus]}
             </TableCell>
             <TableCell className="w-12 text-right">
-              {!catalog && stock.scope === 'personal' && (
-                <FilmStockRowMenu stock={stock} />
+              {stock.scope === workspace.scope && (
+                <FilmStockRowMenu stock={stock} actions={actions} />
               )}
             </TableCell>
           </TableRow>

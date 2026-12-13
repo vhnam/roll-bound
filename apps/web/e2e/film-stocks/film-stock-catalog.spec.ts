@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
 import { createFilmStockSchema, filmStockSchema } from '@roll-bound/contracts';
@@ -6,6 +5,7 @@ import { createFilmStockSchema, filmStockSchema } from '@roll-bound/contracts';
 import { setRole } from '../auth/auth-actions';
 import { expect, test } from '../auth/auth-fixtures';
 import { signInTo } from '../gear/lens-actions';
+import { cleanupCatalogStock } from './film-stock-fixtures';
 
 const sampleStock = (values: Record<string, unknown> = {}) =>
   filmStockSchema.parse({
@@ -22,7 +22,7 @@ const sampleStock = (values: Record<string, unknown> = {}) =>
     ...values,
   });
 
-test('users cannot list or add catalog stocks through the proxy', async ({
+test('users cannot read or write catalog stocks through the proxy', async ({
   page,
   registeredUser,
 }) => {
@@ -36,6 +36,20 @@ test('users cannot list or add catalog stocks through the proxy', async ({
   });
   expect(create.status()).toBe(403);
   expect((await create.json()).code).toBe('FORBIDDEN');
+  const id = randomUUID();
+  const detail = await page.request.get(`/api/admin/film-stocks/${id}`);
+  expect(detail.status()).toBe(403);
+  const update = await page.request.put(`/api/admin/film-stocks/${id}`, {
+    data: {
+      brand: 'Kodak',
+      name: 'Gold 200',
+      status: 'active',
+      expectedVersion: 1,
+    },
+    headers: { Origin: new URL(page.url()).origin },
+  });
+  expect(update.status()).toBe(403);
+  expect((await update.json()).code).toBe('FORBIDDEN');
 });
 
 test('catalog status, combined filters and sorting survive reload and history', async ({
@@ -106,6 +120,10 @@ test('catalog add guards drafts and recovers a saved stock after a lost response
       await route.fulfill({ json: stocks });
     }
   });
+  await page.route('**/api/admin/film-stocks/*', (route) => {
+    const id = new URL(route.request().url()).pathname.split('/').at(-1);
+    return route.fulfill({ json: stocks.find((stock) => stock.id === id) });
+  });
   await page.goto('/admin/film-stocks/new');
   await page.getByLabel('Brand').fill('Cinestill');
   await page.getByLabel('Name', { exact: true }).fill('800T');
@@ -116,7 +134,8 @@ test('catalog add guards drafts and recovers a saved stock after a lost response
   await page
     .getByRole('button', { name: 'Add catalog stock', exact: true })
     .click();
-  await expect(page).toHaveURL('/admin/film-stocks');
+  await expect(page).toHaveURL(/\/admin\/film-stocks\/[\w-]+\/edit$/);
+  await page.goto('/admin/film-stocks');
   await expect(page.getByRole('row', { name: /Cinestill 800T/ })).toHaveCount(
     1
   );
@@ -183,7 +202,7 @@ test('an administrator creates a public stock that another account discovers in 
       scope: 'public',
       status: 'active',
     });
-    await expect(page).toHaveURL('/admin/film-stocks');
+    await expect(page).toHaveURL(/\/admin\/film-stocks\/[\w-]+\/edit$/);
 
     await photographerPage.reload();
     await expect(discoveredStock).toHaveAttribute(
@@ -201,20 +220,7 @@ test('an administrator creates a public stock that another account discovers in 
     try {
       await photographerContext.close();
     } finally {
-      execFileSync(
-        'pnpm',
-        [
-          '--filter',
-          '@roll-bound/api',
-          'exec',
-          'node',
-          'scripts/with-e2e-db.ts',
-          'node',
-          'test/support/cleanup-catalog-stock.ts',
-          brand,
-        ],
-        { stdio: 'pipe' }
-      );
+      cleanupCatalogStock(brand);
     }
   }
 });

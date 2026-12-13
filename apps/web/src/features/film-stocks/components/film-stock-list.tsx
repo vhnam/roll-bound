@@ -22,6 +22,7 @@ import {
   FILM_TYPE_LABELS,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
+import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
 import {
   availableValues,
   boxIsoKey,
@@ -102,6 +103,7 @@ function FilmStockFilter({
 
 export function FilmStockList() {
   const list = useFilmStockList();
+  const actions = useFilmStockStatus();
   const searchRef = useRef<HTMLInputElement>(null);
   const formatOptions = filmStockFormatOptions(list.sourceStocks);
   const clear = () => {
@@ -342,7 +344,11 @@ export function FilmStockList() {
                   }
                 />
               ) : list.rows.length ? (
-                <FilmStockTable stocks={list.rows} catalog={list.catalog} />
+                <FilmStockTable
+                  stocks={list.rows}
+                  catalog={list.catalog}
+                  actions={actions}
+                />
               ) : (
                 <Empty>
                   <EmptyHeader>

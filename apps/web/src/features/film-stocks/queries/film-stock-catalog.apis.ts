@@ -1,4 +1,8 @@
-import type { CreateFilmStockBody, FilmStock } from '@roll-bound/contracts';
+import type {
+  CreateFilmStockBody,
+  FilmStock,
+  UpdateFilmStockBody,
+} from '@roll-bound/contracts';
 
 import { apiRequest } from '#/shared/lib/api-client';
 
@@ -9,3 +13,17 @@ export const fetchCatalogStocks = (signal?: AbortSignal) =>
 
 export const createCatalogStock = (body: CreateFilmStockBody) =>
   apiRequest<FilmStock>(CATALOG_API_PATH, { method: 'POST', body });
+
+export const fetchCatalogStock = (id: string, signal?: AbortSignal) =>
+  apiRequest<FilmStock>(`${CATALOG_API_PATH}/${encodeURIComponent(id)}`, {
+    signal,
+  });
+
+export const updateCatalogStock = ({
+  id,
+  ...body
+}: UpdateFilmStockBody & { id: string }) =>
+  apiRequest<FilmStock>(`${CATALOG_API_PATH}/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body,
+  });

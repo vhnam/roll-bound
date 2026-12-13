@@ -1,7 +1,6 @@
 'use client';
 
 import { IconCamera } from '@tabler/icons-react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -13,9 +12,12 @@ import {
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
-import { toast } from '@roll-bound/ui/components/toast';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
+import {
+  FilmStockStatusBadge,
+  FilmStockStatusButton,
+} from '#/features/film-stocks/components/film-stock-status';
 import {
   COLOR_BALANCE_LABELS,
   FILM_STOCKS_PATH,
@@ -25,20 +27,12 @@ import {
   filmStockPath,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockDetails } from '#/features/film-stocks/hooks/use-film-stock-details';
+import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
 import {
   boxIsoLabel,
   filmStockProcessRecommendationsLabel,
 } from '#/features/film-stocks/lib/film-stock-inventory';
-import {
-  filmStockKeys,
-  filmStockQuery,
-  type FilmStock,
-} from '#/features/film-stocks/queries';
-import { updateFilmStock } from '#/features/film-stocks/queries/film-stocks.apis';
-import {
-  toFilmStockFields,
-  toFilmStockFormValues,
-} from '#/features/film-stocks/schema/film-stock-form.schema';
+import type { FilmStock } from '#/features/film-stocks/queries';
 
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
 import {
@@ -97,39 +91,10 @@ export function FilmStockDetails({ id }: { id: string }) {
 }
 
 function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
-  const queryClient = useQueryClient();
-  const { mutateAsync: changeStatus, isPending } = useMutation({
-    mutationFn: updateFilmStock,
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: filmStockKeys.all }),
-  });
+  const actions = useFilmStockStatus();
+  const isPending = actions.isPending(stock.id);
   const isPersonal = stock.scope === 'personal';
-  const changeArchiveStatus = async () => {
-    try {
-      await changeStatus({
-        id: stock.id,
-        ...toFilmStockFields(toFilmStockFormValues(stock)),
-        status: stock.status === 'active' ? 'archived' : 'active',
-        expectedVersion: stock.version,
-      });
-      await queryClient.fetchQuery({
-        ...filmStockQuery(stock.id),
-        staleTime: 0,
-      });
-      toast.add({
-        title:
-          stock.status === 'active'
-            ? 'Film stock archived.'
-            : 'Film stock restored.',
-        type: 'success',
-      });
-    } catch {
-      toast.add({
-        title: 'Could not change the film stock status.',
-        type: 'error',
-      });
-    }
-  };
+  const changeArchiveStatus = () => actions.changeStatus(stock);
 
   return (
     <div className="flex flex-col">
@@ -141,9 +106,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
           <Badge variant={isPersonal ? 'secondary' : 'outline'}>
             {isPersonal ? 'Mine' : 'Catalog'}
           </Badge>
-          {stock.status === 'archived' && (
-            <Badge variant="secondary">Archived</Badge>
-          )}
+          <FilmStockStatusBadge status={stock.status} />
         </div>
         <div className="flex shrink-0 gap-2">
           <Link
@@ -152,15 +115,21 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
           >
             Back to stocks
           </Link>
+          {actions.isUnconfirmed(stock.id) && (
+            <Button
+              variant="outline"
+              onClick={() => actions.checkAgain(stock.id)}
+            >
+              Check again
+            </Button>
+          )}
           {isPersonal && stock.status === 'active' && (
             <>
-              <Button
-                variant="outline"
+              <FilmStockStatusButton
+                status={stock.status}
+                isPending={isPending}
                 onClick={changeArchiveStatus}
-                disabled={isPending}
-              >
-                Archive
-              </Button>
+              />
               <Link
                 href={filmStockEditPath(stock.id)}
                 className={buttonVariants()}
@@ -170,9 +139,11 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
             </>
           )}
           {isPersonal && stock.status === 'archived' && (
-            <Button onClick={changeArchiveStatus} disabled={isPending}>
-              Restore
-            </Button>
+            <FilmStockStatusButton
+              status={stock.status}
+              isPending={isPending}
+              onClick={changeArchiveStatus}
+            />
           )}
         </div>
       </div>

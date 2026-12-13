@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import {
   Alert,
@@ -12,23 +13,41 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { FilmStockForm } from '#/features/film-stocks/components/film-stock-form';
-import { FILM_STOCKS_PATH } from '#/features/film-stocks/constants/film-stocks.constants';
+import { FilmStockStatusBadge } from '#/features/film-stocks/components/film-stock-status';
 import { useEditFilmStockForm } from '#/features/film-stocks/hooks/use-edit-film-stock-form';
-import { filmStockQuery, type FilmStock } from '#/features/film-stocks/queries';
+import {
+  useFilmStockWorkspace,
+  workspaceStockQuery,
+} from '#/features/film-stocks/hooks/use-film-stock-workspace';
+import { type FilmStock } from '#/features/film-stocks/queries';
 
 import { isNotFound } from '#/shared/lib/api-client';
 
-export function EditFilmStockForm({ id }: { id: string }) {
+export type FilmStockEditActions = (
+  stock: FilmStock,
+  controller: ReturnType<typeof useEditFilmStockForm>
+) => ReactNode;
+
+export function EditFilmStockForm({
+  id,
+  renderActions,
+}: {
+  id: string;
+  renderActions?: FilmStockEditActions;
+}) {
+  const workspace = useFilmStockWorkspace();
   const query = useQuery({
-    ...filmStockQuery(id),
+    ...workspaceStockQuery(workspace, id),
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
 
-  if (query.data?.scope === 'personal') {
-    return <LoadedFilmStockForm stock={query.data} />;
+  if (query.data?.scope === workspace.scope) {
+    return (
+      <LoadedFilmStockForm stock={query.data} renderActions={renderActions} />
+    );
   }
-  if (query.data?.scope === 'public') {
+  if (query.data) {
     return <Unavailable message="Catalog film stocks cannot be edited here." />;
   }
   if (query.isPending) {
@@ -66,12 +85,26 @@ export function EditFilmStockForm({ id }: { id: string }) {
   );
 }
 
-function LoadedFilmStockForm({ stock }: { stock: FilmStock }) {
+function LoadedFilmStockForm({
+  stock,
+  renderActions,
+}: {
+  stock: FilmStock;
+  renderActions?: FilmStockEditActions;
+}) {
+  const controller = useEditFilmStockForm(stock);
   return (
     <FilmStockForm
       heading={`Edit ${stock.brand} ${stock.name}`}
       submitLabel="Save changes"
-      controller={useEditFilmStockForm(stock)}
+      controller={controller}
+      headerActions={
+        renderActions ? (
+          renderActions(stock, controller)
+        ) : (
+          <FilmStockStatusBadge status={stock.status} />
+        )
+      }
       currentStockId={stock.id}
       currentOriginalStock={stock.originalStock}
     />
@@ -79,13 +112,14 @@ function LoadedFilmStockForm({ stock }: { stock: FilmStock }) {
 }
 
 function Unavailable({ message }: { message: string }) {
+  const workspace = useFilmStockWorkspace();
   return (
     <div className="p-8">
       <Alert variant="destructive">
         <AlertDescription>{message}</AlertDescription>
         <AlertAction>
           <Link
-            href={FILM_STOCKS_PATH}
+            href={workspace.listPath}
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             Back to film stocks

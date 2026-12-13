@@ -23,6 +23,7 @@ const USER_SCREENS = [
   '/account',
   '/film/stocks',
   '/film/stocks/new',
+  '/film/stocks/00000000-0000-4000-8000-000000000000/edit',
 ];
 const ADMIN_SCREENS = [
   '/admin',
@@ -31,6 +32,7 @@ const ADMIN_SCREENS = [
   '/admin/account',
   '/admin/film-stocks',
   '/admin/film-stocks/new',
+  '/admin/film-stocks/00000000-0000-4000-8000-000000000000/edit',
 ];
 
 /** Opens each screen and returns every script and style body, and every api path, it asked for. */
