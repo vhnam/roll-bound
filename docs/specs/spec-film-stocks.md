@@ -70,7 +70,7 @@ Only brand and name are required, so a stock with unknown specifications can sti
 ### Archive and restore
 
 - Archive takes a stock out of discovery and out of the stock choice when registering a roll. It changes nothing on rolls that already use it.
-- An archived stock is never deleted. Rolls that use it still show it, with the label “Archived”, and its details screen still opens from those rolls.
+- An archived stock is never deleted. Rolls that use it still show it, with the label “Stock archived”, and its details screen still opens from those rolls.
 - Restore makes it active again.
 - An administrator archives and restores public stocks. A photographer archives and restores their own personal stocks.
 - No stock is ever permanently deleted, so a roll can never lose its stock.
@@ -189,18 +189,18 @@ This section is a recommendation for the plan, not a requirement.
 
 ## Acceptance criteria
 
-| ID   | Action                                                                                              | Observable result                                                                                                                                   |
-| ---- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| FS1  | An administrator adds a public stock in the Admin Workspace.                                        | Every account sees it under Catalog on its next load, and can add rolls of it.                                                                      |
-| FS2  | A `user` calls each admin film stock route, through the proxy and straight at the API.              | 403 FORBIDDEN. Nothing changes.                                                                                                                     |
-| FS3  | A `user` sends an update for a public stock's ID to `/api/film-stocks/{id}`.                        | 404 NOT_FOUND. Nothing changes.                                                                                                                     |
-| FS4  | A photographer adds a personal stock with only brand and name, then adds rolls of it.               | Both save. No approval is asked for. The stock shows “Mine”, Color negative, no Box ISO and C-41 with no recommended ISO.                           |
-| FS5  | Another account requests that personal stock, lists stocks, or adds a roll with its ID.             | 404 for the stock. It is not in the list. The roll is refused on `filmStockId`.                                                                     |
-| FS6  | A photographer searches and filters stocks by type, format, ISO and process, under each Source tab. | Only stocks meeting every condition show, with correct counts. Archived public stocks never show.                                                   |
-| FS7  | An administrator archives a public stock that rolls use.                                            | It leaves discovery and the stock choice. Existing rolls keep it, labelled “Archived”, and its details open from them. Restoring it brings it back. |
-| FS8  | A stock is marked discontinued and stays active.                                                    | It is still listed and can be chosen for new rolls, labelled “Discontinued”.                                                                        |
-| FS9  | A photographer archives and restores a personal stock.                                              | Same as FS7, for their own stocks. Undo is offered.                                                                                                 |
-| FS10 | A `user` opens the app.                                                                             | Nothing of film stock management from the Admin Workspace loads, as the workspaces spec requires.                                                   |
+| ID   | Action                                                                                              | Observable result                                                                                                                                         |
+| ---- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FS1  | An administrator adds a public stock in the Admin Workspace.                                        | Every account sees it under Catalog on its next load, and can add rolls of it.                                                                            |
+| FS2  | A `user` calls each admin film stock route, through the proxy and straight at the API.              | 403 FORBIDDEN. Nothing changes.                                                                                                                           |
+| FS3  | A `user` sends an update for a public stock's ID to `/api/film-stocks/{id}`.                        | 404 NOT_FOUND. Nothing changes.                                                                                                                           |
+| FS4  | A photographer adds a personal stock with only brand and name, then adds rolls of it.               | Both save. No approval is asked for. The stock shows “Mine”, Color negative, no Box ISO and C-41 with no recommended ISO.                                 |
+| FS5  | Another account requests that personal stock, lists stocks, or adds a roll with its ID.             | 404 for the stock. It is not in the list. The roll is refused on `filmStockId`.                                                                           |
+| FS6  | A photographer searches and filters stocks by type, format, ISO and process, under each Source tab. | Only stocks meeting every condition show, with correct counts. Archived public stocks never show.                                                         |
+| FS7  | An administrator archives a public stock that rolls use.                                            | It leaves discovery and the stock choice. Existing rolls keep it, labelled “Stock archived”, and its details open from them. Restoring it brings it back. |
+| FS8  | A stock is marked discontinued and stays active.                                                    | It is still listed and can be chosen for new rolls, labelled “Discontinued”.                                                                              |
+| FS9  | A photographer archives and restores a personal stock.                                              | Same as FS7, for their own stocks. Undo is offered.                                                                                                       |
+| FS10 | A `user` opens the app.                                                                             | Nothing of film stock management from the Admin Workspace loads, as the workspaces spec requires.                                                         |
 
 ## Verification
 

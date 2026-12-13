@@ -179,7 +179,7 @@ Every roll, in any status. It follows the gear list frame: the header row “Fil
 - Filters: Film stock, Format, Film type, Storage condition, Digitized (yes or no), Expiry status, and Expiry before a chosen month. Sort: added date (newest first, the default), title, expiry, or status date (the date of the latest action).
 - Search matches the stock's brand, name and manufacturer, the batch number, the name of any lab it names, and the camera title of any session.
 - Columns: Roll (title, with the short ID when needed), Status, Expiry with “Expired” or “Expires soon” beside it, Storage, and Camera (the open session's camera, or the latest one).
-- A roll whose stock is archived shows “Archived” beside the stock.
+- A roll whose stock is archived shows “Stock archived” beside its title, and on its details beside the stock's title.
 - The row menu offers the actions that its status allows, then Edit, then Delete.
 - The list keeps its search, tab, view, filters and order in the query string, as the gear lists do.
 
@@ -188,6 +188,7 @@ Every roll, in any status. It follows the gear list frame: the header row “Fil
 - By stock has one row for each film stock and format that has available rolls, such as “Kodak Portra 400 · 120”, ordered by title.
 - Columns: Stock and format, In stock count, Partially exposed count, Expired count, and Earliest expiry.
 - Counts include every available roll of the row, whatever the search and filters. A row shows when at least one of its rolls matches them.
+- A row whose stock is archived shows “Stock archived” beside the stock.
 - Selecting a row switches to By roll, filtered to that stock and format.
 - By roll is the list described above.
 - With nothing available, both views say “No film in stock. Add rolls to see them here.” with **Add rolls**.
@@ -303,7 +304,7 @@ This section is a recommendation for the plan, not a requirement.
 | FR12 | Add a past roll as Developed, with one session on a previously owned camera.                                                         | It saves with no intermediate statuses. The camera is labelled “Previously owned” on the roll.                      |
 | FR13 | Correct a Developed roll's lab, a session's dates, and its status back to Exposed.                                                   | Each correction saves without an action. Session rules still apply.                                                 |
 | FR14 | Rename a camera used in a session, and change the roll's stock's Box ISO and process.                                                | The session shows the recorded camera title. The roll's shooting ISO, process and push/pull do not change.          |
-| FR15 | Archive a stock that rolls use.                                                                                                      | The rolls keep it, labelled “Archived”. It cannot be chosen for new rolls.                                          |
+| FR15 | Archive a stock that rolls use.                                                                                                      | The rolls keep it, labelled “Stock archived”. It cannot be chosen for new rolls.                                    |
 | FR16 | Update storage for 3 selected rolls, one of which changed on another device.                                                         | Nothing is saved, and the list asks to try again. After reloading, the update saves for all 3.                      |
 | FR17 | Another account, an administrator included, requests, edits, loads or deletes a roll it does not own.                                | 404 NOT_FOUND. Nothing changes.                                                                                     |
 | FR18 | Try to delete or mark no longer owned a loaded camera, then delete a camera with past sessions.                                      | CAMERA_LOADED, then GEAR_HAS_HISTORY.                                                                               |
