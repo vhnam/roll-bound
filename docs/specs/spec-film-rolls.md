@@ -169,18 +169,7 @@ A roll added as Loaded asks for its camera and loaded date, and opens a session.
 
 ## Screens
 
-The sidebar's **Film** group has **Inventory**, **Rolls**, **Stocks**, **Labs** and **Scanners**. Stocks, Labs and Scanners are defined in their own specs.
-
-### Inventory
-
-The overview of film that can be used.
-
-- One row for each film stock and format that has available rolls, such as “Kodak Portra 400 · 120”.
-- Columns: Stock and format, In stock count, Partially exposed count, Expired count (among the available rolls), and Earliest expiry.
-- Counts come from the roll records and include only available rolls. Loaded, Exposed, Sent to lab, Developed and Discarded rolls are never counted.
-- Search and filters: stock title, Format, Film type, Storage condition, and Expiry status. A row shows when at least one of its rolls matches.
-- Selecting a row opens Rolls filtered to that stock and format, with the Available tab.
-- With nothing available, it says “No film in stock. Add rolls to see them here.” with **Add rolls**.
+The sidebar's **Film** group has **Rolls**, **Stocks**, **Labs** and **Scanners**. Stocks, Labs and Scanners are defined in their own specs.
 
 ### Rolls
 
@@ -192,13 +181,22 @@ Every roll, in any status. It follows the gear list frame: the header row “Fil
 - Columns: Roll (title, with the short ID when needed), Status, Expiry with “Expired” or “Expires soon” beside it, Storage, and Camera (the open session's camera, or the latest one).
 - A roll whose stock is archived shows “Archived” beside the stock.
 - The row menu offers the actions that its status allows, then Edit, then Delete.
-- The list keeps its search, tab, filters and order in the query string, as the gear lists do.
+- The list keeps its search, tab, view, filters and order in the query string, as the gear lists do.
 
-**Updating storage for several rolls.** Each row has a checkbox. With rolls selected, the frame header shows “3 selected” and **Update storage**. It asks for storage condition, location and notes, each with “Keep as is” as the start value, and saves them for every selected roll in one request. If any selected roll changed elsewhere since the list loaded, nothing is saved and the list asks the photographer to try again with the latest values.
+**Views of the Available tab.** The tab shows film that can be used, **By stock** (selected first) or **By roll**. The other tabs list rolls only.
+
+- By stock has one row for each film stock and format that has available rolls, such as “Kodak Portra 400 · 120”, ordered by title.
+- Columns: Stock and format, In stock count, Partially exposed count, Expired count, and Earliest expiry.
+- Counts include every available roll of the row, whatever the search and filters. A row shows when at least one of its rolls matches them.
+- Selecting a row switches to By roll, filtered to that stock and format.
+- By roll is the list described above.
+- With nothing available, both views say “No film in stock. Add rolls to see them here.” with **Add rolls**.
+
+**Updating storage for several rolls.** In a list of rolls, each row has a checkbox. With rolls selected, the frame header shows “3 selected” and **Update storage**. It asks for storage condition, location and notes, each with “Keep as is” as the start value, and saves them for every selected roll in one request. If any selected roll changed elsewhere since the list loaded, nothing is saved and the list asks the photographer to try again with the latest values.
 
 ### Add rolls
 
-1. Select **Add rolls**, from Rolls, Inventory, or a film stock's details, which chooses the stock.
+1. Select **Add rolls**, from Rolls or a film stock's details, which chooses the stock.
 2. Choose the film stock. The list offers the usable stocks, personal ones marked “Mine”. If the film is missing, **Add film stock** opens the personal stock form and returns with the new stock chosen.
 3. Check the format and exposure capacity.
 4. Choose the status. It starts at In stock. Other statuses show their fields, as in “Recording a past roll”.
@@ -281,7 +279,7 @@ This section is a recommendation for the plan, not a requirement.
 
 - **Existing patterns reviewed:** the gear list frame, query-string state, row actions and toasts; the gear Edit screens and their save, conflict and recovery rules; the ID reservations, `version`, purchase price and notes rules; the film stock spec's shared list frame extraction.
 - **Chosen approach:** Reuse and extend.
-  - The list frame that the film stock spec moves to `shared/` serves Rolls and Inventory. Row selection for Update storage is added to it as an option.
+  - The list frame that the film stock spec moves to `shared/` serves both Rolls views. Row selection for Update storage is added to it as an option.
   - The lifecycle is one table of allowed actions per status in `@roll-bound/contracts`, read by the API to validate and by the web app to offer actions. No state machine library.
   - The `film-rolls` feature owns the roll screens. The camera's Film area is a component of the `film-rolls` feature that the camera Edit route places on the page, since features do not import each other.
   - The API `film-rolls` module calls a small gear method to check and set a camera's state, rather than reading gear tables directly.
@@ -291,11 +289,11 @@ This section is a recommendation for the plan, not a requirement.
 
 | ID   | Action                                                                                                                               | Observable result                                                                                                   |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| FR1  | Add 5 rolls of a public stock and 2 of a personal stock.                                                                             | 7 separate rolls. Inventory shows 5 and 2 under their stocks. Each can be edited and moved on its own.              |
+| FR1  | Add 5 rolls of a public stock and 2 of a personal stock.                                                                             | 7 separate rolls. By stock shows 5 and 2 under their stocks. Each can be edited and moved on its own.               |
 | FR2  | Add a roll with only stock and format.                                                                                               | It saves as In stock.                                                                                               |
 | FR3  | Add an expired roll and one expiring next month.                                                                                     | They show “Expired” and “Expires soon”, stay In stock, and are counted as available. The expired one can be loaded. |
 | FR4  | Load a 120 roll into a 35mm camera, into a camera that is loaded, into a previously owned camera, and into another account's camera. | Each is refused, with the reasons in Camera rules. Nothing changes.                                                 |
-| FR5  | Load a roll into a free, compatible, owned camera.                                                                                   | The roll is Loaded. Inventory no longer counts it. The camera's Edit screen and list show it.                       |
+| FR5  | Load a roll into a free, compatible, owned camera.                                                                                   | The roll is Loaded. By stock no longer counts it. The camera's Edit screen and list show it.                        |
 | FR6  | Two requests load two rolls into the same camera at the same time.                                                                   | One succeeds. The other gets CAMERA_IN_USE.                                                                         |
 | FR7  | Unload a roll as Partially exposed with 10 frames, then load it into another camera and unload it as Finished with 26.               | Two sessions, both kept, with “36 frames”. The roll is Exposed. Each camera lists its session.                      |
 | FR8  | Unload a roll as Not used.                                                                                                           | It is In stock again and counted as available. The session stays on the camera's history.                           |

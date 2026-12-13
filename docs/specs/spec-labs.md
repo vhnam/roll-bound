@@ -86,7 +86,7 @@ Every photographer can keep their own favorite mark and notes on any lab they ca
 
 ## Discovering labs (User Workspace)
 
-The sidebar's **Film** group has **Inventory**, **Rolls**, **Stocks**, **Labs** and **Scanners**.
+The sidebar's **Film** group has **Rolls**, **Stocks**, **Labs** and **Scanners**.
 
 ### Lab list
 

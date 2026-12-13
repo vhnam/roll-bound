@@ -72,7 +72,7 @@ A **scan** records one time a roll was digitized. A roll can have none, one or s
 
 ## Discovering scanners (User Workspace)
 
-The sidebar's **Film** group has **Inventory**, **Rolls**, **Stocks**, **Labs** and **Scanners**.
+The sidebar's **Film** group has **Rolls**, **Stocks**, **Labs** and **Scanners**.
 
 ### Scanner list
 

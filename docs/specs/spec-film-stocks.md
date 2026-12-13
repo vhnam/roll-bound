@@ -81,7 +81,7 @@ A change to a stock shows on every roll that uses it, because a roll shows its s
 
 ## Discovering film stocks (User Workspace)
 
-The sidebar has a **Film** group with **Inventory**, **Rolls**, **Stocks**, **Labs** and **Scanners**. Stocks opens one list of every stock the photographer can use.
+The sidebar has a **Film** group with **Rolls**, **Stocks**, **Labs** and **Scanners**. Stocks opens one list of every stock the photographer can use.
 
 ### Stock list
 

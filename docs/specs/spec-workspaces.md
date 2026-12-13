@@ -46,7 +46,7 @@ Each workspace has its own shell: its own sidebar navigation, top bar breadcrumb
 
 ### User Workspace
 
-- Home, then Gear with Cameras and Lenses. The Film group (Inventory, Rolls, Stocks, Labs and Scanners) follows as those features ship. New personal features add their links here.
+- Home, then Gear with Cameras and Lenses. The Film group (Rolls, Stocks, Labs and Scanners) follows as those features ship. New personal features add their links here.
 - It shows no admin navigation, actions or screens, whatever the role.
 
 ### Admin Workspace

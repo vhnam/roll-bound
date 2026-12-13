@@ -2,6 +2,10 @@
 
 Decisions behind [Film Rolls](../specs/spec-film-rolls.md). The specification already includes them. Newest first.
 
+## Inventory is a view of Rolls
+
+**2026-12-13, Nam.** The separate Inventory page duplicated Rolls. Its counts by stock and format are now the By stock view of the Available tab. The view is kept because several rolls of one stock look alike in a list of rolls.
+
 ## Labs by reference
 
 **2026-12-12, Claude, from the lab brief.** The free-text lab becomes a development lab and a separate scanning lab, each a lab from [Labs](../specs/spec-labs.md) or self-done. A Record scanning action records scanning without changing the status. Not yet confirmed by Nam.
