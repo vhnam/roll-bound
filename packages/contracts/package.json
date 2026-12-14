@@ -9,6 +9,12 @@
     "type-check": "tsc --noEmit",
     "test": "vitest run"
   },
+  "imports": {
+    "#/*": {
+      "types": "./dist/*.d.ts",
+      "default": "./dist/*.js"
+    }
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

@@ -17,7 +17,11 @@ export function useListMessage() {
   const currentId = useRef<string | null>(null);
 
   const close = useCallback(() => {
-    if (currentId.current) toast.close(currentId.current);
+    if (currentId.current) {
+      // A closing toast remains during its exit animation; its action is already obsolete.
+      toast.update(currentId.current, { actionProps: undefined });
+      toast.close(currentId.current);
+    }
     currentId.current = null;
   }, []);
 

@@ -1,6 +1,5 @@
 import { FILM_FORMATS } from '@roll-bound/contracts';
 
-import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.constants';
 import type { Camera } from '#/features/gear/cameras/queries';
 // Camera list rules: the Lens column, the order of camera columns, the format filter.
 import {
@@ -10,6 +9,8 @@ import {
   formatMaxAperture,
   type OwnedGear,
 } from '#/features/gear/common';
+
+import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 
 /** "S mount", "Unknown mount" or "Built-in 40 mm f/1.7". */
 export function lensLabel(camera: Camera) {

@@ -1,0 +1,46 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "ae93282d-c38d-454c-a2a7-e8a502ed92c4",
+  "prevIds": [
+    "3e4c3abe-4d3c-44cb-96da-868bf0d7cd56"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|ck|public.film_stocks.film_stocks_text_limits_check"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.brand",
+        "n|col|public.film_stocks.name",
+        "n|col|public.film_stocks.manufacturer",
+        "n|col|public.film_stocks.description",
+        "n|col|public.film_stocks.product_website",
+        "e|col|public.film_stocks.brand",
+        "e|col|public.film_stocks.name",
+        "e|col|public.film_stocks.manufacturer",
+        "e|col|public.film_stocks.description",
+        "e|col|public.film_stocks.product_website"
+      ],
+      "sqlHash": "2390d70f389ecdf1"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"film_stocks\",\"film_stocks_text_limits_check\"]",
+      "set": {
+        "value": "btrim(\"brand\") <> '' and char_length(\"brand\") <= 200 and btrim(\"name\") <> '' and char_length(\"name\") <= 200 and (\"manufacturer\" is null or char_length(\"manufacturer\") <= 200) and (\"description\" is null or char_length(\"description\") <= 2000) and (\"product_website\" is null or (char_length(\"product_website\") <= 500 and lower(\"product_website\") like 'https://%'))"
+      }
+    }
+  ]
+}

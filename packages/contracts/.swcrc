@@ -4,7 +4,9 @@
     "parser": { "syntax": "typescript" },
     "target": "es2023",
     // resolveFully needs a baseUrl to find the files it adds ".js" to.
-    "baseUrl": "./"
+    "baseUrl": "./",
+    // Rewrites "#/..." to a relative path in dist/.
+    "paths": { "#/*": ["./src/*"] }
   },
   // ES modules with full specifiers ("./errors.js"), which Node's resolver requires,
   // as the Nest CLI sets swc up for the api.

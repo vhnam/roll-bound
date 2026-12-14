@@ -28,7 +28,7 @@ test('adds a camera with a built-in lens, its markings and its shutter speeds', 
   await page.getByLabel('Model').fill('Canonet QL17');
   // 35mm is chosen at first.
   await expect(page.getByLabel('Film format', { exact: true })).toHaveText(
-    /35mm/
+    /135 \(35 mm\)/
   );
   await page.getByLabel('Built-in lens', { exact: true }).check();
 
@@ -82,7 +82,7 @@ test('the mount list is the same for every film format, and any mount saves', as
   await page.getByLabel('Model').fill('500C/M');
   await page.getByLabel('Interchangeable lens').check();
 
-  await choose(page, 'Film format', '35mm');
+  await choose(page, 'Film format', '135 (35 mm)');
   await page.getByLabel('Mount').click();
   await expect(page.getByRole('option', { name: /^S / })).toHaveCount(1);
   await page.getByRole('option', { name: /Hasselblad V/ }).click();

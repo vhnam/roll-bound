@@ -2,6 +2,10 @@
 
 Decisions behind [Film Rolls](../specs/spec-film-rolls.md). The specification already includes them. Newest first.
 
+## Inventory is a view of Rolls
+
+**2026-12-13, Nam.** The separate Inventory page duplicated Rolls. Its counts by stock and format are now the By stock view of the Available tab. The view is kept because several rolls of one stock look alike in a list of rolls.
+
 ## Labs by reference
 
 **2026-12-12, Claude, from the lab brief.** The free-text lab becomes a development lab and a separate scanning lab, each a lab from [Labs](../specs/spec-labs.md) or self-done. A Record scanning action records scanning without changing the status. Not yet confirmed by Nam.
@@ -14,6 +18,6 @@ Decisions behind [Film Rolls](../specs/spec-film-rolls.md). The specification al
 
 **2026-12-11, Nam.** A roll of sheet film is one box.
 
-## Exposure index up to 25,600
+## Shooting ISO up to 25,600
 
-**2026-12-11, Claude.** Nominal ISO stops at 3,200 (Nam), but a roll's exposure index goes up to 25,600, because high-speed film is pushed beyond its nominal ISO. Nam has not confirmed this yet.
+**2026-12-13, Nam.** A roll stores its shooting ISO, from 1 to 25,600, separately from the stock's Box ISO. It starts from the Box ISO value or the geometric midpoint of its range. The photographer can change it; changing the stock does not change an already saved roll's shooting ISO.

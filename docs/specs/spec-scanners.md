@@ -62,6 +62,8 @@ A **scan** records one time a roll was digitized. A roll can have none, one or s
 | Cost    | No       | Amount and currency, with the same rules as the purchase price.                       |
 | Notes   | No       | Plain text, up to 1,000 characters, such as resolution or file format.                |
 
+Per-scan cost is expected to be uncommon. Revisit it alongside receipt tracking in [Lab Receipts](spec-lab-receipts.md); it remains part of this specification for now.
+
 - A roll is **digitized** when it has at least one scan. The Rolls list can filter by Digitized: yes or no.
 - Camera scanning needs no scanner record and no camera: the method says it. The camera used can go in the notes.
 - The scanner is always chosen by the photographer, never filled in from the lab, even when the lab lists one scanner.
@@ -72,7 +74,7 @@ A **scan** records one time a roll was digitized. A roll can have none, one or s
 
 ## Discovering scanners (User Workspace)
 
-The sidebar's **Film** group has **Inventory**, **Rolls**, **Stocks**, **Labs** and **Scanners**.
+The sidebar's **Film** group has **Rolls**, **Stocks**, **Labs** and **Scanners**.
 
 ### Scanner list
 

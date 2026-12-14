@@ -5,6 +5,8 @@ import './src/server/env';
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@roll-bound/ui'],
+  // The e2e run sets it: Next allows one dev server per build folder.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   devIndicators: false,
   poweredByHeader: false,
 };

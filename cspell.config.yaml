@@ -12,6 +12,7 @@ ignoreRegExpList:
   - /%[0-9A-F]{2}/gi
 words:
   - networkidle
+  - vercel
   - Tiếng
   - Việt
   - menuitemradio
@@ -19,6 +20,12 @@ words:
   # Product and photography
   - Rollbound
   - Cinestill
+  - Lomo
+  - Lomography
+  - Alaris
+  - GmbH
+  - InovisCoat
+  - ORWO
   - rebranded
   - respooled
   - respooling
@@ -66,12 +73,14 @@ words:
   - vite
   - vitest
   # Postgres and networking
+  - hashtextextended
   - btrim
   - fkey
   - healthcheck
   - isready
   - opclass
   - pkey
+  - xact
   - smtps
   # Code terms
   - extensionless

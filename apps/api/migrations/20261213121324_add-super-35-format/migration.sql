@@ -1,0 +1,1 @@
+ALTER TABLE "film_stocks" DROP CONSTRAINT "film_stocks_motion_picture_formats_check", ADD CONSTRAINT "film_stocks_motion_picture_formats_check" CHECK ("motion_picture_formats" <@ array['8mm', 'Super 8', '16mm', 'Super 16', '35mm', 'Super 35', '65mm']::text[]);

@@ -1,0 +1,2 @@
+ALTER TABLE "film_stocks" ADD CONSTRAINT "film_stocks_original_stock_check" CHECK ("original_stock_id" is null or "original_stock_id" <> "id");--> statement-breakpoint
+ALTER TABLE "film_stocks" DROP CONSTRAINT "film_stocks_box_iso_check", ADD CONSTRAINT "film_stocks_box_iso_check" CHECK (("box_iso_min" is null and "box_iso_max" is null and "box_iso_label" is null) or ("box_iso_min" is not null and "box_iso_max" is not null and "box_iso_label" is not null and "box_iso_min" between 1 and 25600 and "box_iso_max" between "box_iso_min" and 25600));

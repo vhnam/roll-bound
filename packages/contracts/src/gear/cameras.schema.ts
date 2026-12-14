@@ -1,16 +1,17 @@
 import { z } from 'zod';
 
-import { FILM_FORMATS } from './gear.constants';
-import { apertures, checkOptics, opticsFields } from './optics.schema';
 import {
   createKey,
   omittableOnCreate,
   optionalText,
-  ownedGearFields,
   requiredText,
   updateKey,
   type WriteMode,
-} from './owned-gear.schema';
+} from '#/common/write.schema';
+
+import { FILM_FORMATS } from './gear.constants';
+import { apertures, checkOptics, opticsFields } from './optics.schema';
+import { ownedGearFields } from './owned-gear.schema';
 
 const SHUTTER_SPEED = /^([1-9]\d{0,5})\/([1-9]\d{0,5})$/;
 

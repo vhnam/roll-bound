@@ -17,6 +17,8 @@ import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
 import { type GearItem } from '#/features/gear/common/lib/gear-inventory';
 import { ALL_VALUES } from '#/features/gear/common/lib/list-view';
 
+import { ListFrame } from '#/shared/components/list/list-frame';
+
 const OWNERSHIP_FILTERS = [ALL_VALUES, ...OWNERSHIPS] as const;
 const OWNERSHIP_FILTER_LABELS = { ...OWNERSHIP_LABELS, all: 'All' } as const;
 
@@ -78,74 +80,81 @@ export function GearListControls<Item extends GearItem>({
         </Button>
       </div>
 
-      <div className="border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-l-2 border-l-primary bg-primary/10 p-2">
-          <div role="group" aria-label="Ownership" className="flex gap-1">
-            {OWNERSHIP_FILTERS.map((value) => (
-              <Button
-                key={value}
-                // The chosen tab takes focus when a row or an empty state changes the filter.
-                id={value === ownership.value ? ownership.filterId : undefined}
-                variant="ghost"
-                aria-pressed={value === ownership.value}
-                className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
-                onClick={() => ownership.set(value)}
-              >
-                {OWNERSHIP_FILTER_LABELS[value]}{' '}
-                <Badge
-                  variant={value === ownership.value ? 'default' : 'secondary'}
+      <ListFrame
+        toolbar={
+          <>
+            <div role="group" aria-label="Ownership" className="flex gap-1">
+              {OWNERSHIP_FILTERS.map((value) => (
+                <Button
+                  key={value}
+                  // The chosen tab takes focus when a row or an empty state changes the filter.
+                  id={
+                    value === ownership.value ? ownership.filterId : undefined
+                  }
+                  variant="ghost"
+                  aria-pressed={value === ownership.value}
+                  className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
+                  onClick={() => ownership.set(value)}
                 >
-                  {ownership.counts[value].matches}
-                </Badge>
-              </Button>
-            ))}
-          </div>
+                  {OWNERSHIP_FILTER_LABELS[value]}{' '}
+                  <Badge
+                    variant={
+                      value === ownership.value ? 'default' : 'secondary'
+                    }
+                  >
+                    {ownership.counts[value].matches}
+                  </Badge>
+                </Button>
+              ))}
+            </div>
 
-          <div className="flex flex-wrap items-center gap-1">
-            {filters.map(
-              (filter) =>
-                filter.isVisible && (
-                  <FilterCombobox
-                    key={filter.label}
-                    triggerLabel={`${filter.label}: ${
-                      filter.options.find(
-                        (option) => option.value === filter.value
-                      )?.label ?? 'All'
-                    }`}
-                    title={`Filter by ${filter.label.toLowerCase()}`}
-                    searchLabel={`Filter ${filter.label.toLowerCase()}s`}
-                    options={[
-                      { value: ALL_VALUES, label: 'All' },
-                      ...filter.options,
-                    ]}
-                    value={filter.value}
-                    onValueChange={filter.set}
-                  />
-                )
-            )}
-
-            <Button
-              variant="ghost"
-              aria-pressed={favoritesOnly.value}
-              className="aria-pressed:bg-background"
-              onClick={favoritesOnly.toggle}
-            >
-              {favoritesOnly.value ? (
-                <IconStarFilled
-                  data-icon="inline-start"
-                  className="text-primary"
-                />
-              ) : (
-                <IconStar data-icon="inline-start" />
+            <div className="flex flex-wrap items-center gap-1">
+              {filters.map(
+                (filter) =>
+                  filter.isVisible && (
+                    <FilterCombobox
+                      key={filter.label}
+                      triggerLabel={`${filter.label}: ${
+                        filter.options.find(
+                          (option) => option.value === filter.value
+                        )?.label ?? 'All'
+                      }`}
+                      title={`Filter by ${filter.label.toLowerCase()}`}
+                      searchLabel={`Filter ${filter.label.toLowerCase()}s`}
+                      options={[
+                        { value: ALL_VALUES, label: 'All' },
+                        ...filter.options,
+                      ]}
+                      value={filter.value}
+                      onValueChange={filter.set}
+                    />
+                  )
               )}
-              Favorites only
-            </Button>
 
-            <GearSortMenu list={list} />
-          </div>
-        </div>
+              <Button
+                variant="ghost"
+                aria-pressed={favoritesOnly.value}
+                className="aria-pressed:bg-background"
+                onClick={favoritesOnly.toggle}
+              >
+                {favoritesOnly.value ? (
+                  <IconStarFilled
+                    data-icon="inline-start"
+                    className="text-primary"
+                  />
+                ) : (
+                  <IconStar data-icon="inline-start" />
+                )}
+                Favorites only
+              </Button>
+
+              <GearSortMenu list={list} />
+            </div>
+          </>
+        }
+      >
         {children}
-      </div>
+      </ListFrame>
     </div>
   );
 }

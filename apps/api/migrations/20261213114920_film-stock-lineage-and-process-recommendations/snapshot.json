@@ -1,0 +1,232 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "8955a325-237b-4d71-98f7-3162660e0296",
+  "prevIds": [
+    "0df06d03-d857-4796-aab3-cbc573e3464a"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|ck|public.film_stocks.film_stocks_process_check",
+        "n|ck|public.film_stocks.film_stocks_process_check",
+        "e|ck|public.film_stocks.film_stocks_process_check",
+        "n|con|public.film_stocks.film_stocks_process_check"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "e|col|public.film_stocks.process"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_stocks",
+        "original_stock_id"
+      ],
+      "writes": [
+        "s|col|public.film_stocks.original_stock_id",
+        "n|col|public.film_stocks.original_stock_id",
+        "e|col|public.film_stocks.original_stock_id"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_stocks",
+        "box_iso_label"
+      ],
+      "writes": [
+        "s|col|public.film_stocks.box_iso_label",
+        "n|col|public.film_stocks.box_iso_label",
+        "e|col|public.film_stocks.box_iso_label"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_stocks",
+        "process_recommendations"
+      ],
+      "writes": [
+        "s|col|public.film_stocks.process_recommendations",
+        "n|col|public.film_stocks.process_recommendations",
+        "e|col|public.film_stocks.process_recommendations"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "drop_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_stocks",
+        "process"
+      ],
+      "writes": [
+        "s|col|public.film_stocks.process",
+        "n|col|public.film_stocks.process",
+        "e|col|public.film_stocks.process"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|fk|public.film_stocks.film_stocks_original_stock_id_film_stocks_id_fkey",
+        "n|fk|public.film_stocks.film_stocks_original_stock_id_film_stocks_id_fkey",
+        "e|fk|public.film_stocks.film_stocks_original_stock_id_film_stocks_id_fkey",
+        "n|con|public.film_stocks.film_stocks_original_stock_id_film_stocks_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.original_stock_id",
+        "n|col|public.film_stocks.id",
+        "e|uniqueness|public.film_stocks.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|ck|public.film_stocks.film_stocks_process_recommendations_check",
+        "n|ck|public.film_stocks.film_stocks_process_recommendations_check",
+        "e|ck|public.film_stocks.film_stocks_process_recommendations_check",
+        "n|con|public.film_stocks.film_stocks_process_recommendations_check"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.process_recommendations"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "original_stock_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "box_iso_label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "process_recommendations",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_original_stock_id_film_stocks_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "original_stock_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "film_stocks",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "RESTRICT",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_process_recommendations_check",
+        "value": "jsonb_typeof(\"process_recommendations\") = 'array'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "columns\u0000[\"public\",\"film_stocks\",\"process\"]"
+    },
+    {
+      "op": "drop",
+      "key": "checks\u0000[\"public\",\"film_stocks\",\"film_stocks_process_check\"]"
+    }
+  ]
+}

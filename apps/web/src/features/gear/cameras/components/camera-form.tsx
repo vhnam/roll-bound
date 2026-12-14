@@ -10,7 +10,6 @@ import { FieldGroup } from '@roll-bound/ui/components/field';
 
 import { LensTypeFields } from '#/features/gear/cameras/components/lens-type-fields';
 import { ShutterSpeedsSection } from '#/features/gear/cameras/components/shutter-speeds-section';
-import { FILM_FORMAT_LABELS } from '#/features/gear/cameras/constants/cameras.constants';
 import type { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-form';
 import {
   ownershipHint,
@@ -29,6 +28,7 @@ import {
 } from '#/shared/components/form/select-field';
 import { SubmitButton } from '#/shared/components/form/submit-button';
 import { SwitchField } from '#/shared/components/form/switch-field';
+import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 
 /** What useAddCameraForm and useEditCameraForm both return. */
 export type CameraFormController = ReturnType<typeof useAddCameraForm> & {

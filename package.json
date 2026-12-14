@@ -10,7 +10,8 @@
     "format": "oxfmt --check",
     "format:fix": "oxfmt .",
     "spell": "cspell --no-progress --show-suggestions .",
-    "type-check": "turbo type-check"
+    "type-check": "turbo type-check",
+    "test:e2e": "pnpm --filter @roll-bound/api test:e2e && pnpm --filter @roll-bound/web test:e2e --workers=1"
   },
   "devDependencies": {
     "@roll-bound/typescript-config": "workspace:*",

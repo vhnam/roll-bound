@@ -7,7 +7,7 @@ const [api, web] = base.webServer as Extract<
   readonly unknown[]
 >;
 
-// WS9 and WS10 need a production build, so these run apart. Stop the dev web app first too.
+// WS9 and WS10 need a production build, so these run apart.
 export default defineConfig({
   ...base,
   testMatch: '**/resource-isolation.spec.ts',

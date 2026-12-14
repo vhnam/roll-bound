@@ -20,7 +20,7 @@ The app runs at [http://localhost:3000](http://localhost:3000). `pnpm dev` at th
 | `pnpm type-check` | `tsc --noEmit`                         |
 | `pnpm test:e2e`   | Playwright end-to-end tests (`e2e/`)   |
 
-`pnpm test:e2e` starts the api and the web app when they are not already running. It needs Postgres and Mailpit first: `pnpm --filter @roll-bound/api db:up`, then `pnpm --filter @roll-bound/api auth:migrate` once. Install the browser once with `pnpm exec playwright install chromium`. Each test deletes its user through the api, and that user's mail in Mailpit (`MAILPIT_URL`, read only by the tests).
+`pnpm test:e2e` starts its own api (port 4100) and web app (port 3100), set in `e2e/e2e.env`, so the dev servers can keep running. It needs Postgres and Mailpit first: `pnpm --filter @roll-bound/api db:up`, then `pnpm --filter @roll-bound/api auth:migrate` once. Install the browser once with `pnpm exec playwright install chromium`. Each test deletes its user through the api, and that user's mail in Mailpit (`MAILPIT_URL`, read only by the tests).
 
 Lint and format run from the repository root.
 

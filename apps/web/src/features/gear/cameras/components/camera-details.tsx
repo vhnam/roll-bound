@@ -32,7 +32,6 @@ import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 import {
   CAMERAS_PATH,
   cameraEditPath,
-  FILM_FORMAT_LABELS,
   LENS_TYPE_LABELS,
 } from '#/features/gear/cameras/constants/cameras.constants';
 import { useCameraDetails } from '#/features/gear/cameras/hooks/use-camera-details';
@@ -55,6 +54,7 @@ import {
   DetailsList,
   formatDate,
 } from '#/shared/components/details-card';
+import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
 /** Recorded values as chips, or "Not recorded". */
