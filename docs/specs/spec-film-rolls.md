@@ -318,3 +318,5 @@ This section is a recommendation for the plan, not a requirement.
 ## Out of scope
 
 Lab accounts and integration, lab orders and batches, frame-level exposures, lens use on a roll, negative archives, scan files and digital assets, galleries, expiry notifications, purchase suggestions, cost analytics, bulk film loading and respooling, an audit log of changes, and more than one roll loaded in a camera with interchangeable backs.
+
+Future receipt tracking and its relationship to roll and scan costs are outlined in [Lab Receipts](spec-lab-receipts.md). They do not block this specification.

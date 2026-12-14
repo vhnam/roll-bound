@@ -25,6 +25,7 @@ A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a Ne
 | [Scanners](docs/specs/spec-scanners.md)                     | TODO        |
 | [Account Management](docs/specs/spec-account-management.md) | DONE        |
 | [Language](docs/specs/spec-language.md)                     | TODO        |
+| [Lab Receipts](docs/specs/spec-lab-receipts.md)             | TODO        |
 
 Later, with no spec yet:
 
