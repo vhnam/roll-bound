@@ -1,0 +1,131 @@
+import { expect, test } from '../auth/auth-fixtures';
+import { signInTo } from '../gear/lens-actions';
+
+test('adds and finds rolls of an existing film stock', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/stocks/new');
+  await page.getByLabel('Brand').fill('Kodak');
+  await page.getByLabel('Name').fill('Gold 200');
+  await page.getByLabel('Box ISO (optional)').fill('400');
+  await page
+    .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Add film stock' }).click();
+  await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
+  await page.goto('/film/rolls');
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await page.getByLabel('Film stock').click();
+  await page.getByRole('option', { name: /Kodak Gold 200/ }).click();
+  await expect(page.getByLabel('Shooting ISO')).toHaveValue('400');
+  await page.getByLabel('Shooting ISO').clear();
+  await page.getByLabel('Development process').click();
+  await page.getByRole('option', { name: 'E-6' }).click();
+  await expect(page.getByLabel('Shooting ISO')).toHaveValue('');
+  await page.getByLabel('Quantity').fill('2');
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await expect(page.getByRole('link', { name: /Kodak Gold 200/ })).toHaveCount(
+    2
+  );
+  await page
+    .getByRole('link', { name: /Kodak Gold 200/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Exposure capacity').fill('36');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page).toHaveURL(/\/film\/rolls\/[0-9a-f-]{36}$/);
+  await expect(page.getByText('36', { exact: true })).toBeVisible();
+  await page.route(
+    '**/api/film-rolls/*?expectedVersion=*',
+    async (route) => {
+      await route.fetch();
+      await route.abort();
+    },
+    { times: 1 }
+  );
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(page).toHaveURL(/\/film\/rolls$/, { timeout: 15000 });
+  await expect(page.getByRole('link', { name: /Kodak Gold 200/ })).toHaveCount(
+    1
+  );
+});
+
+test('confirms a lost creation response without creating duplicate rolls', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/stocks/new');
+  await page.getByLabel('Brand').fill('Ilford');
+  await page.getByLabel('Name').fill('HP5');
+  await page
+    .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Add film stock' }).click();
+  await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
+  await page.goto('/film/rolls/new');
+  await page.getByLabel('Film stock').click();
+  await page.getByRole('option', { name: /Ilford HP5/ }).click();
+  await page.getByLabel('Quantity').fill('2');
+  await page.route(
+    '**/api/film-rolls',
+    async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      await route.fetch();
+      await route.abort();
+    },
+    { times: 1 }
+  );
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await page.getByRole('button', { name: 'Check save' }).click();
+  await expect(page.getByRole('link', { name: /Ilford HP5/ })).toHaveCount(2);
+});
+
+test('offers explicit recovery when only some batch IDs can be found', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/stocks/new');
+  await page.getByLabel('Brand').fill('Fujifilm');
+  await page.getByLabel('Name').fill('Classic');
+  await page
+    .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Add film stock' }).click();
+  await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
+  await page.goto('/film/rolls/new');
+  await page.getByLabel('Film stock').click();
+  await page.getByRole('option', { name: /Fujifilm Classic/ }).click();
+  await page.getByLabel('Quantity').fill('2');
+  await page.route(
+    '**/api/film-rolls',
+    async (route) => {
+      await route.fetch();
+      await route.abort();
+    },
+    { times: 1 }
+  );
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await page.route(
+    '**/api/film-rolls/*',
+    async (route) =>
+      route.fulfill({
+        status: 404,
+        json: { code: 'NOT_FOUND', message: 'Not found' },
+      }),
+    { times: 1 }
+  );
+  await page.getByRole('button', { name: 'Check save' }).click();
+  await expect(page.getByRole('link', { name: /^[0-9a-f-]{36}$/ })).toHaveCount(
+    2
+  );
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Start a new batch' }).click();
+  await expect(page.getByLabel('Quantity')).toHaveValue('2');
+  await expect(page.getByRole('button', { name: 'Add rolls' })).toBeEnabled();
+});

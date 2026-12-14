@@ -1,0 +1,94 @@
+import { z } from 'zod';
+
+import {
+  FILM_PROCESSES,
+  MOTION_PICTURE_FILM_FORMATS,
+  STILL_FILM_FORMATS,
+} from '#/common/film-stocks.constants';
+import {
+  purchaseDateSchema,
+  purchasePriceSchema,
+} from '#/common/purchase.schema';
+import { optionalText } from '#/common/write.schema';
+
+export const FILM_ROLL_STATUSES = [
+  'inStock',
+  'loaded',
+  'exposed',
+  'sentToLab',
+  'developed',
+  'discarded',
+] as const;
+export const FILM_ROLL_FORMATS = [
+  ...STILL_FILM_FORMATS,
+  ...MOTION_PICTURE_FILM_FORMATS,
+] as const;
+
+const fields = {
+  filmStockId: z.uuid(),
+  format: z.enum(FILM_ROLL_FORMATS),
+  exposureCapacity: z.int().min(1).max(999).nullable().default(null),
+  notes: optionalText(2000).default(null),
+  receivedDate: purchaseDateSchema.nullable().default(null),
+  source: optionalText().default(null),
+  purchasePrice: purchasePriceSchema.nullable().default(null),
+  expiryYear: z.int().min(1).max(9999).nullable().default(null),
+  expiryMonth: z.int().min(1).max(12).nullable().default(null),
+  shootingIso: z.int().min(1).max(25600).nullable().default(null),
+  process: z.enum(FILM_PROCESSES).nullable().default(null),
+};
+
+export const createFilmRollsSchema = z
+  .strictObject({
+    ids: z
+      .array(z.uuid())
+      .min(1)
+      .max(100)
+      .refine((ids) => new Set(ids).size === ids.length, 'IDs must be unique.'),
+    ...fields,
+  })
+  .refine((value) => value.expiryMonth === null || value.expiryYear !== null, {
+    path: ['expiryYear'],
+    message: 'Enter an expiry year.',
+  });
+
+export const updateFilmRollSchema = z
+  .strictObject({
+    filmStockId: fields.filmStockId,
+    format: fields.format,
+    exposureCapacity: fields.exposureCapacity.removeDefault(),
+    notes: fields.notes.removeDefault(),
+    receivedDate: fields.receivedDate.removeDefault(),
+    source: fields.source.removeDefault(),
+    purchasePrice: fields.purchasePrice.removeDefault(),
+    expiryYear: fields.expiryYear.removeDefault(),
+    expiryMonth: fields.expiryMonth.removeDefault(),
+    shootingIso: fields.shootingIso.removeDefault(),
+    process: fields.process.removeDefault(),
+    expectedVersion: z.int().positive(),
+  })
+  .refine((value) => value.expiryMonth === null || value.expiryYear !== null, {
+    path: ['expiryYear'],
+    message: 'Enter an expiry year.',
+  });
+
+export type CreateFilmRolls = z.output<typeof createFilmRollsSchema>;
+export type UpdateFilmRoll = z.output<typeof updateFilmRollSchema>;
+
+export const filmRollSchema = z.strictObject({
+  ...fields,
+  id: z.uuid(),
+  shortId: z.string().length(6),
+  status: z.enum(FILM_ROLL_STATUSES),
+  version: z.int().positive(),
+  stock: z.strictObject({
+    id: z.uuid(),
+    brand: z.string(),
+    name: z.string(),
+    manufacturer: z.string().nullable(),
+    status: z.enum(['active', 'archived']),
+  }),
+});
+export type FilmRoll = z.output<typeof filmRollSchema>;
+export type CreateFilmRollsBody = z.input<typeof createFilmRollsSchema>;
+export type UpdateFilmRollBody = z.input<typeof updateFilmRollSchema>;

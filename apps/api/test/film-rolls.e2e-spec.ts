@@ -1,0 +1,209 @@
+import { randomUUID } from 'node:crypto';
+
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import type { Pool } from 'pg';
+import request from 'supertest';
+import { App } from 'supertest/types';
+
+import { AppModule } from '#/app.module';
+import { env } from '#/core/config/env';
+import { PG_POOL } from '#/core/database/database.constants';
+
+const origin = env.BETTER_AUTH_TRUSTED_ORIGINS[0]!;
+const updateFields = (filmStockId: string) => ({
+  filmStockId,
+  format: '135',
+  exposureCapacity: null,
+  notes: null,
+  receivedDate: null,
+  source: null,
+  purchasePrice: null,
+  expiryYear: null,
+  expiryMonth: null,
+  shootingIso: null,
+  process: null,
+});
+
+describe('/api/film-rolls', () => {
+  let app: INestApplication<App>;
+  let pool: Pool;
+  let owner: string[];
+  let stranger: string[];
+  const email = `film-rolls-${randomUUID()}@example.com`;
+  const strangerEmail = `film-rolls-${randomUUID()}@example.com`;
+  beforeAll(async () => {
+    const module = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = module.createNestApplication({ bodyParser: false });
+    await app.init();
+    pool = app.get<Pool>(PG_POOL);
+    const response = await request(app.getHttpServer())
+      .post('/api/auth/sign-up/email')
+      .set('Origin', origin)
+      .send({ name: 'Film rolls', email, password: 'film-rolls-password' })
+      .expect(200);
+    owner = response.headers['set-cookie'] as unknown as string[];
+    const another = await request(app.getHttpServer())
+      .post('/api/auth/sign-up/email')
+      .set('Origin', origin)
+      .send({
+        name: 'Stranger',
+        email: strangerEmail,
+        password: 'film-rolls-password',
+      })
+      .expect(200);
+    stranger = another.headers['set-cookie'] as unknown as string[];
+  });
+  afterAll(async () => {
+    await pool.query('DELETE FROM "user" WHERE email = ANY($1)', [
+      [email, strangerEmail],
+    ]);
+    await app.close();
+  });
+  it('rejects a batch containing an already used ID without saving any other roll', async () => {
+    const http = request(app.getHttpServer());
+    const stock = await http
+      .post('/api/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: randomUUID(),
+        brand: 'Ilford',
+        name: 'HP5',
+        formats: ['135'],
+      })
+      .expect(201);
+    const first = randomUUID();
+    const second = randomUUID();
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [first], filmStockId: stock.body.id, format: '135' })
+      .expect(201);
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [second, first], filmStockId: stock.body.id, format: '135' })
+      .expect(409);
+    await http
+      .get(`/api/film-rolls/${second}`)
+      .set('Cookie', owner)
+      .expect(404);
+  });
+  it('refuses inaccessible stock, unsupported format and stale updates', async () => {
+    const http = request(app.getHttpServer());
+    const stock = await http
+      .post('/api/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: randomUUID(),
+        brand: 'Kodak',
+        name: 'Gold',
+        formats: ['135'],
+      })
+      .expect(201);
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [randomUUID()], filmStockId: randomUUID(), format: '135' })
+      .expect(400);
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [randomUUID()], filmStockId: stock.body.id, format: '120' })
+      .expect(400);
+    const created = await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [randomUUID()], filmStockId: stock.body.id, format: '135' })
+      .expect(201);
+    const roll = created.body[0];
+    await http
+      .put(`/api/film-rolls/${roll.id}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ...updateFields(stock.body.id), expectedVersion: 2 })
+      .expect(409);
+    await http
+      .get(`/api/film-rolls/${roll.id}`)
+      .set('Cookie', owner)
+      .expect(200)
+      .expect((response) => expect(response.body.version).toBe(1));
+  });
+  it('hides another account’s rolls and rejects changes', async () => {
+    const http = request(app.getHttpServer());
+    const stock = await http
+      .post('/api/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: randomUUID(),
+        brand: 'Kodak',
+        name: 'Gold',
+        formats: ['135'],
+      })
+      .expect(201);
+    const id = randomUUID();
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [id], filmStockId: stock.body.id, format: '135' })
+      .expect(201);
+    await http.get(`/api/film-rolls/${id}`).set('Cookie', stranger).expect(404);
+    await http
+      .put(`/api/film-rolls/${id}`)
+      .set('Origin', origin)
+      .set('Cookie', stranger)
+      .send({ ...updateFields(stock.body.id), expectedVersion: 1 })
+      .expect(404);
+    await http
+      .delete(`/api/film-rolls/${id}?expectedVersion=1`)
+      .set('Origin', origin)
+      .set('Cookie', stranger)
+      .expect(404);
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', stranger)
+      .send({ ids: [randomUUID()], filmStockId: stock.body.id, format: '135' })
+      .expect(400);
+  });
+  it('adds rolls and returns each through the owner list', async () => {
+    const http = request(app.getHttpServer());
+    const stock = await http
+      .post('/api/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: randomUUID(),
+        brand: 'Kodak',
+        name: 'Gold',
+        formats: ['135'],
+      })
+      .expect(201);
+    const ids = [randomUUID(), randomUUID()];
+    const created = await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids, filmStockId: stock.body.id, format: '135' })
+      .expect(201);
+    expect(created.body.map((roll: { id: string }) => roll.id)).toEqual(ids);
+    const listed = await http
+      .get('/api/film-rolls')
+      .set('Cookie', owner)
+      .expect(200);
+    expect(listed.body.map((roll: { id: string }) => roll.id)).toEqual(
+      expect.arrayContaining(ids)
+    );
+  });
+});

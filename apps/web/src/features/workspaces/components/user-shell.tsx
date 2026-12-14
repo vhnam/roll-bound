@@ -32,6 +32,12 @@ const navGroups: NavGroup[] = [
     label: 'Film',
     items: [
       {
+        title: 'Rolls',
+        href: '/film/rolls',
+        icon: IconCamera,
+        focusHeading: true,
+      },
+      {
         title: 'Stocks',
         href: '/film/stocks',
         icon: IconCamera,

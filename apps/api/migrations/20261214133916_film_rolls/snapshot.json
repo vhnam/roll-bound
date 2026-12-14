@@ -1,0 +1,543 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4048d12b-68d5-4386-9eff-dfa59798f18a",
+  "prevIds": [
+    "046016e7-6935-4245-b45f-a84c541e666a"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_rolls"
+      ],
+      "writes": [
+        "s|tbl|public.film_rolls",
+        "n|tbl|public.film_rolls",
+        "e|tbl|public.film_rolls",
+        "n|rel|public.film_rolls",
+        "n|type|public.film_rolls",
+        "n|rel|public.film_rolls_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_stocks",
+        "format_family"
+      ],
+      "writes": [
+        "s|col|public.film_stocks.format_family",
+        "n|col|public.film_stocks.format_family",
+        "e|col|public.film_stocks.format_family"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "film_rolls",
+        "film_rolls_owner_short_id_unique"
+      ],
+      "writes": [
+        "s|idx|public.film_rolls_owner_short_id_unique",
+        "n|idx|public.film_rolls_owner_short_id_unique",
+        "e|idx|public.film_rolls_owner_short_id_unique",
+        "n|rel|public.film_rolls_owner_short_id_unique"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public",
+        "n|col|public.film_rolls.owner_id",
+        "n|col|public.film_rolls.short_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_rolls"
+      ],
+      "writes": [
+        "s|fk|public.film_rolls.film_rolls_film_stock_id_film_stocks_id_fkey",
+        "n|fk|public.film_rolls.film_rolls_film_stock_id_film_stocks_id_fkey",
+        "e|fk|public.film_rolls.film_rolls_film_stock_id_film_stocks_id_fkey",
+        "n|con|public.film_rolls.film_rolls_film_stock_id_film_stocks_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public",
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_rolls.film_stock_id",
+        "n|col|public.film_stocks.id",
+        "e|uniqueness|public.film_stocks.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|ck|public.film_stocks.film_stocks_format_family_check",
+        "n|ck|public.film_stocks.film_stocks_format_family_check",
+        "e|ck|public.film_stocks.film_stocks_format_family_check",
+        "n|con|public.film_stocks.film_stocks_format_family_check"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.format_family",
+        "n|col|public.film_stocks.motion_picture_formats",
+        "n|col|public.film_stocks.formats"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_stocks"
+      ],
+      "writes": [
+        "s|ck|public.film_stocks.film_stocks_formats_check"
+      ],
+      "reads": [
+        "n|tbl|public.film_stocks",
+        "n|sch|public",
+        "n|col|public.film_stocks.formats",
+        "e|col|public.film_stocks.formats"
+      ],
+      "sqlHash": "4bfad7fb19d7bf2e"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "film_rolls",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "owner_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "short_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "film_stock_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "format",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'inStock'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "exposure_capacity",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "received_date",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "purchase_price",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "expiry_year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "expiry_month",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "shooting_iso",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "process",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "format_family",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'still'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "film_rolls_owner_short_id_unique",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "owner_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "short_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "film_rolls_film_stock_id_film_stocks_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "film_stock_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "film_stocks",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "film_rolls_pkey",
+        "columns": [
+          "owner_id",
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_stocks",
+        "name": "film_stocks_format_family_check",
+        "value": "\"format_family\" = any(array['still', 'motionPicture']::text[]) and ((\"format_family\" = 'still' and cardinality(\"motion_picture_formats\") = 0) or (\"format_family\" = 'motionPicture' and cardinality(\"formats\") = 0))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"film_stocks\",\"film_stocks_formats_check\"]",
+      "set": {
+        "value": "\"formats\" <@ array['135', '120', '110', '127', 'sheet']::text[]"
+      }
+    }
+  ]
+}
