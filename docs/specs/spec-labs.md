@@ -50,6 +50,7 @@ Only the name is required. Every service field can be unknown.
 | Push/pull           | Yes, no, or unknown. Starts at unknown.                                                      |
 | Scanning            | Yes, no, or unknown. Starts at unknown.                                                      |
 | Scanners            | The known scanner models. See “Scanners”.                                                    |
+| Default scanner     | Optional. One model from the lab's known scanner list.                                       |
 | Additional services | Text, up to 500 characters, such as “Prints, slide mounting”.                                |
 | Service notes       | Plain text, up to 1,000 characters.                                                          |
 
@@ -61,7 +62,11 @@ Only the name is required. Every service field can be unknown.
 
 - A lab has a list of known scanner models from the scanner catalog, public or the lab owner's personal ones. A personal lab can list the owner's personal scanners; a public lab lists only public scanners.
 - A model can belong to many labs, and a lab can offer scanning with no known model.
+- A lab can identify one listed model as its default scanner, or leave the default unknown. A single listed model is not automatically the default.
+- Add or remove models and set or clear the default in the lab form. Removing the default model also clears the default. The API rejects a default that is not in the submitted scanner list.
+- An archived scanner already on a lab remains listed and may remain its default, labelled “Archived”. It cannot be newly added or newly set as the default until restored.
 - The list says what equipment the lab has. It never records which scanner scanned a roll: a scan names its own scanner.
+- The default describes the lab's usual equipment, not a particular scan. It never automatically sets a scan's scanner.
 - Scanners and the scope rule are defined in [Scanners](spec-scanners.md).
 
 ## Favorites and private notes
@@ -139,6 +144,7 @@ The API enforces every rule; the web app only decides what is shown.
 - Favorites and notes are read and written only for the caller, keyed by the caller's account and the lab.
 - A roll write is refused with 400 INVALID_INPUT on `developmentLabId`, or a scan's `labId`, for a lab that is missing, another account's personal lab, or archived and not already the roll's lab.
 - A lab's scanner list accepts only public scanners on a public lab, and public or the owner's personal scanners on a personal lab.
+- A lab's default scanner, when supplied, must be in its scanner list and follow the same scope and archive rules.
 
 ## API
 
@@ -163,6 +169,7 @@ Writes use a client-generated ID for creation and `expectedVersion` for updates,
 
 - `labs`: one table for both scopes, `owner_id` null for public, with every lab field and `version`.
 - `lab_scanners`: lab and scanner pairs ([Scanners](spec-scanners.md)).
+- Store an optional default scanner reference for each lab; it must reference one of that lab's scanner pairs.
 - `lab_preferences`: keyed by owner and lab, with `favorite`, `notes` and `version`. A row exists only once the photographer saves something.
 - `film_rolls` gains a nullable `development_lab_id` with a foreign key to `labs`, and a self-developed flag. Scans name their lab in `film_roll_scans`.
 - Every table has `created_at`, `updated_at` and `deleted_at`. Labs are never deleted.
@@ -192,12 +199,15 @@ This section is a recommendation for the plan, not a requirement.
 | LB11 | A lab is marked permanently closed.                                                                       | It stays listed with that label and can be chosen when recording a past roll.                                                          |
 | LB12 | A lab lists two scanner models, and one of them is listed by another lab.                                 | Both labs show it. Filtering by that model finds both.                                                                                 |
 | LB13 | A `user` opens the app.                                                                                   | Nothing of lab catalog management loads, as the workspaces spec requires.                                                              |
+| LB14 | Save a lab with multiple scanners and one default, then clear the default or remove that scanner.         | The default is optional; removing its scanner clears it. A default outside the list is refused.                                        |
+| LB15 | Record a scan at a lab with a default scanner, without knowing the scanner used.                          | The default is shown as a reference. The scan saves with no scanner selected.                                                          |
+| LB16 | Archive a lab's default scanner, then edit the lab.                                                       | The existing scanner and default remain labelled “Archived”; it cannot be newly selected as a default until restored.                  |
 
 ## Verification
 
-- **API tests (Vitest):** LB2, LB5, LB6 (no preference data on admin routes or for other accounts), archived labs on roll writes, scanner scope rules, `rollCount` only on admin routes.
+- **API tests (Vitest):** LB2, LB5, LB6 (no preference data on admin routes or for other accounts), LB14, LB16, archived labs on roll writes, scanner scope rules, `rollCount` only on admin routes.
 - **Contract tests:** service values, `https://` and email formats, social link count.
-- **Web end-to-end (Playwright):** LB1, LB3, LB4, LB6 to LB11, and LB12.
+- **Web end-to-end (Playwright):** LB1, LB3, LB4, LB6 to LB12, and LB14 to LB16.
 - LB13 is checked with the workspaces resource isolation test.
 
 ## Out of scope

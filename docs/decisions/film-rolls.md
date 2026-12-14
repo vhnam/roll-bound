@@ -2,6 +2,22 @@
 
 Decisions behind [Film Rolls](../specs/spec-film-rolls.md). The specification already includes them. Newest first.
 
+## Camera on a saved loading record
+
+**2026-12-14, Nam.** A saved loading record keeps its camera. Edit roll does not offer a camera choice for that record, regardless of the roll's status.
+
+## Scan history and scanner models
+
+**2026-12-14, Nam.** Keep a roll's history of individual scans, including the lab, scanner model and date when known. A scanner is the machine model; a scan record describes one scan and does not contain image files.
+
+## One loading per roll
+
+**2026-12-14, Nam.** A roll records at most one loading. Unloading marks it Exposed, even if not all frames were used. Reloading and Partially exposed are outside this delivery.
+
+## Storage details in roll notes
+
+**2026-12-14, Nam.** Storage condition, location and notes are not separate fields. A photographer can record storage details in the roll’s notes. The storage filter, list column and bulk storage update are removed.
+
 ## Inventory is a view of Rolls
 
 **2026-12-13, Nam.** The separate Inventory page duplicated Rolls. Its counts by stock and format are now the By stock view of the Available tab. The view is kept because several rolls of one stock look alike in a list of rolls.
