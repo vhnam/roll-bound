@@ -51,7 +51,6 @@ Only film stock, format and status are required. Every other field is optional, 
 | Acquisition source | No       | Text, up to 200 characters, such as a shop, a seller or “Gift”.                                            |
 | Purchase price     | No       | Amount and currency for this one roll, with the same rules as the gear purchase price.                     |
 | Expiry             | No       | Month and year, such as “03/2027”, as printed on the box. A roll expires after the last day of that month. |
-| Batch number       | No       | Text, up to 200 characters, kept as typed.                                                                 |
 | Storage condition  | No       | Room temperature, refrigerated, frozen or other.                                                           |
 | Storage location   | No       | Text, up to 200 characters, such as “Kitchen fridge, top shelf”.                                           |
 | Storage notes      | No       | Plain text, up to 1,000 characters.                                                                        |
@@ -71,6 +70,7 @@ Only film stock, format and status are required. Every other field is optional, 
 | Submission date      | No       | A date, not in the future.                                                                                                                                 |
 | Process              | No       | C-41, E-6, ECN-2, black-and-white or other. Starts unset when the stock has multiple recommendations; starts at its only recommendation when there is one. |
 | Push/pull adjustment | No       | Whole stops from −3 to +3. Starts at 0.                                                                                                                    |
+| Lab negative code    | No       | Text, up to 200 characters: the code the lab attached to the returned negative.                                                                            |
 | Processing notes     | No       | Plain text, up to 1,000 characters, such as special instructions for the lab.                                                                              |
 | Developed date       | No       | A date, not in the future, and not before the submission date.                                                                                             |
 | Processing cost      | No       | Amount and currency, with the same rules as the purchase price.                                                                                            |
@@ -82,7 +82,7 @@ A roll has a list of scans, each one time it was digitized, such as a lab scan a
 - The lab choice and its rules are in [Labs](spec-labs.md): who may choose which lab, archived and closed labs, and the lab's confirmed services shown as a reference while choosing the process and push/pull.
 - A roll shows the current name of each lab it names. A change to a lab never changes a roll field.
 
-- A roll's title is its stock's title and format, such as “Kodak Portra 400 · 120”. Rolls with the same title are told apart by a short ID, as gear copies are (AC17 of the gear spec).
+- A roll's title is its stock's title and format, such as “Kodak Portra 400 · 120”. Rolls with the same title are told apart by a short ID of six letters and digits, such as `A3K7P2`.
 - A change to the stock shows on the roll, because the roll shows the stock's current brand, name and specifications. It never changes a roll field: format, shooting ISO, process, push/pull or any other.
 
 ### Film stock rules
@@ -177,7 +177,7 @@ Every roll, in any status. It follows the gear list frame: the header row “Fil
 
 - **Status** tabs, with counts: Available, Loaded, Exposed, Sent to lab, Developed, Discarded, and All. Available starts selected and holds In stock and Partially exposed, with the status shown on each row.
 - Filters: Film stock, Format, Film type, Storage condition, Digitized (yes or no), Expiry status, and Expiry before a chosen month. Sort: added date (newest first, the default), title, expiry, or status date (the date of the latest action).
-- Search matches the stock's brand, name and manufacturer, the batch number, the name of any lab it names, and the camera title of any session.
+- Search matches the stock's brand, name and manufacturer, the lab negative code, the name of any lab it names, and the camera title of any session.
 - Columns: Roll (title, with the short ID when needed), Status, Expiry with “Expired” or “Expires soon” beside it, Storage, and Camera (the open session's camera, or the latest one).
 - A roll whose stock is archived shows “Stock archived” beside its title, and on its details beside the stock's title.
 - The row menu offers the actions that its status allows, then Edit, then Delete.
