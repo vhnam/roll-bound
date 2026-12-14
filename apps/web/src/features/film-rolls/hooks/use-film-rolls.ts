@@ -207,12 +207,13 @@ export function useRollForm(existing?: FilmRoll) {
     router.push(
       existing
         ? `/film/rolls/${existing.id}`
-        : `/film/rolls?added=${saved.map((roll) => roll.id).join(',')}`
+        : `/film/rolls?view=roll&added=${saved.map((roll) => roll.id).join(',')}`
     );
   }
   const fallback: FilmRoll = {
     id: '00000000-0000-4000-8000-000000000000',
     shortId: '000000',
+    createdAt: new Date(0).toISOString(),
     status: 'inStock',
     version: 1,
     stock: {
@@ -220,6 +221,7 @@ export function useRollForm(existing?: FilmRoll) {
       brand: '',
       name: '',
       manufacturer: null,
+      filmType: null,
       status: 'active',
     },
     ...fields(blank),

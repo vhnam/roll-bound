@@ -72,6 +72,7 @@ describe('/api/film-rolls', () => {
         id: randomUUID(),
         brand: 'Ilford',
         name: 'HP5',
+        filmType: 'blackAndWhiteNegative',
         formats: ['135'],
       })
       .expect(201);
@@ -83,6 +84,14 @@ describe('/api/film-rolls', () => {
       .set('Cookie', owner)
       .send({ ids: [first], filmStockId: stock.body.id, format: '135' })
       .expect(201);
+    await http
+      .get(`/api/film-rolls/${first}`)
+      .set('Cookie', owner)
+      .expect(200)
+      .expect((response) => {
+        expect(response.body.stock.filmType).toBe('blackAndWhiteNegative');
+        expect(Date.parse(response.body.createdAt)).not.toBeNaN();
+      });
     await http
       .post('/api/film-rolls')
       .set('Origin', origin)

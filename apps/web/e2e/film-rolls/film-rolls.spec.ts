@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { expect, test } from '../auth/auth-fixtures';
 import { signInTo } from '../gear/lens-actions';
 
@@ -144,4 +146,109 @@ test('offers explicit recovery when only some batch IDs can be found', async ({
   await page.getByRole('button', { name: 'Start a new batch' }).click();
   await expect(page.getByLabel('Quantity')).toHaveValue('2');
   await expect(page.getByRole('button', { name: 'Add rolls' })).toBeEnabled();
+});
+
+test('groups available rolls without losing counts when searching a single roll', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/stocks/new');
+  await page.getByLabel('Brand').fill('Kodak');
+  await page.getByLabel('Name').fill('Grouped film');
+  await page
+    .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Add film stock' }).click();
+  await page.goto('/film/rolls/new');
+  await page.getByLabel('Film stock').click();
+  await page.getByRole('option', { name: /Kodak Grouped film/ }).click();
+  await page.getByLabel('Quantity').fill('2');
+  await page.getByLabel('Expiry year').fill('2020');
+  await page.getByLabel('Expiry month').fill('1');
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await page.getByRole('button', { name: 'By stock' }).click();
+  await expect(
+    page.getByRole('table', { name: 'Available film by stock' })
+  ).toBeVisible();
+  const row = page.getByRole('row').filter({ hasText: 'Kodak Grouped film' });
+  await expect(row).toContainText('2');
+  await expect(row).toContainText('01/2020');
+  await page.getByRole('button', { name: 'By roll' }).click();
+  await expect(page.getByRole('table', { name: 'Film rolls' })).toBeVisible();
+  const firstRow = await page
+    .getByRole('row')
+    .filter({ hasText: 'Kodak Grouped film' })
+    .first()
+    .innerText();
+  const firstId = firstRow.match(/\b[A-Z0-9]{6}\b/)?.[0];
+  expect(firstId).toBeDefined();
+  await page.getByRole('button', { name: 'By stock' }).click();
+  await page.getByLabel('Search film rolls').fill(firstId!);
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(row).toContainText('2');
+  await row.getByRole('link', { name: /Kodak Grouped film/ }).click();
+  await expect(
+    page.getByRole('link', { name: /Kodak Grouped film/ })
+  ).toHaveCount(1);
+});
+
+test('filters expiry without assuming a month for year-only dates', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/stocks/new');
+  await page.getByLabel('Brand').fill('Ilford');
+  await page.getByLabel('Name').fill('Expiry test');
+  await page
+    .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Add film stock' }).click();
+  await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
+  const stockId = new URL(page.url()).pathname.split('/')[3];
+  const today = new Date();
+  const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  for (const entry of [
+    { id: randomUUID(), expiryYear: 2020, expiryMonth: 1 },
+    {
+      id: randomUUID(),
+      expiryYear: nextMonth.getFullYear(),
+      expiryMonth: nextMonth.getMonth() + 1,
+    },
+    { id: randomUUID(), expiryYear: 2020, expiryMonth: null },
+    { id: randomUUID(), expiryYear: null, expiryMonth: null },
+  ]) {
+    const response = await page.request.post('/api/film-rolls', {
+      headers: { origin: new URL(page.url()).origin },
+      data: {
+        ids: [entry.id],
+        filmStockId: stockId,
+        format: '135',
+        expiryYear: entry.expiryYear,
+        expiryMonth: entry.expiryMonth,
+      },
+    });
+    expect(response.status()).toBe(201);
+  }
+  await page.goto('/film/rolls?view=roll&expiry=expired');
+  await expect(
+    page.getByRole('link', { name: /Ilford Expiry test/ })
+  ).toHaveCount(1);
+  await page.getByRole('combobox', { name: 'Expiry: Expired' }).click();
+  await page.getByRole('option', { name: 'Expiry: Expires soon' }).click();
+  await expect(page).toHaveURL(/expiry=expiresSoon/);
+  await expect(
+    page.getByRole('link', { name: /Ilford Expiry test/ })
+  ).toHaveCount(1);
+  await page.reload();
+  await expect(
+    page.getByRole('link', { name: /Ilford Expiry test/ })
+  ).toHaveCount(1);
+  await page.getByRole('combobox', { name: 'Expiry: Expires soon' }).click();
+  await page.getByRole('option', { name: 'Expiry: Unknown' }).click();
+  await expect(page.getByText('2020', { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: /Ilford Expiry test/ })
+  ).toHaveCount(1);
 });

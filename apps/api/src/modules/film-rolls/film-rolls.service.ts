@@ -46,18 +46,20 @@ export class FilmRollsService {
   ) {
     const {
       ownerId: _ownerId,
-      createdAt: _createdAt,
+      createdAt,
       updatedAt: _updatedAt,
       deletedAt: _deletedAt,
       ...fields
     } = roll;
     return {
       ...fields,
+      createdAt: createdAt.toISOString(),
       stock: {
         id: stock.id,
         brand: stock.brand,
         name: stock.name,
         manufacturer: stock.manufacturer,
+        filmType: stock.filmType,
         status: stock.status,
       },
     };

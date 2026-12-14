@@ -25,6 +25,10 @@ import {
 } from '@roll-bound/ui/components/table';
 
 import { useRollDelete } from '#/features/film-rolls/hooks/use-film-rolls';
+import {
+  expiryLabel,
+  expiryStatus,
+} from '#/features/film-rolls/lib/film-roll-inventory';
 import { filmRollTitle } from '#/features/film-rolls/lib/film-roll-title';
 
 function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
@@ -84,9 +88,17 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
         )}
       </TableCell>
       <TableCell>
-        {roll.expiryYear
-          ? `${roll.expiryMonth ? `${String(roll.expiryMonth).padStart(2, '0')}/` : ''}${roll.expiryYear}`
-          : 'Not recorded'}
+        {expiryLabel(roll)}
+        {expiryStatus(roll) === 'expired' && (
+          <Badge variant="destructive" className="ml-2">
+            Expired
+          </Badge>
+        )}
+        {expiryStatus(roll) === 'expiresSoon' && (
+          <Badge variant="secondary" className="ml-2">
+            Expires soon
+          </Badge>
+        )}
       </TableCell>
       <TableCell className="w-12 text-right">
         <DropdownMenu>

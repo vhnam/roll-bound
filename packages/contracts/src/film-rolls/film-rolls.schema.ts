@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   FILM_PROCESSES,
+  FILM_TYPES,
   MOTION_PICTURE_FILM_FORMATS,
   STILL_FILM_FORMATS,
 } from '#/common/film-stocks.constants';
@@ -79,6 +80,7 @@ export const filmRollSchema = z.strictObject({
   ...fields,
   id: z.uuid(),
   shortId: z.string().length(6),
+  createdAt: z.iso.datetime(),
   status: z.enum(FILM_ROLL_STATUSES),
   version: z.int().positive(),
   stock: z.strictObject({
@@ -86,6 +88,7 @@ export const filmRollSchema = z.strictObject({
     brand: z.string(),
     name: z.string(),
     manufacturer: z.string().nullable(),
+    filmType: z.enum(FILM_TYPES).nullable(),
     status: z.enum(['active', 'archived']),
   }),
 });

@@ -7,6 +7,10 @@ import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
 import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
+import {
+  expiryLabel,
+  expiryStatus,
+} from '#/features/film-rolls/lib/film-roll-inventory';
 import { filmRollTitle } from '#/features/film-rolls/lib/film-roll-title';
 
 export function FilmRollDetails({ id }: { id: string }) {
@@ -37,9 +41,9 @@ export function FilmRollDetails({ id }: { id: string }) {
         </dd>
         <dt>Expiry</dt>
         <dd>
-          {roll.expiryYear
-            ? `${roll.expiryMonth ? `${String(roll.expiryMonth).padStart(2, '0')}/` : ''}${roll.expiryYear}`
-            : 'Not recorded'}
+          {expiryLabel(roll)}
+          {expiryStatus(roll) === 'expired' && ' · Expired'}
+          {expiryStatus(roll) === 'expiresSoon' && ' · Expires soon'}
         </dd>
         <dt>Shooting ISO</dt>
         <dd>{roll.shootingIso ?? 'Not recorded'}</dd>

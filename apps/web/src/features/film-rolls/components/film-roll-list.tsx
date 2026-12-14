@@ -4,14 +4,23 @@ import { IconPhoto, IconSearch } from '@tabler/icons-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState, type RefObject } from 'react';
 
-import { FILM_ROLL_FORMATS, FILM_ROLL_STATUSES } from '@roll-bound/contracts';
+import {
+  FILM_ROLL_FORMATS,
+  FILM_ROLL_STATUSES,
+  FILM_TYPES,
+} from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
+import { FilmRollStockTable } from '#/features/film-rolls/components/film-roll-stock-table';
 import { FilmRollTable } from '#/features/film-rolls/components/film-roll-table';
 import { useRollList } from '#/features/film-rolls/hooks/use-film-rolls';
+import {
+  expiryStatus,
+  groupRolls,
+} from '#/features/film-rolls/lib/film-roll-inventory';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import { EmptyList } from '#/shared/components/list/empty-list';
@@ -68,12 +77,33 @@ export function FilmRollList() {
       ? statusParam!
       : 'inStock';
   const stockId = params.get('stock') || 'all';
+  const view = params.get('view') === 'roll' ? 'roll' : 'stock';
+  const expiryParam = params.get('expiry');
+  const expiry = ['expired', 'expiresSoon', 'notExpired', 'unknown'].some(
+    (value) => value === expiryParam
+  )
+    ? expiryParam!
+    : 'all';
+  const before = params.get('before') || '';
   const formatParam = params.get('format');
   const format = FILM_ROLL_FORMATS.some((value) => value === formatParam)
     ? formatParam!
     : 'all';
-  const sort = params.get('sort') === 'expiry' ? 'expiry' : 'title';
-  const direction = params.get('direction') === 'desc' ? 'desc' : 'asc';
+  const typeParam = params.get('type');
+  const type = FILM_TYPES.some((value) => value === typeParam)
+    ? typeParam!
+    : 'all';
+  const typeLabels: Record<(typeof FILM_TYPES)[number], string> = {
+    colorNegative: 'Color negative',
+    blackAndWhiteNegative: 'Black-and-white negative',
+    colorReversal: 'Color reversal',
+    blackAndWhiteReversal: 'Black-and-white reversal',
+    other: 'Other',
+  };
+  const sortParam = params.get('sort');
+  const sort =
+    sortParam === 'expiry' || sortParam === 'title' ? sortParam : 'added';
+  const direction = params.get('direction') === 'asc' ? 'asc' : 'desc';
   const searchRef = useRef<HTMLInputElement>(null);
   const added = new Set((params.get('added') ?? '').split(','));
   function apply(changes: Record<string, string | null>) {
@@ -112,31 +142,55 @@ export function FilmRollList() {
         (status === 'all' || roll.status === status) &&
         (stockId === 'all' || roll.filmStockId === stockId) &&
         (format === 'all' || roll.format === format) &&
+        (type === 'all' || roll.stock.filmType === type) &&
+        (expiry === 'all' || expiryStatus(roll) === expiry) &&
+        (!before ||
+          (!!roll.expiryYear &&
+            (roll.expiryYear < Number(before.slice(0, 4)) ||
+              (roll.expiryYear === Number(before.slice(0, 4)) &&
+                !!roll.expiryMonth &&
+                `${roll.expiryYear}-${String(roll.expiryMonth).padStart(2, '0')}` <
+                  before)))) &&
         `${roll.shortId} ${roll.stock.brand} ${roll.stock.name} ${roll.stock.manufacturer ?? ''}`
           .toLowerCase()
           .includes(search.trim().toLowerCase())
     )
     .sort((first, second) => {
       const firstValue =
-        sort === 'title'
-          ? `${first.stock.brand} ${first.stock.name} ${first.format}`
-          : first.expiryYear
-            ? `${String(first.expiryYear).padStart(4, '0')}-${String(first.expiryMonth ?? 0).padStart(2, '0')}`
-            : '';
+        sort === 'added'
+          ? first.createdAt
+          : sort === 'title'
+            ? `${first.stock.brand} ${first.stock.name} ${first.format}`
+            : first.expiryYear
+              ? `${String(first.expiryYear).padStart(4, '0')}-${String(first.expiryMonth ?? 0).padStart(2, '0')}`
+              : '';
       const secondValue =
-        sort === 'title'
-          ? `${second.stock.brand} ${second.stock.name} ${second.format}`
-          : second.expiryYear
-            ? `${String(second.expiryYear).padStart(4, '0')}-${String(second.expiryMonth ?? 0).padStart(2, '0')}`
-            : '';
+        sort === 'added'
+          ? second.createdAt
+          : sort === 'title'
+            ? `${second.stock.brand} ${second.stock.name} ${second.format}`
+            : second.expiryYear
+              ? `${String(second.expiryYear).padStart(4, '0')}-${String(second.expiryMonth ?? 0).padStart(2, '0')}`
+              : '';
       if (sort === 'expiry' && (!firstValue || !secondValue))
         return firstValue ? -1 : secondValue ? 1 : 0;
       return (
         firstValue.localeCompare(secondValue) * (direction === 'asc' ? 1 : -1)
       );
     });
+  const groups = groupRolls(
+    allRolls.filter((roll) => roll.status === 'inStock'),
+    rolls
+  );
   const clear = () => {
-    apply({ search: null, stock: null, format: null });
+    apply({
+      search: null,
+      stock: null,
+      format: null,
+      type: null,
+      expiry: null,
+      before: null,
+    });
     searchRef.current?.focus();
   };
   return (
@@ -172,7 +226,12 @@ export function FilmRollList() {
                 size="sm"
                 aria-label="Clear filters"
                 className={
-                  !search && stockId === 'all' && format === 'all'
+                  !search &&
+                  type === 'all' &&
+                  stockId === 'all' &&
+                  format === 'all' &&
+                  expiry === 'all' &&
+                  !before
                     ? 'invisible'
                     : undefined
                 }
@@ -255,41 +314,136 @@ export function FilmRollList() {
                         apply({ format: value === 'all' ? null : value })
                       }
                     />
+                    <FilterCombobox
+                      triggerLabel={
+                        expiry === 'all'
+                          ? 'Expiry: All'
+                          : `Expiry: ${({ expired: 'Expired', expiresSoon: 'Expires soon', notExpired: 'Not expired', unknown: 'Unknown' } as Record<string, string>)[expiry] ?? 'All'}`
+                      }
+                      title="Filter by expiry status"
+                      searchLabel="Search expiry status"
+                      options={[
+                        { value: 'all', label: 'Expiry: All' },
+                        { value: 'expired', label: 'Expiry: Expired' },
+                        { value: 'expiresSoon', label: 'Expiry: Expires soon' },
+                        { value: 'notExpired', label: 'Expiry: Not expired' },
+                        { value: 'unknown', label: 'Expiry: Unknown' },
+                      ]}
+                      value={expiry}
+                      onValueChange={(value) =>
+                        apply({ expiry: value === 'all' ? null : value })
+                      }
+                    />
+                    <label className="flex items-center gap-2 px-2 text-sm">
+                      Expiry before{' '}
+                      <Input
+                        type="month"
+                        aria-label="Expiry before"
+                        value={before}
+                        onChange={(event) =>
+                          apply({ before: event.target.value || null })
+                        }
+                        className="w-auto"
+                      />
+                    </label>
+                    <FilterCombobox
+                      triggerLabel={
+                        type === 'all'
+                          ? 'Type: All'
+                          : `Type: ${typeLabels[type as (typeof FILM_TYPES)[number]]}`
+                      }
+                      title="Filter by film type"
+                      searchLabel="Search film types"
+                      options={[
+                        { value: 'all', label: 'Type: All' },
+                        ...FILM_TYPES.map((value) => ({
+                          value,
+                          label: `Type: ${typeLabels[value]}`,
+                        })),
+                      ]}
+                      value={type}
+                      onValueChange={(value) =>
+                        apply({ type: value === 'all' ? null : value })
+                      }
+                    />
                     <ListSortMenu
                       value={sort}
                       direction={direction}
                       options={[
+                        { value: 'added', label: 'Added date' },
                         { value: 'title', label: 'Title' },
                         { value: 'expiry', label: 'Expiry' },
                       ]}
                       onValueChange={(value) =>
-                        apply({ sort: value === 'title' ? null : value })
+                        apply({ sort: value === 'added' ? null : value })
                       }
                       onDirectionChange={(value) =>
-                        apply({ direction: value === 'asc' ? null : value })
+                        apply({ direction: value === 'desc' ? null : value })
                       }
                     />
                   </div>
                 </>
               }
             >
+              {status === 'inStock' && (
+                <div
+                  role="group"
+                  aria-label="Available view"
+                  className="flex gap-1 border-b p-2"
+                >
+                  {(['stock', 'roll'] as const).map((value) => (
+                    <Button
+                      key={value}
+                      variant="ghost"
+                      aria-pressed={view === value}
+                      className="aria-pressed:bg-muted aria-pressed:font-semibold"
+                      onClick={() =>
+                        apply({ view: value === 'stock' ? null : value })
+                      }
+                    >
+                      By {value}
+                    </Button>
+                  ))}
+                </div>
+              )}
               {rolls.length === 0 ? (
                 <EmptyList
                   icon={<IconPhoto aria-hidden />}
                   title={
-                    search || stockId !== 'all' || format !== 'all'
+                    search ||
+                    stockId !== 'all' ||
+                    format !== 'all' ||
+                    type !== 'all' ||
+                    expiry !== 'all' ||
+                    before
                       ? 'No rolls found'
                       : status === 'inStock'
                         ? 'No film in stock'
                         : 'No rolls found'
                   }
                   description={
-                    search || stockId !== 'all' || format !== 'all'
+                    search ||
+                    stockId !== 'all' ||
+                    format !== 'all' ||
+                    type !== 'all' ||
+                    expiry !== 'all' ||
+                    before
                       ? 'Try a different search.'
                       : status === 'inStock'
                         ? 'Add rolls to see them here.'
                         : 'No rolls have this status.'
                   }
+                />
+              ) : status === 'inStock' && view === 'stock' ? (
+                <FilmRollStockTable
+                  groups={groups}
+                  hrefFor={(roll) => {
+                    const next = new URLSearchParams(params.toString());
+                    next.set('view', 'roll');
+                    next.set('stock', roll.filmStockId);
+                    next.set('format', roll.format);
+                    return `${pathname}?${next.toString()}`;
+                  }}
                 />
               ) : (
                 <FilmRollTable rolls={rolls} added={added} />
