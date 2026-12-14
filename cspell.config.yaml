@@ -67,12 +67,15 @@ words:
   - hookform
   - lefthook
   - mailpit
+  - mattpocock
   - shadcn
   - tabler
   - thallesp
   - tsgolint
   - vite
   - vitest
+  - wayfinder
+  - wayfinding
   # Postgres and networking
   - hashtextextended
   - btrim
