@@ -1,9 +1,9 @@
-import { RollScreen } from '#/features/film-rolls/components/film-rolls';
-export default async function Page({
+import { FilmRollDetails } from '#/features/film-rolls';
+export default async function FilmRollPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <RollScreen id={id} />;
+  return <FilmRollDetails id={id} />;
 }

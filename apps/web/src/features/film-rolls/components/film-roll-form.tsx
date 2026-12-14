@@ -1,18 +1,12 @@
 'use client';
+
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 
 import { FILM_PROCESSES, type FilmRoll } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
-import { Input } from '@roll-bound/ui/components/input';
-import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
-import {
-  useRoll,
-  useRollDelete,
-  useRollForm,
-  useRollList,
-} from '#/features/film-rolls/hooks/use-film-rolls';
+import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
+import { useRollForm } from '#/features/film-rolls/hooks/use-film-rolls';
 
 import { InputField } from '#/shared/components/form/input-field';
 import { LeaveGuard } from '#/shared/components/form/leave-guard';
@@ -20,47 +14,7 @@ import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SaveConflictNotice } from '#/shared/components/form/save-conflict';
 import { SelectField } from '#/shared/components/form/select-field';
 
-const title = (roll: FilmRoll) =>
-  `${roll.stock.brand} ${roll.stock.name} · ${roll.format}`;
-export function RollList() {
-  const { rolls, search, setSearch, isLoading, isError } = useRollList();
-  const added = new Set((useSearchParams().get('added') ?? '').split(','));
-  return (
-    <main className="space-y-4">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Film rolls</h1>
-        <Button nativeButton={false} render={<Link href="/film/rolls/new" />}>
-          Add rolls
-        </Button>
-      </header>
-      <Input
-        aria-label="Search film rolls"
-        placeholder="Stock or short ID"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
-      {isLoading && <p>Loading rolls…</p>}
-      {isError && <p>Could not load rolls.</p>}
-      <div className="rounded-md border">
-        {rolls?.map((roll) => (
-          <div key={roll.id} className="flex justify-between border-b p-4">
-            <Link href={`/film/rolls/${roll.id}`}>
-              {title(roll)} · {roll.shortId}
-            </Link>
-            <span>
-              {added.has(roll.id) && 'Added · '}
-              {roll.stock.status === 'archived' ? 'Stock archived · ' : ''}In
-              stock
-            </span>
-            <RollDelete roll={roll} />
-          </div>
-        ))}
-        {rolls?.length === 0 && <p className="p-4">No rolls found.</p>}
-      </div>
-    </main>
-  );
-}
-export function RollForm({ existing }: { existing?: FilmRoll }) {
+export function FilmRollForm({ existing }: { existing?: FilmRoll }) {
   const {
     form,
     stocks,
@@ -266,99 +220,7 @@ export function RollForm({ existing }: { existing?: FilmRoll }) {
               : 'Add rolls'}
         </Button>
       </form>
-      {existing && <RollDelete roll={existing} leaveAfter />}
-    </main>
-  );
-}
-function RollDelete({
-  roll,
-  leaveAfter = false,
-}: {
-  roll: FilmRoll;
-  leaveAfter?: boolean;
-}) {
-  const deletion = useRollDelete(roll, leaveAfter);
-  return (
-    <div>
-      <Button
-        variant="destructive"
-        type="button"
-        disabled={deletion.pending}
-        onClick={deletion.remove}
-      >
-        Delete
-      </Button>
-      {deletion.uncertain && (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={deletion.pending}
-          onClick={deletion.checkAgain}
-        >
-          Check again
-        </Button>
-      )}
-      {deletion.notice && <p role="alert">{deletion.notice}</p>}
-    </div>
-  );
-}
-export function RollScreen({
-  id,
-  edit = false,
-}: {
-  id: string;
-  edit?: boolean;
-}) {
-  const query = useRoll(id);
-  if (query.isLoading) return <p>Loading roll…</p>;
-  if (!query.data) return <p>Roll not found.</p>;
-  const roll = query.data;
-  if (edit) return <RollForm existing={roll} />;
-  return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-semibold">{title(roll)}</h1>
-      <p>
-        {roll.shortId} · In stock{' '}
-        {roll.stock.status === 'archived' && '· Stock archived'}
-      </p>
-      <Link href={`/film/stocks/${roll.stock.id}`}>View film stock</Link>
-      <dl className="grid max-w-xl grid-cols-2 gap-3 rounded-md border p-4">
-        <dt>Exposure capacity</dt>
-        <dd>{roll.exposureCapacity ?? 'Not recorded'}</dd>
-        <dt>Date received</dt>
-        <dd>{roll.receivedDate ?? 'Not recorded'}</dd>
-        <dt>Where you got it</dt>
-        <dd>{roll.source ?? 'Not recorded'}</dd>
-        <dt>Price per roll</dt>
-        <dd>
-          {roll.purchasePrice
-            ? `${roll.purchasePrice.amount} ${roll.purchasePrice.currency}`
-            : 'Not recorded'}
-        </dd>
-        <dt>Expiry</dt>
-        <dd>
-          {roll.expiryYear
-            ? `${roll.expiryMonth ? `${String(roll.expiryMonth).padStart(2, '0')}/` : ''}${roll.expiryYear}`
-            : 'Not recorded'}
-        </dd>
-        <dt>Shooting ISO</dt>
-        <dd>{roll.shootingIso ?? 'Not recorded'}</dd>
-        <dt>Development process</dt>
-        <dd>{roll.process ?? 'Not recorded'}</dd>
-        <dt>Notes</dt>
-        <dd className="whitespace-pre-wrap">
-          {roll.notes ? <RichTextView value={roll.notes} /> : 'Not recorded'}
-        </dd>
-      </dl>
-      <div className="flex gap-3">
-        <Button
-          nativeButton={false}
-          render={<Link href={`/film/rolls/${id}/edit`} />}
-        >
-          Edit
-        </Button>
-        <RollDelete roll={roll} leaveAfter />
-      </div>
+      {existing && <FilmRollDelete roll={existing} leaveAfter />}
     </main>
   );
 }

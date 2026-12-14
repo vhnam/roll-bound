@@ -29,6 +29,22 @@ test('adds and finds rolls of an existing film stock', async ({
   await expect(page.getByRole('link', { name: /Kodak Gold 200/ })).toHaveCount(
     2
   );
+  await page.getByRole('button', { name: /Loaded/ }).click();
+  await expect(page.getByRole('link', { name: /Kodak Gold 200/ })).toHaveCount(
+    0
+  );
+  await page.getByRole('button', { name: /^All/ }).click();
+  await page.getByRole('combobox', { name: 'Format: All' }).click();
+  await page.getByRole('option', { name: 'Format: 135' }).click();
+  await expect(page).toHaveURL(/status=all/);
+  await expect(page).toHaveURL(/format=135/);
+  await page.reload();
+  await expect(page.getByRole('link', { name: /Kodak Gold 200/ })).toHaveCount(
+    2
+  );
+  await expect(
+    page.getByRole('combobox', { name: 'Format: 135' })
+  ).toBeVisible();
   await page
     .getByRole('link', { name: /Kodak Gold 200/ })
     .first()

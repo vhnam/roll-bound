@@ -86,15 +86,7 @@ function valuesOf(roll: FilmRoll): Values {
   };
 }
 export function useRollList() {
-  const query = useQuery(rollsQuery);
-  const [search, setSearch] = useState('');
-  const normalized = search.trim().toLowerCase();
-  const rolls = query.data?.filter((roll) =>
-    `${roll.shortId} ${roll.stock.brand} ${roll.stock.name} ${roll.stock.manufacturer ?? ''}`
-      .toLowerCase()
-      .includes(normalized)
-  );
-  return { ...query, rolls, search, setSearch };
+  return useQuery(rollsQuery);
 }
 export function useRoll(id: string) {
   return useQuery({

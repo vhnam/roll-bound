@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
 
-import { RollList } from '#/features/film-rolls/components/film-rolls';
-export default function Page() {
+import { FilmRollList } from '#/features/film-rolls';
+export default function FilmRollsPage() {
   return (
     <Suspense>
-      <RollList />
+      <FilmRollList />
     </Suspense>
   );
 }
