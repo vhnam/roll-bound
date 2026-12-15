@@ -89,6 +89,14 @@ describe('discard actions', () => {
       filmRollActionSchema.safeParse({
         action: 'discard',
         expectedVersion: 1,
+        reason: 'Fogged',
+        unloadedDate: '2020-01-02',
+      }).success
+    ).toBe(true);
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'discard',
+        expectedVersion: 1,
         reason: '',
       }).success
     ).toBe(false);

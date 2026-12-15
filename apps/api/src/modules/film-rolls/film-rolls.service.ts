@@ -404,7 +404,8 @@ export class FilmRollsService {
             .update(filmRollSessions)
             .set({
               open: false,
-              unloadedDate: new Date().toISOString().slice(0, 10),
+              unloadedDate:
+                input.unloadedDate ?? new Date().toISOString().slice(0, 10),
             })
             .where(
               and(
@@ -420,7 +421,8 @@ export class FilmRollsService {
             : roll.notes;
         if (notes && notes.length > 2000)
           throw invalidInput({
-            reason: 'Notes cannot exceed 2,000 characters.',
+            reason:
+              'The notes and this reason together exceed 2,000 characters. Shorten the reason, or shorten the roll’s notes first.',
           });
         await transaction
           .update(filmRolls)

@@ -133,6 +133,8 @@ export const filmRollActionSchema = z.discriminatedUnion('action', [
     action: z.literal('discard'),
     expectedVersion: z.int().positive(),
     reason: z.string().trim().min(1).max(2000),
+    // The photographer's own day; the server can't know their time zone.
+    unloadedDate: purchaseDateSchema.optional(),
   }),
   z.strictObject({
     action: z.literal('returnToStock'),
