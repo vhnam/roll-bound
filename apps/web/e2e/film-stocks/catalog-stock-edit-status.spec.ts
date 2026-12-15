@@ -4,11 +4,14 @@ import { filmStockSchema } from '@roll-bound/contracts';
 
 import { test, expect } from './film-stock-fixtures';
 
-const confirmArchive = (page: Page) =>
-  page
+const confirmArchive = async (page: Page) => {
+  await page
     .getByRole('alertdialog')
     .getByRole('button', { name: 'Archive', exact: true })
     .click();
+  // The header's Archive button is ambiguous while the dialog is still closing.
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+};
 
 test('admin Archive confirmation shows the roll count and archives only after confirming', async ({
   page,
@@ -19,6 +22,7 @@ test('admin Archive confirmation shows the roll count and archives only after co
   const dialog = page.getByRole('alertdialog');
   await expect(dialog).toContainText('Used on 0 rolls. They keep it.');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
   await expect(
     page.getByRole('button', { name: 'Archive', exact: true })
   ).toBeEnabled();
