@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { toIsoDate } from '@roll-bound/ui/lib/date';
 
 import type { Lens } from '#/features/gear/lenses/queries';
 

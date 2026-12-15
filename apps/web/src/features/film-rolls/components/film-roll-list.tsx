@@ -9,11 +9,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState, type RefObject } from 'react';
 
-import {
-  FILM_ROLL_FORMATS,
-  FILM_ROLL_STATUSES,
-  FILM_TYPES,
-} from '@roll-bound/contracts';
+import { FILM_TYPES } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -23,13 +19,14 @@ import {
 } from '@roll-bound/ui/components/collapsible';
 import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
+import { formatIsoMonth } from '@roll-bound/ui/lib/date';
 
 import { FilmRollStockTable } from '#/features/film-rolls/components/film-roll-stock-table';
 import { FilmRollTable } from '#/features/film-rolls/components/film-roll-table';
 import { useRollList } from '#/features/film-rolls/hooks/use-film-rolls';
 import {
-  expiryStatus,
-  groupRolls,
+  queryRolls,
+  readRollFilters,
 } from '#/features/film-rolls/lib/film-roll-inventory';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
@@ -39,12 +36,6 @@ import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
-
-const monthLabel = (month: string) =>
-  new Intl.DateTimeFormat(undefined, {
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(`${month}-01T00:00`));
 
 function FilmRollSearch({
   applied,
@@ -85,30 +76,10 @@ export function FilmRollList() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const search = params.get('search') ?? '';
-  const statusParam = params.get('status');
-  const status =
-    statusParam === 'all' ||
-    FILM_ROLL_STATUSES.some((value) => value === statusParam)
-      ? statusParam!
-      : 'inStock';
-  const stockId = params.get('stock') || 'all';
-  const view = params.get('view') === 'stock' ? 'stock' : 'roll';
-  const expiryParam = params.get('expiry');
-  const expiry = ['expired', 'expiresSoon', 'notExpired', 'unknown'].some(
-    (value) => value === expiryParam
-  )
-    ? expiryParam!
-    : 'all';
-  const before = params.get('before') || '';
-  const formatParam = params.get('format');
-  const format = FILM_ROLL_FORMATS.some((value) => value === formatParam)
-    ? formatParam!
-    : 'all';
-  const typeParam = params.get('type');
-  const type = FILM_TYPES.some((value) => value === typeParam)
-    ? typeParam!
-    : 'all';
+  const filters = readRollFilters(params);
+  const { search, status, stockId, view, expiry, before, format, type } =
+    filters;
+  const { sort, direction } = filters;
   const typeLabels: Record<(typeof FILM_TYPES)[number], string> = {
     colorNegative: 'Color negative',
     blackAndWhiteNegative: 'Black-and-white negative',
@@ -116,10 +87,6 @@ export function FilmRollList() {
     blackAndWhiteReversal: 'Black-and-white reversal',
     other: 'Other',
   };
-  const sortParam = params.get('sort');
-  const sort =
-    sortParam === 'expiry' || sortParam === 'title' ? sortParam : 'added';
-  const direction = params.get('direction') === 'asc' ? 'asc' : 'desc';
   const searchRef = useRef<HTMLInputElement>(null);
   const added = new Set((params.get('added') ?? '').split(','));
   function apply(changes: Record<string, string | null>) {
@@ -141,87 +108,16 @@ export function FilmRollList() {
     { value: 'discarded', label: 'Discarded' },
     { value: 'all', label: 'All' },
   ];
-  const stocks = Array.from(
-    new Map(
-      allRolls.map((roll) => [
-        roll.filmStockId,
-        `${roll.stock.brand} ${roll.stock.name}`,
-      ])
-    ).entries()
-  ).sort((first, second) => first[1].localeCompare(second[1]));
-  // The months rolls expire in, and the month after the last, so every roll can be included.
-  const expiryMonths = (() => {
-    const months = new Set(
-      allRolls.flatMap((roll) =>
-        roll.expiryYear && roll.expiryMonth
-          ? [`${roll.expiryYear}-${String(roll.expiryMonth).padStart(2, '0')}`]
-          : []
-      )
-    );
-    const last = [...months].sort().at(-1);
-    if (last) {
-      const next = new Date(`${last}-01T00:00`);
-      next.setMonth(next.getMonth() + 1);
-      months.add(next.toLocaleDateString('en-CA').slice(0, 7));
-    }
-    return [...months].sort();
-  })();
-  const formats = Array.from(
-    new Set(allRolls.map((roll) => roll.format))
-  ).sort();
-  const rolls = allRolls
-    .filter(
-      (roll) =>
-        (status === 'all' || roll.status === status) &&
-        (stockId === 'all' || roll.filmStockId === stockId) &&
-        (format === 'all' || roll.format === format) &&
-        (type === 'all' || roll.stock.filmType === type) &&
-        (expiry === 'all' || expiryStatus(roll) === expiry) &&
-        (!before ||
-          (!!roll.expiryYear &&
-            (roll.expiryYear < Number(before.slice(0, 4)) ||
-              (roll.expiryYear === Number(before.slice(0, 4)) &&
-                !!roll.expiryMonth &&
-                `${roll.expiryYear}-${String(roll.expiryMonth).padStart(2, '0')}` <
-                  before)))) &&
-        `${roll.shortId} ${roll.stock.brand} ${roll.stock.name} ${roll.stock.manufacturer ?? ''}`
-          .toLowerCase()
-          .includes(search.trim().toLowerCase())
-    )
-    .sort((first, second) => {
-      const firstValue =
-        sort === 'added'
-          ? first.createdAt
-          : sort === 'title'
-            ? `${first.stock.brand} ${first.stock.name} ${first.format}`
-            : first.expiryYear
-              ? `${String(first.expiryYear).padStart(4, '0')}-${String(first.expiryMonth ?? 0).padStart(2, '0')}`
-              : '';
-      const secondValue =
-        sort === 'added'
-          ? second.createdAt
-          : sort === 'title'
-            ? `${second.stock.brand} ${second.stock.name} ${second.format}`
-            : second.expiryYear
-              ? `${String(second.expiryYear).padStart(4, '0')}-${String(second.expiryMonth ?? 0).padStart(2, '0')}`
-              : '';
-      if (sort === 'expiry' && (!firstValue || !secondValue))
-        return firstValue ? -1 : secondValue ? 1 : 0;
-      return (
-        firstValue.localeCompare(secondValue) * (direction === 'asc' ? 1 : -1)
-      );
-    });
-  const groups = groupRolls(
-    allRolls.filter((roll) => roll.status === 'inStock'),
-    rolls
-  );
-  const activeFilters = [
-    stockId !== 'all',
-    format !== 'all',
-    type !== 'all',
-    expiry !== 'all',
-    !!before,
-  ].filter(Boolean).length;
+  const {
+    rows: rolls,
+    groups,
+    options,
+    statusCounts,
+    activeCount,
+    isFiltered,
+  } = queryRolls(allRolls, filters);
+  const { stocks, formats, expiryMonths } = options;
+  const activeFilters = activeCount;
   // Starts open when the link carries a filter; after that only the button changes it.
   const [filtersOpen, setFiltersOpen] = useState(activeFilters > 0);
   const clear = () => {
@@ -270,16 +166,7 @@ export function FilmRollList() {
                 variant="ghost"
                 size="sm"
                 aria-label="Clear filters"
-                className={
-                  !search &&
-                  type === 'all' &&
-                  stockId === 'all' &&
-                  format === 'all' &&
-                  expiry === 'all' &&
-                  !before
-                    ? 'invisible'
-                    : undefined
-                }
+                className={isFiltered ? undefined : 'invisible'}
                 onClick={clear}
               >
                 Clear
@@ -317,11 +204,7 @@ export function FilmRollList() {
                               status === tab.value ? 'default' : 'secondary'
                             }
                           >
-                            {tab.value === 'all'
-                              ? allRolls.length
-                              : allRolls.filter(
-                                  (roll) => roll.status === tab.value
-                                ).length}
+                            {statusCounts[tab.value] ?? 0}
                           </Badge>
                         </Button>
                       ))}
@@ -453,14 +336,14 @@ export function FilmRollList() {
                     <FilterCombobox
                       className="w-full justify-start"
                       label="Expiry before"
-                      triggerLabel={before ? monthLabel(before) : 'Any'}
+                      triggerLabel={before ? formatIsoMonth(before) : 'Any'}
                       title="Filter by expiry before"
                       searchLabel="Search expiry months"
                       options={[
                         { value: '', label: 'Any' },
                         ...expiryMonths.map((value) => ({
                           value,
-                          label: monthLabel(value),
+                          label: formatIsoMonth(value),
                         })),
                       ]}
                       value={before}
@@ -494,24 +377,14 @@ export function FilmRollList() {
                 <EmptyList
                   icon={<IconPhoto aria-hidden />}
                   title={
-                    search ||
-                    stockId !== 'all' ||
-                    format !== 'all' ||
-                    type !== 'all' ||
-                    expiry !== 'all' ||
-                    before
+                    isFiltered
                       ? 'No rolls found'
                       : status === 'inStock'
                         ? 'No film in stock'
                         : 'No rolls found'
                   }
                   description={
-                    search ||
-                    stockId !== 'all' ||
-                    format !== 'all' ||
-                    type !== 'all' ||
-                    expiry !== 'all' ||
-                    before
+                    isFiltered
                       ? 'Try a different search.'
                       : status === 'inStock'
                         ? 'Add rolls to see them here.'

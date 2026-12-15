@@ -8,11 +8,10 @@ import { toast } from '@roll-bound/ui/components/toast';
 import { useFilmStockFormState } from '#/features/film-stocks/hooks/use-film-stock-form-state';
 import {
   useFilmStockWorkspace,
-  workspaceStocksQuery,
+  workspaceStockQuery,
 } from '#/features/film-stocks/hooks/use-film-stock-workspace';
 import {
   type FilmStock,
-  filmStockQuery,
   useCreateFilmStockMutation,
 } from '#/features/film-stocks/queries';
 import {
@@ -53,24 +52,18 @@ export function useAddFilmStockForm(returnToRoll?: string) {
 
   async function confirmAdd(fields: ReturnType<typeof toFilmStockFields>) {
     try {
-      const saved =
-        workspace.scope === 'personal'
-          ? await queryClient.fetchQuery(filmStockQuery(draftId))
-          : (
-              await queryClient.fetchQuery({
-                ...workspaceStocksQuery(workspace),
-                staleTime: 0,
-              })
-            ).find((stock) => stock.id === draftId);
+      const saved = await queryClient.fetchQuery(
+        workspaceStockQuery(workspace, draftId)
+      );
       if (!saved) throw new Error('Save not confirmed.');
       if (
-        saved.scope === workspace.scope &&
+        saved.scope === workspace.rules.scope &&
         JSON.stringify(toFilmStockFormValues(saved)) ===
           JSON.stringify(
             toFilmStockFormValues({
               ...fields,
               id: draftId,
-              scope: workspace.scope,
+              scope: workspace.rules.scope,
               status: 'active',
               version: 1,
             } as FilmStock)

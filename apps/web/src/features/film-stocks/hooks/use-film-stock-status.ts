@@ -15,6 +15,7 @@ import {
 } from '#/features/film-stocks/schema/film-stock-form.schema';
 
 import { signInAction } from '#/shared/components/auth/sign-in-link';
+import { settle } from '#/shared/hooks/use-confirmed-action';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { isRefusal, isSessionEnded } from '#/shared/lib/api-client';
 
@@ -67,44 +68,43 @@ export function useFilmStockStatus() {
     target: FilmStock['status'],
     offerUndo: boolean
   ) {
-    try {
-      const latest = await queryClient.fetchQuery(
-        workspaceStockQuery(workspace, before.id)
-      );
-      if (latest.version > before.version) {
-        block(before.id, false);
-        setUnsettled((current) => {
-          const next = new Map(current);
-          next.delete(before.id);
-          return next;
-        });
-        if (latest.status === target) saved(latest, before.status, offerUndo);
-        else
-          messages.show({
-            title:
-              'This film stock changed on another device. Choose the action again.',
-            type: 'error',
-          });
-        return;
-      }
-    } catch (error) {
-      if (isSessionEnded(error)) {
-        messages.show({
-          title: 'Change not confirmed. Sign in, then check again.',
-          type: 'error',
-          action: signInAction,
-        });
-        return;
-      }
-    }
-    messages.show({
-      title: 'Change not confirmed. It may still take effect.',
-      type: 'error',
-      action: {
-        label: 'Check again',
-        onClick: () => void check(before, target, offerUndo),
-      },
+    const result = await settle({
+      version: before.version,
+      read: () =>
+        queryClient.fetchQuery(workspaceStockQuery(workspace, before.id)),
+      isDone: (latest) => latest.status === target,
     });
+    if (result.outcome === 'saved') {
+      // settle read the stock here, so `latest` is set.
+      saved(result.latest!, before.status, offerUndo);
+    } else if (result.outcome === 'changed') {
+      block(before.id, false);
+      setUnsettled((current) => {
+        const next = new Map(current);
+        next.delete(before.id);
+        return next;
+      });
+      messages.show({
+        title:
+          'This film stock changed on another device. Choose the action again.',
+        type: 'error',
+      });
+    } else if (isSessionEnded(result.error)) {
+      messages.show({
+        title: 'Change not confirmed. Sign in, then check again.',
+        type: 'error',
+        action: signInAction,
+      });
+    } else {
+      messages.show({
+        title: 'Change not confirmed. It may still take effect.',
+        type: 'error',
+        action: {
+          label: 'Check again',
+          onClick: () => void check(before, target, offerUndo),
+        },
+      });
+    }
   }
 
   async function save(

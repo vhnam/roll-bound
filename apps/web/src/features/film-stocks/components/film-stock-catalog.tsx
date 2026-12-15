@@ -16,6 +16,7 @@ import {
   FilmStockWorkspaceContext,
   type FilmStockWorkspace,
 } from '#/features/film-stocks/hooks/use-film-stock-workspace';
+import { catalogRules } from '#/features/film-stocks/lib/film-stock-scope';
 import {
   createCatalogStock,
   fetchCatalogStocks,
@@ -25,7 +26,7 @@ import {
 
 const catalogPath = '/admin/film-stocks';
 const workspace: FilmStockWorkspace = {
-  scope: 'public',
+  rules: catalogRules,
   listPath: catalogPath,
   listTitle: 'Film stock catalog',
   addLabel: 'Add catalog stock',
@@ -35,6 +36,7 @@ const workspace: FilmStockWorkspace = {
   createStock: createCatalogStock,
   savedPath: (id) => `${catalogPath}/${encodeURIComponent(id)}/edit`,
   editPath: (id) => `${catalogPath}/${encodeURIComponent(id)}/edit`,
+  openPath: (id) => `${catalogPath}/${encodeURIComponent(id)}/edit`,
   afterEditPath: () => catalogPath,
   fetchStock: fetchCatalogStock,
   updateStock: updateCatalogStock,

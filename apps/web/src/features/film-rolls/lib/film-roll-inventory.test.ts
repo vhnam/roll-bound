@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+
+import type { FilmRoll } from '@roll-bound/contracts';
+
+import { queryRolls, readRollFilters } from './film-roll-inventory';
+
+const today = new Date(2026, 11, 16);
+
+function roll(over: Partial<FilmRoll> & { name?: string }): FilmRoll {
+  const { name = 'Portra', ...rest } = over;
+  return {
+    id: crypto.randomUUID(),
+    shortId: 'ABC123',
+    filmStockId: 'stock-1',
+    format: '135',
+    status: 'inStock',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    expiryYear: null,
+    expiryMonth: null,
+    stock: {
+      brand: 'Kodak',
+      name,
+      manufacturer: null,
+      filmType: 'colorNegative',
+    },
+    ...rest,
+  } as FilmRoll;
+}
+
+const read = (query = '') => readRollFilters(new URLSearchParams(query));
+const titles = (rolls: FilmRoll[], query = '') =>
+  queryRolls(rolls, read(query), today).rows.map((item) => item.shortId);
+
+describe('readRollFilters', () => {
+  it('defaults to the available rolls, newest first', () => {
+    expect(read()).toEqual({
+      search: '',
+      status: 'inStock',
+      stockId: 'all',
+      view: 'roll',
+      expiry: 'all',
+      before: '',
+      format: 'all',
+      type: 'all',
+      sort: 'added',
+      direction: 'desc',
+    });
+  });
+
+  it('reads known values and ignores unknown ones', () => {
+    const filters = read('status=loaded&format=120&type=nope&expiry=expired');
+    expect(filters).toMatchObject({
+      status: 'loaded',
+      format: '120',
+      type: 'all',
+      expiry: 'expired',
+    });
+    expect(read('status=nope').status).toBe('inStock');
+  });
+});
+
+describe('queryRolls', () => {
+  it('filters by status and searches the id, brand, name and manufacturer', () => {
+    const rolls = [
+      roll({ shortId: 'A1' }),
+      roll({ shortId: 'B2', status: 'loaded' }),
+      roll({ shortId: 'C3', name: 'Gold' }),
+    ];
+    expect(titles(rolls)).toEqual(['A1', 'C3']);
+    expect(titles(rolls, 'status=all')).toHaveLength(3);
+    expect(titles(rolls, 'search= gold ')).toEqual(['C3']);
+  });
+
+  it('sorts by expiry with rolls that have none last in either direction', () => {
+    const rolls = [
+      roll({ shortId: 'none' }),
+      roll({ shortId: 'late', expiryYear: 2030, expiryMonth: 5 }),
+      roll({ shortId: 'early', expiryYear: 2027, expiryMonth: 1 }),
+    ];
+    expect(titles(rolls, 'sort=expiry&direction=asc')).toEqual([
+      'early',
+      'late',
+      'none',
+    ]);
+    expect(titles(rolls, 'sort=expiry')).toEqual(['late', 'early', 'none']);
+  });
+
+  it('keeps a roll with an expiry year but no month out of "before" in the same year', () => {
+    const rolls = [
+      roll({ shortId: 'earlier', expiryYear: 2026, expiryMonth: 3 }),
+      roll({ shortId: 'yearOnly', expiryYear: 2026 }),
+      roll({ shortId: 'prevYear', expiryYear: 2025 }),
+      roll({ shortId: 'after', expiryYear: 2026, expiryMonth: 9 }),
+    ];
+    expect(titles(rolls, 'before=2026-06').sort()).toEqual([
+      'earlier',
+      'prevYear',
+    ]);
+  });
+
+  it('counts statuses and builds the option lists', () => {
+    const result = queryRolls(
+      [
+        roll({
+          filmStockId: 'b',
+          name: 'Zeta',
+          expiryYear: 2026,
+          expiryMonth: 12,
+        }),
+        roll({
+          filmStockId: 'a',
+          name: 'Alpha',
+          format: '120',
+          status: 'loaded',
+        }),
+      ],
+      read(),
+      today
+    );
+    expect(result.statusCounts).toEqual({ all: 2, inStock: 1, loaded: 1 });
+    expect(result.options.formats).toEqual(['120', '135']);
+    expect(result.options.stocks.map(([id]) => id)).toEqual(['a', 'b']);
+    // The month after the last expiry, so every roll can be included.
+    expect(result.options.expiryMonths).toEqual(['2026-12', '2027-01']);
+  });
+
+  it('counts the filters apart from the search', () => {
+    const none = queryRolls([], read(), today);
+    expect(none).toMatchObject({ activeCount: 0, isFiltered: false });
+    expect(queryRolls([], read('search=x'), today)).toMatchObject({
+      activeCount: 0,
+      isFiltered: true,
+    });
+    expect(
+      queryRolls([], read('format=120&before=2027-01'), today)
+    ).toMatchObject({ activeCount: 2, isFiltered: true });
+  });
+});

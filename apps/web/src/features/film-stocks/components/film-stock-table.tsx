@@ -19,7 +19,6 @@ import { FilmStockStatusBadge } from '#/features/film-stocks/components/film-sto
 import {
   FILM_TYPE_LABELS,
   PRODUCTION_STATUS_LABELS,
-  filmStockPath,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
 import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
@@ -36,11 +35,9 @@ import {
 
 export function FilmStockTable({
   stocks,
-  catalog = false,
   actions,
 }: {
   stocks: FilmStock[];
-  catalog?: boolean;
   actions: FilmStockStatusActions;
 }) {
   const workspace = useFilmStockWorkspace();
@@ -64,11 +61,7 @@ export function FilmStockTable({
           <TableRow key={stock.id} className="even:bg-muted/50">
             <TableCell className="whitespace-normal">
               <Link
-                href={
-                  catalog
-                    ? workspace.editPath(stock.id)
-                    : filmStockPath(stock.id)
-                }
+                href={workspace.openPath(stock.id)}
                 className="font-medium underline-offset-4 hover:underline focus-visible:underline"
               >
                 {stock.brand} {stock.name}
@@ -122,7 +115,7 @@ export function FilmStockTable({
               {PRODUCTION_STATUS_LABELS[stock.productionStatus]}
             </TableCell>
             <TableCell className="w-12 text-right">
-              {stock.scope === workspace.scope && (
+              {workspace.rules.canEdit(stock) && (
                 <FilmStockRowMenu stock={stock} actions={actions} />
               )}
             </TableCell>

@@ -42,7 +42,7 @@ export function EditFilmStockForm({
     refetchOnReconnect: false,
   });
 
-  if (query.data?.scope === workspace.scope) {
+  if (query.data && workspace.rules.canEdit(query.data)) {
     return (
       <LoadedFilmStockForm stock={query.data} renderActions={renderActions} />
     );

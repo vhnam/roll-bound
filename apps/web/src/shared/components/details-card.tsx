@@ -1,12 +1,9 @@
 import { Fragment, type ReactNode } from 'react';
 
 import { Card, CardContent } from '@roll-bound/ui/components/card';
-import { fromIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { formatIsoDate } from '@roll-bound/ui/lib/date';
 
-export const formatDate = (isoDate: string) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
-    fromIsoDate(isoDate)
-  );
+export const formatDate = formatIsoDate;
 
 // shortcut: common currencies only, Intl has no currency-to-country table; others
 // (and the euro, which many countries share) follow the viewer's locale. Add codes as needed.

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { type UseFormReturn } from 'react-hook-form';
 
 import { FieldDescription } from '@roll-bound/ui/components/field';
-import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { toIsoDate } from '@roll-bound/ui/lib/date';
 
 import {
   CONDITION_LABELS,

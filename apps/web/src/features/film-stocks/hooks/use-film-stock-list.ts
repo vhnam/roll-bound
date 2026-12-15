@@ -18,7 +18,7 @@ export function useFilmStockList() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const workspace = useFilmStockWorkspace();
-  const catalog = workspace.scope === 'public';
+  const { rules } = workspace;
   const query = useQuery(workspaceStocksQuery(workspace));
   const filters = readFilmStockFilters(
     new URLSearchParams(searchParams.toString())
@@ -32,39 +32,16 @@ export function useFilmStockList() {
   }
 
   const stocks = query.data ?? [];
-  const rows = filterFilmStocks(stocks, filters, catalog);
-  const tabValues = catalog
-    ? (['all', 'active', 'archived'] as const)
-    : (['all', 'catalog', 'mine'] as const);
-  const labels = {
-    all: 'All',
-    active: 'Active',
-    archived: 'Archived',
-    catalog: 'Catalog',
-    mine: 'Mine',
-  };
-  const tabs = tabValues.map((value) => ({
+  const rows = filterFilmStocks(stocks, filters, rules);
+  const tabs = rules.tabs.values.map((value) => ({
     value,
-    label: labels[value],
-    selected: (catalog ? filters.status : filters.source) === value,
-    count: filterFilmStocks(
-      stocks,
-      {
-        ...filters,
-        ...(catalog
-          ? { status: value as FilmStockFilters['status'] }
-          : { source: value as FilmStockFilters['source'] }),
-      },
-      catalog
-    ).length,
+    label: rules.tabs.labels[value]!,
+    selected: rules.tabs.selected(filters) === value,
+    count: filterFilmStocks(stocks, rules.tabs.pick(filters, value), rules)
+      .length,
   }));
-  function selectTab(value: (typeof tabValues)[number]) {
-    apply({
-      ...filters,
-      ...(catalog
-        ? { status: value as FilmStockFilters['status'] }
-        : { source: value as FilmStockFilters['source'] }),
-    });
+  function selectTab(value: string) {
+    apply(rules.tabs.pick(filters, value));
   }
   const sourceStocks = filterFilmStocks(
     stocks,
@@ -74,7 +51,7 @@ export function useFilmStockList() {
       status: filters.status,
       showArchived: filters.showArchived,
     },
-    catalog
+    rules
   );
 
   return {
@@ -84,7 +61,7 @@ export function useFilmStockList() {
     tabs,
     selectTab,
     workspace,
-    catalog,
+    rules,
     filters,
     apply,
     sourceStocks,

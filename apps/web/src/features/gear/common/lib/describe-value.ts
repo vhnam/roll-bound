@@ -1,3 +1,5 @@
+import { formatIsoDate } from '@roll-bound/ui/lib/date';
+
 import {
   CONDITION_LABELS,
   type Condition,
@@ -31,10 +33,7 @@ export function describeValue(
     return STOP_SPACING_LABELS[value as StopSpacingValue];
   }
   if (field === 'purchaseDate') {
-    return new Intl.DateTimeFormat(undefined, {
-      dateStyle: 'medium',
-      timeZone: 'UTC',
-    }).format(new Date(String(value)));
+    return formatIsoDate(String(value));
   }
   // Notes are Markdown: drop the marks of the formats it can hold.
   if (field === 'notes') {
