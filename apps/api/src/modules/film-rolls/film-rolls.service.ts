@@ -2,13 +2,12 @@ import { randomInt } from 'node:crypto';
 
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, desc, eq, isNull, or, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
 
 import {
   type FilmRollAction,
   type CreateFilmRolls,
   ERROR_CODES,
-  FILM_ROLL_ACTIONS_BY_STATUS,
   MOTION_PICTURE_FILM_FORMATS,
   STILL_FILM_FORMATS,
   type UpdateFilmRoll,
@@ -19,6 +18,7 @@ import { ApiError, invalidInput } from '#/core/http/api-error';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { CamerasRepository } from '#/modules/gear/cameras/cameras.repository';
 
+import { cameraAccepts, planAction } from './film-roll-lifecycle';
 import { filmRolls, filmRollSessions } from './film-rolls.table';
 
 const notFound = () =>
@@ -39,15 +39,6 @@ const idInUse = () =>
     ERROR_CODES.ID_IN_USE,
     'A roll with this ID already exists.'
   );
-
-function cameraAccepts(cameraFormat: string, rollFormat: string) {
-  return (
-    cameraFormat === 'perBack' ||
-    cameraFormat === 'other' ||
-    cameraFormat === rollFormat ||
-    (cameraFormat === '35mm' && rollFormat === '135')
-  );
-}
 
 @Injectable()
 export class FilmRollsService {
@@ -369,104 +360,46 @@ export class FilmRollsService {
         .for('update');
       if (!roll) throw notFound();
       if (roll.version !== input.expectedVersion) throw stale();
-      if (
-        !(
-          FILM_ROLL_ACTIONS_BY_STATUS[
-            roll.status as keyof typeof FILM_ROLL_ACTIONS_BY_STATUS
-          ] as readonly string[]
-        ).includes(input.action)
-      )
-        throw new ApiError(
-          HttpStatus.CONFLICT,
-          'INVALID_STATUS',
-          'This action is not available.'
-        );
-      if (input.action === 'discard' || input.action === 'returnToStock') {
-        if (input.action === 'discard' && roll.status === 'loaded') {
-          const [session] = await transaction
-            .select()
-            .from(filmRollSessions)
-            .where(
-              and(
-                eq(filmRollSessions.ownerId, ownerId),
-                eq(filmRollSessions.rollId, id),
-                eq(filmRollSessions.open, true),
-                isNull(filmRollSessions.deletedAt)
-              )
-            );
-          if (!session) throw new Error('Loaded roll has no open session.');
-          await this.cameras.captureForRoll(
-            transaction,
-            ownerId,
-            session.cameraId
-          );
-          await transaction
-            .update(filmRollSessions)
-            .set({
-              open: false,
-              unloadedDate:
-                input.unloadedDate ?? new Date().toISOString().slice(0, 10),
-            })
-            .where(
-              and(
-                eq(filmRollSessions.ownerId, ownerId),
-                eq(filmRollSessions.id, session.id),
-                isNull(filmRollSessions.deletedAt)
-              )
-            );
-        }
-        const notes =
-          input.action === 'discard'
-            ? [roll.notes, input.reason].filter(Boolean).join('\n\n')
-            : roll.notes;
-        if (notes && notes.length > 2000)
-          throw invalidInput({
-            reason:
-              'The notes and this reason together exceed 2,000 characters. Shorten the reason, or shorten the roll’s notes first.',
-          });
-        await transaction
-          .update(filmRolls)
-          .set({
-            status: input.action === 'discard' ? 'discarded' : 'inStock',
-            notes,
-            version: sql`${filmRolls.version} + 1`,
-          })
-          .where(
-            and(
-              eq(filmRolls.ownerId, ownerId),
-              eq(filmRolls.id, id),
-              isNull(filmRolls.deletedAt)
-            )
-          );
-        return;
-      }
-      if (input.action === 'unload') {
-        if (roll.status !== 'loaded')
-          throw new ApiError(
-            HttpStatus.CONFLICT,
-            'INVALID_STATUS',
-            'This action is not available.'
-          );
-        const [session] = await transaction
+
+      const openSessions = (where: SQL | undefined) =>
+        transaction
           .select()
           .from(filmRollSessions)
           .where(
             and(
               eq(filmRollSessions.ownerId, ownerId),
-              eq(filmRollSessions.rollId, id),
               eq(filmRollSessions.open, true),
-              isNull(filmRollSessions.deletedAt)
+              isNull(filmRollSessions.deletedAt),
+              where
             )
           );
-        if (!session) throw new Error('Loaded roll has no open session.');
-        if (
-          input.unloadedDate &&
-          session.loadedDate &&
-          input.unloadedDate < session.loadedDate
-        )
-          throw invalidInput({
-            unloadedDate: 'Enter a date on or after the loaded date.',
-          });
+      const [session] =
+        roll.status === 'loaded'
+          ? await openSessions(eq(filmRollSessions.rollId, id))
+          : [];
+      const camera =
+        input.action === 'load'
+          ? await this.cameras.captureForRoll(
+              transaction,
+              ownerId,
+              input.cameraId
+            )
+          : undefined;
+      const [elsewhere] = camera
+        ? await openSessions(eq(filmRollSessions.cameraId, camera.id))
+        : [];
+
+      const plan = planAction(
+        {
+          roll,
+          session: session ?? null,
+          camera: camera && { ...camera, inUse: !!elsewhere },
+          today: new Date().toISOString().slice(0, 10),
+        },
+        input
+      );
+
+      if (plan.closeSession && session) {
         await this.cameras.captureForRoll(
           transaction,
           ownerId,
@@ -474,12 +407,7 @@ export class FilmRollsService {
         );
         await transaction
           .update(filmRollSessions)
-          .set({
-            open: false,
-            unloadedDate: input.unloadedDate,
-            exposedFrames: input.exposedFrames,
-            shootingNotes: input.shootingNotes,
-          })
+          .set({ open: false, ...plan.closeSession })
           .where(
             and(
               eq(filmRollSessions.ownerId, ownerId),
@@ -487,70 +415,31 @@ export class FilmRollsService {
               isNull(filmRollSessions.deletedAt)
             )
           );
-        await transaction
-          .update(filmRolls)
-          .set({ status: 'exposed', version: sql`${filmRolls.version} + 1` })
-          .where(
-            and(
-              eq(filmRolls.ownerId, ownerId),
-              eq(filmRolls.id, id),
-              isNull(filmRolls.deletedAt)
-            )
-          );
-        return;
       }
-      if (input.action !== 'load' || roll.status !== 'inStock')
-        throw new ApiError(
-          HttpStatus.CONFLICT,
-          'INVALID_STATUS',
-          'This action is not available.'
-        );
-      const camera = await this.cameras.captureForRoll(
-        transaction,
-        ownerId,
-        input.cameraId
-      );
-      const compatible = camera && cameraAccepts(camera.format, roll.format);
-      if (!camera || camera.ownership !== 'owned' || !compatible)
-        throw invalidInput({ cameraId: 'Choose an owned compatible camera.' });
-      const [open] = await transaction
-        .select()
-        .from(filmRollSessions)
-        .where(
-          and(
-            eq(filmRollSessions.ownerId, ownerId),
-            eq(filmRollSessions.cameraId, camera.id),
-            eq(filmRollSessions.open, true),
-            isNull(filmRollSessions.deletedAt)
-          )
-        );
-      if (open)
-        throw new ApiError(
-          HttpStatus.CONFLICT,
-          'CAMERA_IN_USE',
-          'This camera already has a roll loaded.'
-        );
-      await this.cameras.markUsedOnRoll(transaction, ownerId, camera.id);
-      const inserted = await transaction
-        .insert(filmRollSessions)
-        .values({
-          ownerId,
-          id: input.sessionId,
-          rollId: id,
-          cameraId: camera.id,
-          cameraTitle: camera.nickname ?? `${camera.brand} ${camera.model}`,
-          cameraFormat: camera.format,
-          loadedDate: input.loadedDate,
-          open: true,
-        })
-        .onConflictDoNothing()
-        .returning({ id: filmRollSessions.id });
-      if (!inserted.length) throw idInUse();
+      if (input.action === 'load' && camera) {
+        await this.cameras.markUsedOnRoll(transaction, ownerId, camera.id);
+        const inserted = await transaction
+          .insert(filmRollSessions)
+          .values({
+            ownerId,
+            id: input.sessionId,
+            rollId: id,
+            cameraId: camera.id,
+            cameraTitle: camera.nickname ?? `${camera.brand} ${camera.model}`,
+            cameraFormat: camera.format,
+            loadedDate: input.loadedDate,
+            open: true,
+          })
+          .onConflictDoNothing()
+          .returning({ id: filmRollSessions.id });
+        if (!inserted.length) throw idInUse();
+      }
       await transaction
         .update(filmRolls)
         .set({
-          status: 'loaded',
-          shootingIso: input.shootingIso,
+          status: plan.status,
+          notes: plan.notes,
+          shootingIso: plan.shootingIso,
           version: sql`${filmRolls.version} + 1`,
         })
         .where(
