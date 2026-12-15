@@ -5,6 +5,7 @@ import { Button } from '@roll-bound/ui/components/button';
 
 import { useFilmRollLoading } from '#/features/film-rolls/hooks/use-film-roll-loading';
 
+import { CheckboxField } from '#/shared/components/form/checkbox-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
 
@@ -31,6 +32,13 @@ export function FilmRollLoading({ roll }: { roll: FilmRoll }) {
             label="Camera"
             options={loading.options}
           />
+          {loading.needsBackConfirmation && (
+            <CheckboxField
+              control={loading.form.control}
+              name="backFormatConfirmed"
+              label={`I confirmed the camera back accepts ${roll.format} film`}
+            />
+          )}
           <InputField
             control={loading.form.control}
             name="loadedDate"

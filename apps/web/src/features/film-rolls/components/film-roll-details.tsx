@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import type { FilmFormat } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
@@ -14,6 +15,8 @@ import {
   expiryStatus,
 } from '#/features/film-rolls/lib/film-roll-inventory';
 import { filmRollTitle } from '#/features/film-rolls/lib/film-roll-title';
+
+import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 
 export function FilmRollDetails({ id }: { id: string }) {
   const query = useRoll(id);
@@ -79,8 +82,27 @@ export function FilmRollDetails({ id }: { id: string }) {
               {roll.loading.cameraTitle}
             </Link>
           </dd>
+          <dt>Recorded camera format</dt>
+          <dd>
+            {FILM_FORMAT_LABELS[roll.loading.cameraFormat as FilmFormat] ??
+              roll.loading.cameraFormat}
+          </dd>
+          <dt>Loaded date</dt>
+          <dd>{roll.loading.loadedDate ?? 'Not recorded'}</dd>
+          <dt>Unloaded date</dt>
+          <dd>{roll.loading.unloadedDate ?? 'Not recorded'}</dd>
           <dt>Exposed frames</dt>
-          <dd>{roll.loading.exposedFrames ?? 'Not recorded'}</dd>
+          <dd>
+            {roll.loading.exposedFrames == null
+              ? 'Not recorded'
+              : roll.exposureCapacity == null
+                ? roll.loading.exposedFrames
+                : `${roll.loading.exposedFrames} of ${roll.exposureCapacity}`}
+          </dd>
+          <dt>Shooting notes</dt>
+          <dd className="whitespace-pre-wrap">
+            {roll.loading.shootingNotes ?? 'Not recorded'}
+          </dd>
         </dl>
       )}
       <FilmRollLoading roll={roll} />

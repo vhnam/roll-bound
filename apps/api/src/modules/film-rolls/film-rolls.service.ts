@@ -301,7 +301,8 @@ export class FilmRollsService {
             .where(
               and(
                 eq(filmRollSessions.ownerId, ownerId),
-                eq(filmRollSessions.id, saved.id)
+                eq(filmRollSessions.id, saved.id),
+                isNull(filmRollSessions.deletedAt)
               )
             );
         }
@@ -310,7 +311,13 @@ export class FilmRollsService {
       await transaction
         .update(filmRolls)
         .set({ ...fields, version: sql`${filmRolls.version} + 1` })
-        .where(and(eq(filmRolls.ownerId, ownerId), eq(filmRolls.id, id)));
+        .where(
+          and(
+            eq(filmRolls.ownerId, ownerId),
+            eq(filmRolls.id, id),
+            isNull(filmRolls.deletedAt)
+          )
+        );
     });
     return this.find(ownerId, id);
   }
@@ -402,7 +409,8 @@ export class FilmRollsService {
             .where(
               and(
                 eq(filmRollSessions.ownerId, ownerId),
-                eq(filmRollSessions.id, session.id)
+                eq(filmRollSessions.id, session.id),
+                isNull(filmRollSessions.deletedAt)
               )
             );
         }
@@ -421,7 +429,13 @@ export class FilmRollsService {
             notes,
             version: sql`${filmRolls.version} + 1`,
           })
-          .where(and(eq(filmRolls.ownerId, ownerId), eq(filmRolls.id, id)));
+          .where(
+            and(
+              eq(filmRolls.ownerId, ownerId),
+              eq(filmRolls.id, id),
+              isNull(filmRolls.deletedAt)
+            )
+          );
         return;
       }
       if (input.action === 'unload') {
@@ -467,13 +481,20 @@ export class FilmRollsService {
           .where(
             and(
               eq(filmRollSessions.ownerId, ownerId),
-              eq(filmRollSessions.id, session.id)
+              eq(filmRollSessions.id, session.id),
+              isNull(filmRollSessions.deletedAt)
             )
           );
         await transaction
           .update(filmRolls)
           .set({ status: 'exposed', version: sql`${filmRolls.version} + 1` })
-          .where(and(eq(filmRolls.ownerId, ownerId), eq(filmRolls.id, id)));
+          .where(
+            and(
+              eq(filmRolls.ownerId, ownerId),
+              eq(filmRolls.id, id),
+              isNull(filmRolls.deletedAt)
+            )
+          );
         return;
       }
       if (input.action !== 'load' || roll.status !== 'inStock')
@@ -530,7 +551,13 @@ export class FilmRollsService {
           shootingIso: input.shootingIso,
           version: sql`${filmRolls.version} + 1`,
         })
-        .where(and(eq(filmRolls.ownerId, ownerId), eq(filmRolls.id, id)));
+        .where(
+          and(
+            eq(filmRolls.ownerId, ownerId),
+            eq(filmRolls.id, id),
+            isNull(filmRolls.deletedAt)
+          )
+        );
     });
     return this.find(ownerId, id);
   }
@@ -579,7 +606,13 @@ export class FilmRollsService {
       await transaction
         .update(filmRolls)
         .set({ deletedAt: new Date() })
-        .where(and(eq(filmRolls.ownerId, ownerId), eq(filmRolls.id, id)));
+        .where(
+          and(
+            eq(filmRolls.ownerId, ownerId),
+            eq(filmRolls.id, id),
+            isNull(filmRolls.deletedAt)
+          )
+        );
     });
     return { id };
   }

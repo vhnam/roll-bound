@@ -279,7 +279,7 @@ test('loads a roll and records unloading details', async ({
       brand: 'Nikon',
       model: 'S2',
       nickname: null,
-      format: '35mm',
+      format: 'perBack',
       lensType: 'interchangeable',
       mountId: null,
       builtInLens: null,
@@ -294,6 +294,16 @@ test('loads a roll and records unloading details', async ({
   await page.getByRole('button', { name: 'Load roll' }).click();
   await page.getByLabel('Camera').click();
   await page.getByRole('option', { name: 'Nikon S2' }).click();
+  await page.getByRole('button', { name: 'Save loading' }).click();
+  expect(
+    (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+      .status
+  ).toBe('inStock');
+  await page
+    .getByRole('checkbox', {
+      name: 'I confirmed the camera back accepts 135 film',
+    })
+    .check();
   await page.route(
     '**/api/film-rolls/*/actions',
     async (route) => {
@@ -306,19 +316,41 @@ test('loads a roll and records unloading details', async ({
   await page.getByRole('button', { name: 'Unload roll' }).click();
   await page.getByLabel('Exposed frames').fill('10');
   await page.getByRole('button', { name: 'Save unloading' }).click();
-  await expect(page.getByText('10', { exact: true })).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .loading?.exposedFrames
+    )
+    .toBe(10);
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await page.getByLabel('Exposed frames').fill('12');
   await page.getByRole('button', { name: 'Save changes' }).click();
-  await expect(page.getByText('12', { exact: true })).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .loading?.exposedFrames
+    )
+    .toBe(12);
   await page.getByRole('button', { name: 'Discard roll' }).click();
   await page.getByLabel('Reason').fill('Fogged');
   await page.getByRole('button', { name: 'Save discard' }).click();
-  await expect(page.getByText('Fogged')).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .notes
+    )
+    .toContain('Fogged');
   await page.getByRole('button', { name: 'Return to stock' }).click();
-  await expect(
-    page.getByRole('button', { name: 'Discard roll' })
-  ).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .status
+    )
+    .toBe('inStock');
 });
 
 test('starts adding rolls from their stock', async ({

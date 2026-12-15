@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import type { Camera, FilmRoll } from '@roll-bound/contracts';
@@ -24,6 +24,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const form = useForm({
     defaultValues: {
       cameraId: '',
+      backFormatConfirmed: false,
       loadedDate: '',
       unloadedDate: '',
       exposedFrames: '',
@@ -31,6 +32,13 @@ export function useFilmRollLoading(roll: FilmRoll) {
       shootingIso: roll.shootingIso?.toString() ?? '',
     },
   });
+  const cameraId = form.watch('cameraId');
+  const selectedCamera = cameras.data?.find((camera) => camera.id === cameraId);
+  const needsBackConfirmation =
+    selectedCamera?.format === 'perBack' || selectedCamera?.format === 'other';
+  useEffect(() => {
+    form.setValue('backFormatConfirmed', false);
+  }, [cameraId, form]);
   const options = (cameras.data ?? [])
     .map((camera) => {
       const loaded = rolls.data?.find(
@@ -108,6 +116,14 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const submit = () =>
     form.handleSubmit(async (values) => {
       setError('');
+      if (
+        roll.status === 'inStock' &&
+        needsBackConfirmation &&
+        !values.backFormatConfirmed
+      ) {
+        setError('Confirm that the camera back matches the roll format.');
+        return;
+      }
       const body =
         roll.status === 'inStock'
           ? {
@@ -152,6 +168,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
     error,
     form,
     options,
+    needsBackConfirmation,
     submit,
     pending: mutation.isPending,
     uncertain,
