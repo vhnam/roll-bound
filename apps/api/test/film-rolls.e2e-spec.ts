@@ -147,6 +147,57 @@ describe('/api/film-rolls', () => {
       .expect(200)
       .expect((response) => expect(response.body.version).toBe(1));
   });
+  it('refuses archived and another account’s stocks except the roll’s current stock', async () => {
+    const http = request(app.getHttpServer());
+    const createStock = async (cookie: string[], name: string) =>
+      (
+        await http
+          .post('/api/film-stocks')
+          .set('Origin', origin)
+          .set('Cookie', cookie)
+          .send({ id: randomUUID(), brand: 'Kodak', name, formats: ['135'] })
+          .expect(201)
+      ).body;
+    const current = await createStock(owner, 'Current');
+    const other = await createStock(owner, 'Other');
+    const foreign = await createStock(stranger, 'Foreign');
+    const archive = (stock: { id: string; version: number }) =>
+      pool.query("UPDATE film_stocks SET status = 'archived' WHERE id = $1", [
+        stock.id,
+      ]);
+    const create = (filmStockId: string) =>
+      http
+        .post('/api/film-rolls')
+        .set('Origin', origin)
+        .set('Cookie', owner)
+        .send({ ids: [randomUUID()], filmStockId, format: '135' });
+    const roll = (await create(current.id).expect(201)).body[0];
+    await create(foreign.id)
+      .expect(400)
+      .expect((response) =>
+        expect(response.body.fields).toHaveProperty('filmStockId')
+      );
+    await archive(current);
+    await archive(other);
+    await create(current.id).expect(400);
+    await create(other.id).expect(400);
+    const update = (filmStockId: string, expectedVersion: number) =>
+      http
+        .put(`/api/film-rolls/${roll.id}`)
+        .set('Origin', origin)
+        .set('Cookie', owner)
+        .send({ ...updateFields(filmStockId), expectedVersion });
+    await update(other.id, 1).expect(400);
+    const kept = await update(current.id, 1).expect(200);
+    expect(kept.body.stock).toMatchObject({
+      id: current.id,
+      status: 'archived',
+    });
+    const active = await createStock(owner, 'Active');
+    const moved = await update(active.id, kept.body.version).expect(200);
+    expect(moved.body.stock.id).toBe(active.id);
+    await update(current.id, moved.body.version).expect(400);
+  });
   it('hides another account’s rolls and rejects changes', async () => {
     const http = request(app.getHttpServer());
     const stock = await http
