@@ -30,6 +30,7 @@ export function useFilmStockStatus() {
   const [unsettled, setUnsettled] = useState<
     ReadonlyMap<string, () => Promise<void>>
   >(new Map());
+  const [confirming, setConfirming] = useState<FilmStock | null>(null);
   const [blocked, setBlocked] = useState<ReadonlySet<string>>(new Set());
   function block(id: string, value: boolean) {
     setBlocked((current) => {
@@ -149,8 +150,22 @@ export function useFilmStockStatus() {
     isPending: (id: string) => blocked.has(id),
     isUnconfirmed: (id: string) => unsettled.has(id),
     checkAgain: (id: string) => void unsettled.get(id)?.(),
-    changeStatus: (stock: FilmStock) =>
-      void save(stock, stock.status === 'active' ? 'archived' : 'active', true),
+    confirming,
+    cancelArchive: () => setConfirming(null),
+    confirmArchive: () => {
+      if (confirming) void save(confirming, 'archived', true);
+      setConfirming(null);
+    },
+    changeStatus: (stock: FilmStock) => {
+      if (stock.status === 'active' && workspace.confirmArchive)
+        setConfirming(stock);
+      else
+        void save(
+          stock,
+          stock.status === 'active' ? 'archived' : 'active',
+          true
+        );
+    },
   };
 }
 

@@ -15,6 +15,7 @@ import {
 import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
+import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
 import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
@@ -106,6 +107,7 @@ export function FilmStockList() {
 
   return (
     <div className="flex flex-col">
+      <ArchiveStockDialog actions={actions} />
       <ListHeader title={list.workspace.listTitle}>
         <AddLinkButton
           href={`${list.workspace.listPath}/new`}
