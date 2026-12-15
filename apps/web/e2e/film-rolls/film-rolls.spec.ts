@@ -311,6 +311,14 @@ test('loads a roll and records unloading details', async ({
   await page.getByLabel('Exposed frames').fill('12');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('12', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Discard roll' }).click();
+  await page.getByLabel('Reason').fill('Fogged');
+  await page.getByRole('button', { name: 'Save discard' }).click();
+  await expect(page.getByText('Fogged')).toBeVisible();
+  await page.getByRole('button', { name: 'Return to stock' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Discard roll' })
+  ).toBeVisible();
 });
 
 test('starts adding rolls from their stock', async ({

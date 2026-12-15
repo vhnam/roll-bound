@@ -20,6 +20,15 @@ export const FILM_ROLL_STATUSES = [
   'developed',
   'discarded',
 ] as const;
+export const FILM_ROLL_ACTIONS_BY_STATUS = {
+  inStock: ['load', 'discard'],
+  loaded: ['unload', 'discard'],
+  exposed: ['sendToLab', 'markDeveloped', 'discard'],
+  sentToLab: ['markDeveloped', 'addScan', 'discard'],
+  developed: ['addScan', 'discard'],
+  discarded: ['returnToStock'],
+} as const;
+
 export const FILM_ROLL_FORMATS = [
   ...STILL_FILM_FORMATS,
   ...MOTION_PICTURE_FILM_FORMATS,
@@ -120,6 +129,15 @@ export type CreateFilmRollsBody = z.input<typeof createFilmRollsSchema>;
 export type UpdateFilmRollBody = z.input<typeof updateFilmRollSchema>;
 
 export const filmRollActionSchema = z.discriminatedUnion('action', [
+  z.strictObject({
+    action: z.literal('discard'),
+    expectedVersion: z.int().positive(),
+    reason: z.string().trim().min(1).max(2000),
+  }),
+  z.strictObject({
+    action: z.literal('returnToStock'),
+    expectedVersion: z.int().positive(),
+  }),
   z.strictObject({
     action: z.literal('load'),
     sessionId: z.uuid(),

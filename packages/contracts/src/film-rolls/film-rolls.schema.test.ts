@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   filmRollActionSchema,
+  FILM_ROLL_ACTIONS_BY_STATUS,
   createFilmRollsSchema,
   updateFilmRollSchema,
 } from './film-rolls.schema';
@@ -57,6 +58,44 @@ describe('film roll loading actions', () => {
         unloadedDate: null,
         exposedFrames: 10,
         shootingNotes: null,
+      }).success
+    ).toBe(true);
+  });
+});
+
+describe('discard actions', () => {
+  it('allows discarding every non-discarded status and returning only discarded rolls', () => {
+    for (const [status, actions] of Object.entries(
+      FILM_ROLL_ACTIONS_BY_STATUS
+    )) {
+      expect((actions as readonly string[]).includes('discard')).toBe(
+        status !== 'discarded'
+      );
+      expect((actions as readonly string[]).includes('returnToStock')).toBe(
+        status === 'discarded'
+      );
+    }
+  });
+
+  it('requires a reason and accepts return to stock', () => {
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'discard',
+        expectedVersion: 1,
+        reason: 'Fogged',
+      }).success
+    ).toBe(true);
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'discard',
+        expectedVersion: 1,
+        reason: '',
+      }).success
+    ).toBe(false);
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'returnToStock',
+        expectedVersion: 1,
       }).success
     ).toBe(true);
   });

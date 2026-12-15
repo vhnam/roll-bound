@@ -449,6 +449,119 @@ describe('/api/film-rolls', () => {
       .expect(({ body }) => expect(body.code).toBe('GEAR_HAS_HISTORY'));
   });
 
+  it('discards a loaded roll and returns it to stock without losing history', async () => {
+    const http = request(app.getHttpServer());
+    const stock = await http
+      .post('/api/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: randomUUID(),
+        brand: 'Kodak',
+        name: 'Gold',
+        formats: ['135'],
+      })
+      .expect(201);
+    const rollId = randomUUID();
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        ids: [rollId],
+        filmStockId: stock.body.id,
+        format: '135',
+        notes: 'Existing',
+      })
+      .expect(201);
+    const cameraId = randomUUID();
+    await http
+      .post('/api/gear/cameras')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: cameraId,
+        brand: 'Nikon',
+        model: 'S2',
+        nickname: null,
+        format: '35mm',
+        lensType: 'interchangeable',
+        mountId: null,
+        builtInLens: null,
+      })
+      .expect(201);
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'load',
+        sessionId: randomUUID(),
+        expectedVersion: 1,
+        cameraId,
+        loadedDate: null,
+        shootingIso: null,
+      })
+      .expect(200);
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ action: 'discard', expectedVersion: 2, reason: 'Fogged' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('discarded');
+        expect(body.notes).toContain('Existing');
+        expect(body.notes).toContain('Fogged');
+        expect(body.loading.open).toBe(false);
+        expect(body.loading.unloadedDate).toBe(
+          new Date().toISOString().slice(0, 10)
+        );
+      });
+    const nextRollId = randomUUID();
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [nextRollId], filmStockId: stock.body.id, format: '135' })
+      .expect(201);
+    await http
+      .post(`/api/film-rolls/${nextRollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'load',
+        sessionId: randomUUID(),
+        expectedVersion: 1,
+        cameraId,
+        loadedDate: null,
+        shootingIso: null,
+      })
+      .expect(200);
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ action: 'discard', expectedVersion: 3, reason: 'Again' })
+      .expect(409);
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ action: 'returnToStock', expectedVersion: 3 })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('inStock');
+        expect(body.loading.cameraId).toBe(cameraId);
+      });
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ action: 'returnToStock', expectedVersion: 4 })
+      .expect(409);
+  });
+
   it('allows only one concurrent load into a camera', async () => {
     const http = request(app.getHttpServer());
     const stock = await http
