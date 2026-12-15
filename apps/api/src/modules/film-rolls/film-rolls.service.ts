@@ -7,7 +7,6 @@ import { and, desc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
 import {
   type FilmRollAction,
   type CreateFilmRolls,
-  cameraAccepts,
   ERROR_CODES,
   formatsOfStock,
   type UpdateFilmRoll,
@@ -18,7 +17,7 @@ import { ApiError, invalidInput } from '#/core/http/api-error';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { CamerasRepository } from '#/modules/gear/cameras/cameras.repository';
 
-import { planAction } from './film-roll-lifecycle';
+import { planAction, planUpdate } from './film-roll-lifecycle';
 import { filmRolls, filmRollSessions } from './film-rolls.table';
 
 const notFound = () =>
@@ -214,82 +213,61 @@ export class FilmRollsService {
         fields.format,
         roll
       );
-      if (roll.status === 'loaded') {
-        const [openSession] = await transaction
-          .select()
-          .from(filmRollSessions)
-          .where(
-            and(
-              eq(filmRollSessions.ownerId, ownerId),
-              eq(filmRollSessions.rollId, id),
-              eq(filmRollSessions.open, true),
-              isNull(filmRollSessions.deletedAt)
-            )
-          );
-        if (!openSession) throw new Error('Loaded roll has no open session.');
-        const camera = await this.cameras.captureForRoll(
-          transaction,
-          ownerId,
-          openSession.cameraId
-        );
-        if (!camera || !cameraAccepts(camera.format, fields.format))
-          throw invalidInput({
-            format: 'The loaded camera is not compatible with this format.',
-          });
-      }
-      if (loading !== undefined) {
-        const [saved] = await transaction
-          .select()
-          .from(filmRollSessions)
-          .where(
-            and(
-              eq(filmRollSessions.ownerId, ownerId),
-              eq(filmRollSessions.rollId, id),
-              isNull(filmRollSessions.deletedAt)
-            )
-          );
-        if (saved && !loading)
-          throw invalidInput({
-            loading: 'A saved loading record cannot be removed.',
-          });
-        if (saved && loading && saved.cameraId !== loading.cameraId)
-          throw invalidInput({
-            cameraId: 'The camera on a saved loading record cannot be changed.',
-          });
-        if (!saved && loading)
-          throw invalidInput({
-            cameraId: 'A loading record cannot be added here yet.',
-          });
-        if (saved && loading) {
-          if (saved.open && loading.unloadedDate)
-            throw invalidInput({
-              unloadedDate:
-                'An open loading record cannot have an unloaded date.',
-            });
-          if (
-            loading.loadedDate &&
-            loading.unloadedDate &&
-            loading.unloadedDate < loading.loadedDate
-          )
-            throw invalidInput({
-              unloadedDate: 'Enter a date on or after the loaded date.',
-            });
-          await transaction
-            .update(filmRollSessions)
-            .set({
-              loadedDate: loading.loadedDate,
-              unloadedDate: loading.unloadedDate,
-              exposedFrames: loading.exposedFrames,
-              shootingNotes: loading.shootingNotes,
-            })
-            .where(
-              and(
-                eq(filmRollSessions.ownerId, ownerId),
-                eq(filmRollSessions.id, saved.id),
-                isNull(filmRollSessions.deletedAt)
+      const [openSession] =
+        roll.status === 'loaded'
+          ? await transaction
+              .select()
+              .from(filmRollSessions)
+              .where(
+                and(
+                  eq(filmRollSessions.ownerId, ownerId),
+                  eq(filmRollSessions.rollId, id),
+                  eq(filmRollSessions.open, true),
+                  isNull(filmRollSessions.deletedAt)
+                )
               )
-            );
-        }
+          : [];
+      const [saved] =
+        loading !== undefined
+          ? await transaction
+              .select()
+              .from(filmRollSessions)
+              .where(
+                and(
+                  eq(filmRollSessions.ownerId, ownerId),
+                  eq(filmRollSessions.rollId, id),
+                  isNull(filmRollSessions.deletedAt)
+                )
+              )
+          : [];
+      const plan = planUpdate(
+        {
+          roll,
+          open: openSession
+            ? {
+                camera: await this.cameras.captureForRoll(
+                  transaction,
+                  ownerId,
+                  openSession.cameraId
+                ),
+              }
+            : null,
+          saved: saved ?? null,
+        },
+        { format: fields.format, loading }
+      );
+      if (plan.session) {
+        const { id: sessionId, ...values } = plan.session;
+        await transaction
+          .update(filmRollSessions)
+          .set(values)
+          .where(
+            and(
+              eq(filmRollSessions.ownerId, ownerId),
+              eq(filmRollSessions.id, sessionId),
+              isNull(filmRollSessions.deletedAt)
+            )
+          );
       }
 
       await transaction
