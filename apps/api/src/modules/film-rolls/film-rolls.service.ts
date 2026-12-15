@@ -7,9 +7,9 @@ import { and, desc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
 import {
   type FilmRollAction,
   type CreateFilmRolls,
+  cameraAccepts,
   ERROR_CODES,
-  MOTION_PICTURE_FILM_FORMATS,
-  STILL_FILM_FORMATS,
+  formatsOfStock,
   type UpdateFilmRoll,
 } from '@roll-bound/contracts';
 
@@ -18,7 +18,7 @@ import { ApiError, invalidInput } from '#/core/http/api-error';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { CamerasRepository } from '#/modules/gear/cameras/cameras.repository';
 
-import { cameraAccepts, planAction } from './film-roll-lifecycle';
+import { planAction } from './film-roll-lifecycle';
 import { filmRolls, filmRollSessions } from './film-rolls.table';
 
 const notFound = () =>
@@ -146,15 +146,8 @@ export class FilmRollsService {
     if (!stock || (stock.status !== 'active' && old?.filmStockId !== stockId))
       throw invalidInput({ filmStockId: 'Choose an available film stock.' });
     if (old?.filmStockId === stockId && old.format === format) return;
-    const formats =
-      stock.formatFamily === 'still'
-        ? stock.formats.length
-          ? stock.formats
-          : STILL_FILM_FORMATS
-        : stock.motionPictureFormats.length
-          ? stock.motionPictureFormats
-          : MOTION_PICTURE_FILM_FORMATS;
-    if (!(formats as readonly string[]).includes(format))
+    const formats = formatsOfStock(stock);
+    if (!formats.includes(format))
       throw invalidInput({ format: 'Choose a format offered by this stock.' });
   }
   async create(ownerId: string, input: CreateFilmRolls) {

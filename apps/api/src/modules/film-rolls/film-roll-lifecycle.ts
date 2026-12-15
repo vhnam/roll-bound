@@ -1,6 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 
 import {
+  cameraAccepts,
   type FilmRollAction,
   FILM_ROLL_ACTIONS_BY_STATUS,
 } from '@roll-bound/contracts';
@@ -8,15 +9,6 @@ import {
 import { ApiError, invalidInput } from '#/core/http/api-error';
 
 const NOTES_MAX = 2000;
-
-export function cameraAccepts(cameraFormat: string, rollFormat: string) {
-  return (
-    cameraFormat === 'perBack' ||
-    cameraFormat === 'other' ||
-    cameraFormat === rollFormat ||
-    (cameraFormat === '35mm' && rollFormat === '135')
-  );
-}
 
 const notAvailable = () =>
   new ApiError(
