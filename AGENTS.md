@@ -42,6 +42,20 @@ These rules apply to all of them. Read only what the task needs:
 - Do not run `lefthook run pre-commit --all-files`. It stages every file that it changes.
 - Write commit messages to [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/#specification). Do not add a `Co-Authored-By` trailer or any agent attribution.
 
+## Agent skills
+
+### Issue tracker
+
+Issues are local markdown files in `.scratch/<feature>/issues/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage roles, plus `blocked` and `done`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single context, with decisions in `docs/decisions/`. See `docs/agents/domain.md`.
+
 ## graphify
 
 `graphify-out/` holds a knowledge graph of this project.

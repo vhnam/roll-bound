@@ -1,4 +1,6 @@
 // Inventory rules every gear list (lenses, cameras) shares: titles, search, short IDs and the default order.
+import type { Camera } from '@roll-bound/contracts';
+
 import { OWNERSHIP_LABELS } from '#/features/gear/common/constants/gear.constants';
 import type { Ownership } from '#/features/gear/common/constants/gear.constants';
 
@@ -21,6 +23,7 @@ export type OwnedGear = {
 export type GearItem = OwnedGear & {
   version: number;
   canDelete: boolean;
+  deleteBlockedBy?: Camera['deleteBlockedBy'];
   favorite: boolean;
   ownership: Ownership;
 };

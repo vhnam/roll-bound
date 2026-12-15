@@ -71,6 +71,8 @@ describe('/api/gear/cameras (e2e)', () => {
       version,
       mountName: _,
       canDelete: __,
+      loaded: _loaded,
+      deleteBlockedBy: _deleteBlockedBy,
       builtInLens: lens,
       ...fields
     } = saved;
@@ -138,6 +140,8 @@ describe('/api/gear/cameras (e2e)', () => {
       hasTime: false,
       version: 1,
       canDelete: true,
+      loaded: false,
+      deleteBlockedBy: null,
     });
   });
 

@@ -2,6 +2,10 @@
 
 Decisions behind [Labs](../specs/spec-labs.md). The specification already includes them. Newest first.
 
+## Optional default scanner
+
+**2026-12-14, Nam.** A lab can have multiple scanners and an optional known default. The scanner used for a particular scan can be unknown; a lab's default does not establish which scanner was used.
+
 ## Rolls name labs, with development and scanning apart
 
 **2026-12-12, Claude, from the lab brief.** A roll names a development lab and a scanning lab separately, each with a self-done choice, in place of the free-text lab of the film rolls specification. Not yet confirmed by Nam.

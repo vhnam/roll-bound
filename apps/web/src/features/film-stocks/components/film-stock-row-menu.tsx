@@ -50,6 +50,7 @@ export function FilmStockRowMenu({
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
+          variant={stock.status === 'active' ? 'destructive' : 'default'}
           disabled={isPending}
           onClick={() => actions.changeStatus(stock)}
         >

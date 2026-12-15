@@ -14,6 +14,7 @@ import {
 } from '#/features/gear/common/schema/gear-form';
 
 import { formatDate } from '#/shared/components/details-card';
+import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { useFieldNotes } from '#/shared/components/form/field-note';
 import { InputField } from '#/shared/components/form/input-field';
@@ -32,9 +33,6 @@ const SECTION_FIELDS = [
   'condition',
   'notes',
 ] as const;
-
-// The platform's ISO 4217 list.
-const CURRENCIES = Intl.supportedValuesOf('currency');
 
 type OwnershipSectionProps<Values extends DetailsFields, Context, Output> = {
   form: UseFormReturn<Values, Context, Output>;
@@ -104,18 +102,10 @@ export function OwnershipSection<
           placeholder="e.g. 420.00"
           className="font-mono"
         />
-        <SelectField
+        <CurrencyField
           control={control}
           name="purchaseCurrency"
-          label="Currency"
-          options={[
-            { value: null, label: 'Not set' },
-            // A saved code the platform doesn't list can still be chosen.
-            ...[...new Set([...CURRENCIES, currency].filter(Boolean))].map(
-              (code) => ({ value: code, label: code })
-            ),
-          ]}
-          placeholder="Not set"
+          value={currency}
           onValueChange={onEdit}
         />
       </div>

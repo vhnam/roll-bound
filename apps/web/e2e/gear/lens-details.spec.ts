@@ -36,7 +36,7 @@ test('a row opens the lens, which shows every recorded detail', async ({
   ).toHaveCount(8);
   await expect(page.getByText('0012345')).toBeVisible();
   await expect(page.getByText('Excellent')).toBeVisible();
-  await expect(page.getByText('120.50 USD')).toBeVisible();
+  await expect(page.getByText('$120.50')).toBeVisible();
   await expect(page.getByText('Clean', { exact: true })).toHaveJSProperty(
     'tagName',
     'STRONG'

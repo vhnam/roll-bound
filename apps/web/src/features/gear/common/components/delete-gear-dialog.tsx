@@ -37,6 +37,7 @@ export function DeleteGearDialog<Item extends GearItem>({
   const checkAgainRef = useRef<HTMLButtonElement>(null);
   const title = item ? gearTitle(item) : '';
   const isOwned = item?.ownership === 'owned';
+  const filmLoaded = item?.deleteBlockedBy === 'filmLoaded';
   // Tells copies apart.
   const identity = [
     item?.nickname && `${item.brand} ${item.model}`,
@@ -65,10 +66,13 @@ export function DeleteGearDialog<Item extends GearItem>({
           {identity && <p className="text-xs">{identity}</p>}
           <AlertDialogDescription>
             {isBlocked
-              ? `This ${noun} has been used on a roll, so it can't be deleted.`
+              ? filmLoaded
+                ? `This camera has film loaded, so it can't be deleted.`
+                : `This ${noun} has been used on a roll, so it can't be deleted.`
               : `This permanently deletes the ${noun} and its details.`}
             {isBlocked &&
               isOwned &&
+              !filmLoaded &&
               ' If you no longer have it, mark it as no longer owned.'}
           </AlertDialogDescription>
           {notice && (
@@ -93,7 +97,7 @@ export function DeleteGearDialog<Item extends GearItem>({
           ) : isBlocked ? (
             <>
               <AlertDialogCancel>Close</AlertDialogCancel>
-              {isOwned && item && (
+              {isOwned && item && !filmLoaded && (
                 <Button
                   onClick={() => {
                     deletion.close();

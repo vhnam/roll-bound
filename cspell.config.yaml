@@ -17,6 +17,7 @@ words:
   - Việt
   - menuitemradio
   - datname
+  - tanstack
   # Product and photography
   - Rollbound
   - Cinestill
@@ -46,6 +47,7 @@ words:
   - Leitz
   - Mamiya
   - Nikkor
+  - Noritsu
   - Pellica
   - Summicron
   - Yashica
@@ -66,12 +68,15 @@ words:
   - hookform
   - lefthook
   - mailpit
+  - mattpocock
   - shadcn
   - tabler
   - thallesp
   - tsgolint
   - vite
   - vitest
+  - wayfinder
+  - wayfinding
   # Postgres and networking
   - hashtextextended
   - btrim

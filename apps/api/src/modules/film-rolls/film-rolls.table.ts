@@ -1,0 +1,87 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  foreignKey,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+import { timestamps } from '#/core/database/timestamps';
+import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
+import { cameras } from '#/modules/gear/cameras/cameras.table';
+
+export const filmRolls = pgTable(
+  'film_rolls',
+  {
+    ownerId: text('owner_id').notNull(),
+    id: uuid('id').notNull(),
+    shortId: text('short_id').notNull(),
+    filmStockId: uuid('film_stock_id')
+      .notNull()
+      .references(() => filmStocks.id),
+    format: text('format').notNull(),
+    status: text('status').notNull().default('inStock'),
+    exposureCapacity: integer('exposure_capacity'),
+    notes: text('notes'),
+    receivedDate: text('received_date'),
+    source: text('source'),
+    purchasePrice: jsonb('purchase_price').$type<{
+      amount: string;
+      currency: string;
+    }>(),
+    expiryYear: integer('expiry_year'),
+    expiryMonth: integer('expiry_month'),
+    shootingIso: integer('shooting_iso'),
+    process: text('process'),
+    version: integer('version').notNull().default(1),
+    ...timestamps(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ownerId, table.id] }),
+    uniqueIndex('film_rolls_owner_short_id_unique').on(
+      table.ownerId,
+      table.shortId
+    ),
+  ]
+);
+
+export const filmRollSessions = pgTable(
+  'film_roll_sessions',
+  {
+    ownerId: text('owner_id').notNull(),
+    id: uuid('id').notNull(),
+    rollId: uuid('roll_id').notNull(),
+    cameraId: uuid('camera_id').notNull(),
+    cameraTitle: text('camera_title').notNull(),
+    cameraFormat: text('camera_format').notNull(),
+    loadedDate: text('loaded_date'),
+    unloadedDate: text('unloaded_date'),
+    exposedFrames: integer('exposed_frames'),
+    shootingNotes: text('shooting_notes'),
+    open: boolean('open').notNull(),
+    ...timestamps(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ownerId, table.id] }),
+    foreignKey({
+      columns: [table.ownerId, table.rollId],
+      foreignColumns: [filmRolls.ownerId, filmRolls.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.ownerId, table.cameraId],
+      foreignColumns: [cameras.ownerId, cameras.id],
+    }).onDelete('cascade'),
+    uniqueIndex('film_roll_sessions_roll_unique').on(
+      table.ownerId,
+      table.rollId
+    ),
+    uniqueIndex('film_roll_sessions_camera_open_unique')
+      .on(table.ownerId, table.cameraId)
+      .where(sql`${table.open} and ${table.deletedAt} is null`),
+  ]
+);

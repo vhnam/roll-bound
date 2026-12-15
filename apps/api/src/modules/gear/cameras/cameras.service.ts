@@ -1,9 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, eq, isNull } from 'drizzle-orm';
 
-import type { Camera, CreateCamera, UpdateCamera } from '@roll-bound/contracts';
+import {
+  ERROR_CODES,
+  type Camera,
+  type CreateCamera,
+  type UpdateCamera,
+} from '@roll-bound/contracts';
 
-import type { Database } from '#/core/database/database.constants';
+import type { Database, Transaction } from '#/core/database/database.constants';
+import { ApiError } from '#/core/http/api-error';
+import { filmRollSessions } from '#/modules/film-rolls/film-rolls.table';
 import {
   assertVersion,
   gearHasHistory,
@@ -44,28 +52,37 @@ function toValues({
 }
 
 // The wire shape (the contract's Camera). Never send rows: the owner and the roll flag stay inside.
-function toResponse({
-  purchasePriceAmount,
-  purchasePriceCurrency,
-  everUsedOnRoll,
-  builtInLensName,
-  builtInFocalMinMm,
-  builtInFocalMaxMm,
-  builtInMaxApertureWide,
-  builtInMaxApertureTele,
-  builtInApertures,
-  builtInSerialNumber,
-  lensType,
-  mountId,
-  ...camera
-}: CameraRow): Camera {
+function toResponse(
+  {
+    purchasePriceAmount,
+    purchasePriceCurrency,
+    everUsedOnRoll,
+    builtInLensName,
+    builtInFocalMinMm,
+    builtInFocalMaxMm,
+    builtInMaxApertureWide,
+    builtInMaxApertureTele,
+    builtInApertures,
+    builtInSerialNumber,
+    lensType,
+    mountId,
+    ...camera
+  }: CameraRow,
+  loaded = false
+): Camera {
   const common = {
     ...camera,
     purchasePrice:
       purchasePriceAmount === null || purchasePriceCurrency === null
         ? null
         : { amount: purchasePriceAmount, currency: purchasePriceCurrency },
-    canDelete: !everUsedOnRoll,
+    canDelete: !everUsedOnRoll && !loaded,
+    loaded,
+    deleteBlockedBy: loaded
+      ? ('filmLoaded' as const)
+      : everUsedOnRoll
+        ? ('rollHistory' as const)
+        : null,
   };
   if (lensType === 'interchangeable') {
     return { ...common, lensType, mountId, builtInLens: null };
@@ -98,8 +115,40 @@ export class CamerasService {
     private readonly mounts: MountsService
   ) {}
 
+  private async assertNotLoaded(tx: Transaction, ownerId: string, id: string) {
+    const [session] = await tx
+      .select({ id: filmRollSessions.id })
+      .from(filmRollSessions)
+      .where(
+        and(
+          eq(filmRollSessions.ownerId, ownerId),
+          eq(filmRollSessions.cameraId, id),
+          eq(filmRollSessions.open, true),
+          isNull(filmRollSessions.deletedAt)
+        )
+      );
+    if (session)
+      throw new ApiError(
+        HttpStatus.CONFLICT,
+        ERROR_CODES.CAMERA_LOADED,
+        'This camera has film loaded.'
+      );
+  }
+
   async list(ownerId: string) {
-    return (await this.cameras.findAll(ownerId)).map(toResponse);
+    const cameras = await this.cameras.findAll(ownerId);
+    const sessions = await this.db
+      .select({ cameraId: filmRollSessions.cameraId })
+      .from(filmRollSessions)
+      .where(
+        and(
+          eq(filmRollSessions.ownerId, ownerId),
+          eq(filmRollSessions.open, true),
+          isNull(filmRollSessions.deletedAt)
+        )
+      );
+    const loaded = new Set(sessions.map((session) => session.cameraId));
+    return cameras.map((camera) => toResponse(camera, loaded.has(camera.id)));
   }
 
   async findOne(ownerId: string, id: string) {
@@ -107,7 +156,18 @@ export class CamerasService {
     if (!camera) {
       throw gearNotFound();
     }
-    return toResponse(camera);
+    const sessions = await this.db
+      .select({ id: filmRollSessions.id })
+      .from(filmRollSessions)
+      .where(
+        and(
+          eq(filmRollSessions.ownerId, ownerId),
+          eq(filmRollSessions.cameraId, id),
+          eq(filmRollSessions.open, true),
+          isNull(filmRollSessions.deletedAt)
+        )
+      );
+    return toResponse(camera, sessions.length > 0);
   }
 
   async create(ownerId: string, { id, ...input }: CreateCamera) {
@@ -130,17 +190,20 @@ export class CamerasService {
     const camera = await this.db.transaction(async (tx) => {
       const current = await this.cameras.lock(tx, ownerId, id);
       assertVersion(current, expectedVersion);
+      if (input.ownership === 'previouslyOwned')
+        await this.assertNotLoaded(tx, ownerId, id);
       await this.mounts.assertSelectable(tx, input.mountId);
       await this.cameras.update(tx, ownerId, id, toValues(input));
       return this.cameras.findOne(ownerId, id, tx);
     });
-    return toResponse(camera!);
+    return this.findOne(ownerId, camera!.id);
   }
 
   // Roll history wins over a stale version: the photographer can't delete it either way.
   async delete(ownerId: string, id: string, expectedVersion: number) {
     await this.db.transaction(async (tx) => {
       const current = await this.cameras.lock(tx, ownerId, id);
+      if (current) await this.assertNotLoaded(tx, ownerId, id);
       if (current?.everUsedOnRoll) {
         throw gearHasHistory();
       }

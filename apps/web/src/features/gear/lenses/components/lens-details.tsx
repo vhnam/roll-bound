@@ -50,6 +50,7 @@ import {
   DetailsCard,
   DetailsList,
   formatDate,
+  formatPrice,
 } from '#/shared/components/details-card';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
@@ -181,7 +182,7 @@ export function LensDetails({ id }: { id: string }) {
                 'Purchase price',
                 lens.purchasePrice && (
                   <span className="font-mono">
-                    {lens.purchasePrice.amount} {lens.purchasePrice.currency}
+                    {formatPrice(lens.purchasePrice)}
                   </span>
                 ),
               ],

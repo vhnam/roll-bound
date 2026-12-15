@@ -85,6 +85,34 @@ export class CamerasRepository {
     return camera;
   }
 
+  async captureForRoll(tx: Transaction, ownerId: string, id: string) {
+    const [camera] = await tx
+      .select()
+      .from(cameras)
+      .where(
+        and(
+          eq(cameras.ownerId, ownerId),
+          eq(cameras.id, id),
+          isNull(cameras.deletedAt)
+        )
+      )
+      .for('update');
+    return camera;
+  }
+
+  async markUsedOnRoll(tx: Transaction, ownerId: string, id: string) {
+    await tx
+      .update(cameras)
+      .set({ everUsedOnRoll: true })
+      .where(
+        and(
+          eq(cameras.ownerId, ownerId),
+          eq(cameras.id, id),
+          isNull(cameras.deletedAt)
+        )
+      );
+  }
+
   async exists(tx: Transaction, ownerId: string, id: string) {
     return (await this.lock(tx, ownerId, id)) !== undefined;
   }
