@@ -182,6 +182,8 @@ export const adminFilmStockSchema = filmStockSchema.safeExtend({
   rollCount: z.int().nonnegative(),
 });
 
+export type AdminFilmStock = z.output<typeof adminFilmStockSchema>;
+
 export type FilmStockFields = z.output<typeof filmStockFieldsSchema>;
 export type CreateFilmStock = z.output<typeof createFilmStockSchema>;
 export type CreateFilmStockBody = z.input<typeof createFilmStockSchema>;
@@ -205,4 +207,3 @@ export function getDefaultShootingIso(
   if (boxIso === null) return null;
   return Math.round(Math.sqrt(boxIso.min * boxIso.max));
 }
-export type AdminFilmStock = z.output<typeof adminFilmStockSchema>;
