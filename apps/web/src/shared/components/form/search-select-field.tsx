@@ -20,6 +20,8 @@ import type { FieldControlProps } from './field-props';
 export type SearchOption = SearchSelectOption & {
   /** Searched after the label, such as a description. */
   detail?: string;
+  /** Performs an action without changing the field value. */
+  onSelect?: () => void;
 };
 
 type SearchSelectFieldProps<
@@ -72,7 +74,10 @@ export function SearchSelectField<Values extends FieldValues, Output>({
         value={field.value || null}
         // Matches by label first, so the detail comes from the option.
         filter={(all, query) =>
-          rankOptions(all as readonly SearchOption[], query)
+          rankOptions(
+            (all as readonly SearchOption[]).filter((option) => !option.pinned),
+            query
+          )
         }
         placeholder={placeholder}
         noMatchText={noMatchText}
@@ -91,6 +96,11 @@ export function SearchSelectField<Values extends FieldValues, Output>({
         className={className}
         onBlur={field.onBlur}
         onValueChange={(value) => {
+          const option = options.find((item) => item.value === value);
+          if (option?.onSelect) {
+            option.onSelect();
+            return;
+          }
           field.onChange(value);
           onValueChange?.();
         }}

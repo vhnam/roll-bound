@@ -18,6 +18,8 @@ export type SearchSelectOption = {
   content?: ReactNode;
   /** Offered whatever was typed, after the matches. */
   pinned?: boolean;
+  /** Render a pinned action as a separate row below the choices. */
+  action?: boolean;
 };
 
 type SearchSelectProps = {
@@ -114,7 +116,15 @@ export function SearchSelect({
         )}
         <ComboboxList>
           {(option: SearchSelectOption) => (
-            <ComboboxItem key={option.value} value={option}>
+            <ComboboxItem
+              key={option.value}
+              value={option}
+              className={
+                option.action
+                  ? 'group/action border-t border-border p-2 data-highlighted:bg-transparent'
+                  : undefined
+              }
+            >
               <span className="flex min-w-0 flex-1 items-center">
                 {option.content ?? option.label}
               </span>
