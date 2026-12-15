@@ -150,7 +150,7 @@ Actions follow the usual workflow. Each one changes the status and records its i
 | Return to stock | Discarded              | Nothing                                                                                                         | In stock    |
 
 - Unload closes the loading record with its unloaded date, frames and notes and marks the roll Exposed, including when not all frames were used.
-- Discarding a Loaded roll closes its session with today's date.
+- Discarding a Loaded roll closes its session with today's date, the photographer's own day. The client sends it as `unloadedDate`, because the server does not know their time zone; the server's UTC day is the fallback.
 - Mark developed from Exposed covers self-development and rolls whose submission was not recorded. Sending to a lab never marks a roll developed.
 - Add scan on a Sent to lab roll records a completed scan reported by the lab; it does not confirm development or change the roll's status. The scan form explains that the photographer must use **Mark developed** separately when development is confirmed.
 - The camera choice in Load lists the free, compatible, owned cameras first, favorites first, then the other compatible ones disabled with the reason, such as “Has Ilford HP5 Plus loaded”.
@@ -191,14 +191,14 @@ The sidebar's **Film** group has **Rolls**, **Stocks**, **Labs** and **Scanners*
 Every roll, in any status. It follows the gear list frame: the header row “Film rolls” with **Add rolls**, search on its own row, the results line with Clear, then one frame.
 
 - **Status** tabs, with counts: Available, Loaded, Exposed, Sent to lab, Developed, Discarded, and All. Available starts selected and holds In stock rolls, with the status shown on each row.
-- Filters: Film stock, Format, Film type, Digitized (yes or no), Expiry status, and Expiry before a chosen month. Sort: added date (newest first, the default), title, expiry, or status date (the date of the latest action).
+- Filters sit in a **Filters** pane beside the tabs, which opens by default when a filter is active and shows how many are. Each control has its label above it: View (on Available only, see below), Film stock, Format, Film type, Digitized (yes or no), Expiry status, and Expiry before a chosen month. Sort sits in the same pane: added date (newest first, the default), title, expiry, or status date (the date of the latest action).
 - Search matches the roll's short ID, the stock's brand, name and manufacturer, the lab negative code, the name of any lab it names, and the recorded camera title.
 - Columns: Roll (title, with the short ID when needed), Status, Expiry with “Expired” or “Expires soon” beside it, and Camera (the recorded camera).
 - A roll whose stock is archived shows “Stock archived” beside its title, and on its details beside the stock's title.
 - The row menu offers the actions that its status allows, then Edit, then Delete.
 - The list keeps its search, tab, view, filters and order in the query string, as the gear lists do.
 
-**Views of the Available tab.** The tab shows film that can be used, **By stock** (selected first) or **By roll**. The other tabs list rolls only.
+**Views of the Available tab.** The tab shows film that can be used, **By roll** (selected first) or **By stock**, chosen with the **View** control in the Filters pane. The other tabs list rolls only.
 
 - By stock has one row for each film stock and format that has available rolls, such as “Kodak Portra 400 · 120”, ordered by title.
 - Columns: Stock and format, In stock count, Expired count, and Earliest expiry.

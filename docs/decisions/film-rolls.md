@@ -22,6 +22,8 @@ Decisions behind [Film Rolls](../specs/spec-film-rolls.md). The specification al
 
 **2026-12-13, Nam.** The separate Inventory page duplicated Rolls. Its counts by stock and format are now the By stock view of the Available tab. The view is kept because several rolls of one stock look alike in a list of rolls.
 
+**2026-12-15, Nam.** By roll is the view selected first. Opening a roll is the common action, and By stock made it two steps. By stock stays as the second view for counts.
+
 ## Labs by reference
 
 **2026-12-12, Claude, from the lab brief.** The free-text lab becomes a development lab and a separate scanning lab, each a lab from [Labs](../specs/spec-labs.md) or self-done. A Record scanning action records scanning without changing the status. Not yet confirmed by Nam.
