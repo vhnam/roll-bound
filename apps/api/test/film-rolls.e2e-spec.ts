@@ -278,6 +278,22 @@ describe('/api/film-rolls', () => {
         expectedVersion: 2,
       })
       .expect(400);
+    await http
+      .put(`/api/film-rolls/${rollId}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        ...updateFields(stock.body.id),
+        expectedVersion: 2,
+        loading: {
+          cameraId,
+          loadedDate: null,
+          unloadedDate: '2020-01-01',
+          exposedFrames: null,
+          shootingNotes: null,
+        },
+      })
+      .expect(400);
     const otherRollId = randomUUID();
     await http
       .post('/api/film-rolls')

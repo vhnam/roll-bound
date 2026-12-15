@@ -276,6 +276,11 @@ export class FilmRollsService {
             cameraId: 'A loading record cannot be added here yet.',
           });
         if (saved && loading) {
+          if (saved.open && loading.unloadedDate)
+            throw invalidInput({
+              unloadedDate:
+                'An open loading record cannot have an unloaded date.',
+            });
           if (
             loading.loadedDate &&
             loading.unloadedDate &&
