@@ -55,14 +55,10 @@ export type FilmStockValues = Omit<
 export class FilmStocksRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
-  private selectStocks(ownerId: string | null, executor: Executor = this.db) {
-    return this.selectStocksWith(ownerId, {}, executor);
-  }
-
-  private selectStocksWith<Extra extends Record<string, SQL<number>>>(
+  private selectStocks<Extra extends Record<string, SQL<number>> = {}>(
     ownerId: string | null,
-    extra: Extra,
-    executor: Executor = this.db
+    executor: Executor = this.db,
+    extra = {} as Extra
   ) {
     return executor
       .select({
@@ -129,7 +125,7 @@ export class FilmStocksRepository {
       select count(*)::int from ${filmRolls}
       where ${filmRolls.filmStockId} = ${filmStocks.id} and ${filmRolls.deletedAt} is null
     )`;
-    return this.selectStocksWith(null, { rollCount })
+    return this.selectStocks(null, this.db, { rollCount })
       .where(and(isNull(filmStocks.deletedAt), eq(filmStocks.scope, 'public')))
       .orderBy(
         asc(sql`lower(${filmStocks.brand})`),
