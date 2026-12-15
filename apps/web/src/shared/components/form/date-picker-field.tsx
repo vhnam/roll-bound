@@ -35,13 +35,14 @@ export function DatePickerField<Values extends FieldValues, Output>({
         value={field.value}
         maxDate={maxDate}
         isInvalid={!!fieldState.error}
+        errorId={fieldState.error ? `${name}-error` : undefined}
         onChange={(value) => {
           field.onChange(value);
           onValueChange?.();
         }}
       />
       <FieldNote name={name} />
-      <FieldError errors={[fieldState.error]} />
+      <FieldError id={`${name}-error`} errors={[fieldState.error]} />
     </Field>
   );
 }

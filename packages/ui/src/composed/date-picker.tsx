@@ -26,6 +26,7 @@ type DatePickerProps = {
   /** The latest day to pick, "yyyy-mm-dd"; no limit when left out. */
   maxDate?: string;
   isInvalid?: boolean;
+  errorId?: string;
 };
 
 /** A calendar day, picked from a calendar; it can be cleared. */
@@ -37,9 +38,11 @@ export function DatePicker({
   minDate,
   maxDate,
   isInvalid = false,
+  errorId,
 }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const selected = fromIsoDate(value);
+  const today = fromIsoDate(toIsoDate(new Date())) as Date;
   const earliest = minDate ? fromIsoDate(minDate) : undefined;
   const latest = maxDate ? fromIsoDate(maxDate) : undefined;
 
@@ -53,6 +56,7 @@ export function DatePicker({
             type="button"
             variant="outline"
             aria-invalid={isInvalid}
+            aria-describedby={errorId}
             className="w-full justify-between font-normal data-placeholder:text-muted-foreground"
             data-placeholder={selected ? undefined : ''}
           />
@@ -64,7 +68,9 @@ export function DatePicker({
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
+          required
           captionLayout="dropdown"
+          showOutsideDays
           selected={selected}
           defaultMonth={selected}
           startMonth={earliest}
@@ -74,16 +80,17 @@ export function DatePicker({
             ...(latest ? [{ after: latest }] : []),
           ]}
           onSelect={(date) => {
-            onChange(date ? toIsoDate(date) : '');
+            onChange(toIsoDate(date));
             setIsOpen(false);
           }}
         />
-        {selected && (
-          <div className="flex justify-end border-t p-2">
+        <div className="flex border-t p-2">
+          {selected && (
             <Button
               type="button"
               variant="ghost"
               size="sm"
+              className="ml-auto"
               onClick={() => {
                 onChange('');
                 setIsOpen(false);
@@ -91,8 +98,22 @@ export function DatePicker({
             >
               Clear date
             </Button>
-          </div>
-        )}
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={
+              (earliest && today < earliest) || (latest && today > latest)
+            }
+            onClick={() => {
+              onChange(toIsoDate(today));
+              setIsOpen(false);
+            }}
+          >
+            Today
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   );
