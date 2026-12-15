@@ -7,6 +7,7 @@ const currencyNames = new Intl.DisplayNames(['en'], { type: 'currency' });
 const currencies = Intl.supportedValuesOf('currency').map((code) => ({
   value: code,
   label: code,
+  // Searched after the code, so "dong" finds VND.
   detail: currencyNames.of(code),
 }));
 

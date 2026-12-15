@@ -53,6 +53,7 @@ import {
   DetailsCard,
   DetailsList,
   formatDate,
+  formatPrice,
 } from '#/shared/components/details-card';
 import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
@@ -221,8 +222,7 @@ export function CameraDetails({ id }: { id: string }) {
                 'Purchase price',
                 camera.purchasePrice && (
                   <span className="font-mono">
-                    {camera.purchasePrice.amount}{' '}
-                    {camera.purchasePrice.currency}
+                    {formatPrice(camera.purchasePrice)}
                   </span>
                 ),
               ],
