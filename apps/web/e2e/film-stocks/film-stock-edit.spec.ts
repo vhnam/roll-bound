@@ -197,6 +197,13 @@ for (const scope of ['public', 'personal'] as const) {
       await page
         .getByRole('menuitem', { name: 'Archive', exact: true })
         .click();
+      // Only the admin catalog asks for confirmation before archiving.
+      if (scope === 'public') {
+        await page
+          .getByRole('alertdialog')
+          .getByRole('button', { name: 'Archive', exact: true })
+          .click();
+      }
       await page.getByRole('button', { name: 'Undo', exact: true }).click();
       await expect
         .poll(
@@ -214,6 +221,13 @@ for (const scope of ['public', 'personal'] as const) {
       await page
         .getByRole('menuitem', { name: 'Archive', exact: true })
         .click();
+      // Only the admin catalog asks for confirmation before archiving.
+      if (scope === 'public') {
+        await page
+          .getByRole('alertdialog')
+          .getByRole('button', { name: 'Archive', exact: true })
+          .click();
+      }
       await expect
         .poll(
           async () =>
