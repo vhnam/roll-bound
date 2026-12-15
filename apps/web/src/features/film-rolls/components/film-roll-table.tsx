@@ -82,9 +82,11 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
           </Badge>
         )}
         {roll.stock.status === 'archived' && (
-          <Badge variant="outline" className="ml-2">
-            Stock archived
-          </Badge>
+          <Link href={`/film/stocks/${roll.stock.id}`}>
+            <Badge variant="outline" className="ml-2">
+              Stock archived
+            </Badge>
+          </Link>
         )}
       </TableCell>
       <TableCell>

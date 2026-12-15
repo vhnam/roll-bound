@@ -129,7 +129,9 @@ function LoadedFilmRoll({ id, roll }: { id: string; roll: FilmRoll }) {
               {STATUS_LABELS[roll.status]}
             </Badge>
             {roll.stock.status === 'archived' && (
-              <Badge variant="outline">Stock archived</Badge>
+              <Link href={`/film/stocks/${roll.stock.id}`}>
+                <Badge variant="outline">Stock archived</Badge>
+              </Link>
             )}
           </div>
           <p className="font-mono text-muted-foreground">{roll.shortId}</p>

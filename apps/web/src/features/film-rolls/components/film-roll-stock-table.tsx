@@ -52,9 +52,11 @@ export function FilmRollStockTable({
                 {filmRollTitle(group.roll)}
               </Link>
               {group.roll.stock.status === 'archived' && (
-                <Badge variant="outline" className="ml-2">
-                  Stock archived
-                </Badge>
+                <Link href={`/film/stocks/${group.roll.stock.id}`}>
+                  <Badge variant="outline" className="ml-2">
+                    Stock archived
+                  </Badge>
+                </Link>
               )}
             </TableCell>
             <TableCell>{group.count}</TableCell>
