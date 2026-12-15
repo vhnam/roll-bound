@@ -21,6 +21,8 @@ type ListSortMenuProps<Value extends string> = {
   direction: 'asc' | 'desc';
   onValueChange: (value: Value) => void;
   onDirectionChange: (direction: 'asc' | 'desc') => void;
+  /** Puts "Sort by" above a full-width button, like the filters beside it. */
+  stacked?: boolean;
 };
 
 /** The shared sort control for inventory lists. */
@@ -30,15 +32,24 @@ export function ListSortMenu<Value extends string>({
   direction,
   onValueChange,
   onDirectionChange,
+  stacked = false,
 }: ListSortMenuProps<Value>) {
   const label =
     options.find((option) => option.value === value)?.label ?? value;
 
-  return (
+  const menu = (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" />}>
+      <DropdownMenuTrigger
+        aria-label={stacked ? `Sort by: ${label}` : undefined}
+        render={
+          <Button
+            variant="ghost"
+            className={stacked ? 'w-full justify-start' : undefined}
+          />
+        }
+      >
         <IconArrowsSort aria-hidden data-icon="inline-start" />
-        Sort: {label}
+        {stacked ? label : `Sort: ${label}`}
         <IconChevronDown aria-hidden data-icon="inline-end" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -69,5 +80,12 @@ export function ListSortMenu<Value extends string>({
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+  if (!stacked) return menu;
+  return (
+    <div className="flex flex-col">
+      <span className="px-2.5 text-xs text-muted-foreground">Sort by</span>
+      {menu}
+    </div>
   );
 }
