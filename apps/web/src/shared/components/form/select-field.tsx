@@ -26,6 +26,7 @@ export type SelectOption = {
   content?: ReactNode;
   /** Only names the value in the trigger; not offered in the list. */
   hidden?: boolean;
+  disabled?: boolean;
 };
 
 type SelectFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -113,6 +114,7 @@ export function SelectField<Values extends FieldValues, Output>({
               <SelectItem
                 key={option.value ?? ''}
                 value={option.value}
+                disabled={option.disabled}
                 className={itemClassName}
               >
                 {option.content ?? option.label}

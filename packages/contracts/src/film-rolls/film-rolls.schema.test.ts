@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  filmRollActionSchema,
   createFilmRollsSchema,
   updateFilmRollSchema,
 } from './film-rolls.schema';
@@ -35,5 +36,28 @@ describe('film roll creation', () => {
       format: '135',
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('film roll loading actions', () => {
+  it('rejects exposed frame counts outside the allowed range', () => {
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'unload',
+        expectedVersion: 1,
+        unloadedDate: null,
+        exposedFrames: 1000,
+        shootingNotes: null,
+      }).success
+    ).toBe(false);
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'unload',
+        expectedVersion: 1,
+        unloadedDate: null,
+        exposedFrames: 10,
+        shootingNotes: null,
+      }).success
+    ).toBe(true);
   });
 });

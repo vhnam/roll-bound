@@ -50,6 +50,39 @@ export function FilmRollForm({ existing }: { existing?: FilmRoll }) {
           }
           className="space-y-5"
         >
+          {existing?.loading && (
+            <section className="space-y-3">
+              <h2>Loading</h2>
+              <p>Camera: {existing.loading.cameraTitle}</p>
+              <InputField
+                control={form.control}
+                name="loadedDate"
+                label="Loaded date"
+                type="date"
+              />
+              {!existing.loading.open && (
+                <>
+                  <InputField
+                    control={form.control}
+                    name="unloadedDate"
+                    label="Unloaded date"
+                    type="date"
+                  />
+                  <InputField
+                    control={form.control}
+                    name="exposedFrames"
+                    label="Exposed frames"
+                    type="number"
+                  />
+                  <InputField
+                    control={form.control}
+                    name="shootingNotes"
+                    label="Shooting notes"
+                  />
+                </>
+              )}
+            </section>
+          )}
           <SelectField
             control={form.control}
             name="filmStockId"

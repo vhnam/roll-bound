@@ -6,6 +6,7 @@ import { Button } from '@roll-bound/ui/components/button';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
+import { FilmRollLoading } from '#/features/film-rolls/components/film-roll-loading';
 import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
 import {
   expiryLabel,
@@ -22,7 +23,19 @@ export function FilmRollDetails({ id }: { id: string }) {
     <main className="space-y-4">
       <h1 className="text-2xl font-semibold">{filmRollTitle(roll)}</h1>
       <p>
-        {roll.shortId} · In stock{' '}
+        {roll.shortId} ·{' '}
+        {
+          (
+            {
+              inStock: 'In stock',
+              loaded: 'Loaded',
+              exposed: 'Exposed',
+              sentToLab: 'Sent to lab',
+              developed: 'Developed',
+              discarded: 'Discarded',
+            } as const
+          )[roll.status]
+        }{' '}
         {roll.stock.status === 'archived' && '· Stock archived'}
       </p>
       <Link href={`/film/stocks/${roll.stock.id}`}>View film stock</Link>
@@ -54,6 +67,15 @@ export function FilmRollDetails({ id }: { id: string }) {
           {roll.notes ? <RichTextView value={roll.notes} /> : 'Not recorded'}
         </dd>
       </dl>
+      {roll.loading && (
+        <dl>
+          <dt>Camera</dt>
+          <dd>{roll.loading.cameraTitle}</dd>
+          <dt>Exposed frames</dt>
+          <dd>{roll.loading.exposedFrames ?? 'Not recorded'}</dd>
+        </dl>
+      )}
+      <FilmRollLoading roll={roll} />
       <div className="flex gap-3">
         <Button
           nativeButton={false}

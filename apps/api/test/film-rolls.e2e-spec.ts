@@ -215,4 +215,246 @@ describe('/api/film-rolls', () => {
       expect.arrayContaining(ids)
     );
   });
+  it('loads an in-stock roll into an owned compatible camera', async () => {
+    const http = request(app.getHttpServer());
+    const stock = await http
+      .post('/api/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: randomUUID(),
+        brand: 'Ilford',
+        name: 'HP5',
+        formats: ['135', '120'],
+      })
+      .expect(201);
+    const rollId = randomUUID();
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [rollId], filmStockId: stock.body.id, format: '135' })
+      .expect(201);
+    const cameraId = randomUUID();
+    await http
+      .post('/api/gear/cameras')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: cameraId,
+        brand: 'Nikon',
+        model: 'S2',
+        nickname: null,
+        format: '35mm',
+        lensType: 'interchangeable',
+        mountId: null,
+        builtInLens: null,
+      })
+      .expect(201);
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'load',
+        sessionId: randomUUID(),
+        expectedVersion: 1,
+        cameraId,
+        loadedDate: null,
+        shootingIso: null,
+      })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('loaded');
+        expect(body.loading.cameraId).toBe(cameraId);
+      });
+    await http
+      .put(`/api/film-rolls/${rollId}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        ...updateFields(stock.body.id),
+        format: '120',
+        expectedVersion: 2,
+      })
+      .expect(400);
+    const otherRollId = randomUUID();
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids: [otherRollId], filmStockId: stock.body.id, format: '135' })
+      .expect(201);
+    await http
+      .post(`/api/film-rolls/${otherRollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'load',
+        sessionId: randomUUID(),
+        expectedVersion: 1,
+        cameraId,
+        loadedDate: null,
+        shootingIso: null,
+      })
+      .expect(409)
+      .expect(({ body }) => expect(body.code).toBe('CAMERA_IN_USE'));
+    const camera = (
+      await http
+        .get(`/api/gear/cameras/${cameraId}`)
+        .set('Cookie', owner)
+        .expect(200)
+    ).body;
+    const {
+      id: _id,
+      version,
+      mountName: _mountName,
+      canDelete: _canDelete,
+      ...cameraFields
+    } = camera;
+    await http
+      .put(`/api/gear/cameras/${cameraId}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        ...cameraFields,
+        ownership: 'previouslyOwned',
+        expectedVersion: version,
+      })
+      .expect(409)
+      .expect(({ body }) => expect(body.code).toBe('CAMERA_LOADED'));
+    await http
+      .delete(`/api/gear/cameras/${cameraId}?expectedVersion=1`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .expect(409)
+      .expect(({ body }) => expect(body.code).toBe('CAMERA_LOADED'));
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'unload',
+        expectedVersion: 2,
+        unloadedDate: null,
+        exposedFrames: 10,
+        shootingNotes: null,
+      })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('exposed');
+        expect(body.loading.exposedFrames).toBe(10);
+      });
+    await http
+      .put(`/api/film-rolls/${rollId}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        ...updateFields(stock.body.id),
+        expectedVersion: 3,
+        loading: null,
+      })
+      .expect(400);
+    await http
+      .put(`/api/film-rolls/${rollId}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        ...updateFields(stock.body.id),
+        expectedVersion: 3,
+        loading: {
+          cameraId: randomUUID(),
+          loadedDate: null,
+          unloadedDate: null,
+          exposedFrames: 10,
+          shootingNotes: null,
+        },
+      })
+      .expect(400)
+      .expect(({ body }) => expect(body.fields.cameraId).toBeDefined());
+    await http
+      .get(`/api/gear/cameras/${cameraId}/sessions`)
+      .set('Cookie', owner)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toHaveLength(1);
+        expect(body[0].rollId).toBe(rollId);
+      });
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'load',
+        sessionId: randomUUID(),
+        expectedVersion: 3,
+        cameraId,
+        loadedDate: null,
+        shootingIso: null,
+      })
+      .expect(409)
+      .expect(({ body }) => expect(body.code).toBe('INVALID_STATUS'));
+  });
+
+  it('allows only one concurrent load into a camera', async () => {
+    const http = request(app.getHttpServer());
+    const stock = await http
+      .post('/api/film-stocks')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: randomUUID(),
+        brand: 'Kodak',
+        name: 'Gold',
+        formats: ['135'],
+      })
+      .expect(201);
+    const ids = [randomUUID(), randomUUID()];
+    await http
+      .post('/api/film-rolls')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ids, filmStockId: stock.body.id, format: '135' })
+      .expect(201);
+    const cameraId = randomUUID();
+    await http
+      .post('/api/gear/cameras')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        id: cameraId,
+        brand: 'Nikon',
+        model: 'S2',
+        nickname: null,
+        format: '35mm',
+        lensType: 'interchangeable',
+        mountId: null,
+        builtInLens: null,
+      })
+      .expect(201);
+    const results = await Promise.all(
+      ids.map((id) =>
+        http
+          .post(`/api/film-rolls/${id}/actions`)
+          .set('Origin', origin)
+          .set('Cookie', owner)
+          .send({
+            action: 'load',
+            sessionId: randomUUID(),
+            expectedVersion: 1,
+            cameraId,
+            loadedDate: null,
+            shootingIso: null,
+          })
+      )
+    );
+    expect(
+      results
+        .map((result) => result.status)
+        .sort((first, second) => first - second)
+    ).toEqual([200, 409]);
+    expect(results.find((result) => result.status === 409)?.body.code).toBe(
+      'CAMERA_IN_USE'
+    );
+  });
 });

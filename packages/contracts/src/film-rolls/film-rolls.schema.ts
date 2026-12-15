@@ -67,6 +67,16 @@ export const updateFilmRollSchema = z
     shootingIso: fields.shootingIso.removeDefault(),
     process: fields.process.removeDefault(),
     expectedVersion: z.int().positive(),
+    loading: z
+      .strictObject({
+        cameraId: z.uuid(),
+        loadedDate: purchaseDateSchema.nullable(),
+        unloadedDate: purchaseDateSchema.nullable(),
+        exposedFrames: z.int().min(0).max(999).nullable(),
+        shootingNotes: optionalText(1000),
+      })
+      .nullable()
+      .optional(),
   })
   .refine((value) => value.expiryMonth === null || value.expiryYear !== null, {
     path: ['expiryYear'],
@@ -76,7 +86,20 @@ export const updateFilmRollSchema = z
 export type CreateFilmRolls = z.output<typeof createFilmRollsSchema>;
 export type UpdateFilmRoll = z.output<typeof updateFilmRollSchema>;
 
+export const filmRollLoadingSchema = z.strictObject({
+  id: z.uuid(),
+  cameraId: z.uuid(),
+  cameraTitle: z.string(),
+  cameraFormat: z.string(),
+  loadedDate: z.string().nullable(),
+  unloadedDate: z.string().nullable(),
+  exposedFrames: z.number().nullable(),
+  shootingNotes: z.string().nullable(),
+  open: z.boolean(),
+});
+
 export const filmRollSchema = z.strictObject({
+  loading: filmRollLoadingSchema.nullable(),
   ...fields,
   id: z.uuid(),
   shortId: z.string().length(6),
@@ -95,3 +118,35 @@ export const filmRollSchema = z.strictObject({
 export type FilmRoll = z.output<typeof filmRollSchema>;
 export type CreateFilmRollsBody = z.input<typeof createFilmRollsSchema>;
 export type UpdateFilmRollBody = z.input<typeof updateFilmRollSchema>;
+
+export const filmRollActionSchema = z.discriminatedUnion('action', [
+  z.strictObject({
+    action: z.literal('load'),
+    sessionId: z.uuid(),
+    expectedVersion: z.int().positive(),
+    cameraId: z.uuid(),
+    loadedDate: purchaseDateSchema.nullable(),
+    shootingIso: z.int().min(1).max(25600).nullable(),
+  }),
+  z.strictObject({
+    action: z.literal('unload'),
+    expectedVersion: z.int().positive(),
+    unloadedDate: purchaseDateSchema.nullable(),
+    exposedFrames: z.int().min(0).max(999).nullable(),
+    shootingNotes: optionalText(1000),
+  }),
+]);
+
+export type FilmRollAction = z.output<typeof filmRollActionSchema>;
+
+export const cameraFilmSessionSchema = z.strictObject({
+  id: z.uuid(),
+  rollId: z.uuid(),
+  rollTitle: z.string(),
+  loadedDate: z.string().nullable(),
+  unloadedDate: z.string().nullable(),
+  exposedFrames: z.number().nullable(),
+  shootingNotes: z.string().nullable(),
+  open: z.boolean(),
+});
+export type CameraFilmSession = z.output<typeof cameraFilmSessionSchema>;

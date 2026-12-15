@@ -46,6 +46,10 @@ const blank = {
   expiryMonth: '',
   shootingIso: '',
   process: '',
+  loadedDate: '',
+  unloadedDate: '',
+  exposedFrames: '',
+  shootingNotes: '',
 };
 type Values = typeof blank;
 const num = (value: string) => (value ? Number(value) : null);
@@ -83,6 +87,10 @@ function valuesOf(roll: FilmRoll): Values {
     expiryMonth: roll.expiryMonth?.toString() ?? '',
     shootingIso: roll.shootingIso?.toString() ?? '',
     process: roll.process ?? '',
+    loadedDate: roll.loading?.loadedDate ?? '',
+    unloadedDate: roll.loading?.unloadedDate ?? '',
+    exposedFrames: roll.loading?.exposedFrames?.toString() ?? '',
+    shootingNotes: roll.loading?.shootingNotes ?? '',
   };
 }
 export function useRollList() {
@@ -213,6 +221,7 @@ export function useRollForm(existing?: FilmRoll) {
   const fallback: FilmRoll = {
     id: '00000000-0000-4000-8000-000000000000',
     shortId: '000000',
+    loading: null,
     createdAt: new Date(0).toISOString(),
     status: 'inStock',
     version: 1,
@@ -238,12 +247,38 @@ export function useRollForm(existing?: FilmRoll) {
           ...fields(values),
           expectedVersion: base.version,
         });
-      return { ...base, ...normalized };
+      return {
+        ...base,
+        ...normalized,
+        loading: base.loading
+          ? {
+              ...base.loading,
+              loadedDate: values.loadedDate || null,
+              unloadedDate: values.unloadedDate || null,
+              exposedFrames: num(values.exposedFrames),
+              shootingNotes: values.shootingNotes || null,
+            }
+          : null,
+      };
     },
     update: (item) =>
       apiRequest<FilmRoll>(`${path}/${item.id}`, {
         method: 'PUT',
-        body: { ...fields(valuesOf(item)), expectedVersion: item.version },
+        body: {
+          ...fields(valuesOf(item)),
+          expectedVersion: item.version,
+          ...(item.loading
+            ? {
+                loading: {
+                  cameraId: item.loading.cameraId,
+                  loadedDate: item.loading.loadedDate,
+                  unloadedDate: item.loading.unloadedDate,
+                  exposedFrames: item.loading.exposedFrames,
+                  shootingNotes: item.loading.shootingNotes,
+                },
+              }
+            : {}),
+        },
       }),
     fetchLatest: (id) => apiRequest<FilmRoll>(`${path}/${id}`),
     groupsOf: () => [

@@ -1,0 +1,79 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f5f6ef17-af10-4719-9b79-ff6fa093ca08",
+  "prevIds": [
+    "6f456bc8-b18e-4650-86d6-0b11b6dea269"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_roll_sessions"
+      ],
+      "writes": [
+        "s|fk|public.film_roll_sessions.film_roll_sessions_owner_id_roll_id_film_rolls_owner_id_id_fkey",
+        "n|fk|public.film_roll_sessions.film_roll_sessions_owner_id_roll_id_film_rolls_owner_id_id_fkey",
+        "e|fk|public.film_roll_sessions.film_roll_sessions_owner_id_roll_id_film_rolls_owner_id_id_fkey",
+        "n|con|public.film_roll_sessions.film_roll_sessions_owner_id_roll_id_film_rolls_owner_id_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_sessions",
+        "n|sch|public",
+        "n|tbl|public.film_rolls",
+        "n|sch|public",
+        "n|col|public.film_roll_sessions.owner_id",
+        "n|col|public.film_roll_sessions.roll_id",
+        "n|col|public.film_rolls.owner_id",
+        "n|col|public.film_rolls.id",
+        "e|uniqueness|public.film_rolls.id.owner_id"
+      ],
+      "sqlHash": "0077cccddb9f520e"
+    },
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_roll_sessions"
+      ],
+      "writes": [
+        "s|fk|public.film_roll_sessions.film_roll_sessions_owner_id_camera_id_cameras_owner_id_id_fkey",
+        "n|fk|public.film_roll_sessions.film_roll_sessions_owner_id_camera_id_cameras_owner_id_id_fkey",
+        "e|fk|public.film_roll_sessions.film_roll_sessions_owner_id_camera_id_cameras_owner_id_id_fkey",
+        "n|con|public.film_roll_sessions.film_roll_sessions_owner_id_camera_id_cameras_owner_id_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_sessions",
+        "n|sch|public",
+        "n|tbl|public.cameras",
+        "n|sch|public",
+        "n|col|public.film_roll_sessions.owner_id",
+        "n|col|public.film_roll_sessions.camera_id",
+        "n|col|public.cameras.owner_id",
+        "n|col|public.cameras.id",
+        "e|uniqueness|public.cameras.id.owner_id"
+      ],
+      "sqlHash": "9677603d69adb11d"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"film_roll_sessions\",\"film_roll_sessions_owner_id_roll_id_film_rolls_owner_id_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"film_roll_sessions\",\"film_roll_sessions_owner_id_camera_id_cameras_owner_id_id_fkey\"]",
+      "set": {
+        "onDelete": "CASCADE"
+      }
+    }
+  ]
+}

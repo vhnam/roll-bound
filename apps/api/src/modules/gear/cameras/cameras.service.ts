@@ -1,9 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import { and, eq, isNull } from 'drizzle-orm';
 
-import type { Camera, CreateCamera, UpdateCamera } from '@roll-bound/contracts';
+import {
+  ERROR_CODES,
+  type Camera,
+  type CreateCamera,
+  type UpdateCamera,
+} from '@roll-bound/contracts';
 
-import type { Database } from '#/core/database/database.constants';
+import type { Database, Transaction } from '#/core/database/database.constants';
+import { ApiError } from '#/core/http/api-error';
+import { filmRollSessions } from '#/modules/film-rolls/film-rolls.table';
 import {
   assertVersion,
   gearHasHistory,
@@ -98,6 +106,26 @@ export class CamerasService {
     private readonly mounts: MountsService
   ) {}
 
+  private async assertNotLoaded(tx: Transaction, ownerId: string, id: string) {
+    const [session] = await tx
+      .select({ id: filmRollSessions.id })
+      .from(filmRollSessions)
+      .where(
+        and(
+          eq(filmRollSessions.ownerId, ownerId),
+          eq(filmRollSessions.cameraId, id),
+          eq(filmRollSessions.open, true),
+          isNull(filmRollSessions.deletedAt)
+        )
+      );
+    if (session)
+      throw new ApiError(
+        HttpStatus.CONFLICT,
+        ERROR_CODES.CAMERA_LOADED,
+        'This camera has film loaded.'
+      );
+  }
+
   async list(ownerId: string) {
     return (await this.cameras.findAll(ownerId)).map(toResponse);
   }
@@ -130,6 +158,8 @@ export class CamerasService {
     const camera = await this.db.transaction(async (tx) => {
       const current = await this.cameras.lock(tx, ownerId, id);
       assertVersion(current, expectedVersion);
+      if (input.ownership === 'previouslyOwned')
+        await this.assertNotLoaded(tx, ownerId, id);
       await this.mounts.assertSelectable(tx, input.mountId);
       await this.cameras.update(tx, ownerId, id, toValues(input));
       return this.cameras.findOne(ownerId, id, tx);
@@ -141,6 +171,7 @@ export class CamerasService {
   async delete(ownerId: string, id: string, expectedVersion: number) {
     await this.db.transaction(async (tx) => {
       const current = await this.cameras.lock(tx, ownerId, id);
+      if (current) await this.assertNotLoaded(tx, ownerId, id);
       if (current?.everUsedOnRoll) {
         throw gearHasHistory();
       }

@@ -252,3 +252,63 @@ test('filters expiry without assuming a month for year-only dates', async ({
     page.getByRole('link', { name: /Ilford Expiry test/ })
   ).toHaveCount(1);
 });
+
+test('loads a roll and records unloading details', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  const ids = { stock: randomUUID(), camera: randomUUID(), roll: randomUUID() };
+  await page.evaluate(async ({ stock, camera, roll }) => {
+    const post = async (path: string, body: object) => {
+      const response = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!response.ok) throw new Error(`Setup failed: ${response.status}`);
+    };
+    await post('/api/film-stocks', {
+      id: stock,
+      brand: 'Ilford',
+      name: 'HP5',
+      formats: ['135'],
+    });
+    await post('/api/gear/cameras', {
+      id: camera,
+      brand: 'Nikon',
+      model: 'S2',
+      nickname: null,
+      format: '35mm',
+      lensType: 'interchangeable',
+      mountId: null,
+      builtInLens: null,
+    });
+    await post('/api/film-rolls', {
+      ids: [roll],
+      filmStockId: stock,
+      format: '135',
+    });
+  }, ids);
+  await page.goto(`/film/rolls/${ids.roll}`);
+  await page.getByRole('button', { name: 'Load roll' }).click();
+  await page.getByLabel('Camera').click();
+  await page.getByRole('option', { name: 'Nikon S2' }).click();
+  await page.route(
+    '**/api/film-rolls/*/actions',
+    async (route) => {
+      await route.fetch();
+      await route.abort();
+    },
+    { times: 1 }
+  );
+  await page.getByRole('button', { name: 'Save loading' }).click();
+  await page.getByRole('button', { name: 'Unload roll' }).click();
+  await page.getByLabel('Exposed frames').fill('10');
+  await page.getByRole('button', { name: 'Save unloading' }).click();
+  await expect(page.getByText('10', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Exposed frames').fill('12');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('12', { exact: true })).toBeVisible();
+});

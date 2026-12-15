@@ -1,4 +1,7 @@
+import { sql } from 'drizzle-orm';
 import {
+  boolean,
+  foreignKey,
   integer,
   jsonb,
   pgTable,
@@ -10,6 +13,7 @@ import {
 
 import { timestamps } from '#/core/database/timestamps';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
+import { cameras } from '#/modules/gear/cameras/cameras.table';
 
 export const filmRolls = pgTable(
   'film_rolls',
@@ -43,5 +47,41 @@ export const filmRolls = pgTable(
       table.ownerId,
       table.shortId
     ),
+  ]
+);
+
+export const filmRollSessions = pgTable(
+  'film_roll_sessions',
+  {
+    ownerId: text('owner_id').notNull(),
+    id: uuid('id').notNull(),
+    rollId: uuid('roll_id').notNull(),
+    cameraId: uuid('camera_id').notNull(),
+    cameraTitle: text('camera_title').notNull(),
+    cameraFormat: text('camera_format').notNull(),
+    loadedDate: text('loaded_date'),
+    unloadedDate: text('unloaded_date'),
+    exposedFrames: integer('exposed_frames'),
+    shootingNotes: text('shooting_notes'),
+    open: boolean('open').notNull(),
+    ...timestamps(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ownerId, table.id] }),
+    foreignKey({
+      columns: [table.ownerId, table.rollId],
+      foreignColumns: [filmRolls.ownerId, filmRolls.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.ownerId, table.cameraId],
+      foreignColumns: [cameras.ownerId, cameras.id],
+    }).onDelete('cascade'),
+    uniqueIndex('film_roll_sessions_roll_unique').on(
+      table.ownerId,
+      table.rollId
+    ),
+    uniqueIndex('film_roll_sessions_camera_open_unique')
+      .on(table.ownerId, table.cameraId)
+      .where(sql`${table.open} and ${table.deletedAt} is null`),
   ]
 );

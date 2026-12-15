@@ -1,5 +1,6 @@
 import {
   Body,
+  HttpCode,
   Controller,
   Delete,
   Get,
@@ -13,6 +14,8 @@ import { z } from 'zod';
 
 import {
   ERROR_CODES,
+  filmRollActionSchema,
+  type FilmRollAction,
   createFilmRollsSchema,
   updateFilmRollSchema,
   type CreateFilmRolls,
@@ -42,6 +45,15 @@ export class FilmRollsController {
   ) {
     return this.rolls.create(session.user.id, body);
   }
+  @Post(':id/actions')
+  @HttpCode(200)
+  action(
+    @Session() session: UserSession,
+    @Param('id', { schema: z.uuid() }) id: string,
+    @Body({ schema: filmRollActionSchema }) body: FilmRollAction
+  ) {
+    return this.rolls.action(session.user.id, id, body);
+  }
   @Put(':id') update(
     @Session() session: UserSession,
     @Param('id', { schema: z.uuid() }) id: string,
@@ -56,5 +68,17 @@ export class FilmRollsController {
     version: number
   ) {
     return this.rolls.delete(session.user.id, id, version);
+  }
+}
+
+@Controller('api/gear/cameras')
+@PrivateApi(ERROR_CODES.FILM_ROLL_UNAVAILABLE)
+export class CameraSessionsController {
+  constructor(private readonly rolls: FilmRollsService) {}
+  @Get(':id/sessions') sessions(
+    @Session() session: UserSession,
+    @Param('id', { schema: z.uuid() }) id: string
+  ) {
+    return this.rolls.cameraSessions(session.user.id, id);
   }
 }
