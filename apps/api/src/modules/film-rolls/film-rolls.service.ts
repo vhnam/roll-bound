@@ -8,6 +8,7 @@ import {
   type FilmRollAction,
   type CreateFilmRolls,
   ERROR_CODES,
+  FILM_ROLL_ACTIONS_BY_STATUS,
   MOTION_PICTURE_FILM_FORMATS,
   STILL_FILM_FORMATS,
   type UpdateFilmRoll,
@@ -361,6 +362,68 @@ export class FilmRollsService {
         .for('update');
       if (!roll) throw notFound();
       if (roll.version !== input.expectedVersion) throw stale();
+      if (
+        !(
+          FILM_ROLL_ACTIONS_BY_STATUS[
+            roll.status as keyof typeof FILM_ROLL_ACTIONS_BY_STATUS
+          ] as readonly string[]
+        ).includes(input.action)
+      )
+        throw new ApiError(
+          HttpStatus.CONFLICT,
+          'INVALID_STATUS',
+          'This action is not available.'
+        );
+      if (input.action === 'discard' || input.action === 'returnToStock') {
+        if (input.action === 'discard' && roll.status === 'loaded') {
+          const [session] = await transaction
+            .select()
+            .from(filmRollSessions)
+            .where(
+              and(
+                eq(filmRollSessions.ownerId, ownerId),
+                eq(filmRollSessions.rollId, id),
+                eq(filmRollSessions.open, true),
+                isNull(filmRollSessions.deletedAt)
+              )
+            );
+          if (!session) throw new Error('Loaded roll has no open session.');
+          await this.cameras.captureForRoll(
+            transaction,
+            ownerId,
+            session.cameraId
+          );
+          await transaction
+            .update(filmRollSessions)
+            .set({
+              open: false,
+              unloadedDate: new Date().toISOString().slice(0, 10),
+            })
+            .where(
+              and(
+                eq(filmRollSessions.ownerId, ownerId),
+                eq(filmRollSessions.id, session.id)
+              )
+            );
+        }
+        const notes =
+          input.action === 'discard'
+            ? [roll.notes, input.reason].filter(Boolean).join('\n\n')
+            : roll.notes;
+        if (notes && notes.length > 2000)
+          throw invalidInput({
+            reason: 'Notes cannot exceed 2,000 characters.',
+          });
+        await transaction
+          .update(filmRolls)
+          .set({
+            status: input.action === 'discard' ? 'discarded' : 'inStock',
+            notes,
+            version: sql`${filmRolls.version} + 1`,
+          })
+          .where(and(eq(filmRolls.ownerId, ownerId), eq(filmRolls.id, id)));
+        return;
+      }
       if (input.action === 'unload') {
         if (roll.status !== 'loaded')
           throw new ApiError(

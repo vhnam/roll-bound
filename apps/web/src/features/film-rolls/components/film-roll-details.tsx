@@ -6,6 +6,7 @@ import { Button } from '@roll-bound/ui/components/button';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
+import { FilmRollDiscard } from '#/features/film-rolls/components/film-roll-discard';
 import { FilmRollLoading } from '#/features/film-rolls/components/film-roll-loading';
 import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
 import {
@@ -76,6 +77,7 @@ export function FilmRollDetails({ id }: { id: string }) {
         </dl>
       )}
       <FilmRollLoading roll={roll} />
+      <FilmRollDiscard roll={roll} />
       <div className="flex gap-3">
         <Button
           nativeButton={false}
