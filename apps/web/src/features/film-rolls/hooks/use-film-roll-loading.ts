@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import type { Camera, FilmRoll } from '@roll-bound/contracts';
@@ -122,47 +122,51 @@ export function useFilmRollLoading(roll: FilmRoll) {
       setError('The save could not be confirmed. Check again before retrying.');
     }
   }
-  const submit = form.handleSubmit(async (values) => {
-    setError('');
-    if (
-      roll.status === 'inStock' &&
-      needsBackConfirmation &&
-      !values.backFormatConfirmed
-    ) {
-      setError('Confirm that the camera back matches the roll format.');
-      return;
-    }
-    const body =
-      roll.status === 'inStock'
-        ? {
-            action: 'load',
-            sessionId: (sessionId.current ??= crypto.randomUUID()),
-            expectedVersion: roll.version,
-            cameraId: values.cameraId,
-            loadedDate: values.loadedDate || null,
-            shootingIso: values.shootingIso ? Number(values.shootingIso) : null,
-          }
-        : {
-            action: 'unload',
-            expectedVersion: roll.version,
-            unloadedDate: values.unloadedDate || null,
-            exposedFrames: values.exposedFrames
-              ? Number(values.exposedFrames)
-              : null,
-            shootingNotes: values.shootingNotes || null,
-          };
-    pendingBody.current = body;
-    try {
-      await mutation.mutateAsync(body);
-      await finish();
-      saved();
-    } catch (failure) {
-      if (isRefusal(failure)) {
-        pendingBody.current = null;
-        setError(failure.message);
-      } else await check();
-    }
-  });
+  // A wrapper keeps the refs out of render: the compiler flags handleSubmit's callback otherwise.
+  const submit = (event?: BaseSyntheticEvent) =>
+    form.handleSubmit(async (values) => {
+      setError('');
+      if (
+        roll.status === 'inStock' &&
+        needsBackConfirmation &&
+        !values.backFormatConfirmed
+      ) {
+        setError('Confirm that the camera back matches the roll format.');
+        return;
+      }
+      const body =
+        roll.status === 'inStock'
+          ? {
+              action: 'load',
+              sessionId: (sessionId.current ??= crypto.randomUUID()),
+              expectedVersion: roll.version,
+              cameraId: values.cameraId,
+              loadedDate: values.loadedDate || null,
+              shootingIso: values.shootingIso
+                ? Number(values.shootingIso)
+                : null,
+            }
+          : {
+              action: 'unload',
+              expectedVersion: roll.version,
+              unloadedDate: values.unloadedDate || null,
+              exposedFrames: values.exposedFrames
+                ? Number(values.exposedFrames)
+                : null,
+              shootingNotes: values.shootingNotes || null,
+            };
+      pendingBody.current = body;
+      try {
+        await mutation.mutateAsync(body);
+        await finish();
+        saved();
+      } catch (failure) {
+        if (isRefusal(failure)) {
+          pendingBody.current = null;
+          setError(failure.message);
+        } else await check();
+      }
+    })(event);
   function begin() {
     if (roll.status === 'inStock') form.setValue('loadedDate', todayIsoDate());
     setEditing(true);
