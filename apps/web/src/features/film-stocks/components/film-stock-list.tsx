@@ -167,7 +167,7 @@ export function FilmStockList() {
                 <>
                   <div
                     role="group"
-                    aria-label={list.catalog ? 'Status' : 'Source'}
+                    aria-label={list.rules.tabs.label}
                     className="flex gap-1"
                   >
                     {list.tabs.map(({ value, label, selected, count }) => (
@@ -290,7 +290,7 @@ export function FilmStockList() {
                         }
                       />
                     )}
-                    {!list.catalog && list.filters.source === 'mine' && (
+                    {list.rules.hasArchivedToggle(list.filters) && (
                       <Button
                         variant="ghost"
                         aria-pressed={list.filters.showArchived}
@@ -337,18 +337,10 @@ export function FilmStockList() {
                 <EmptyList
                   icon={<IconCamera aria-hidden />}
                   title="No film stocks yet"
-                  description={
-                    list.catalog
-                      ? 'Add a catalog stock to see it here.'
-                      : 'Add your own to see it here.'
-                  }
+                  description={list.rules.emptyDescription}
                 />
               ) : list.rows.length ? (
-                <FilmStockTable
-                  stocks={list.rows}
-                  catalog={list.catalog}
-                  actions={actions}
-                />
+                <FilmStockTable stocks={list.rows} actions={actions} />
               ) : (
                 <Empty>
                   <EmptyHeader>

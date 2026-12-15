@@ -7,6 +7,10 @@ import {
   filmStockPath,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import {
+  type FilmStockScopeRules,
+  personalRules,
+} from '#/features/film-stocks/lib/film-stock-scope';
+import {
   createFilmStock,
   fetchFilmStocks,
   fetchFilmStock,
@@ -15,7 +19,7 @@ import {
 import { filmStockKeys } from '#/features/film-stocks/queries/film-stocks.keys';
 
 export type FilmStockWorkspace = {
-  scope: 'personal' | 'public';
+  rules: FilmStockScopeRules;
   listPath: string;
   listTitle: string;
   addLabel: string;
@@ -25,13 +29,15 @@ export type FilmStockWorkspace = {
   createStock: typeof createFilmStock;
   savedPath: (id: string) => string;
   editPath: (id: string) => string;
+  /** Where a row in the list leads. */
+  openPath: (id: string) => string;
   afterEditPath: (id: string) => string;
   fetchStock: typeof fetchFilmStock;
   updateStock: typeof updateFilmStock;
 };
 
 export const FilmStockWorkspaceContext = createContext<FilmStockWorkspace>({
-  scope: 'personal',
+  rules: personalRules,
   listPath: FILM_STOCKS_PATH,
   listTitle: 'Film stocks',
   addLabel: 'Add film stock',
@@ -40,6 +46,7 @@ export const FilmStockWorkspaceContext = createContext<FilmStockWorkspace>({
   createStock: createFilmStock,
   savedPath: filmStockEditPath,
   editPath: filmStockEditPath,
+  openPath: filmStockPath,
   afterEditPath: filmStockPath,
   fetchStock: fetchFilmStock,
   updateStock: updateFilmStock,

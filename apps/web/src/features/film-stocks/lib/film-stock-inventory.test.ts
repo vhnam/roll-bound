@@ -8,6 +8,7 @@ import {
   readFilmStockFilters,
   writeFilmStockFilters,
 } from './film-stock-inventory';
+import { catalogRules } from './film-stock-scope';
 
 const publicStock = filmStockSchema.parse({
   brand: 'Kodak',
@@ -103,10 +104,9 @@ describe('film stock inventory', () => {
       status: 'archived' as const,
     };
     const stocks = [publicStock, personalStock, archivedPublic, archivedStock];
-    expect(filterFilmStocks(stocks, DEFAULT_FILM_STOCK_FILTERS, true)).toEqual([
-      publicStock,
-      archivedPublic,
-    ]);
+    expect(
+      filterFilmStocks(stocks, DEFAULT_FILM_STOCK_FILTERS, catalogRules)
+    ).toEqual([publicStock, archivedPublic]);
     expect(
       filterFilmStocks(
         stocks,
@@ -118,14 +118,14 @@ describe('film stock inventory', () => {
           process: 'C-41',
           boxIso: '200',
         },
-        true
+        catalogRules
       )
     ).toEqual([archivedPublic]);
     expect(
       filterFilmStocks(
         stocks,
         { ...DEFAULT_FILM_STOCK_FILTERS, status: 'active' },
-        true
+        catalogRules
       )
     ).toEqual([publicStock]);
     expect(

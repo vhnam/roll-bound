@@ -109,8 +109,7 @@ export function FilmStockForm({
     ...(originalStocks.data ?? [])
       .filter(
         (stock) =>
-          stock.id !== currentStockId &&
-          (workspace.scope === 'personal' || stock.scope === 'public')
+          stock.id !== currentStockId && workspace.rules.allowsOriginal(stock)
       )
       .map((stock) => ({
         value: stock.id,
@@ -154,7 +153,7 @@ export function FilmStockForm({
               href={cancelHref ?? workspace.listPath}
               className={buttonVariants({
                 variant:
-                  workspace.scope === 'public' && currentStockId
+                  workspace.rules.scope === 'public' && currentStockId
                     ? 'ghost'
                     : 'outline',
               })}

@@ -1,4 +1,8 @@
 import { FILM_PROCESS_LABELS } from '#/features/film-stocks/constants/film-stocks.constants';
+import {
+  type FilmStockScopeRules,
+  personalRules,
+} from '#/features/film-stocks/lib/film-stock-scope';
 import type { FilmStock } from '#/features/film-stocks/queries';
 
 import {
@@ -80,24 +84,9 @@ function normalize(value: string) {
 export function matchesFilmStock(
   stock: FilmStock,
   filters: FilmStockFilters,
-  catalog = false
+  rules: FilmStockScopeRules = personalRules
 ) {
-  if (catalog) {
-    if (stock.scope !== 'public') return false;
-    if (filters.status !== 'all' && stock.status !== filters.status)
-      return false;
-  } else {
-    if (filters.source === 'catalog' && stock.scope !== 'public') return false;
-    if (filters.source === 'mine' && stock.scope !== 'personal') return false;
-    if (stock.scope === 'public' && stock.status !== 'active') return false;
-    if (
-      stock.scope === 'personal' &&
-      stock.status === 'archived' &&
-      !(filters.source === 'mine' && filters.showArchived)
-    ) {
-      return false;
-    }
-  }
+  if (!rules.isInScope(stock, filters)) return false;
   const needle = normalize(filters.search);
   if (
     needle &&
@@ -178,10 +167,10 @@ export function compareFilmStocks(
 export function filterFilmStocks(
   stocks: FilmStock[],
   filters: FilmStockFilters,
-  catalog = false
+  rules: FilmStockScopeRules = personalRules
 ) {
   return stocks
-    .filter((stock) => matchesFilmStock(stock, filters, catalog))
+    .filter((stock) => matchesFilmStock(stock, filters, rules))
     .sort((left, right) =>
       compareFilmStocks(left, right, filters.sort, filters.direction)
     );
