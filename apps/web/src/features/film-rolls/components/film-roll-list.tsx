@@ -222,6 +222,8 @@ export function FilmRollList() {
     expiry !== 'all',
     !!before,
   ].filter(Boolean).length;
+  // Starts open when the link carries a filter; after that only the button changes it.
+  const [filtersOpen, setFiltersOpen] = useState(activeFilters > 0);
   const clear = () => {
     apply({
       search: null,
@@ -286,7 +288,8 @@ export function FilmRollList() {
             <ListFrame
               toolbar={
                 <Collapsible
-                  defaultOpen={activeFilters > 0}
+                  open={filtersOpen}
+                  onOpenChange={setFiltersOpen}
                   className="flex w-full flex-col gap-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
