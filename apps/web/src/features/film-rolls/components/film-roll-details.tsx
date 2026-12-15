@@ -13,6 +13,7 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
+import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
 import {
   FilmRollDiscardButton,
@@ -128,11 +129,7 @@ function LoadedFilmRoll({ id, roll }: { id: string; roll: FilmRoll }) {
             <Badge variant={STATUS_VARIANTS[roll.status]}>
               {STATUS_LABELS[roll.status]}
             </Badge>
-            {roll.stock.status === 'archived' && (
-              <Link href={`/film/stocks/${roll.stock.id}`}>
-                <Badge variant="outline">Stock archived</Badge>
-              </Link>
-            )}
+            <ArchivedStockBadge stock={roll.stock} />
           </div>
           <p className="font-mono text-muted-foreground">{roll.shortId}</p>
         </div>

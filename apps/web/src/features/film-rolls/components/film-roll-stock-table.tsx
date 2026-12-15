@@ -3,7 +3,6 @@
 import Link from 'next/link';
 
 import type { FilmRoll } from '@roll-bound/contracts';
-import { Badge } from '@roll-bound/ui/components/badge';
 import {
   Table,
   TableBody,
@@ -14,6 +13,7 @@ import {
   TableRow,
 } from '@roll-bound/ui/components/table';
 
+import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 import {
   expiryLabel,
   type groupRolls,
@@ -51,13 +51,7 @@ export function FilmRollStockTable({
               >
                 {filmRollTitle(group.roll)}
               </Link>
-              {group.roll.stock.status === 'archived' && (
-                <Link href={`/film/stocks/${group.roll.stock.id}`}>
-                  <Badge variant="outline" className="ml-2">
-                    Stock archived
-                  </Badge>
-                </Link>
-              )}
+              <ArchivedStockBadge stock={group.roll.stock} className="ml-2" />
             </TableCell>
             <TableCell>{group.count}</TableCell>
             <TableCell>{group.expired}</TableCell>
