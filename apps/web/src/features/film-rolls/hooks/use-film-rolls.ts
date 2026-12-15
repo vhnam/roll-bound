@@ -13,8 +13,7 @@ import { z } from 'zod';
 
 import {
   type FilmProcess,
-  MOTION_PICTURE_FILM_FORMATS,
-  STILL_FILM_FORMATS,
+  formatsOfStock,
   getDefaultShootingIso,
   createFilmRollsSchema,
   updateFilmRollSchema,
@@ -315,13 +314,7 @@ export function useRollForm(
   const selected = allStocks.find((stock) => stock.id === stockId);
   const formats = useMemo(() => {
     if (!selected) return [];
-    return selected.formatFamily === 'still'
-      ? selected.formats.length
-        ? selected.formats
-        : STILL_FILM_FORMATS
-      : selected.motionPictureFormats.length
-        ? selected.motionPictureFormats
-        : MOTION_PICTURE_FILM_FORMATS;
+    return formatsOfStock(selected);
   }, [selected]);
   useEffect(() => {
     if (!selected) return;
@@ -335,7 +328,7 @@ export function useRollForm(
         form.setValue('process', recommendation);
     }
     if (
-      !(formats as readonly string[]).includes(current) &&
+      !formats.includes(current) &&
       !(
         existing &&
         selected.id === existing.filmStockId &&

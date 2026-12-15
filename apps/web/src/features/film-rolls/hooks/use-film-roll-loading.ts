@@ -2,7 +2,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import type { Camera, FilmRoll } from '@roll-bound/contracts';
+import {
+  type Camera,
+  cameraAccepts,
+  type FilmRoll,
+} from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
@@ -48,11 +52,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
       const loaded = rolls.data?.find(
         (item) => item.loading?.cameraId === camera.id && item.loading.open
       );
-      const compatible =
-        camera.format === 'perBack' ||
-        camera.format === 'other' ||
-        camera.format === roll.format ||
-        (camera.format === '35mm' && roll.format === '135');
+      const compatible = cameraAccepts(camera.format, roll.format);
       const reason =
         camera.ownership !== 'owned'
           ? 'Previously owned'
