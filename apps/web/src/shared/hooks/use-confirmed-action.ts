@@ -3,9 +3,14 @@ import { useRef, useState } from 'react';
 import { type ApiError, isNotFound, isRefusal } from '#/shared/lib/api-client';
 
 export type ActionResult<Item> =
-  | { outcome: 'saved' }
+  | {
+      outcome: 'saved';
+      /** The item as read again; not set when it was gone and that counts as saved. */
+      latest?: Item;
+    }
   | { outcome: 'changed'; latest: Item }
-  | { outcome: 'unconfirmed' }
+  /** `error` is why the item could not be read, if that is the reason. */
+  | { outcome: 'unconfirmed'; error?: unknown }
   | { outcome: 'refused'; error: ApiError };
 
 /**
@@ -26,11 +31,13 @@ export async function settle<Item extends { version: number }>({
 }): Promise<Exclude<ActionResult<Item>, { outcome: 'refused' }>> {
   try {
     const latest = await read();
-    if (latest.version === version + 1 && isDone(latest))
-      return { outcome: 'saved' };
+    // A later write can move the version past the next one, so any newer version counts.
+    if (latest.version > version && isDone(latest))
+      return { outcome: 'saved', latest };
     if (latest.version !== version) return { outcome: 'changed', latest };
   } catch (failure) {
     if (goneMeansSaved && isNotFound(failure)) return { outcome: 'saved' };
+    return { outcome: 'unconfirmed', error: failure };
   }
   return { outcome: 'unconfirmed' };
 }

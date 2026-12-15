@@ -10,7 +10,17 @@ const base = { version: 3, isDone: (item: { done: boolean }) => item.done };
 describe('settle', () => {
   it('saved when the next version shows the action', async () => {
     const result = await settle({ ...base, read: async () => roll(4, true) });
-    expect(result).toEqual({ outcome: 'saved' });
+    expect(result).toEqual({ outcome: 'saved', latest: roll(4, true) });
+  });
+
+  it('saved when a later write moved the version further', async () => {
+    const result = await settle({ ...base, read: async () => roll(6, true) });
+    expect(result).toEqual({ outcome: 'saved', latest: roll(6, true) });
+  });
+
+  it('changed when a later version lacks the action', async () => {
+    const result = await settle({ ...base, read: async () => roll(6) });
+    expect(result).toEqual({ outcome: 'changed', latest: roll(6) });
   });
 
   it('changed when the version moved without the action', async () => {
@@ -23,21 +33,22 @@ describe('settle', () => {
     expect(result).toEqual({ outcome: 'unconfirmed' });
   });
 
-  it('unconfirmed when the read fails', async () => {
+  it('unconfirmed, with the error, when the read fails', async () => {
+    const error = new Error('offline');
     const result = await settle({
       ...base,
       read: async () => {
-        throw new Error('offline');
+        throw error;
       },
     });
-    expect(result).toEqual({ outcome: 'unconfirmed' });
+    expect(result).toEqual({ outcome: 'unconfirmed', error });
   });
 
   it('a 404 is saved only for a delete', async () => {
     const read = async (): Promise<ReturnType<typeof roll>> => {
       throw new ApiError(404, 'NOT_FOUND', 'Gone.');
     };
-    expect(await settle({ ...base, read })).toEqual({
+    expect(await settle({ ...base, read })).toMatchObject({
       outcome: 'unconfirmed',
     });
     expect(await settle({ ...base, read, goneMeansSaved: true })).toEqual({
