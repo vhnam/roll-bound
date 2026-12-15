@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import type { Camera, FilmRoll } from '@roll-bound/contracts';
+import { toast } from '@roll-bound/ui/components/toast';
+import { todayIsoDate } from '@roll-bound/ui/lib/iso-date';
 
 import { apiRequest, isRefusal } from '#/shared/lib/api-client';
 
@@ -84,6 +86,12 @@ export function useFilmRollLoading(roll: FilmRoll) {
     await queryClient.invalidateQueries({ queryKey: ['camera-sessions'] });
     setEditing(false);
   }
+  function saved() {
+    toast.add({
+      title: roll.status === 'inStock' ? 'Roll loaded.' : 'Roll unloaded.',
+      type: 'success',
+    });
+  }
   async function check() {
     const body = pendingBody.current;
     if (!body) return;
@@ -99,6 +107,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
             latest.loading?.shootingNotes === body.shootingNotes);
       if (matched) {
         await finish();
+        saved();
         return;
       }
       if (latest.version !== roll.version) {
@@ -146,6 +155,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
     try {
       await mutation.mutateAsync(body);
       await finish();
+      saved();
     } catch (failure) {
       if (isRefusal(failure)) {
         pendingBody.current = null;
@@ -154,8 +164,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
     }
   });
   function begin() {
-    if (roll.status === 'inStock')
-      form.setValue('loadedDate', new Date().toLocaleDateString('en-CA'));
+    if (roll.status === 'inStock') form.setValue('loadedDate', todayIsoDate());
     setEditing(true);
   }
   return {

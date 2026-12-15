@@ -2,13 +2,28 @@
 
 import Link from 'next/link';
 
-import type { FilmFormat } from '@roll-bound/contracts';
-import { Button } from '@roll-bound/ui/components/button';
+import type { FilmFormat, FilmRoll } from '@roll-bound/contracts';
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+} from '@roll-bound/ui/components/alert';
+import { Badge } from '@roll-bound/ui/components/badge';
+import { Button, buttonVariants } from '@roll-bound/ui/components/button';
+import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
-import { FilmRollDiscard } from '#/features/film-rolls/components/film-roll-discard';
-import { FilmRollLoading } from '#/features/film-rolls/components/film-roll-loading';
+import {
+  FilmRollDiscardButton,
+  FilmRollDiscardPanel,
+} from '#/features/film-rolls/components/film-roll-discard';
+import {
+  FilmRollLoadingButton,
+  FilmRollLoadingForm,
+} from '#/features/film-rolls/components/film-roll-loading';
+import { useFilmRollDiscard } from '#/features/film-rolls/hooks/use-film-roll-discard';
+import { useFilmRollLoading } from '#/features/film-rolls/hooks/use-film-roll-loading';
 import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
 import {
   expiryLabel,
@@ -16,106 +31,223 @@ import {
 } from '#/features/film-rolls/lib/film-roll-inventory';
 import { filmRollTitle } from '#/features/film-rolls/lib/film-roll-title';
 
+import {
+  DetailsCard,
+  DetailsList,
+  formatDate,
+  formatPrice,
+} from '#/shared/components/details-card';
 import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
+import { useDocumentTitle } from '#/shared/hooks/use-document-title';
+import { isNotFound } from '#/shared/lib/api-client';
+
+const STATUS_VARIANTS = {
+  inStock: 'secondary',
+  loaded: 'default',
+  exposed: 'default',
+  sentToLab: 'secondary',
+  developed: 'outline',
+  discarded: 'destructive',
+} as const;
+
+const STATUS_LABELS = {
+  inStock: 'In stock',
+  loaded: 'Loaded',
+  exposed: 'Exposed',
+  sentToLab: 'Sent to lab',
+  developed: 'Developed',
+  discarded: 'Discarded',
+} as const;
 
 export function FilmRollDetails({ id }: { id: string }) {
   const query = useRoll(id);
-  if (query.isLoading) return <p>Loading roll…</p>;
-  if (!query.data) return <p>Roll not found.</p>;
   const roll = query.data;
-  return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-semibold">{filmRollTitle(roll)}</h1>
-      <p>
-        {roll.shortId} ·{' '}
-        {
-          (
-            {
-              inStock: 'In stock',
-              loaded: 'Loaded',
-              exposed: 'Exposed',
-              sentToLab: 'Sent to lab',
-              developed: 'Developed',
-              discarded: 'Discarded',
-            } as const
-          )[roll.status]
-        }{' '}
-        {roll.stock.status === 'archived' && '· Stock archived'}
-      </p>
-      <Link href={`/film/stocks/${roll.stock.id}`}>View film stock</Link>
-      <dl className="grid max-w-xl grid-cols-2 gap-3 rounded-md border p-4">
-        <dt>Exposure capacity</dt>
-        <dd>{roll.exposureCapacity ?? 'Not recorded'}</dd>
-        <dt>Date received</dt>
-        <dd>{roll.receivedDate ?? 'Not recorded'}</dd>
-        <dt>Where you got it</dt>
-        <dd>{roll.source ?? 'Not recorded'}</dd>
-        <dt>Price per roll</dt>
-        <dd>
-          {roll.purchasePrice
-            ? `${roll.purchasePrice.amount} ${roll.purchasePrice.currency}`
-            : 'Not recorded'}
-        </dd>
-        <dt>Expiry</dt>
-        <dd>
-          {expiryLabel(roll)}
-          {expiryStatus(roll) === 'expired' && ' · Expired'}
-          {expiryStatus(roll) === 'expiresSoon' && ' · Expires soon'}
-        </dd>
-        <dt>Shooting ISO</dt>
-        <dd>{roll.shootingIso ?? 'Not recorded'}</dd>
-        <dt>Development process</dt>
-        <dd>{roll.process ?? 'Not recorded'}</dd>
-        <dt>Notes</dt>
-        <dd className="whitespace-pre-wrap">
-          {roll.notes ? <RichTextView value={roll.notes} /> : 'Not recorded'}
-        </dd>
-      </dl>
-      {roll.loading && (
-        <dl>
-          <dt>Camera</dt>
-          <dd>
-            <Link
-              className="underline"
-              href={`/gear/cameras/${roll.loading.cameraId}`}
-            >
-              {roll.loading.cameraTitle}
-            </Link>
-          </dd>
-          <dt>Recorded camera format</dt>
-          <dd>
-            {FILM_FORMAT_LABELS[roll.loading.cameraFormat as FilmFormat] ??
-              roll.loading.cameraFormat}
-          </dd>
-          <dt>Loaded date</dt>
-          <dd>{roll.loading.loadedDate ?? 'Not recorded'}</dd>
-          <dt>Unloaded date</dt>
-          <dd>{roll.loading.unloadedDate ?? 'Not recorded'}</dd>
-          <dt>Exposed frames</dt>
-          <dd>
-            {roll.loading.exposedFrames == null
-              ? 'Not recorded'
-              : roll.exposureCapacity == null
-                ? roll.loading.exposedFrames
-                : `${roll.loading.exposedFrames} of ${roll.exposureCapacity}`}
-          </dd>
-          <dt>Shooting notes</dt>
-          <dd className="whitespace-pre-wrap">
-            {roll.loading.shootingNotes ?? 'Not recorded'}
-          </dd>
-        </dl>
-      )}
-      <FilmRollLoading roll={roll} />
-      <FilmRollDiscard roll={roll} />
-      <div className="flex gap-3">
-        <Button
-          nativeButton={false}
-          render={<Link href={`/film/rolls/${id}/edit`} />}
+  useDocumentTitle(roll ? filmRollTitle(roll) : null);
+
+  if (!roll) {
+    if (query.isPending) {
+      return (
+        <div
+          role="status"
+          aria-busy="true"
+          aria-label="Loading the film roll"
+          className="flex flex-col gap-4 p-8"
         >
-          Edit
-        </Button>
-        <FilmRollDelete roll={roll} leaveAfter />
+          <Skeleton className="h-8 w-80" />
+          <Skeleton className="h-48 w-full" />
+        </div>
+      );
+    }
+    const isMissing = isNotFound(query.error);
+    return (
+      <div className="p-8">
+        <Alert variant="destructive">
+          <AlertDescription>
+            {isMissing
+              ? 'This film roll was not found. It may have been deleted.'
+              : "Couldn't load this film roll."}
+          </AlertDescription>
+          <AlertAction>
+            {!isMissing && (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={query.isRefetching}
+                onClick={() => void query.refetch()}
+              >
+                {query.isRefetching ? 'Retrying…' : 'Retry'}
+              </Button>
+            )}
+            <Link
+              href="/film/rolls"
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              Back to film rolls
+            </Link>
+          </AlertAction>
+        </Alert>
       </div>
-    </main>
+    );
+  }
+
+  return <LoadedFilmRoll id={id} roll={roll} />;
+}
+
+function LoadedFilmRoll({ id, roll }: { id: string; roll: FilmRoll }) {
+  const loading = useFilmRollLoading(roll);
+  const discard = useFilmRollDiscard(roll);
+  const expiry = expiryStatus(roll);
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center justify-between gap-4 border-b px-8 py-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <h1 className="truncate font-heading text-2xl">
+              {filmRollTitle(roll)}
+            </h1>
+            <Badge variant={STATUS_VARIANTS[roll.status]}>
+              {STATUS_LABELS[roll.status]}
+            </Badge>
+            {roll.stock.status === 'archived' && (
+              <Badge variant="outline">Stock archived</Badge>
+            )}
+          </div>
+          <p className="font-mono text-muted-foreground">{roll.shortId}</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <FilmRollDelete roll={roll} leaveAfter />
+          <FilmRollDiscardButton discard={discard} />
+          <FilmRollLoadingButton roll={roll} loading={loading} />
+          <Button
+            nativeButton={false}
+            render={<Link href={`/film/rolls/${id}/edit`} />}
+          >
+            Edit
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-6 p-8">
+        <FilmRollLoadingForm roll={roll} loading={loading} />
+        <FilmRollDiscardPanel discard={discard} />
+
+        <DetailsCard title="Roll">
+          <DetailsList
+            rows={[
+              [
+                'Film stock',
+                <Link
+                  key="stock"
+                  className="underline"
+                  href={`/film/stocks/${roll.stock.id}`}
+                >
+                  {roll.stock.brand} {roll.stock.name}
+                </Link>,
+              ],
+              ['Exposure capacity', roll.exposureCapacity],
+              ['Shooting ISO', roll.shootingIso],
+              ['Development process', roll.process],
+            ]}
+          />
+        </DetailsCard>
+
+        <DetailsCard title="Purchase, expiry and notes">
+          <DetailsList
+            rows={[
+              [
+                'Date received',
+                roll.receivedDate && formatDate(roll.receivedDate),
+              ],
+              ['Where you got it', roll.source],
+              [
+                'Price per roll',
+                roll.purchasePrice && (
+                  <span className="font-mono">
+                    {formatPrice(roll.purchasePrice)}
+                  </span>
+                ),
+              ],
+              [
+                'Expiry',
+                <>
+                  {expiryLabel(roll)}
+                  {expiry === 'expired' && ' · Expired'}
+                  {expiry === 'expiresSoon' && ' · Expires soon'}
+                </>,
+              ],
+              [
+                'Notes',
+                roll.notes && (
+                  <RichTextView value={roll.notes} variant="notes" />
+                ),
+              ],
+            ]}
+          />
+        </DetailsCard>
+
+        {roll.loading && (
+          <DetailsCard title="Loading">
+            <DetailsList
+              rows={[
+                [
+                  'Camera',
+                  <Link
+                    key="camera"
+                    className="underline"
+                    href={`/gear/cameras/${roll.loading.cameraId}`}
+                  >
+                    {roll.loading.cameraTitle}
+                  </Link>,
+                ],
+                [
+                  'Recorded camera format',
+                  FILM_FORMAT_LABELS[roll.loading.cameraFormat as FilmFormat] ??
+                    roll.loading.cameraFormat,
+                ],
+                [
+                  'Loaded date',
+                  roll.loading.loadedDate &&
+                    formatDate(roll.loading.loadedDate),
+                ],
+                [
+                  'Unloaded date',
+                  roll.loading.unloadedDate &&
+                    formatDate(roll.loading.unloadedDate),
+                ],
+                [
+                  'Exposed frames',
+                  roll.loading.exposedFrames == null
+                    ? null
+                    : roll.exposureCapacity == null
+                      ? roll.loading.exposedFrames
+                      : `${roll.loading.exposedFrames} of ${roll.exposureCapacity}`,
+                ],
+                ['Shooting notes', roll.loading.shootingNotes],
+              ]}
+            />
+          </DetailsCard>
+        )}
+      </div>
+    </div>
   );
 }

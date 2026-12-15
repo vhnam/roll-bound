@@ -64,8 +64,11 @@ test('adds and finds rolls of an existing film stock', async ({
     },
     { times: 1 }
   );
-  page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Delete' }).click();
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Delete' })
+    .click();
   await expect(page).toHaveURL(/\/film\/rolls$/, { timeout: 15000 });
   await expect(page.getByRole('link', { name: /Kodak Gold 200/ })).toHaveCount(
     1
@@ -169,14 +172,17 @@ test('groups available rolls without losing counts when searching a single roll'
   await page.getByLabel('Expiry month').click();
   await page.getByRole('option', { name: 'January' }).click();
   await page.getByRole('button', { name: 'Add rolls' }).click();
-  await page.getByRole('button', { name: 'By stock' }).click();
+  await page.getByRole('button', { name: 'Filters' }).click();
+  await page.getByRole('combobox', { name: 'View: By roll' }).click();
+  await page.getByRole('option', { name: 'By stock' }).click();
   await expect(
     page.getByRole('table', { name: 'Available film by stock' })
   ).toBeVisible();
   const row = page.getByRole('row').filter({ hasText: 'Kodak Grouped film' });
   await expect(row).toContainText('2');
   await expect(row).toContainText('01/2020');
-  await page.getByRole('button', { name: 'By roll' }).click();
+  await page.getByRole('combobox', { name: 'View: By stock' }).click();
+  await page.getByRole('option', { name: 'By roll' }).click();
   await expect(page.getByRole('table', { name: 'Film rolls' })).toBeVisible();
   const firstRow = await page
     .getByRole('row')
@@ -185,7 +191,8 @@ test('groups available rolls without losing counts when searching a single roll'
     .innerText();
   const firstId = firstRow.match(/\b[A-Z0-9]{6}\b/)?.[0];
   expect(firstId).toBeDefined();
-  await page.getByRole('button', { name: 'By stock' }).click();
+  await page.getByRole('combobox', { name: 'View: By roll' }).click();
+  await page.getByRole('option', { name: 'By stock' }).click();
   await page.getByLabel('Search film rolls').fill(firstId!);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(row).toContainText('2');
@@ -238,7 +245,7 @@ test('filters expiry without assuming a month for year-only dates', async ({
     page.getByRole('link', { name: /Ilford Expiry test/ })
   ).toHaveCount(1);
   await page.getByRole('combobox', { name: 'Expiry: Expired' }).click();
-  await page.getByRole('option', { name: 'Expiry: Expires soon' }).click();
+  await page.getByRole('option', { name: 'Expires soon', exact: true }).click();
   await expect(page).toHaveURL(/expiry=expiresSoon/);
   await expect(
     page.getByRole('link', { name: /Ilford Expiry test/ })
@@ -248,7 +255,7 @@ test('filters expiry without assuming a month for year-only dates', async ({
     page.getByRole('link', { name: /Ilford Expiry test/ })
   ).toHaveCount(1);
   await page.getByRole('combobox', { name: 'Expiry: Expires soon' }).click();
-  await page.getByRole('option', { name: 'Expiry: Unknown' }).click();
+  await page.getByRole('option', { name: 'Unknown', exact: true }).click();
   await expect(page.getByText('2020', { exact: true })).toHaveCount(0);
   await expect(
     page.getByRole('link', { name: /Ilford Expiry test/ })
@@ -389,7 +396,7 @@ test('starts adding rolls from their stock', async ({
   await page.getByRole('button', { name: 'Add rolls' }).click();
   await expect(page.getByRole('link', { name: /Ilford FP4/ })).toBeVisible();
   await page.getByRole('link', { name: /Ilford FP4/ }).click();
-  await page.getByRole('link', { name: 'View film stock' }).click();
+  await page.getByRole('link', { name: 'Ilford FP4', exact: true }).click();
   await expect(page).toHaveURL(stockUrl);
 });
 
@@ -399,19 +406,16 @@ test('creates a missing film stock and preserves the roll draft', async ({
 }) => {
   await signInTo(page, registeredUser);
   await page.goto('/film/rolls/new');
-  const today = await page.evaluate(() => {
-    const date = new Date();
-    return [
-      date.getFullYear(),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0'),
-    ].join('-');
-  });
-  await expect(page.getByLabel('Date received')).toHaveValue(today);
+  const today = await page.evaluate(() =>
+    new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
+      new Date()
+    )
+  );
+  await expect(page.getByLabel('Date received')).toHaveText(today);
   await page.getByLabel('Exposure capacity').fill('24');
   await page.getByLabel('Quantity').fill('2');
-  await page.getByLabel('Date received').clear();
-  await expect(page.getByLabel('Date received')).toHaveValue('');
+  await page.getByLabel('Date received').click();
+  await page.getByRole('button', { name: 'Clear date' }).click();
   await page.getByLabel('Film stock').fill('No such stock');
   await page.getByRole('option', { name: 'Add new film stock' }).click();
   await page.getByLabel('Brand').fill('Ilford');
@@ -422,7 +426,7 @@ test('creates a missing film stock and preserves the roll draft', async ({
     .check();
   await page.getByRole('button', { name: 'Add film stock' }).click();
   await expect(page).toHaveURL(/\/film\/rolls\/new\?/);
-  await expect(page.getByLabel('Date received')).toHaveValue('');
+  await expect(page.getByLabel('Date received')).toHaveText('Pick a date');
   await expect(page.getByLabel('Exposure capacity')).toHaveValue('24');
   await expect(page.getByLabel('Quantity')).toHaveValue('2');
   await expect(page.getByLabel('Shooting ISO')).toHaveValue('400');

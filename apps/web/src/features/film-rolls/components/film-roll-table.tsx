@@ -123,8 +123,9 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
+              variant="destructive"
               disabled={deletion.pending}
-              onClick={deletion.remove}
+              onClick={() => void deletion.remove()}
             >
               Delete
             </DropdownMenuItem>

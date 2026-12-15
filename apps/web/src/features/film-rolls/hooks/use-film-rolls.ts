@@ -16,7 +16,7 @@ import {
   type FilmRoll,
   type FilmStock,
 } from '@roll-bound/contracts';
-import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { todayIsoDate } from '@roll-bound/ui/lib/iso-date';
 
 import { useEditSave } from '#/shared/hooks/use-edit-save';
 import {
@@ -166,7 +166,7 @@ function rollFormSchema(existing?: FilmRoll) {
             );
         }
       }
-      const today = toIsoDate(new Date());
+      const today = todayIsoDate();
       for (const field of [
         'receivedDate',
         'loadedDate',
@@ -239,7 +239,7 @@ export function useRollForm(
   ];
   const ids = useRef<string[]>([]);
   const isoEdited = useRef(false);
-  const [today] = useState(() => toIsoDate(new Date()));
+  const [today] = useState(todayIsoDate);
   const [error, setError] = useState('');
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [idConflict, setIdConflict] = useState(false);
@@ -637,8 +637,10 @@ export function useRollDelete(roll: FilmRoll, leaveAfter: boolean) {
       }
     }
   }
-  async function remove() {
+  // The table still asks with the browser's dialog; the roll screens confirm in their own.
+  async function remove(confirmed = false) {
     if (
+      !confirmed &&
       !window.confirm(
         `Permanently delete ${target.stock.brand} ${target.stock.name} · ${target.format}?`
       )

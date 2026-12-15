@@ -1,17 +1,20 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 
 import { FILM_PROCESSES, type FilmRoll } from '@roll-bound/contracts';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldDescription, FieldGroup } from '@roll-bound/ui/components/field';
+import { todayIsoDate } from '@roll-bound/ui/lib/iso-date';
 
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
 import { useRollForm } from '#/features/film-rolls/hooks/use-film-rolls';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
+import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { LeaveGuard } from '#/shared/components/form/leave-guard';
 import { RichTextField } from '#/shared/components/form/rich-text-field';
@@ -46,6 +49,7 @@ export function FilmRollForm({
     recoveryIds,
     startNewBatch,
   } = useRollForm(existing, filmStockId, resumeRoll);
+  const [today] = useState(todayIsoDate);
   const format = useWatch({ control: form.control, name: 'format' });
   const exposureCapacity = useWatch({
     control: form.control,
@@ -64,6 +68,7 @@ export function FilmRollForm({
             {existing ? 'Edit roll' : 'Add rolls'}
           </h1>
           <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
+            {existing && <FilmRollDelete roll={existing} leaveAfter />}
             <Link
               href={existing ? `/film/rolls/${existing.id}` : '/film/rolls'}
               className={buttonVariants({ variant: 'outline' })}
@@ -288,11 +293,11 @@ export function FilmRollForm({
                 <FieldGroup>
                   <FieldDescription>All optional</FieldDescription>
                   <div className="grid grid-cols-2 items-start gap-4">
-                    <InputField
+                    <DatePickerField
                       control={form.control}
                       name="receivedDate"
                       label="Date received"
-                      type="date"
+                      maxDate={today}
                     />
                     <InputField
                       control={form.control}
@@ -351,19 +356,19 @@ export function FilmRollForm({
                 <CardContent>
                   <FieldGroup>
                     <p>Camera: {existing.loading.cameraTitle}</p>
-                    <InputField
+                    <DatePickerField
                       control={form.control}
                       name="loadedDate"
                       label="Loaded date"
-                      type="date"
+                      maxDate={today}
                     />
                     {!existing.loading.open && (
                       <>
-                        <InputField
+                        <DatePickerField
                           control={form.control}
                           name="unloadedDate"
                           label="Unloaded date"
-                          type="date"
+                          maxDate={today}
                         />
                         <InputField
                           control={form.control}
@@ -407,7 +412,6 @@ export function FilmRollForm({
               </Button>
             </div>
           )}
-          {existing && <FilmRollDelete roll={existing} leaveAfter />}
         </div>
       </form>
     </>

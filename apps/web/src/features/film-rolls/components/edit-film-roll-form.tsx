@@ -1,7 +1,19 @@
 'use client';
 
+import Link from 'next/link';
+
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+} from '@roll-bound/ui/components/alert';
+import { Button, buttonVariants } from '@roll-bound/ui/components/button';
+import { Skeleton } from '@roll-bound/ui/components/skeleton';
+
 import { FilmRollForm } from '#/features/film-rolls/components/film-roll-form';
 import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
+
+import { isNotFound } from '#/shared/lib/api-client';
 
 export function EditFilmRollForm({
   id,
@@ -13,13 +25,56 @@ export function EditFilmRollForm({
   resumeRoll?: boolean;
 }) {
   const query = useRoll(id);
-  if (query.isLoading) return <p>Loading roll…</p>;
-  if (!query.data) return <p>Roll not found.</p>;
+  if (query.data) {
+    return (
+      <FilmRollForm
+        existing={query.data}
+        filmStockId={filmStockId}
+        resumeRoll={resumeRoll}
+      />
+    );
+  }
+  if (query.isPending) {
+    return (
+      <div
+        role="status"
+        aria-busy="true"
+        aria-label="Loading the film roll"
+        className="flex flex-col gap-4 p-8"
+      >
+        <Skeleton className="h-8 w-80" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+  const isMissing = isNotFound(query.error);
   return (
-    <FilmRollForm
-      existing={query.data}
-      filmStockId={filmStockId}
-      resumeRoll={resumeRoll}
-    />
+    <div className="p-8">
+      <Alert variant="destructive">
+        <AlertDescription>
+          {isMissing
+            ? 'This film roll was not found. It may have been deleted.'
+            : "Couldn't load this film roll."}
+        </AlertDescription>
+        <AlertAction>
+          {!isMissing && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={query.isRefetching}
+              onClick={() => void query.refetch()}
+            >
+              {query.isRefetching ? 'Retrying…' : 'Retry'}
+            </Button>
+          )}
+          <Link
+            href="/film/rolls"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            Back to film rolls
+          </Link>
+        </AlertAction>
+      </Alert>
+    </div>
   );
 }

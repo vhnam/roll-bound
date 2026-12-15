@@ -1,6 +1,11 @@
 'use client';
 
-import { IconPhoto, IconSearch } from '@tabler/icons-react';
+import {
+  IconChevronDown,
+  IconFilter,
+  IconPhoto,
+  IconSearch,
+} from '@tabler/icons-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState, type RefObject } from 'react';
 
@@ -11,6 +16,11 @@ import {
 } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@roll-bound/ui/components/collapsible';
 import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
@@ -29,6 +39,12 @@ import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
+
+const monthLabel = (month: string) =>
+  new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(`${month}-01T00:00`));
 
 function FilmRollSearch({
   applied,
@@ -77,7 +93,7 @@ export function FilmRollList() {
       ? statusParam!
       : 'inStock';
   const stockId = params.get('stock') || 'all';
-  const view = params.get('view') === 'roll' ? 'roll' : 'stock';
+  const view = params.get('view') === 'stock' ? 'stock' : 'roll';
   const expiryParam = params.get('expiry');
   const expiry = ['expired', 'expiresSoon', 'notExpired', 'unknown'].some(
     (value) => value === expiryParam
@@ -133,6 +149,23 @@ export function FilmRollList() {
       ])
     ).entries()
   ).sort((first, second) => first[1].localeCompare(second[1]));
+  // The months rolls expire in, and the month after the last, so every roll can be included.
+  const expiryMonths = (() => {
+    const months = new Set(
+      allRolls.flatMap((roll) =>
+        roll.expiryYear && roll.expiryMonth
+          ? [`${roll.expiryYear}-${String(roll.expiryMonth).padStart(2, '0')}`]
+          : []
+      )
+    );
+    const last = [...months].sort().at(-1);
+    if (last) {
+      const next = new Date(`${last}-01T00:00`);
+      next.setMonth(next.getMonth() + 1);
+      months.add(next.toLocaleDateString('en-CA').slice(0, 7));
+    }
+    return [...months].sort();
+  })();
   const formats = Array.from(
     new Set(allRolls.map((roll) => roll.format))
   ).sort();
@@ -182,6 +215,13 @@ export function FilmRollList() {
     allRolls.filter((roll) => roll.status === 'inStock'),
     rolls
   );
+  const activeFilters = [
+    stockId !== 'all',
+    format !== 'all',
+    type !== 'all',
+    expiry !== 'all',
+    !!before,
+  ].filter(Boolean).length;
   const clear = () => {
     apply({
       search: null,
@@ -215,8 +255,11 @@ export function FilmRollList() {
               inputRef={searchRef}
               onApply={(value) => apply({ search: value || null })}
             />
-            <div className="flex items-center gap-3">
-              <p aria-live="polite" className="text-sm text-muted-foreground">
+            <div className="flex h-8 items-center gap-3">
+              <p
+                aria-live="polite"
+                className="truncate text-sm text-muted-foreground"
+              >
                 {search
                   ? `${rolls.length} of ${data?.length ?? 0} film rolls match “${search}”`
                   : `${rolls.length} ${rolls.length === 1 ? 'film roll' : 'film rolls'}`}
@@ -242,53 +285,94 @@ export function FilmRollList() {
             </div>
             <ListFrame
               toolbar={
-                <>
-                  <div
-                    role="group"
-                    aria-label="Status"
-                    className="flex flex-wrap gap-1"
-                  >
-                    {tabs.map((tab) => (
-                      <Button
-                        key={tab.value}
-                        variant="ghost"
-                        aria-pressed={status === tab.value}
-                        className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
-                        onClick={() =>
-                          apply({
-                            status: tab.value === 'inStock' ? null : tab.value,
-                          })
-                        }
-                      >
-                        {tab.label}{' '}
-                        <Badge
-                          variant={
-                            status === tab.value ? 'default' : 'secondary'
+                <Collapsible
+                  defaultOpen={activeFilters > 0}
+                  className="flex w-full flex-col gap-3"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div
+                      role="group"
+                      aria-label="Status"
+                      className="flex flex-wrap gap-1"
+                    >
+                      {tabs.map((tab) => (
+                        <Button
+                          key={tab.value}
+                          variant="ghost"
+                          aria-pressed={status === tab.value}
+                          className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
+                          onClick={() =>
+                            apply({
+                              status:
+                                tab.value === 'inStock' ? null : tab.value,
+                            })
                           }
                         >
-                          {tab.value === 'all'
-                            ? allRolls.length
-                            : allRolls.filter(
-                                (roll) => roll.status === tab.value
-                              ).length}
-                        </Badge>
-                      </Button>
-                    ))}
+                          {tab.label}{' '}
+                          <Badge
+                            variant={
+                              status === tab.value ? 'default' : 'secondary'
+                            }
+                          >
+                            {tab.value === 'all'
+                              ? allRolls.length
+                              : allRolls.filter(
+                                  (roll) => roll.status === tab.value
+                                ).length}
+                          </Badge>
+                        </Button>
+                      ))}
+                    </div>
+                    <CollapsibleTrigger
+                      render={<Button variant="outline" />}
+                      className="group/filters"
+                    >
+                      <IconFilter aria-hidden data-icon="inline-start" />
+                      Filters
+                      {activeFilters > 0 && (
+                        <Badge variant="default">{activeFilters}</Badge>
+                      )}
+                      <IconChevronDown
+                        aria-hidden
+                        data-icon="inline-end"
+                        className="transition-transform group-data-panel-open/filters:rotate-180 motion-reduce:transition-none"
+                      />
+                    </CollapsibleTrigger>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1">
+                  <CollapsibleContent className="grid grid-cols-2 items-end gap-3 lg:grid-cols-4">
+                    {status === 'inStock' && (
+                      <FilterCombobox
+                        className="w-full justify-start"
+                        label="View"
+                        triggerLabel={view === 'stock' ? 'By stock' : 'By roll'}
+                        title="View available film"
+                        searchLabel="Search views"
+                        options={[
+                          { value: 'roll', label: 'By roll' },
+                          { value: 'stock', label: 'By stock' },
+                        ]}
+                        value={view}
+                        onValueChange={(value) =>
+                          apply({ view: value === 'roll' ? null : value })
+                        }
+                      />
+                    )}
                     <FilterCombobox
+                      className="w-full justify-start"
+                      label="Stock"
                       triggerLabel={
                         stockId === 'all'
-                          ? 'Stock: All'
-                          : `Stock: ${stocks.find(([id]) => id === stockId)?.[1] ?? 'All'}`
+                          ? 'All'
+                          : (stocks.find(([id]) => id === stockId)?.[1] ??
+                            'All')
                       }
                       title="Filter by film stock"
                       searchLabel="Search film stocks"
                       options={[
-                        { value: 'all', label: 'Stock: All' },
+                        { value: 'all', label: 'All' },
                         ...stocks.map(([value, label]) => ({
                           value,
-                          label: `Stock: ${label}`,
+                          label,
                         })),
                       ]}
                       value={stockId}
@@ -297,16 +381,16 @@ export function FilmRollList() {
                       }
                     />
                     <FilterCombobox
-                      triggerLabel={
-                        format === 'all' ? 'Format: All' : `Format: ${format}`
-                      }
+                      className="w-full justify-start"
+                      label="Format"
+                      triggerLabel={format === 'all' ? 'All' : format}
                       title="Filter by format"
                       searchLabel="Search formats"
                       options={[
-                        { value: 'all', label: 'Format: All' },
+                        { value: 'all', label: 'All' },
                         ...formats.map((value) => ({
                           value,
-                          label: `Format: ${value}`,
+                          label: value,
                         })),
                       ]}
                       value={format}
@@ -315,50 +399,20 @@ export function FilmRollList() {
                       }
                     />
                     <FilterCombobox
-                      triggerLabel={
-                        expiry === 'all'
-                          ? 'Expiry: All'
-                          : `Expiry: ${({ expired: 'Expired', expiresSoon: 'Expires soon', notExpired: 'Not expired', unknown: 'Unknown' } as Record<string, string>)[expiry] ?? 'All'}`
-                      }
-                      title="Filter by expiry status"
-                      searchLabel="Search expiry status"
-                      options={[
-                        { value: 'all', label: 'Expiry: All' },
-                        { value: 'expired', label: 'Expiry: Expired' },
-                        { value: 'expiresSoon', label: 'Expiry: Expires soon' },
-                        { value: 'notExpired', label: 'Expiry: Not expired' },
-                        { value: 'unknown', label: 'Expiry: Unknown' },
-                      ]}
-                      value={expiry}
-                      onValueChange={(value) =>
-                        apply({ expiry: value === 'all' ? null : value })
-                      }
-                    />
-                    <label className="flex items-center gap-2 px-2 text-sm">
-                      Expiry before{' '}
-                      <Input
-                        type="month"
-                        aria-label="Expiry before"
-                        value={before}
-                        onChange={(event) =>
-                          apply({ before: event.target.value || null })
-                        }
-                        className="w-auto"
-                      />
-                    </label>
-                    <FilterCombobox
+                      className="w-full justify-start"
+                      label="Type"
                       triggerLabel={
                         type === 'all'
-                          ? 'Type: All'
-                          : `Type: ${typeLabels[type as (typeof FILM_TYPES)[number]]}`
+                          ? 'All'
+                          : typeLabels[type as (typeof FILM_TYPES)[number]]
                       }
                       title="Filter by film type"
                       searchLabel="Search film types"
                       options={[
-                        { value: 'all', label: 'Type: All' },
+                        { value: 'all', label: 'All' },
                         ...FILM_TYPES.map((value) => ({
                           value,
-                          label: `Type: ${typeLabels[value]}`,
+                          label: typeLabels[value],
                         })),
                       ]}
                       value={type}
@@ -366,46 +420,73 @@ export function FilmRollList() {
                         apply({ type: value === 'all' ? null : value })
                       }
                     />
-                    <ListSortMenu
-                      value={sort}
-                      direction={direction}
-                      options={[
-                        { value: 'added', label: 'Added date' },
-                        { value: 'title', label: 'Title' },
-                        { value: 'expiry', label: 'Expiry' },
-                      ]}
-                      onValueChange={(value) =>
-                        apply({ sort: value === 'added' ? null : value })
+                    <FilterCombobox
+                      className="w-full justify-start"
+                      label="Expiry"
+                      triggerLabel={
+                        (
+                          {
+                            expired: 'Expired',
+                            expiresSoon: 'Expires soon',
+                            notExpired: 'Not expired',
+                            unknown: 'Unknown',
+                          } as Record<string, string>
+                        )[expiry] ?? 'All'
                       }
-                      onDirectionChange={(value) =>
-                        apply({ direction: value === 'desc' ? null : value })
+                      title="Filter by expiry status"
+                      searchLabel="Search expiry status"
+                      options={[
+                        { value: 'all', label: 'All' },
+                        { value: 'expired', label: 'Expired' },
+                        { value: 'expiresSoon', label: 'Expires soon' },
+                        { value: 'notExpired', label: 'Not expired' },
+                        { value: 'unknown', label: 'Unknown' },
+                      ]}
+                      value={expiry}
+                      onValueChange={(value) =>
+                        apply({ expiry: value === 'all' ? null : value })
                       }
                     />
-                  </div>
-                </>
+                    <FilterCombobox
+                      className="w-full justify-start"
+                      label="Expiry before"
+                      triggerLabel={before ? monthLabel(before) : 'Any'}
+                      title="Filter by expiry before"
+                      searchLabel="Search expiry months"
+                      options={[
+                        { value: '', label: 'Any' },
+                        ...expiryMonths.map((value) => ({
+                          value,
+                          label: monthLabel(value),
+                        })),
+                      ]}
+                      value={before}
+                      onValueChange={(value) =>
+                        apply({ before: value || null })
+                      }
+                    />
+                    <div>
+                      <ListSortMenu
+                        stacked
+                        value={sort}
+                        direction={direction}
+                        options={[
+                          { value: 'added', label: 'Added date' },
+                          { value: 'title', label: 'Title' },
+                          { value: 'expiry', label: 'Expiry' },
+                        ]}
+                        onValueChange={(value) =>
+                          apply({ sort: value === 'added' ? null : value })
+                        }
+                        onDirectionChange={(value) =>
+                          apply({ direction: value === 'desc' ? null : value })
+                        }
+                      />
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
               }
             >
-              {status === 'inStock' && (
-                <div
-                  role="group"
-                  aria-label="Available view"
-                  className="flex gap-1 border-b p-2"
-                >
-                  {(['stock', 'roll'] as const).map((value) => (
-                    <Button
-                      key={value}
-                      variant="ghost"
-                      aria-pressed={view === value}
-                      className="aria-pressed:bg-muted aria-pressed:font-semibold"
-                      onClick={() =>
-                        apply({ view: value === 'stock' ? null : value })
-                      }
-                    >
-                      By {value}
-                    </Button>
-                  ))}
-                </div>
-              )}
               {rolls.length === 0 ? (
                 <EmptyList
                   icon={<IconPhoto aria-hidden />}
@@ -439,7 +520,7 @@ export function FilmRollList() {
                   groups={groups}
                   hrefFor={(roll) => {
                     const next = new URLSearchParams(params.toString());
-                    next.set('view', 'roll');
+                    next.delete('view');
                     next.set('stock', roll.filmStockId);
                     next.set('format', roll.format);
                     return `${pathname}?${next.toString()}`;
