@@ -123,6 +123,14 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
               Check again
             </Button>
           )}
+          {stock.status === 'active' && (
+            <Link
+              href={`/film/rolls/new?filmStockId=${stock.id}`}
+              className={buttonVariants()}
+            >
+              Add rolls
+            </Link>
+          )}
           {isPersonal && stock.status === 'active' && (
             <>
               <FilmStockStatusButton

@@ -14,7 +14,13 @@ import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SaveConflictNotice } from '#/shared/components/form/save-conflict';
 import { SelectField } from '#/shared/components/form/select-field';
 
-export function FilmRollForm({ existing }: { existing?: FilmRoll }) {
+export function FilmRollForm({
+  existing,
+  filmStockId,
+}: {
+  existing?: FilmRoll;
+  filmStockId?: string;
+}) {
   const {
     form,
     stocks,
@@ -30,7 +36,7 @@ export function FilmRollForm({ existing }: { existing?: FilmRoll }) {
     resetIds,
     recoveryIds,
     startNewBatch,
-  } = useRollForm(existing);
+  } = useRollForm(existing, filmStockId);
   return (
     <main className="space-y-5">
       <h1 className="text-2xl font-semibold">

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { Badge } from '@roll-bound/ui/components/badge';
 import { TableCell, TableRow } from '@roll-bound/ui/components/table';
 
 import {
@@ -86,6 +87,7 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
           className="flex min-h-11 flex-col justify-center py-1 font-medium hover:underline focus-visible:underline focus-visible:outline-none"
         >
           {title}
+          {camera.loaded && <Badge variant="secondary">Loaded</Badge>}
           {camera.nickname && (
             <span className="font-normal text-muted-foreground">
               {camera.brand} {camera.model}

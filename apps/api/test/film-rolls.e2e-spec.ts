@@ -321,7 +321,11 @@ describe('/api/film-rolls', () => {
         .set('Cookie', owner)
         .expect(200)
     ).body;
+    expect(camera.deleteBlockedBy).toBe('filmLoaded');
+    expect(camera.loaded).toBe(true);
     const {
+      deleteBlockedBy: _deleteBlockedBy,
+      loaded: _loaded,
       id: _id,
       version,
       mountName: _mountName,
@@ -339,6 +343,17 @@ describe('/api/film-rolls', () => {
       })
       .expect(409)
       .expect(({ body }) => expect(body.code).toBe('CAMERA_LOADED'));
+    await http
+      .put(`/api/gear/cameras/${cameraId}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ...cameraFields, nickname: 'Renamed', expectedVersion: version })
+      .expect(200);
+    await http
+      .get(`/api/film-rolls/${rollId}`)
+      .set('Cookie', owner)
+      .expect(200)
+      .expect(({ body }) => expect(body.loading.cameraTitle).toBe('Nikon S2'));
     await http
       .delete(`/api/gear/cameras/${cameraId}?expectedVersion=1`)
       .set('Origin', origin)
@@ -388,6 +403,12 @@ describe('/api/film-rolls', () => {
       })
       .expect(400)
       .expect(({ body }) => expect(body.fields.cameraId).toBeDefined());
+    const unloadedCamera = await http
+      .get(`/api/gear/cameras/${cameraId}`)
+      .set('Cookie', owner)
+      .expect(200);
+    expect(unloadedCamera.body.deleteBlockedBy).toBe('rollHistory');
+    expect(unloadedCamera.body.loaded).toBe(false);
     await http
       .get(`/api/gear/cameras/${cameraId}/sessions`)
       .set('Cookie', owner)
@@ -410,6 +431,22 @@ describe('/api/film-rolls', () => {
       })
       .expect(409)
       .expect(({ body }) => expect(body.code).toBe('INVALID_STATUS'));
+    await http
+      .delete(`/api/film-rolls/${rollId}?expectedVersion=3`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .expect(200);
+    await http
+      .get(`/api/gear/cameras/${cameraId}/sessions`)
+      .set('Cookie', owner)
+      .expect(200)
+      .expect(({ body }) => expect(body).toHaveLength(0));
+    await http
+      .delete(`/api/gear/cameras/${cameraId}?expectedVersion=2`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .expect(409)
+      .expect(({ body }) => expect(body.code).toBe('GEAR_HAS_HISTORY'));
   });
 
   it('allows only one concurrent load into a camera', async () => {

@@ -164,8 +164,16 @@ export function useDeleteGear<Item extends GearItem>({
     } catch (error) {
       if (
         error instanceof ApiError &&
-        error.code === ERROR_CODES.GEAR_HAS_HISTORY
+        (error.code === ERROR_CODES.GEAR_HAS_HISTORY ||
+          error.code === ERROR_CODES.CAMERA_LOADED)
       ) {
+        setTarget({
+          ...item,
+          deleteBlockedBy:
+            error.code === ERROR_CODES.CAMERA_LOADED
+              ? 'filmLoaded'
+              : 'rollHistory',
+        });
         setIsBlocked(true);
         setPhase('confirm');
       } else if (

@@ -102,7 +102,7 @@ export function useRoll(id: string) {
     queryFn: () => apiRequest<FilmRoll>(`${path}/${id}`),
   });
 }
-export function useRollForm(existing?: FilmRoll) {
+export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const stocks = useQuery(stocksQuery);
@@ -130,7 +130,9 @@ export function useRollForm(existing?: FilmRoll) {
     body: ReturnType<typeof fields>;
   } | null>(null);
   const form = useForm<Values>({
-    defaultValues: existing ? valuesOf(existing) : blank,
+    defaultValues: existing
+      ? valuesOf(existing)
+      : { ...blank, filmStockId: filmStockId ?? '' },
   });
   const stockId = form.watch('filmStockId');
   const process = form.watch('process');

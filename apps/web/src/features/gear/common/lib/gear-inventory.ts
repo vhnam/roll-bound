@@ -21,6 +21,7 @@ export type OwnedGear = {
 export type GearItem = OwnedGear & {
   version: number;
   canDelete: boolean;
+  deleteBlockedBy?: 'filmLoaded' | 'rollHistory' | null;
   favorite: boolean;
   ownership: Ownership;
 };

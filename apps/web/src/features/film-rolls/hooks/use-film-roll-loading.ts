@@ -73,6 +73,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
     setUncertain(false);
     await queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
     await queryClient.invalidateQueries({ queryKey: ['cameras'] });
+    await queryClient.invalidateQueries({ queryKey: ['camera-sessions'] });
     setEditing(false);
   }
   async function check() {

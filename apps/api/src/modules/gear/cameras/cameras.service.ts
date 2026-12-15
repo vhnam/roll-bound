@@ -52,28 +52,37 @@ function toValues({
 }
 
 // The wire shape (the contract's Camera). Never send rows: the owner and the roll flag stay inside.
-function toResponse({
-  purchasePriceAmount,
-  purchasePriceCurrency,
-  everUsedOnRoll,
-  builtInLensName,
-  builtInFocalMinMm,
-  builtInFocalMaxMm,
-  builtInMaxApertureWide,
-  builtInMaxApertureTele,
-  builtInApertures,
-  builtInSerialNumber,
-  lensType,
-  mountId,
-  ...camera
-}: CameraRow): Camera {
+function toResponse(
+  {
+    purchasePriceAmount,
+    purchasePriceCurrency,
+    everUsedOnRoll,
+    builtInLensName,
+    builtInFocalMinMm,
+    builtInFocalMaxMm,
+    builtInMaxApertureWide,
+    builtInMaxApertureTele,
+    builtInApertures,
+    builtInSerialNumber,
+    lensType,
+    mountId,
+    ...camera
+  }: CameraRow,
+  loaded = false
+): Camera {
   const common = {
     ...camera,
     purchasePrice:
       purchasePriceAmount === null || purchasePriceCurrency === null
         ? null
         : { amount: purchasePriceAmount, currency: purchasePriceCurrency },
-    canDelete: !everUsedOnRoll,
+    canDelete: !everUsedOnRoll && !loaded,
+    loaded,
+    deleteBlockedBy: loaded
+      ? ('filmLoaded' as const)
+      : everUsedOnRoll
+        ? ('rollHistory' as const)
+        : null,
   };
   if (lensType === 'interchangeable') {
     return { ...common, lensType, mountId, builtInLens: null };
@@ -127,7 +136,19 @@ export class CamerasService {
   }
 
   async list(ownerId: string) {
-    return (await this.cameras.findAll(ownerId)).map(toResponse);
+    const cameras = await this.cameras.findAll(ownerId);
+    const sessions = await this.db
+      .select({ cameraId: filmRollSessions.cameraId })
+      .from(filmRollSessions)
+      .where(
+        and(
+          eq(filmRollSessions.ownerId, ownerId),
+          eq(filmRollSessions.open, true),
+          isNull(filmRollSessions.deletedAt)
+        )
+      );
+    const loaded = new Set(sessions.map((session) => session.cameraId));
+    return cameras.map((camera) => toResponse(camera, loaded.has(camera.id)));
   }
 
   async findOne(ownerId: string, id: string) {
@@ -135,7 +156,18 @@ export class CamerasService {
     if (!camera) {
       throw gearNotFound();
     }
-    return toResponse(camera);
+    const sessions = await this.db
+      .select({ id: filmRollSessions.id })
+      .from(filmRollSessions)
+      .where(
+        and(
+          eq(filmRollSessions.ownerId, ownerId),
+          eq(filmRollSessions.cameraId, id),
+          eq(filmRollSessions.open, true),
+          isNull(filmRollSessions.deletedAt)
+        )
+      );
+    return toResponse(camera, sessions.length > 0);
   }
 
   async create(ownerId: string, { id, ...input }: CreateCamera) {
@@ -164,7 +196,7 @@ export class CamerasService {
       await this.cameras.update(tx, ownerId, id, toValues(input));
       return this.cameras.findOne(ownerId, id, tx);
     });
-    return toResponse(camera!);
+    return this.findOne(ownerId, camera!.id);
   }
 
   // Roll history wins over a stale version: the photographer can't delete it either way.

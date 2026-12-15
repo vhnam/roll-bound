@@ -312,3 +312,26 @@ test('loads a roll and records unloading details', async ({
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('12', { exact: true })).toBeVisible();
 });
+
+test('starts adding rolls from their stock', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/stocks/new');
+  await page.getByLabel('Brand').fill('Ilford');
+  await page.getByLabel('Name').fill('FP4');
+  await page
+    .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Add film stock' }).click();
+  await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
+  const stockUrl = page.url().replace(/\/edit$/, '');
+  await page.goto(stockUrl);
+  await page.getByRole('link', { name: 'Add rolls' }).click();
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await expect(page.getByRole('link', { name: /Ilford FP4/ })).toBeVisible();
+  await page.getByRole('link', { name: /Ilford FP4/ }).click();
+  await page.getByRole('link', { name: 'View film stock' }).click();
+  await expect(page).toHaveURL(stockUrl);
+});

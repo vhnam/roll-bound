@@ -70,7 +70,14 @@ export function FilmRollDetails({ id }: { id: string }) {
       {roll.loading && (
         <dl>
           <dt>Camera</dt>
-          <dd>{roll.loading.cameraTitle}</dd>
+          <dd>
+            <Link
+              className="underline"
+              href={`/gear/cameras/${roll.loading.cameraId}`}
+            >
+              {roll.loading.cameraTitle}
+            </Link>
+          </dd>
           <dt>Exposed frames</dt>
           <dd>{roll.loading.exposedFrames ?? 'Not recorded'}</dd>
         </dl>

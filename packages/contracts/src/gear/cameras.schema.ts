@@ -129,6 +129,8 @@ export const cameraSchema = cameraUnion('update', {
   version: z.int().positive(),
   // False once the camera was used on a roll.
   canDelete: z.boolean(),
+  loaded: z.boolean(),
+  deleteBlockedBy: z.enum(['filmLoaded', 'rollHistory']).nullable(),
   // The mount's current name; null for Other and for a built-in lens.
   mountName: z.string().nullable(),
 });

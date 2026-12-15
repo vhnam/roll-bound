@@ -2,6 +2,6 @@
 
 import { FilmRollForm } from '#/features/film-rolls/components/film-roll-form';
 
-export function AddFilmRollForm() {
-  return <FilmRollForm />;
+export function AddFilmRollForm({ filmStockId }: { filmStockId?: string }) {
+  return <FilmRollForm filmStockId={filmStockId} />;
 }
