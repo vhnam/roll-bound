@@ -24,6 +24,10 @@ import {
 } from '@roll-bound/contracts';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import {
+  type ActionResult,
+  useConfirmedAction,
+} from '#/shared/hooks/use-confirmed-action';
 import { useEditSave } from '#/shared/hooks/use-edit-save';
 import {
   apiRequest,
@@ -613,38 +617,29 @@ export function useRollDelete(roll: FilmRoll, leaveAfter: boolean) {
   const router = useRouter();
   const client = useQueryClient();
   const [target, setTarget] = useState(roll);
-  const [pending, setPending] = useState(false);
-  const [uncertain, setUncertain] = useState(false);
   const [notice, setNotice] = useState('');
-  if (!pending && !uncertain && roll.version !== target.version)
+  const action = useConfirmedAction({
+    version: target.version,
+    read: () => apiRequest<FilmRoll>(`${path}/${target.id}`),
+    goneMeansSaved: true,
+  });
+  if (!action.pending && !action.uncertain && roll.version !== target.version)
     setTarget(roll);
-  async function deleted() {
-    await client.invalidateQueries({ queryKey: ['film-rolls'] });
-    if (leaveAfter) router.push('/film/rolls');
-  }
-  async function check() {
-    try {
-      const latest = await apiRequest<FilmRoll>(`${path}/${target.id}`);
-      if (latest.version !== target.version) {
-        setTarget(latest);
-        setUncertain(false);
-        setNotice(
-          'This roll changed elsewhere. Review it before deleting again.'
-        );
-        await client.invalidateQueries({ queryKey: ['film-rolls'] });
-      } else {
-        setUncertain(true);
-        setNotice(
-          'Deletion is unconfirmed. Check again or retry with the same version.'
-        );
-      }
-    } catch (failure) {
-      if (isNotFound(failure)) await deleted();
-      else {
-        setUncertain(true);
-        setNotice('Deletion is unconfirmed. Check again.');
-      }
-    }
+  async function conclude(result: ActionResult<FilmRoll>) {
+    if (result.outcome === 'saved') {
+      await client.invalidateQueries({ queryKey: ['film-rolls'] });
+      if (leaveAfter) router.push('/film/rolls');
+    } else if (result.outcome === 'changed') {
+      setTarget(result.latest);
+      setNotice(
+        'This roll changed elsewhere. Review it before deleting again.'
+      );
+      await client.invalidateQueries({ queryKey: ['film-rolls'] });
+    } else if (result.outcome === 'refused') setNotice(result.error.message);
+    else
+      setNotice(
+        'Deletion is unconfirmed. Check again or retry with the same version.'
+      );
   }
   // The table still asks with the browser's dialog; the roll screens confirm in their own.
   async function remove(confirmed = false) {
@@ -655,27 +650,22 @@ export function useRollDelete(roll: FilmRoll, leaveAfter: boolean) {
       )
     )
       return;
-    setPending(true);
-    try {
-      await apiRequest(
-        `${path}/${target.id}?expectedVersion=${target.version}`,
-        { method: 'DELETE' }
-      );
-      await deleted();
-    } catch (failure) {
-      if (isRefusal(failure) && !uncertain) setNotice(failure.message);
-      else await check();
-    } finally {
-      setPending(false);
-    }
+    await conclude(
+      await action.run(() =>
+        apiRequest(`${path}/${target.id}?expectedVersion=${target.version}`, {
+          method: 'DELETE',
+        })
+      )
+    );
   }
   async function checkAgain() {
-    setPending(true);
-    try {
-      await check();
-    } finally {
-      setPending(false);
-    }
+    await conclude(await action.check());
   }
-  return { remove, checkAgain, pending, uncertain, notice };
+  return {
+    remove,
+    checkAgain,
+    pending: action.pending,
+    uncertain: action.uncertain,
+    notice,
+  };
 }

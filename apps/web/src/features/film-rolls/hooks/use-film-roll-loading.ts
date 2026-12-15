@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -6,14 +6,16 @@ import type { Camera, FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
-import { apiRequest, isRefusal } from '#/shared/lib/api-client';
+import {
+  type ActionResult,
+  useConfirmedAction,
+} from '#/shared/hooks/use-confirmed-action';
+import { apiRequest } from '#/shared/lib/api-client';
 
 export function useFilmRollLoading(roll: FilmRoll) {
   const sessionId = useRef<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
-  const [uncertain, setUncertain] = useState(false);
-  const pendingBody = useRef<Record<string, unknown> | null>(null);
   const queryClient = useQueryClient();
   const cameras = useQuery({
     queryKey: ['cameras'],
@@ -71,16 +73,11 @@ export function useFilmRollLoading(roll: FilmRoll) {
         Number(first.disabled) - Number(second.disabled) ||
         Number(second.favorite) - Number(first.favorite)
     );
-  const mutation = useMutation({
-    mutationFn: (body: object) =>
-      apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}/actions`, {
-        method: 'POST',
-        body,
-      }),
+  const action = useConfirmedAction({
+    version: roll.version,
+    read: () => apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`),
   });
   async function finish() {
-    pendingBody.current = null;
-    setUncertain(false);
     await queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
     await queryClient.invalidateQueries({ queryKey: ['cameras'] });
     await queryClient.invalidateQueries({ queryKey: ['camera-sessions'] });
@@ -92,35 +89,19 @@ export function useFilmRollLoading(roll: FilmRoll) {
       type: 'success',
     });
   }
+  async function conclude(result: ActionResult<FilmRoll>) {
+    if (result.outcome === 'saved') {
+      await finish();
+      saved();
+    } else if (result.outcome === 'changed') {
+      await finish();
+      setError('This roll changed elsewhere. Review it before trying again.');
+    } else if (result.outcome === 'refused') setError(result.error.message);
+    else
+      setError('The save could not be confirmed. Check again before retrying.');
+  }
   async function check() {
-    const body = pendingBody.current;
-    if (!body) return;
-    try {
-      const latest = await apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`);
-      const matched =
-        latest.version === roll.version + 1 &&
-        (body.action === 'load'
-          ? latest.status === 'loaded' && latest.loading?.id === body.sessionId
-          : latest.status === 'exposed' &&
-            latest.loading?.exposedFrames === body.exposedFrames &&
-            latest.loading?.unloadedDate === body.unloadedDate &&
-            latest.loading?.shootingNotes === body.shootingNotes);
-      if (matched) {
-        await finish();
-        saved();
-        return;
-      }
-      if (latest.version !== roll.version) {
-        await finish();
-        setError('This roll changed elsewhere. Review it before trying again.');
-        return;
-      }
-      setUncertain(true);
-      setError('The save could not be confirmed. Check again before retrying.');
-    } catch {
-      setUncertain(true);
-      setError('The save could not be confirmed. Check again before retrying.');
-    }
+    await conclude(await action.check());
   }
   // A wrapper keeps the refs out of render: the compiler flags handleSubmit's callback otherwise.
   const submit = (event?: BaseSyntheticEvent) =>
@@ -155,17 +136,23 @@ export function useFilmRollLoading(roll: FilmRoll) {
                 : null,
               shootingNotes: values.shootingNotes || null,
             };
-      pendingBody.current = body;
-      try {
-        await mutation.mutateAsync(body);
-        await finish();
-        saved();
-      } catch (failure) {
-        if (isRefusal(failure)) {
-          pendingBody.current = null;
-          setError(failure.message);
-        } else await check();
-      }
+      const done = (latest: FilmRoll) =>
+        body.action === 'load'
+          ? latest.status === 'loaded' && latest.loading?.id === body.sessionId
+          : latest.status === 'exposed' &&
+            latest.loading?.exposedFrames === body.exposedFrames &&
+            latest.loading?.unloadedDate === body.unloadedDate &&
+            latest.loading?.shootingNotes === body.shootingNotes;
+      await conclude(
+        await action.run(
+          () =>
+            apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}/actions`, {
+              method: 'POST',
+              body,
+            }),
+          done
+        )
+      );
     })(event);
   function begin() {
     if (roll.status === 'inStock') form.setValue('loadedDate', todayIsoDate());
@@ -180,8 +167,8 @@ export function useFilmRollLoading(roll: FilmRoll) {
     options,
     needsBackConfirmation,
     submit,
-    pending: mutation.isPending,
-    uncertain,
+    pending: action.pending,
+    uncertain: action.uncertain,
     check,
   };
 }

@@ -61,9 +61,7 @@ export function FilmRollDiscardPanel({
       )}
       {error && <p role="alert">{error}</p>}
       {uncertain && (
-        <Button onClick={() => void discard.check(discard.submittedReason)}>
-          Check save
-        </Button>
+        <Button onClick={() => void discard.check()}>Check save</Button>
       )}
     </div>
   );
