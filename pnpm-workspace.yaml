@@ -43,3 +43,9 @@ overrides:
 
 minimumReleaseAgeExclude:
   - nodemailer@10.6.5
+
+permissions:
+  '@tanstack/react-table':
+    skills: true
+  drizzle-kit:
+    skills: true
