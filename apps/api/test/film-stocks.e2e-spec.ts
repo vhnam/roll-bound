@@ -348,6 +348,58 @@ describe('/api/film-stocks (e2e)', () => {
     );
   });
 
+  it('counts live rolls of every account on admin catalog stocks only', async () => {
+    const body = stock({ name: 'Counted catalog' });
+    publicStockIds.push(body.id);
+    await postCatalog(body).expect(201);
+    const userIds = (
+      await pool.query<{ id: string }>(
+        'SELECT id FROM "user" WHERE email = ANY($1) ORDER BY email',
+        [[emails[0], emails[1]]]
+      )
+    ).rows.map((row) => row.id);
+    const addRoll = (ownerId: string, deleted: boolean) =>
+      pool.query(
+        `INSERT INTO film_rolls (owner_id, id, short_id, film_stock_id, format, deleted_at)
+         VALUES ($1, $2, $3, $4, '135', ${deleted ? 'now()' : 'null'})`,
+        [ownerId, randomUUID(), randomUUID().slice(0, 8), body.id]
+      );
+    const rollCount = async (id: string) =>
+      (
+        await http()
+          .get('/api/admin/film-stocks')
+          .set('Cookie', administrator)
+          .expect(200)
+      ).body.find((item: { id: string }) => item.id === id).rollCount;
+
+    expect(await rollCount(body.id)).toBe(0);
+    await addRoll(userIds[0]!, false);
+    await addRoll(userIds[0]!, false);
+    await addRoll(userIds[1]!, false);
+    await addRoll(userIds[1]!, true);
+    expect(await rollCount(body.id)).toBe(3);
+
+    const detail = await http()
+      .get(`/api/admin/film-stocks/${body.id}`)
+      .set('Cookie', administrator)
+      .expect(200);
+    expect(detail.body).not.toHaveProperty('rollCount');
+    for (const cookie of [owner, stranger]) {
+      const list = await http()
+        .get('/api/film-stocks')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(JSON.stringify(list.body)).not.toMatch(/rollCount|ownerId/);
+      await http()
+        .get('/api/admin/film-stocks')
+        .set('Cookie', cookie)
+        .expect(403);
+    }
+    await pool.query('DELETE FROM film_rolls WHERE film_stock_id = $1', [
+      body.id,
+    ]);
+  });
+
   it('allows only public originals on public stocks, including archived originals', async () => {
     const personal = await post(administrator, stock()).expect(201);
     const otherPersonal = await post(owner, stock()).expect(201);
@@ -384,7 +436,7 @@ describe('/api/film-stocks (e2e)', () => {
       .get('/api/admin/film-stocks')
       .set('Cookie', administrator)
       .expect(200);
-    expect(list.body).toContainEqual(created.body);
+    expect(list.body).toContainEqual({ ...created.body, rollCount: 0 });
     await post(owner, stock({ originalStockId: original.id })).expect(201);
   });
 

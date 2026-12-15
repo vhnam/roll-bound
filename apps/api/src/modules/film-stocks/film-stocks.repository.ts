@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 import type {
@@ -8,6 +8,7 @@ import type {
   Executor,
   Transaction,
 } from '#/core/database/database.constants';
+import { filmRolls } from '#/modules/film-rolls/film-rolls.table';
 
 import { filmStocks } from './film-stocks.table';
 
@@ -55,9 +56,18 @@ export class FilmStocksRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   private selectStocks(ownerId: string | null, executor: Executor = this.db) {
+    return this.selectStocksWith(ownerId, {}, executor);
+  }
+
+  private selectStocksWith<Extra extends Record<string, SQL<number>>>(
+    ownerId: string | null,
+    extra: Extra,
+    executor: Executor = this.db
+  ) {
     return executor
       .select({
         ...stockColumns,
+        ...extra,
         originalStock: {
           id: originalStocks.id,
           brand: originalStocks.brand,
@@ -114,7 +124,12 @@ export class FilmStocksRepository {
   }
 
   findAllPublic() {
-    return this.selectStocks(null)
+    // Counts live rolls of every account; the only cross-account value, for admins.
+    const rollCount = sql<number>`(
+      select count(*)::int from ${filmRolls}
+      where ${filmRolls.filmStockId} = ${filmStocks.id} and ${filmRolls.deletedAt} is null
+    )`;
+    return this.selectStocksWith(null, { rollCount })
       .where(and(isNull(filmStocks.deletedAt), eq(filmStocks.scope, 'public')))
       .orderBy(
         asc(sql`lower(${filmStocks.brand})`),
