@@ -16,7 +16,7 @@ import {
   type FilmRoll,
   type FilmStock,
 } from '@roll-bound/contracts';
-import { todayIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { useEditSave } from '#/shared/hooks/use-edit-save';
 import {

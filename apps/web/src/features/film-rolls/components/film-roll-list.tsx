@@ -23,6 +23,7 @@ import {
 } from '@roll-bound/ui/components/collapsible';
 import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
+import { formatIsoMonth, nextIsoMonth } from '@roll-bound/ui/lib/date';
 
 import { FilmRollStockTable } from '#/features/film-rolls/components/film-roll-stock-table';
 import { FilmRollTable } from '#/features/film-rolls/components/film-roll-table';
@@ -39,12 +40,6 @@ import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
-
-const monthLabel = (month: string) =>
-  new Intl.DateTimeFormat(undefined, {
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(`${month}-01T00:00`));
 
 function FilmRollSearch({
   applied,
@@ -160,9 +155,7 @@ export function FilmRollList() {
     );
     const last = [...months].sort().at(-1);
     if (last) {
-      const next = new Date(`${last}-01T00:00`);
-      next.setMonth(next.getMonth() + 1);
-      months.add(next.toLocaleDateString('en-CA').slice(0, 7));
+      months.add(nextIsoMonth(last));
     }
     return [...months].sort();
   })();
@@ -453,14 +446,14 @@ export function FilmRollList() {
                     <FilterCombobox
                       className="w-full justify-start"
                       label="Expiry before"
-                      triggerLabel={before ? monthLabel(before) : 'Any'}
+                      triggerLabel={before ? formatIsoMonth(before) : 'Any'}
                       title="Filter by expiry before"
                       searchLabel="Search expiry months"
                       options={[
                         { value: '', label: 'Any' },
                         ...expiryMonths.map((value) => ({
                           value,
-                          label: monthLabel(value),
+                          label: formatIsoMonth(value),
                         })),
                       ]}
                       value={before}

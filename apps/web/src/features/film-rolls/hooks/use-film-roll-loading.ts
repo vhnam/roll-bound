@@ -4,7 +4,7 @@ import { useForm, useWatch } from 'react-hook-form';
 
 import type { Camera, FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
-import { todayIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { apiRequest, isRefusal } from '#/shared/lib/api-client';
 

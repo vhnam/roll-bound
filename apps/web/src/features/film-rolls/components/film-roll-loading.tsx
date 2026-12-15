@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import type { FilmRoll } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
-import { todayIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { useFilmRollLoading } from '#/features/film-rolls/hooks/use-film-roll-loading';
 

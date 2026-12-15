@@ -8,7 +8,8 @@ import { FILM_PROCESSES, type FilmRoll } from '@roll-bound/contracts';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldDescription, FieldGroup } from '@roll-bound/ui/components/field';
-import { todayIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { monthName } from '@roll-bound/ui/lib/date';
+import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
 import { useRollForm } from '#/features/film-rolls/hooks/use-film-rolls';
@@ -337,10 +338,7 @@ export function FilmRollForm({
                         { value: null, label: 'Not recorded' },
                         ...Array.from({ length: 12 }, (_, index) => ({
                           value: String(index + 1),
-                          label: new Intl.DateTimeFormat('en', {
-                            month: 'long',
-                            timeZone: 'UTC',
-                          }).format(new Date(Date.UTC(2000, index, 1))),
+                          label: monthName(index + 1),
                         })),
                       ]}
                     />

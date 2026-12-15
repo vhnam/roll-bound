@@ -10,10 +10,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@roll-bound/ui/components/popover';
-import { fromIsoDate, toIsoDate } from '@roll-bound/ui/lib/iso-date';
-
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(date);
+import { formatDate } from '@roll-bound/ui/lib/date';
+import { fromIsoDate, todayIsoDate, toIsoDate } from '@roll-bound/ui/lib/date';
 
 type DatePickerProps = {
   id: string;
@@ -42,7 +40,7 @@ export function DatePicker({
 }: DatePickerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const selected = fromIsoDate(value);
-  const today = fromIsoDate(toIsoDate(new Date())) as Date;
+  const today = fromIsoDate(todayIsoDate()) as Date;
   const earliest = minDate ? fromIsoDate(minDate) : undefined;
   const latest = maxDate ? fromIsoDate(maxDate) : undefined;
 

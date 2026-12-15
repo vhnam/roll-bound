@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
+import { toIsoDate } from '@roll-bound/ui/lib/date';
 
 import { CONDITIONS } from '#/features/gear/common/constants/gear.constants';
 import {
