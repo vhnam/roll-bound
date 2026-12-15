@@ -36,8 +36,9 @@ test('adds and finds rolls of an existing film stock', async ({
     0
   );
   await page.getByRole('button', { name: /^All/ }).click();
+  await page.getByRole('button', { name: 'Filters' }).click();
   await page.getByRole('combobox', { name: 'Format: All' }).click();
-  await page.getByRole('option', { name: 'Format: 135' }).click();
+  await page.getByRole('option', { name: '135', exact: true }).click();
   await expect(page).toHaveURL(/status=all/);
   await expect(page).toHaveURL(/format=135/);
   await page.reload();
@@ -193,6 +194,7 @@ test('groups available rolls without losing counts when searching a single roll'
   expect(firstId).toBeDefined();
   await page.getByRole('combobox', { name: 'View: By roll' }).click();
   await page.getByRole('option', { name: 'By stock' }).click();
+  await expect(page).toHaveURL(/view=stock/);
   await page.getByLabel('Search film rolls').fill(firstId!);
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(row).toContainText('2');
