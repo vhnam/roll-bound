@@ -68,10 +68,17 @@ const breadcrumbs: Record<string, Crumb[]> = {
     { title: 'Stocks', href: '/film/stocks' },
     { title: 'Add film stock' },
   ],
+  '/film/rolls': [{ title: 'Film' }, { title: 'Rolls' }],
+  '/film/rolls/new': [
+    { title: 'Film' },
+    { title: 'Rolls', href: '/film/rolls' },
+    { title: 'Add rolls' },
+  ],
 };
 
 // One item: the shell can't know its name, so the trail says "Camera" or "Lens".
 const ITEM_PATH = /^\/gear\/(cameras|lenses)\/([^/]+)(\/edit)?$/;
+const FILM_ROLL_PATH = /^\/film\/rolls\/([^/]+)(\/edit)?$/;
 const FILM_STOCK_PATH = /^\/film\/stocks\/([^/]+)(\/edit)?$/;
 const SECTIONS = {
   cameras: { list: 'Cameras', item: 'Camera' },
@@ -95,6 +102,21 @@ function crumbsFor(pathname: string): Crumb[] | undefined {
           { title: 'Edit' },
         ]
       : [...trail, { title: item }];
+  }
+  const filmRollMatch = FILM_ROLL_PATH.exec(pathname);
+  if (filmRollMatch) {
+    const [rollPath, , edit] = filmRollMatch;
+    const trail: Crumb[] = [
+      { title: 'Film' },
+      { title: 'Rolls', href: '/film/rolls' },
+    ];
+    return edit
+      ? [
+          ...trail,
+          { title: 'Film roll', href: rollPath.slice(0, -edit.length) },
+          { title: 'Edit' },
+        ]
+      : [...trail, { title: 'Film roll' }];
   }
   const filmStockMatch = FILM_STOCK_PATH.exec(pathname);
   if (!filmStockMatch) return undefined;
