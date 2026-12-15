@@ -3,7 +3,6 @@
 import { IconCamera, IconSearch } from '@tabler/icons-react';
 import { useRef, useState, type RefObject } from 'react';
 
-import type { FilmProcess, FilmType } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -17,18 +16,12 @@ import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
-import {
-  FILM_PROCESS_LABELS,
-  FILM_TYPE_LABELS,
-} from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
 import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
 import {
-  availableValues,
-  boxIsoKey,
-  boxIsoLabel,
   DEFAULT_FILM_STOCK_FILTERS,
-  filmStockFormatOptions,
+  filmStockFilterOptions,
+  hasActiveFilters,
 } from '#/features/film-stocks/lib/film-stock-inventory';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
@@ -105,7 +98,7 @@ export function FilmStockList() {
   const list = useFilmStockList();
   const actions = useFilmStockStatus();
   const searchRef = useRef<HTMLInputElement>(null);
-  const formatOptions = filmStockFormatOptions(list.sourceStocks);
+  const filterOptions = filmStockFilterOptions(list.sourceStocks);
   const clear = () => {
     list.apply(DEFAULT_FILM_STOCK_FILTERS);
     searchRef.current?.focus();
@@ -148,13 +141,7 @@ export function FilmStockList() {
                 size="sm"
                 aria-label="Clear filters"
                 className={
-                  !list.filters.search &&
-                  !list.filters.filmType &&
-                  !list.filters.format &&
-                  !list.filters.boxIso &&
-                  !list.filters.process
-                    ? 'invisible'
-                    : undefined
+                  hasActiveFilters(list.filters) ? undefined : 'invisible'
                 }
                 onClick={clear}
               >
@@ -186,110 +173,20 @@ export function FilmStockList() {
                     ))}
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
-                    {availableValues(
-                      list.sourceStocks.flatMap((stock) =>
-                        stock.filmType ? [stock.filmType] : []
-                      )
-                    ).length > 1 && (
+                    {filterOptions.map(({ key, label, options }) => (
                       <FilmStockFilter
-                        label="Filter by film type"
-                        value={list.filters.filmType || 'all'}
-                        options={[
-                          { value: 'all', label: 'Type: All' },
-                          ...availableValues(
-                            list.sourceStocks.flatMap((stock) =>
-                              stock.filmType ? [stock.filmType] : []
-                            )
-                          ).map((value) => ({
-                            value,
-                            label: `Type: ${FILM_TYPE_LABELS[value as FilmType]}`,
-                          })),
-                        ]}
+                        key={key}
+                        label={label}
+                        value={list.filters[key] || 'all'}
+                        options={options}
                         onChange={(value) =>
                           list.apply({
                             ...list.filters,
-                            filmType: value === 'all' ? '' : value,
+                            [key]: value === 'all' ? '' : value,
                           })
                         }
                       />
-                    )}
-                    {formatOptions.length > 1 && (
-                      <FilmStockFilter
-                        label="Filter by format"
-                        value={list.filters.format || 'all'}
-                        options={[
-                          { value: 'all', label: 'Format: All' },
-                          ...formatOptions.map((option) => ({
-                            value: option.value,
-                            label: `Format: ${option.label}`,
-                          })),
-                        ]}
-                        onChange={(value) =>
-                          list.apply({
-                            ...list.filters,
-                            format: value === 'all' ? '' : value,
-                          })
-                        }
-                      />
-                    )}
-                    {availableValues(
-                      list.sourceStocks.flatMap((stock) =>
-                        stock.boxIso ? [boxIsoKey(stock)] : []
-                      )
-                    ).length > 1 && (
-                      <FilmStockFilter
-                        label="Filter by Box ISO"
-                        value={list.filters.boxIso || 'all'}
-                        options={[
-                          { value: 'all', label: 'ISO: All' },
-                          ...availableValues(
-                            list.sourceStocks.flatMap((stock) =>
-                              stock.boxIso ? [boxIsoKey(stock)] : []
-                            )
-                          ).map((value) => ({
-                            value,
-                            label: `ISO: ${boxIsoLabel(list.sourceStocks.find((stock) => boxIsoKey(stock) === value)!)}`,
-                          })),
-                        ]}
-                        onChange={(value) =>
-                          list.apply({
-                            ...list.filters,
-                            boxIso: value === 'all' ? '' : value,
-                          })
-                        }
-                      />
-                    )}
-                    {availableValues(
-                      list.sourceStocks.flatMap((stock) =>
-                        stock.processRecommendations.map(
-                          (recommendation) => recommendation.process
-                        )
-                      )
-                    ).length > 1 && (
-                      <FilmStockFilter
-                        label="Filter by process"
-                        value={list.filters.process || 'all'}
-                        options={[
-                          { value: 'all', label: 'Process: All' },
-                          ...availableValues(
-                            list.sourceStocks.flatMap((stock) =>
-                              stock.processRecommendations.map(
-                                (recommendation) => recommendation.process
-                              )
-                            )
-                          ).map((value) => ({
-                            value,
-                            label: `Process: ${FILM_PROCESS_LABELS[value as FilmProcess]}`,
-                          })),
-                        ]}
-                        onChange={(value) =>
-                          list.apply({
-                            ...list.filters,
-                            process: value === 'all' ? '' : value,
-                          })
-                        }
-                      />
-                    )}
+                    ))}
                     {list.rules.hasArchivedToggle(list.filters) && (
                       <Button
                         variant="ghost"
