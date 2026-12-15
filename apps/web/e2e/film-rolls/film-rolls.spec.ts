@@ -294,6 +294,11 @@ test('loads a roll and records unloading details', async ({
   await page.getByRole('button', { name: 'Load roll' }).click();
   await page.getByLabel('Camera').click();
   await page.getByRole('option', { name: 'Nikon S2' }).click();
+  await expect(
+    page.getByRole('checkbox', {
+      name: 'I confirmed the camera back accepts 135 film',
+    })
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Save loading' }).click();
   expect(
     (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
