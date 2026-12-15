@@ -147,56 +147,157 @@ describe('/api/film-rolls', () => {
       .expect(200)
       .expect((response) => expect(response.body.version).toBe(1));
   });
-  it('refuses archived and another account’s stocks except the roll’s current stock', async () => {
-    const http = request(app.getHttpServer());
-    const createStock = async (cookie: string[], name: string) =>
+  describe('stock eligibility', () => {
+    const http = () => request(app.getHttpServer());
+    const createStock = async (
+      cookie: string[],
+      name: string,
+      values: Record<string, unknown> = {}
+    ) =>
       (
-        await http
+        await http()
           .post('/api/film-stocks')
           .set('Origin', origin)
           .set('Cookie', cookie)
-          .send({ id: randomUUID(), brand: 'Kodak', name, formats: ['135'] })
+          .send({
+            id: randomUUID(),
+            brand: 'Kodak',
+            name,
+            formats: ['135'],
+            ...values,
+          })
           .expect(201)
       ).body;
-    const current = await createStock(owner, 'Current');
-    const other = await createStock(owner, 'Other');
-    const foreign = await createStock(stranger, 'Foreign');
-    const archive = (stock: { id: string; version: number }) =>
+    const archive = (stock: { id: string }) =>
       pool.query("UPDATE film_stocks SET status = 'archived' WHERE id = $1", [
         stock.id,
       ]);
-    const create = (filmStockId: string) =>
-      http
+    const create = (filmStockId: string, values: object = {}) =>
+      http()
         .post('/api/film-rolls')
         .set('Origin', origin)
         .set('Cookie', owner)
-        .send({ ids: [randomUUID()], filmStockId, format: '135' });
-    const roll = (await create(current.id).expect(201)).body[0];
-    await create(foreign.id)
-      .expect(400)
-      .expect((response) =>
-        expect(response.body.fields).toHaveProperty('filmStockId')
-      );
-    await archive(current);
-    await archive(other);
-    await create(current.id).expect(400);
-    await create(other.id).expect(400);
-    const update = (filmStockId: string, expectedVersion: number) =>
-      http
+        .send({ ids: [randomUUID()], filmStockId, format: '135', ...values });
+    const update = (
+      roll: { id: string; version: number },
+      filmStockId: string,
+      values: object = {}
+    ) =>
+      http()
         .put(`/api/film-rolls/${roll.id}`)
         .set('Origin', origin)
         .set('Cookie', owner)
-        .send({ ...updateFields(filmStockId), expectedVersion });
-    await update(other.id, 1).expect(400);
-    const kept = await update(current.id, 1).expect(200);
-    expect(kept.body.stock).toMatchObject({
-      id: current.id,
-      status: 'archived',
+        .send({
+          ...updateFields(filmStockId),
+          expectedVersion: roll.version,
+          ...values,
+        });
+
+    it('refuses a missing stock and another account’s stock on filmStockId', async () => {
+      const foreign = await createStock(stranger, 'Foreign');
+      for (const filmStockId of [randomUUID(), foreign.id]) {
+        await create(filmStockId)
+          .expect(400)
+          .expect((response) => {
+            expect(response.body.code).toBe('INVALID_INPUT');
+            expect(response.body.fields).toHaveProperty('filmStockId');
+          });
+      }
     });
-    const active = await createStock(owner, 'Active');
-    const moved = await update(active.id, kept.body.version).expect(200);
-    expect(moved.body.stock.id).toBe(active.id);
-    await update(current.id, moved.body.version).expect(400);
+
+    it('lets a discontinued stock be selected', async () => {
+      const stock = await createStock(owner, 'Gone', {
+        productionStatus: 'discontinued',
+      });
+      await create(stock.id).expect(201);
+    });
+
+    it('refuses an archived stock except as the roll’s current stock', async () => {
+      const current = await createStock(owner, 'Current');
+      const other = await createStock(owner, 'Other');
+      const roll = (await create(current.id).expect(201)).body[0];
+      await archive(current);
+      await archive(other);
+      await create(current.id).expect(400);
+      await create(other.id).expect(400);
+      await update(roll, other.id)
+        .expect(400)
+        .expect((response) =>
+          expect(response.body.fields).toHaveProperty('filmStockId')
+        );
+      const kept = await update(roll, current.id).expect(200);
+      expect(kept.body.stock).toMatchObject({
+        id: current.id,
+        status: 'archived',
+      });
+      const active = await createStock(owner, 'Active');
+      const moved = await update(kept.body, active.id).expect(200);
+      expect(moved.body.stock.id).toBe(active.id);
+      await update(moved.body, current.id).expect(400);
+    });
+
+    it('lets a roll on an archived stock change only its format', async () => {
+      const stock = await createStock(owner, 'Both', {
+        formats: ['135', '120'],
+      });
+      const roll = (await create(stock.id).expect(201)).body[0];
+      await archive(stock);
+      const changed = await update(roll, stock.id, { format: '120' }).expect(
+        200
+      );
+      expect(changed.body.format).toBe('120');
+      await update(changed.body, stock.id, { format: '4x5' })
+        .expect(400)
+        .expect((response) =>
+          expect(response.body.fields).toHaveProperty('format')
+        );
+    });
+
+    it('shows a stock’s new name without changing the roll’s own fields', async () => {
+      const stock = await createStock(owner, 'Before', {
+        boxIso: { min: 200, max: 200 },
+        formats: ['135', '120'],
+      });
+      const roll = (
+        await create(stock.id, { shootingIso: 800, process: 'E-6' }).expect(201)
+      ).body[0];
+      await http()
+        .put(`/api/film-stocks/${stock.id}`)
+        .set('Origin', origin)
+        .set('Cookie', owner)
+        .send({
+          brand: stock.brand,
+          name: 'After',
+          manufacturer: stock.manufacturer,
+          originalStockId: stock.originalStockId,
+          filmType: stock.filmType,
+          formatFamily: stock.formatFamily,
+          boxIso: { min: 400, max: 400 },
+          formats: ['135'],
+          motionPictureFormats: stock.motionPictureFormats,
+          processRecommendations: stock.processRecommendations,
+          colorBalance: stock.colorBalance,
+          productionStatus: stock.productionStatus,
+          description: stock.description,
+          productWebsite: stock.productWebsite,
+          status: 'active',
+          expectedVersion: stock.version,
+        })
+        .expect(200);
+      await http()
+        .get(`/api/film-rolls/${roll.id}`)
+        .set('Cookie', owner)
+        .expect(200)
+        .expect(({ body }) => {
+          expect(body.stock.name).toBe('After');
+          expect(body).toMatchObject({
+            format: '135',
+            shootingIso: 800,
+            process: 'E-6',
+            version: roll.version,
+          });
+        });
+    });
   });
   it('hides another account’s rolls and rejects changes', async () => {
     const http = request(app.getHttpServer());
