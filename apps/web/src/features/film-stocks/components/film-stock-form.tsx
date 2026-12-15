@@ -59,6 +59,7 @@ type FilmStockFormProps = {
     isSending?: boolean;
     isUnconfirmed?: boolean;
   };
+  cancelHref?: string;
   currentStockId?: string;
   currentOriginalStock?: FilmStock['originalStock'];
 };
@@ -79,6 +80,7 @@ export function FilmStockForm({
   submitLabel,
   controller,
   currentStockId,
+  cancelHref,
   currentOriginalStock,
 }: FilmStockFormProps) {
   const { form, message, hasUnsavedChanges, isSaving, onSubmit, onChange } =
@@ -149,7 +151,7 @@ export function FilmStockForm({
             )}
             {headerActions}
             <Link
-              href={workspace.listPath}
+              href={cancelHref ?? workspace.listPath}
               className={buttonVariants({
                 variant:
                   workspace.scope === 'public' && currentStockId

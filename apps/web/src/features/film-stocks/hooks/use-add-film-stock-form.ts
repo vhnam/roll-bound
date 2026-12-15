@@ -23,7 +23,7 @@ import {
 
 import { ApiError } from '#/shared/lib/api-client';
 
-export function useAddFilmStockForm() {
+export function useAddFilmStockForm(returnToRoll?: string) {
   const router = useRouter();
   const workspace = useFilmStockWorkspace();
   const queryClient = useQueryClient();
@@ -42,7 +42,13 @@ export function useAddFilmStockForm() {
       title: `${stock.brand} ${stock.name} was added.`,
       type: 'success',
     });
-    startTransition(() => router.replace(workspace.savedPath(stock.id)));
+    startTransition(() =>
+      router.replace(
+        returnToRoll
+          ? `${returnToRoll}?resumeRoll=1&filmStockId=${encodeURIComponent(stock.id)}`
+          : workspace.savedPath(stock.id)
+      )
+    );
   }
 
   async function confirmAdd(fields: ReturnType<typeof toFilmStockFields>) {
