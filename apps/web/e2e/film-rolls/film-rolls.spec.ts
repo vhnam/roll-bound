@@ -19,7 +19,7 @@ test('adds and finds rolls of an existing film stock', async ({
   await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
   await page.goto('/film/rolls');
   await page.getByRole('button', { name: 'Add rolls' }).click();
-  await page.getByLabel('Film stock').click();
+  await page.getByLabel('Film stock').fill('Gold');
   await page.getByRole('option', { name: /Kodak Gold 200/ }).click();
   await expect(page.getByLabel('Shooting ISO')).toHaveValue('400');
   await page.getByLabel('Shooting ISO').clear();
@@ -160,12 +160,14 @@ test('groups available rolls without losing counts when searching a single roll'
     .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
     .check();
   await page.getByRole('button', { name: 'Add film stock' }).click();
+  await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
   await page.goto('/film/rolls/new');
   await page.getByLabel('Film stock').click();
   await page.getByRole('option', { name: /Kodak Grouped film/ }).click();
   await page.getByLabel('Quantity').fill('2');
   await page.getByLabel('Expiry year').fill('2020');
-  await page.getByLabel('Expiry month').fill('1');
+  await page.getByLabel('Expiry month').click();
+  await page.getByRole('option', { name: 'January' }).click();
   await page.getByRole('button', { name: 'Add rolls' }).click();
   await page.getByRole('button', { name: 'By stock' }).click();
   await expect(
@@ -329,6 +331,16 @@ test('loads a roll and records unloading details', async ({
     )
     .toBe(10);
   await page.getByRole('button', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Exposed frames').fill('1000');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByLabel('Exposed frames')).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  );
+  expect(
+    (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+      .loading.exposedFrames
+  ).toBe(10);
   await page.getByLabel('Exposed frames').fill('12');
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect
@@ -379,4 +391,83 @@ test('starts adding rolls from their stock', async ({
   await page.getByRole('link', { name: /Ilford FP4/ }).click();
   await page.getByRole('link', { name: 'View film stock' }).click();
   await expect(page).toHaveURL(stockUrl);
+});
+
+test('creates a missing film stock and preserves the roll draft', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/rolls/new');
+  const today = await page.evaluate(() => {
+    const date = new Date();
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+  });
+  await expect(page.getByLabel('Date received')).toHaveValue(today);
+  await page.getByLabel('Exposure capacity').fill('24');
+  await page.getByLabel('Quantity').fill('2');
+  await page.getByLabel('Date received').clear();
+  await expect(page.getByLabel('Date received')).toHaveValue('');
+  await page.getByLabel('Film stock').fill('No such stock');
+  await page.getByRole('option', { name: 'Add new film stock' }).click();
+  await page.getByLabel('Brand').fill('Ilford');
+  await page.getByLabel('Name').fill('Delta 400');
+  await page.getByLabel('Box ISO (optional)').fill('400');
+  await page
+    .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Add film stock' }).click();
+  await expect(page).toHaveURL(/\/film\/rolls\/new\?/);
+  await expect(page.getByLabel('Date received')).toHaveValue('');
+  await expect(page.getByLabel('Exposure capacity')).toHaveValue('24');
+  await expect(page.getByLabel('Quantity')).toHaveValue('2');
+  await expect(page.getByLabel('Shooting ISO')).toHaveValue('400');
+  await page.getByLabel('Price per roll').fill('12.50');
+  await page.getByLabel('Currency').fill('US Dollar');
+  await page.getByRole('option', { name: 'USD', exact: true }).click();
+  const savedRolls = page.waitForResponse(
+    (response) =>
+      response.url().endsWith('/api/film-rolls') &&
+      response.request().method() === 'POST'
+  );
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  const rolls = await (await savedRolls).json();
+  expect(rolls[0].purchasePrice).toEqual({ amount: '12.50', currency: 'USD' });
+  expect(rolls[0].receivedDate).toBeNull();
+  await expect(
+    page.getByRole('link', { name: /Ilford Delta 400/ })
+  ).toHaveCount(2);
+});
+
+test('validates roll fields before creating a roll', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/rolls/new');
+  await page.getByLabel('Exposure capacity').fill('1000');
+  await page.getByLabel('Quantity').fill('101');
+  await page.getByLabel('Price per roll').fill('12.50');
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await expect(page.getByLabel('Film stock')).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  );
+  await expect(page.getByLabel('Exposure capacity')).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  );
+  await expect(page.getByLabel('Quantity')).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  );
+  await expect(page.getByLabel('Currency')).toHaveAttribute(
+    'aria-invalid',
+    'true'
+  );
+  await expect(page).toHaveURL(/\/film\/rolls\/new/);
 });

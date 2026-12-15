@@ -1,7 +1,9 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 
 import {
   type FilmProcess,
@@ -14,6 +16,7 @@ import {
   type FilmRoll,
   type FilmStock,
 } from '@roll-bound/contracts';
+import { toIsoDate } from '@roll-bound/ui/lib/iso-date';
 
 import { useEditSave } from '#/shared/hooks/use-edit-save';
 import {
@@ -72,6 +75,117 @@ function fields(values: Values) {
   };
 }
 
+const fieldNames = new Set<keyof Values>(
+  Object.keys(blank) as (keyof Values)[]
+);
+const validationMessages: Partial<Record<keyof Values, string>> = {
+  filmStockId: 'Choose a film stock.',
+  format: 'Choose a valid format.',
+  exposureCapacity: 'Enter a whole number from 1 to 999.',
+  expiryYear: 'Enter an expiry year from 1 to 9999.',
+  expiryMonth: 'Choose a valid month.',
+  shootingIso: 'Enter a whole number from 1 to 25,600.',
+  exposedFrames: 'Enter a whole number from 0 to 999.',
+};
+
+function rollFormSchema(existing?: FilmRoll) {
+  return z
+    .object({
+      filmStockId: z.string(),
+      format: z.string(),
+      quantity: z.string(),
+      exposureCapacity: z.string(),
+      notes: z.string(),
+      receivedDate: z.string(),
+      source: z.string(),
+      amount: z.string(),
+      currency: z.string(),
+      expiryYear: z.string(),
+      expiryMonth: z.string(),
+      shootingIso: z.string(),
+      process: z.string(),
+      loadedDate: z.string(),
+      unloadedDate: z.string(),
+      exposedFrames: z.string(),
+      shootingNotes: z.string(),
+    })
+    .superRefine((values, context) => {
+      const issue = (field: keyof Values, message: string) =>
+        context.addIssue({ code: 'custom', path: [field], message });
+      if (
+        !existing &&
+        (!/^\d+$/.test(values.quantity) ||
+          Number(values.quantity) < 1 ||
+          Number(values.quantity) > 100)
+      ) {
+        issue('quantity', 'Enter a quantity from 1 to 100.');
+      }
+      if (values.amount && !/^\d+(\.\d+)?$/.test(values.amount))
+        issue('amount', 'Enter an amount such as 120 or 120.50.');
+      if (values.amount && !values.currency)
+        issue('currency', 'Choose the currency.');
+      if (values.currency && !values.amount)
+        issue('amount', 'Enter the price, or clear the currency.');
+      const body = fields(values);
+      const result = existing
+        ? updateFilmRollSchema.safeParse({
+            ...body,
+            expectedVersion: existing.version,
+            ...(existing.loading
+              ? {
+                  loading: {
+                    cameraId: existing.loading.cameraId,
+                    loadedDate: values.loadedDate || null,
+                    unloadedDate: values.unloadedDate || null,
+                    exposedFrames: num(values.exposedFrames),
+                    shootingNotes: values.shootingNotes || null,
+                  },
+                }
+              : {}),
+          })
+        : createFilmRollsSchema.safeParse({
+            ...body,
+            ids: ['00000000-0000-4000-8000-000000000000'],
+          });
+      if (!result.success) {
+        for (const problem of result.error.issues) {
+          const path = problem.path.map(String);
+          const name =
+            path[0] === 'purchasePrice'
+              ? path[1]
+              : path[0] === 'loading'
+                ? path[1]
+                : path[0];
+          const field = name as keyof Values;
+          if (fieldNames.has(field))
+            issue(
+              field,
+              problem.message === 'Enter an expiry year.'
+                ? problem.message
+                : (validationMessages[field] ?? problem.message)
+            );
+        }
+      }
+      const today = toIsoDate(new Date());
+      for (const field of [
+        'receivedDate',
+        'loadedDate',
+        'unloadedDate',
+      ] as const) {
+        if (values[field] && values[field] > today) {
+          issue(field, 'Enter a date that is not in the future.');
+        }
+      }
+      if (
+        values.loadedDate &&
+        values.unloadedDate &&
+        values.unloadedDate < values.loadedDate
+      ) {
+        issue('unloadedDate', 'Enter a date on or after the loaded date.');
+      }
+    });
+}
+
 function valuesOf(roll: FilmRoll): Values {
   return {
     filmStockId: roll.filmStockId,
@@ -102,7 +216,11 @@ export function useRoll(id: string) {
     queryFn: () => apiRequest<FilmRoll>(`${path}/${id}`),
   });
 }
-export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
+export function useRollForm(
+  existing?: FilmRoll,
+  filmStockId?: string,
+  resumeRoll = false
+) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const stocks = useQuery(stocksQuery);
@@ -121,6 +239,7 @@ export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
   ];
   const ids = useRef<string[]>([]);
   const isoEdited = useRef(false);
+  const [today] = useState(() => toIsoDate(new Date()));
   const [error, setError] = useState('');
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [idConflict, setIdConflict] = useState(false);
@@ -129,11 +248,56 @@ export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
     values: Values;
     body: ReturnType<typeof fields>;
   } | null>(null);
+  const schema = useMemo(() => rollFormSchema(existing), [existing]);
   const form = useForm<Values>({
+    resolver: zodResolver(schema),
     defaultValues: existing
       ? valuesOf(existing)
-      : { ...blank, filmStockId: filmStockId ?? '' },
+      : { ...blank, filmStockId: filmStockId ?? '', receivedDate: today },
   });
+  const rollPath = existing
+    ? `/film/rolls/${existing.id}/edit`
+    : '/film/rolls/new';
+  const draftKey = `film-roll-draft:${rollPath}`;
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!resumeRoll || restored.current) return;
+    restored.current = true;
+    try {
+      const saved = sessionStorage.getItem(draftKey);
+      if (!saved) return;
+      const draft = JSON.parse(saved) as { values: Values; isoEdited: boolean };
+      isoEdited.current = draft.isoEdited;
+      form.reset(draft.values, { keepDefaultValues: true });
+      if (filmStockId) {
+        form.setValue('filmStockId', filmStockId, { shouldDirty: true });
+      }
+      sessionStorage.removeItem(draftKey);
+    } catch {
+      setError(
+        'Could not restore the roll draft. Check your entries before saving.'
+      );
+    }
+  }, [draftKey, filmStockId, form, resumeRoll]);
+
+  function addFilmStock() {
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          values: form.getValues(),
+          isoEdited: isoEdited.current,
+        })
+      );
+      router.push(
+        `/film/stocks/new?returnToRoll=${encodeURIComponent(rollPath)}`
+      );
+    } catch {
+      setError(
+        'Could not save this draft. Check your browser storage before adding a film stock.'
+      );
+    }
+  }
   const stockId = form.watch('filmStockId');
   const process = form.watch('process');
   const selected = allStocks.find((stock) => stock.id === stockId);
@@ -237,6 +401,17 @@ export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
     },
     ...fields(blank),
   };
+  function showRefusal(failure: ApiError) {
+    const errors = Object.entries(failure.fields ?? {});
+    let first = true;
+    for (const [path, message] of errors) {
+      const name = path.split('.').at(-1) as keyof Values;
+      if (!fieldNames.has(name)) continue;
+      form.setError(name, { message }, { shouldFocus: first });
+      first = false;
+    }
+    setError(first ? failure.message : 'Not saved. Check the marked fields.');
+  }
   const edit = useEditSave({
     item: existing ?? fallback,
     noun: 'film roll',
@@ -296,103 +471,98 @@ export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
       void queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
       router.push(`/film/rolls/${saved.id}`);
     },
-    onRefused: (failure) => setError(failure.message),
+    onRefused: showRefusal,
     setMessage: (message) => setError(message?.text ?? ''),
   });
-  const submit = form.handleSubmit(async (values) => {
-    setError('');
-    if (existing) {
-      if (!!values.amount !== !!values.currency) {
-        setError('Enter both price and currency, or leave both empty.');
+  const submit = form.handleSubmit(
+    async (values) => {
+      setError('');
+      if (existing) {
+        await edit.save(values);
         return;
       }
-      const parsed = updateFilmRollSchema.safeParse({
-        ...fields(values),
-        expectedVersion: existing.version,
-      });
-      if (!parsed.success) {
-        setError(parsed.error.issues[0]?.message ?? 'Check the roll fields.');
-        return;
-      }
-      await edit.save(values);
-      return;
-    }
-    if (unconfirmed) {
-      const results = await Promise.allSettled(
-        ids.current.map((id) => apiRequest<FilmRoll>(`${path}/${id}`))
-      );
-      const missing = results.filter(
-        (result) => result.status === 'rejected' && isNotFound(result.reason)
-      );
-      const failed = results.some(
-        (result) => result.status === 'rejected' && !isNotFound(result.reason)
-      );
-      if (failed) {
-        setError('The save is still unconfirmed. Try checking again.');
-        return;
-      }
-      if (missing.length === results.length) {
-        try {
-          await finish(await mutation.mutateAsync(values), values);
-        } catch (failure) {
-          if (failure instanceof ApiError && failure.code === 'ID_IN_USE') {
-            setNeedsResolution(true);
-            setError(
-              'An ID became unavailable. Check each roll before deciding how to proceed.'
-            );
-          } else setError('The save is still unconfirmed. Try checking again.');
+      if (unconfirmed) {
+        const results = await Promise.allSettled(
+          ids.current.map((id) => apiRequest<FilmRoll>(`${path}/${id}`))
+        );
+        const missing = results.filter(
+          (result) => result.status === 'rejected' && isNotFound(result.reason)
+        );
+        const failed = results.some(
+          (result) => result.status === 'rejected' && !isNotFound(result.reason)
+        );
+        if (failed) {
+          setError('The save is still unconfirmed. Try checking again.');
+          return;
+        }
+        if (missing.length === results.length) {
+          try {
+            await finish(await mutation.mutateAsync(values), values);
+          } catch (failure) {
+            if (failure instanceof ApiError && failure.code === 'ID_IN_USE') {
+              setNeedsResolution(true);
+              setError(
+                'An ID became unavailable. Check each roll before deciding how to proceed.'
+              );
+            } else
+              setError('The save is still unconfirmed. Try checking again.');
+          }
+          return;
+        }
+        if (missing.length) {
+          setNeedsResolution(true);
+          setError(
+            'Some IDs already belong to rolls. Your draft is unchanged; check the rolls before taking further action.'
+          );
+          return;
+        }
+        const saved = results.map(
+          (result) => (result as PromiseFulfilledResult<FilmRoll>).value
+        );
+        const wanted = pending.current?.body ?? fields(values);
+        const matches = saved.every((roll) =>
+          Object.entries(wanted).every(
+            ([key, value]) =>
+              JSON.stringify(roll[key as keyof FilmRoll]) ===
+              JSON.stringify(value)
+          )
+        );
+        if (matches) await finish(saved, values);
+        else {
+          setNeedsResolution(true);
+          setError(
+            'Some IDs belong to different rolls. Your draft is unchanged; check the rolls before taking further action.'
+          );
         }
         return;
       }
-      if (missing.length) {
-        setNeedsResolution(true);
-        setError(
-          'Some IDs already belong to rolls. Your draft is unchanged; check the rolls before taking further action.'
-        );
-        return;
-      }
-      const saved = results.map(
-        (result) => (result as PromiseFulfilledResult<FilmRoll>).value
-      );
-      const wanted = pending.current?.body ?? fields(values);
-      const matches = saved.every((roll) =>
-        Object.entries(wanted).every(
-          ([key, value]) =>
-            JSON.stringify(roll[key as keyof FilmRoll]) ===
-            JSON.stringify(value)
-        )
-      );
-      if (matches) await finish(saved, values);
-      else {
-        setNeedsResolution(true);
-        setError(
-          'Some IDs belong to different rolls. Your draft is unchanged; check the rolls before taking further action.'
-        );
-      }
-      return;
-    }
 
-    try {
-      await finish(await mutation.mutateAsync(values), values);
-    } catch (failure) {
-      if (failure instanceof ApiError && failure.code === 'ID_IN_USE') {
-        setIdConflict(true);
-        setError(
-          'An ID is already in use. Generate new IDs to keep this draft and try again.'
-        );
-      } else if (!(failure instanceof ApiError) && pending.current) {
-        setUnconfirmed(true);
-        setError(
-          'The save could not be confirmed. Check the saved roll before retrying.'
-        );
-      } else
-        setError(
-          failure instanceof Error ? failure.message : 'The save failed.'
-        );
-    }
-  });
+      try {
+        await finish(await mutation.mutateAsync(values), values);
+      } catch (failure) {
+        if (failure instanceof ApiError && failure.code === 'ID_IN_USE') {
+          setIdConflict(true);
+          setError(
+            'An ID is already in use. Generate new IDs to keep this draft and try again.'
+          );
+        } else if (failure instanceof ApiError && isRefusal(failure)) {
+          showRefusal(failure);
+        } else if (!(failure instanceof ApiError) && pending.current) {
+          setUnconfirmed(true);
+          setError(
+            'The save could not be confirmed. Check the saved roll before retrying.'
+          );
+        } else
+          setError(
+            failure instanceof Error ? failure.message : 'The save failed.'
+          );
+      }
+    },
+    () => setError('Not saved. Check the marked fields.')
+  );
   return {
     form,
+    addFilmStock,
     stocks: { ...stocks, data: allStocks },
     selected,
     formats,
