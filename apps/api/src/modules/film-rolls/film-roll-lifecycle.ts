@@ -4,6 +4,7 @@ import {
   cameraAccepts,
   type FilmRollAction,
   FILM_ROLL_ACTIONS_BY_STATUS,
+  type UpdateFilmRoll,
 } from '@roll-bound/contracts';
 
 import { ApiError, invalidInput } from '#/core/http/api-error';
@@ -110,4 +111,79 @@ export function planAction(
       'This camera already has a roll loaded.'
     );
   return { status: 'loaded', shootingIso: input.shootingIso };
+}
+
+/** What the database says about a roll that is being edited. */
+export type UpdateFacts = {
+  roll: { status: string };
+  /** Read for a loaded roll: its open session, with that session's camera if it still exists. */
+  open: { camera: { format: string } | undefined } | null;
+  /** Read when the edit names a loading record: the roll's saved one, if any. */
+  saved: { id: string; cameraId: string; open: boolean } | null;
+};
+
+/** What to write besides the roll: the saved loading record's corrected values. */
+export type UpdatePlan = {
+  session?: {
+    id: string;
+    loadedDate: string | null;
+    unloadedDate: string | null;
+    exposedFrames: number | null;
+    shootingNotes: string | null | undefined;
+  };
+};
+
+/**
+ * Decides whether an edit of a roll is allowed, and what it does to the loading
+ * record. Throws the api's refusals in the order a caller would meet them; writes
+ * nothing.
+ */
+export function planUpdate(
+  { roll, open, saved }: UpdateFacts,
+  { format, loading }: Pick<UpdateFilmRoll, 'format' | 'loading'>
+): UpdatePlan {
+  if (roll.status === 'loaded') {
+    if (!open) throw new Error('Loaded roll has no open session.');
+    if (!open.camera || !cameraAccepts(open.camera.format, format))
+      throw invalidInput({
+        format: 'The loaded camera is not compatible with this format.',
+      });
+  }
+  if (loading === undefined) return {};
+
+  if (saved && !loading)
+    throw invalidInput({
+      loading: 'A saved loading record cannot be removed.',
+    });
+  if (saved && loading && saved.cameraId !== loading.cameraId)
+    throw invalidInput({
+      cameraId: 'The camera on a saved loading record cannot be changed.',
+    });
+  if (!saved && loading)
+    throw invalidInput({
+      cameraId: 'A loading record cannot be added here yet.',
+    });
+  if (!saved || !loading) return {};
+
+  if (saved.open && loading.unloadedDate)
+    throw invalidInput({
+      unloadedDate: 'An open loading record cannot have an unloaded date.',
+    });
+  if (
+    loading.loadedDate &&
+    loading.unloadedDate &&
+    loading.unloadedDate < loading.loadedDate
+  )
+    throw invalidInput({
+      unloadedDate: 'Enter a date on or after the loaded date.',
+    });
+  return {
+    session: {
+      id: saved.id,
+      loadedDate: loading.loadedDate,
+      unloadedDate: loading.unloadedDate,
+      exposedFrames: loading.exposedFrames,
+      shootingNotes: loading.shootingNotes,
+    },
+  };
 }
