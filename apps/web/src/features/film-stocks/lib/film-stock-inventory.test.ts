@@ -4,7 +4,9 @@ import { filmStockSchema } from '@roll-bound/contracts';
 
 import {
   DEFAULT_FILM_STOCK_FILTERS,
+  filmStockFilterOptions,
   filterFilmStocks,
+  hasActiveFilters,
   readFilmStockFilters,
   writeFilmStockFilters,
 } from './film-stock-inventory';
@@ -150,5 +152,54 @@ describe('film stock inventory', () => {
     expect(
       readFilmStockFilters(new URLSearchParams('status=invalid')).status
     ).toBe('all');
+  });
+
+  it('offers a filter only when stocks differ in that field', () => {
+    const keys = (stocks: (typeof publicStock)[]) =>
+      filmStockFilterOptions(stocks).map(({ key }) => key);
+    expect(keys([publicStock])).toEqual([]);
+    expect(keys([publicStock, personalStock])).toEqual(['boxIso']);
+    const blackAndWhite = {
+      ...personalStock,
+      filmType: 'blackAndWhiteNegative' as const,
+      processRecommendations: [
+        { process: 'blackAndWhite' as const, recommendedShootingIso: null },
+      ],
+      formats: ['120' as const],
+    };
+    expect(keys([publicStock, blackAndWhite])).toEqual([
+      'filmType',
+      'format',
+      'boxIso',
+      'process',
+    ]);
+  });
+
+  it('starts each filter with All and labels the options', () => {
+    const [spec] = filmStockFilterOptions([publicStock, personalStock]);
+    expect(spec).toEqual({
+      key: 'boxIso',
+      label: 'Filter by Box ISO',
+      options: [
+        { value: 'all', label: 'ISO: All' },
+        { value: '100-400', label: 'ISO: 100-400' },
+        { value: '200', label: 'ISO: 200' },
+      ],
+    });
+  });
+
+  it('counts the search and filters, not the tabs or sorting', () => {
+    expect(hasActiveFilters(DEFAULT_FILM_STOCK_FILTERS)).toBe(false);
+    expect(
+      hasActiveFilters({
+        ...DEFAULT_FILM_STOCK_FILTERS,
+        status: 'archived',
+        showArchived: true,
+        sort: 'boxIso',
+      })
+    ).toBe(false);
+    expect(
+      hasActiveFilters({ ...DEFAULT_FILM_STOCK_FILTERS, process: 'C-41' })
+    ).toBe(true);
   });
 });

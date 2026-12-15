@@ -1,4 +1,9 @@
-import { FILM_PROCESS_LABELS } from '#/features/film-stocks/constants/film-stocks.constants';
+import type { FilmProcess, FilmType } from '@roll-bound/contracts';
+
+import {
+  FILM_PROCESS_LABELS,
+  FILM_TYPE_LABELS,
+} from '#/features/film-stocks/constants/film-stocks.constants';
 import {
   type FilmStockScopeRules,
   personalRules,
@@ -76,6 +81,88 @@ export function filmStockFormatOptions(stocks: FilmStock[]) {
   }));
   return [...stillFormats, ...motionPictureFormats];
 }
+
+export type FilmStockFilterKey = 'filmType' | 'format' | 'boxIso' | 'process';
+
+export type FilmStockFilterSpec = {
+  key: FilmStockFilterKey;
+  /** The filter's title, such as "Filter by film type". */
+  label: string;
+  /** Starts with the "All" option. */
+  options: { value: string; label: string }[];
+};
+
+/**
+ * The filters worth showing for `stocks`: one with fewer than two values to
+ * choose from would not narrow anything, so it is left out.
+ */
+export function filmStockFilterOptions(
+  stocks: FilmStock[]
+): FilmStockFilterSpec[] {
+  const specs = [
+    {
+      key: 'filmType' as const,
+      label: 'Filter by film type',
+      prefix: 'Type',
+      values: availableValues(
+        stocks.flatMap((stock) => (stock.filmType ? [stock.filmType] : []))
+      ).map((value) => ({
+        value,
+        label: FILM_TYPE_LABELS[value as FilmType],
+      })),
+    },
+    {
+      key: 'format' as const,
+      label: 'Filter by format',
+      prefix: 'Format',
+      values: filmStockFormatOptions(stocks),
+    },
+    {
+      key: 'boxIso' as const,
+      label: 'Filter by Box ISO',
+      prefix: 'ISO',
+      values: availableValues(
+        stocks.flatMap((stock) => (stock.boxIso ? [boxIsoKey(stock)] : []))
+      ).map((value) => ({ value, label: value })),
+    },
+    {
+      key: 'process' as const,
+      label: 'Filter by process',
+      prefix: 'Process',
+      values: availableValues(
+        stocks.flatMap((stock) =>
+          stock.processRecommendations.map(({ process }) => process)
+        )
+      ).map((value) => ({
+        value,
+        label: FILM_PROCESS_LABELS[value as FilmProcess],
+      })),
+    },
+  ];
+  return specs
+    .filter(({ values }) => values.length > 1)
+    .map(({ key, label, prefix, values }) => ({
+      key,
+      label,
+      options: [
+        { value: 'all', label: `${prefix}: All` },
+        ...values.map((option) => ({
+          value: option.value,
+          label: `${prefix}: ${option.label}`,
+        })),
+      ],
+    }));
+}
+
+/** Whether the search or a filter narrows the list; the tabs and sorting do not count. */
+export const hasActiveFilters = (filters: FilmStockFilters) =>
+  !!(
+    filters.search ||
+    filters.filmType ||
+    filters.format ||
+    filters.boxIso ||
+    filters.process
+  );
 
 function normalize(value: string) {
   return value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
