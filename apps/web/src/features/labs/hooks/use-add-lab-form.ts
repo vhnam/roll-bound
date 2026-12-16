@@ -18,7 +18,7 @@ import {
 
 import { ApiError } from '#/shared/lib/api-client';
 
-export function useAddLabForm() {
+export function useAddLabForm(returnToRoll?: string) {
   const router = useRouter();
   const workspace = useLabWorkspace();
   const queryClient = useQueryClient();
@@ -36,7 +36,13 @@ export function useAddLabForm() {
 
   function added(lab: Lab) {
     toast.add({ title: `${lab.name} was added.`, type: 'success' });
-    startTransition(() => router.replace(workspace.savedPath(lab.id)));
+    startTransition(() =>
+      router.replace(
+        returnToRoll
+          ? `${returnToRoll}?resumeRoll=1&labId=${encodeURIComponent(lab.id)}`
+          : workspace.savedPath(lab.id)
+      )
+    );
   }
 
   // The answer was lost: the lab with the draft's ID is ours only if it holds what we sent.
