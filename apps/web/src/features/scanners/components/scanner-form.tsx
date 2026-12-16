@@ -100,12 +100,14 @@ function Form({
             control={form.control}
             name="name"
             label="Name"
+            placeholder="e.g. Noritsu HS-1800"
             aria-required
           />
           <RichTextField
             control={form.control}
             name="description"
             label="Description (optional)"
+            placeholder="e.g. Lab film scanner for 35mm and 120."
             description="Describe this scanner."
             maxLength={2000}
             onValueChange={onChange}
