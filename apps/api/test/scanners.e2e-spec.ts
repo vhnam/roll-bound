@@ -277,6 +277,12 @@ describe('/api/scanners (e2e)', () => {
       .set('Cookie', owner)
       .expect(200);
     expect(ids(ownerList.body)).toContain(body.id);
+    expect(
+      ownerList.body.find((item: { id: string }) => item.id === body.id)
+    ).not.toHaveProperty('labCount');
+    expect(
+      ownerList.body.find((item: { id: string }) => item.id === body.id)
+    ).not.toHaveProperty('scanCount');
 
     const {
       id: _id,
@@ -296,6 +302,9 @@ describe('/api/scanners (e2e)', () => {
       .set('Cookie', administrator)
       .expect(200);
     expect(ids(adminList.body)).toContain(body.id);
+    expect(
+      adminList.body.find((item: { id: string }) => item.id === body.id)
+    ).toMatchObject({ labCount: 0, scanCount: 0 });
 
     const personal = (
       await write('post', '/api/scanners', administrator, scanner()).expect(201)
@@ -310,5 +319,71 @@ describe('/api/scanners (e2e)', () => {
       status: 'active',
       expectedVersion: 1,
     }).expect(404);
+  });
+  it('counts live references across accounts and excludes deleted records', async () => {
+    const body = scanner();
+    publicScannerIds.push(body.id);
+    await write('post', '/api/admin/scanners', administrator, body).expect(201);
+    const users = await pool.query<{ id: string }>(
+      'SELECT id FROM "user" WHERE email = ANY($1) ORDER BY email',
+      [emails.slice(0, 2)]
+    );
+    const stockId = randomUUID();
+    const labIds = Array.from({ length: 4 }, () => randomUUID());
+    const rollIds = Array.from({ length: 4 }, () => randomUUID());
+    try {
+      await pool.query(
+        "INSERT INTO film_stocks (id, scope, brand, name) VALUES ($1, 'public', 'Test', 'Test')",
+        [stockId]
+      );
+      for (let index = 0; index < 4; index++) {
+        const ownerId = users.rows[index % 2]!.id;
+        await pool.query(
+          "INSERT INTO labs (id, scope, owner_id, name, deleted_at) VALUES ($1, 'personal', $2, 'Test', $3)",
+          [labIds[index], ownerId, index === 2 ? new Date() : null]
+        );
+        await pool.query(
+          'INSERT INTO lab_scanners (lab_id, scanner_id, deleted_at) VALUES ($1, $2, $3)',
+          [labIds[index], body.id, index === 3 ? new Date() : null]
+        );
+        await pool.query(
+          "INSERT INTO film_rolls (owner_id, id, short_id, film_stock_id, format, deleted_at) VALUES ($1, $2, $3, $4, '135', $5)",
+          [
+            ownerId,
+            rollIds[index],
+            randomUUID(),
+            stockId,
+            index === 2 ? new Date() : null,
+          ]
+        );
+        await pool.query(
+          "INSERT INTO film_roll_scans (owner_id, id, roll_id, method, scanner_id, deleted_at) VALUES ($1, $2, $3, 'scanner', $4, $5)",
+          [
+            ownerId,
+            randomUUID(),
+            rollIds[index],
+            body.id,
+            index === 3 ? new Date() : null,
+          ]
+        );
+      }
+      const response = await http()
+        .get('/api/admin/scanners')
+        .set('Cookie', administrator)
+        .expect(200);
+      expect(
+        response.body.find((item: { id: string }) => item.id === body.id)
+      ).toMatchObject({ labCount: 2, scanCount: 2 });
+    } finally {
+      await pool.query('DELETE FROM film_roll_scans WHERE roll_id = ANY($1)', [
+        rollIds,
+      ]);
+      await pool.query('DELETE FROM film_rolls WHERE id = ANY($1)', [rollIds]);
+      await pool.query('DELETE FROM lab_scanners WHERE lab_id = ANY($1)', [
+        labIds,
+      ]);
+      await pool.query('DELETE FROM labs WHERE id = ANY($1)', [labIds]);
+      await pool.query('DELETE FROM film_stocks WHERE id = $1', [stockId]);
+    }
   });
 });

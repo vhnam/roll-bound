@@ -12,6 +12,12 @@ import type {
   Executor,
   Transaction,
 } from '#/core/database/database.constants';
+import {
+  filmRolls,
+  filmRollScans,
+} from '#/modules/film-rolls/film-rolls.table';
+import { labScanners } from '#/modules/labs/lab-scanners.table';
+import { labs } from '#/modules/labs/labs.table';
 
 import { scanners } from './scanners.table';
 
@@ -50,7 +56,11 @@ export class ScannersRepository {
 
   findAllPublic() {
     return this.db
-      .select(scannerColumns)
+      .select({
+        ...scannerColumns,
+        labCount: sql<number>`(select count(*)::int from ${labScanners} inner join ${labs} on ${labs.id} = ${labScanners.labId} where ${labScanners.scannerId} = ${scanners.id} and ${labScanners.deletedAt} is null and ${labs.deletedAt} is null)`,
+        scanCount: sql<number>`(select count(*)::int from ${filmRollScans} inner join ${filmRolls} on ${filmRolls.id} = ${filmRollScans.rollId} and ${filmRolls.ownerId} = ${filmRollScans.ownerId} where ${filmRollScans.scannerId} = ${scanners.id} and ${filmRollScans.deletedAt} is null and ${filmRolls.deletedAt} is null)`,
+      })
       .from(scanners)
       .where(and(isNull(scanners.deletedAt), eq(scanners.scope, 'public')))
       .orderBy(...byName);

@@ -1,3 +1,5 @@
+import { useQuery } from '@tanstack/react-query';
+
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -10,11 +12,21 @@ import {
 import { Button } from '@roll-bound/ui/components/button';
 
 import type { useScannerStatus } from '#/features/scanners/hooks/use-scanner-status';
+import { fetchAdminScanners } from '#/features/scanners/queries/scanners.apis';
 export function ScannerArchiveDialog({
   actions,
 }: {
   actions: ReturnType<typeof useScannerStatus>;
 }) {
+  const counts = useQuery({
+    queryKey: ['scanner-archive-counts', actions.confirming?.id],
+    queryFn: ({ signal }) => fetchAdminScanners(signal),
+    enabled: actions.confirming !== null,
+    staleTime: 0,
+  });
+  const scanner = counts.data?.find(
+    (item) => item.id === actions.confirming?.id
+  );
   return (
     <AlertDialog
       open={actions.confirming !== null}
@@ -28,13 +40,21 @@ export function ScannerArchiveDialog({
             Archive {actions.confirming?.name}?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Labs and scans keep this scanner. It will no longer be available for
-            new selections.
+            {scanner
+              ? `Used by ${scanner.labCount} labs and ${scanner.scanCount} scans.`
+              : counts.isError
+                ? 'Could not check references. Try again later.'
+                : 'Checking references…'}{' '}
+            It will no longer be available for new selections.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button variant="destructive" onClick={actions.confirmArchive}>
+          <Button
+            variant="destructive"
+            disabled={!scanner || counts.isFetching}
+            onClick={actions.confirmArchive}
+          >
             Archive
           </Button>
         </AlertDialogFooter>

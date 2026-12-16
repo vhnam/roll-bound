@@ -1,4 +1,5 @@
 import type {
+  AdminScanner,
   CreateScannerBody,
   Scanner,
   UpdateScannerBody,
@@ -14,6 +15,9 @@ export const fetchScanners = (signal?: AbortSignal, admin = false) =>
   apiRequest<Scanner[]>(admin ? '/api/admin/scanners' : SCANNERS_API_PATH, {
     signal,
   });
+
+export const fetchAdminScanners = (signal?: AbortSignal) =>
+  apiRequest<AdminScanner[]>('/api/admin/scanners', { signal });
 
 export const fetchScanner = (id: string, signal?: AbortSignal) =>
   apiRequest<Scanner>(scannerApiPath(id), { signal });

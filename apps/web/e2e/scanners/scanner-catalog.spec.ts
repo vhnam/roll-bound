@@ -35,6 +35,9 @@ test('admin manages a public scanner and photographers see its availability', as
     await page.goto(`/admin/scanners?search=${encodeURIComponent(name)}`);
     await page.getByRole('button', { name: `Actions for ${name}` }).click();
     await page.getByRole('menuitem', { name: 'Archive' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText(
+      '0 labs and 0 scans'
+    );
     await page
       .getByRole('alertdialog')
       .getByRole('button', { name: 'Cancel' })

@@ -31,6 +31,12 @@ export const scannerSchema = z.strictObject({
   version: z.int().positive(),
 });
 
+export const adminScannerSchema = scannerSchema.extend({
+  labCount: z.int().nonnegative(),
+  scanCount: z.int().nonnegative(),
+});
+
+export type AdminScanner = z.output<typeof adminScannerSchema>;
 export type ScannerFields = z.output<typeof scannerFieldsSchema>;
 export type CreateScanner = z.output<typeof createScannerSchema>;
 export type CreateScannerBody = z.input<typeof createScannerSchema>;
