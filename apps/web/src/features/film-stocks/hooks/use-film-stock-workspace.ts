@@ -1,4 +1,3 @@
-import { queryOptions } from '@tanstack/react-query';
 import { createContext, useContext } from 'react';
 
 import {
@@ -17,6 +16,11 @@ import {
   updateFilmStock,
 } from '#/features/film-stocks/queries/film-stocks.apis';
 import { filmStockKeys } from '#/features/film-stocks/queries/film-stocks.keys';
+
+import {
+  catalogItemQuery,
+  catalogListQuery,
+} from '#/shared/lib/catalog/catalog-queries';
 
 export type FilmStockWorkspace = {
   rules: FilmStockScopeRules;
@@ -57,17 +61,10 @@ export const FilmStockWorkspaceContext = createContext<FilmStockWorkspace>({
 export const useFilmStockWorkspace = () =>
   useContext(FilmStockWorkspaceContext);
 
-export function workspaceStocksQuery(workspace: FilmStockWorkspace) {
-  return queryOptions({
-    queryKey: workspace.queryKey,
-    queryFn: ({ signal }) => workspace.fetchStocks(signal),
-  });
-}
+export const workspaceStocksQuery = (workspace: FilmStockWorkspace) =>
+  catalogListQuery(workspace.queryKey, workspace.fetchStocks);
 
-export function workspaceStockQuery(workspace: FilmStockWorkspace, id: string) {
-  return queryOptions({
-    queryKey: [...workspace.queryKey, id],
-    queryFn: ({ signal }) => workspace.fetchStock(id, signal),
-    staleTime: 0,
-  });
-}
+export const workspaceStockQuery = (
+  workspace: FilmStockWorkspace,
+  id: string
+) => catalogItemQuery(workspace.queryKey, id, workspace.fetchStock);

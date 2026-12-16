@@ -14,6 +14,13 @@ import { personalLabRules } from '#/features/labs/lib/lab-scope';
 
 import { STILL_FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
+import {
+  compareText,
+  normalizeSearch,
+  readCatalogQuery,
+  type SortDirection,
+  writeCatalogQuery,
+} from '#/shared/lib/catalog/catalog-query';
 import type {
   CatalogScopeRules,
   CatalogSource,
@@ -38,7 +45,7 @@ export type LabFilters = {
   operatingStatus: string;
   favoritesOnly: boolean;
   sort: LabSort;
-  direction: 'asc' | 'desc';
+  direction: SortDirection;
 };
 
 export type LabFilterKey =
@@ -99,9 +106,6 @@ export const hasActiveFilters = (filters: LabFilters) =>
 
 const NO_IDS: ReadonlySet<string> = new Set();
 
-const normalize = (value: string) =>
-  value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
-
 export function matchesLab(
   lab: ListedLab,
   filters: LabFilters,
@@ -110,14 +114,14 @@ export function matchesLab(
 ) {
   if (!rules.isInScope(lab, filters)) return false;
   if (filters.favoritesOnly && !lab.favorite && !kept.has(lab.id)) return false;
-  const needle = normalize(filters.search);
+  const needle = normalizeSearch(filters.search);
   if (
     needle &&
     ![
       lab.name,
       lab.city ?? '',
       lab.country ? countryName(lab.country) : '',
-    ].some((value) => normalize(value).includes(needle))
+    ].some((value) => normalizeSearch(value).includes(needle))
   ) {
     return false;
   }
@@ -133,9 +137,6 @@ function recordsValue(lab: Lab, key: LabFilterKey, value: string) {
     ? recorded.includes(value)
     : recorded === value;
 }
-
-const compareText = (left: string, right: string) =>
-  left.localeCompare(right, undefined, { sensitivity: 'base' });
 
 function compareLabs(left: ListedLab, right: ListedLab, filters: LabFilters) {
   let comparison = 0;
@@ -269,36 +270,26 @@ export function labFilterOptions(labs: Lab[]): LabFilterSpec[] {
 }
 
 export function readLabFilters(params: URLSearchParams): LabFilters {
-  const source = params.get('source');
   const sort = params.get('sort');
-  const status = params.get('status');
   return {
     ...DEFAULT_LAB_FILTERS,
-    source:
-      source === 'catalog' || source === 'mine' || source === 'archived'
-        ? source
-        : 'all',
-    status: status === 'active' || status === 'archived' ? status : 'all',
+    ...readCatalogQuery(params),
     search: params.get('search') ?? '',
     ...Object.fromEntries(
       FILTER_KEYS.map((key) => [key, params.get(FILTER_PARAMS[key]) ?? ''])
     ),
     favoritesOnly: params.get('favorites') === '1',
     sort: sort === 'city' || sort === 'favorites' ? sort : 'name',
-    direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
   };
 }
 
 export function writeLabFilters(filters: LabFilters) {
-  const params = new URLSearchParams();
-  if (filters.status !== 'all') params.set('status', filters.status);
-  if (filters.source !== 'all') params.set('source', filters.source);
-  if (filters.search) params.set('search', filters.search);
-  for (const key of FILTER_KEYS) {
-    if (filters[key]) params.set(FILTER_PARAMS[key], filters[key]);
-  }
-  if (filters.favoritesOnly) params.set('favorites', '1');
-  if (filters.sort !== 'name') params.set('sort', filters.sort);
-  if (filters.direction !== 'asc') params.set('direction', filters.direction);
-  return params.toString();
+  return writeCatalogQuery(filters, (params) => {
+    if (filters.search) params.set('search', filters.search);
+    for (const key of FILTER_KEYS) {
+      if (filters[key]) params.set(FILTER_PARAMS[key], filters[key]);
+    }
+    if (filters.favoritesOnly) params.set('favorites', '1');
+    if (filters.sort !== 'name') params.set('sort', filters.sort);
+  });
 }
