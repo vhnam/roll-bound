@@ -14,7 +14,7 @@ export default async function AddLabPage({
   const { returnToRoll } = await searchParams;
   const rollPath =
     returnToRoll &&
-    /^\/film\/rolls\/(new|[0-9a-f-]+\/edit)$/i.test(returnToRoll)
+    /^\/film\/rolls\/(new|[0-9a-f-]+(?:\/edit)?)$/i.test(returnToRoll)
       ? returnToRoll
       : undefined;
   return (

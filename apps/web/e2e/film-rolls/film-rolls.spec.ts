@@ -349,6 +349,44 @@ test('loads a roll and records unloading details', async ({
           .status
     )
     .toBe('sentToLab');
+  await page.getByRole('button', { name: 'Add scan' }).click();
+  await page.getByLabel('Method').click();
+  await page.getByRole('option', { name: 'Camera', exact: true }).click();
+  await page.getByLabel('Notes', { exact: true }).fill('First scan');
+  await page.getByRole('button', { name: 'Save scan' }).click();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .scans.length
+    )
+    .toBe(1);
+  await page.getByRole('button', { name: 'Add scan' }).click();
+  await page.getByLabel('Method').click();
+  await page.getByRole('option', { name: 'Unknown', exact: true }).click();
+  await page.getByLabel('Scanned by').click();
+  await page.getByRole('option', { name: 'Self', exact: true }).click();
+  await page.getByRole('button', { name: 'Save scan' }).click();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .scans
+    )
+    .toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          method: 'unknown',
+          scannerId: null,
+          selfScanned: true,
+        }),
+        expect.objectContaining({
+          method: 'camera',
+          scannerId: null,
+          notes: 'First scan',
+        }),
+      ])
+    );
   await page.getByRole('button', { name: 'Mark developed' }).click();
   await page.getByLabel('Development by').click();
   await page.getByRole('option', { name: 'Self-developed' }).click();
@@ -373,7 +411,28 @@ test('loads a roll and records unloading details', async ({
       .loading.exposedFrames
   ).toBe(10);
   await page.getByLabel('Exposed frames').fill('12');
+  const removeScan = page.getByRole('button', { name: 'Remove scan' }).first();
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await removeScan.click();
+  await expect(page.getByRole('button', { name: 'Remove scan' })).toHaveCount(
+    2
+  );
+  page.once('dialog', (dialog) => dialog.accept());
+  await removeScan.click();
+  await page
+    .getByRole('button', { name: 'Remove scan' })
+    .first()
+    .locator('..')
+    .getByLabel('Notes')
+    .fill('Corrected scan');
   await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .scans
+    )
+    .toMatchObject([{ notes: 'Corrected scan' }]);
   await expect
     .poll(
       async () =>

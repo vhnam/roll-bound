@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   type BaseSyntheticEvent,
   useEffect,
@@ -44,6 +44,31 @@ const stocksQuery = {
   queryKey: ['film-stocks'],
   queryFn: () => apiRequest<FilmStock[]>('/api/film-stocks'),
 };
+const scanDraftSchema = z.object({
+  id: z.string(),
+  method: z.string(),
+  provider: z.string(),
+  labId: z.string(),
+  scannerId: z.string(),
+  scanDate: z.string(),
+  amount: z.string(),
+  currency: z.string(),
+  notes: z.string(),
+});
+export type ScanDraft = z.infer<typeof scanDraftSchema>;
+const scanFields = (scan: ScanDraft) => ({
+  id: scan.id,
+  method: scan.method as FilmRoll['scans'][number]['method'],
+  labId: scan.provider === 'lab' ? scan.labId || null : null,
+  selfScanned: scan.provider === 'self',
+  scannerId: scan.method === 'scanner' ? scan.scannerId || null : null,
+  scanDate: scan.scanDate || null,
+  cost:
+    scan.amount || scan.currency
+      ? { amount: scan.amount, currency: scan.currency }
+      : null,
+  notes: scan.notes || null,
+});
 const blank = {
   filmStockId: '',
   format: '',
@@ -62,8 +87,10 @@ const blank = {
   unloadedDate: '',
   exposedFrames: '',
   shootingNotes: '',
+  scans: [] as ScanDraft[],
 };
-type Values = typeof blank;
+export type RollFormValues = typeof blank;
+type Values = RollFormValues;
 const num = (value: string) => (value ? Number(value) : null);
 function fields(values: Values) {
   return {
@@ -117,6 +144,7 @@ function rollFormSchema(existing?: FilmRoll) {
       unloadedDate: z.string(),
       exposedFrames: z.string(),
       shootingNotes: z.string(),
+      scans: z.array(scanDraftSchema),
     })
     .superRefine((values, context) => {
       const issue = (field: keyof Values, message: string) =>
@@ -140,6 +168,7 @@ function rollFormSchema(existing?: FilmRoll) {
         ? updateFilmRollSchema.safeParse({
             ...body,
             expectedVersion: existing.version,
+            scans: values.scans.map(scanFields),
             ...(existing.loading
               ? {
                   loading: {
@@ -214,6 +243,17 @@ function valuesOf(roll: FilmRoll): Values {
     unloadedDate: roll.loading?.unloadedDate ?? '',
     exposedFrames: roll.loading?.exposedFrames?.toString() ?? '',
     shootingNotes: roll.loading?.shootingNotes ?? '',
+    scans: roll.scans.map((scan) => ({
+      id: scan.id,
+      method: scan.method,
+      provider: scan.selfScanned ? 'self' : scan.labId ? 'lab' : 'unknown',
+      labId: scan.labId ?? '',
+      scannerId: scan.scannerId ?? '',
+      scanDate: scan.scanDate ?? '',
+      amount: scan.cost?.amount ?? '',
+      currency: scan.cost?.currency ?? '',
+      notes: scan.notes ?? '',
+    })),
   };
 }
 export function useRollList() {
@@ -231,6 +271,7 @@ export function useRollForm(
   resumeRoll = false
 ) {
   const router = useRouter();
+  const params = useSearchParams();
   const queryClient = useQueryClient();
   const stocks = useQuery(stocksQuery);
   const archivedStock = useQuery({
@@ -275,8 +316,20 @@ export function useRollForm(
     try {
       const saved = sessionStorage.getItem(draftKey);
       if (!saved) return;
-      const draft = JSON.parse(saved) as { values: Values; isoEdited: boolean };
+      const draft = JSON.parse(saved) as {
+        values: Values;
+        isoEdited: boolean;
+        scanIndex?: number;
+      };
       isoEdited.current = draft.isoEdited;
+      if (
+        draft.scanIndex !== undefined &&
+        draft.values.scans[draft.scanIndex]
+      ) {
+        const scan = draft.values.scans[draft.scanIndex]!;
+        scan.labId = params.get('labId') ?? scan.labId;
+        scan.scannerId = params.get('scannerId') ?? scan.scannerId;
+      }
       form.reset(draft.values, { keepDefaultValues: true });
       if (filmStockId) {
         form.setValue('filmStockId', filmStockId, { shouldDirty: true });
@@ -289,8 +342,24 @@ export function useRollForm(
         'Could not restore the roll draft. Check your entries before saving.'
       );
     }
-  }, [draftKey, filmStockId, form, resumeRoll]);
+  }, [draftKey, filmStockId, form, params, resumeRoll]);
 
+  function saveScanDraft(scanIndex: number) {
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({
+          values: form.getValues(),
+          isoEdited: isoEdited.current,
+          scanIndex,
+        })
+      );
+      return true;
+    } catch {
+      setError('Could not save this draft.');
+      return false;
+    }
+  }
   function addFilmStock() {
     try {
       sessionStorage.setItem(
@@ -393,6 +462,7 @@ export function useRollForm(
     id: '00000000-0000-4000-8000-000000000000',
     shortId: '000000',
     loading: null,
+    scans: [],
     developmentLabId: null,
     developmentLabName: null,
     selfDeveloped: false,
@@ -441,6 +511,18 @@ export function useRollForm(
       return {
         ...base,
         ...normalized,
+        scans: values.scans.map((scan) => ({
+          ...scanFields(scan),
+          labName:
+            base.scans.find((item) => item.id === scan.id)?.labName ?? null,
+          labStatus:
+            base.scans.find((item) => item.id === scan.id)?.labStatus ?? null,
+          scannerName:
+            base.scans.find((item) => item.id === scan.id)?.scannerName ?? null,
+          scannerStatus:
+            base.scans.find((item) => item.id === scan.id)?.scannerStatus ??
+            null,
+        })),
         loading: base.loading
           ? {
               ...base.loading,
@@ -457,6 +539,7 @@ export function useRollForm(
         method: 'PUT',
         body: {
           ...fields(valuesOf(item)),
+          scans: valuesOf(item).scans.map(scanFields),
           expectedVersion: item.version,
           ...(item.loading
             ? {
@@ -580,6 +663,7 @@ export function useRollForm(
   return {
     form,
     addFilmStock,
+    saveScanDraft,
     stocks: { ...stocks, data: allStocks },
     selected,
     formats,

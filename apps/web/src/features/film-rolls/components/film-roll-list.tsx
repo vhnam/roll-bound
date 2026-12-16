@@ -77,8 +77,17 @@ export function FilmRollList() {
   const pathname = usePathname();
   const params = useSearchParams();
   const filters = readRollFilters(params);
-  const { search, status, stockId, view, expiry, before, format, type } =
-    filters;
+  const {
+    search,
+    status,
+    stockId,
+    view,
+    expiry,
+    before,
+    format,
+    type,
+    digitized,
+  } = filters;
   const { sort, direction } = filters;
   const typeLabels: Record<(typeof FILM_TYPES)[number], string> = {
     colorNegative: 'Color negative',
@@ -123,6 +132,7 @@ export function FilmRollList() {
   const clear = () => {
     apply({
       search: null,
+      digitized: null,
       stock: null,
       format: null,
       type: null,
@@ -243,6 +253,28 @@ export function FilmRollList() {
                         }
                       />
                     )}
+                    <FilterCombobox
+                      className="w-full justify-start"
+                      label="Digitized"
+                      triggerLabel={
+                        digitized === 'yes'
+                          ? 'Yes'
+                          : digitized === 'no'
+                            ? 'No'
+                            : 'All'
+                      }
+                      title="Filter by digitized status"
+                      searchLabel="Search digitized status"
+                      options={[
+                        { value: 'all', label: 'All' },
+                        { value: 'yes', label: 'Yes' },
+                        { value: 'no', label: 'No' },
+                      ]}
+                      value={digitized}
+                      onValueChange={(value) =>
+                        apply({ digitized: value === 'all' ? null : value })
+                      }
+                    />
                     <FilterCombobox
                       className="w-full justify-start"
                       label="Stock"

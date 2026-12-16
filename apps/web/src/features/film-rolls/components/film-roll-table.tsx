@@ -77,6 +77,11 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
             )[roll.status]
           }
         </Badge>
+        {roll.scans.length > 0 && (
+          <Badge variant="outline" className="ml-2">
+            Digitized
+          </Badge>
+        )}
         {added && (
           <Badge variant="outline" className="ml-2">
             Added
@@ -112,6 +117,13 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
             {deletion.pending ? <Spinner aria-hidden /> : <IconDots />}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-30">
+            {['sentToLab', 'developed'].includes(roll.status) && (
+              <DropdownMenuItem
+                render={<Link href={`/film/rolls/${roll.id}?addScan=1`} />}
+              >
+                Add scan
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               disabled={deletion.pending}
               render={<Link href={`/film/rolls/${roll.id}/edit`} />}

@@ -145,6 +145,9 @@ function LoadedFilmRoll({
               {STATUS_LABELS[roll.status]}
             </Badge>
             <ArchivedStockBadge stock={roll.stock} />
+            {roll.scans.length > 0 && (
+              <Badge variant="outline">Digitized</Badge>
+            )}
           </div>
           <p className="font-mono text-muted-foreground">{roll.shortId}</p>
         </div>
@@ -211,6 +214,34 @@ function LoadedFilmRoll({
             ]}
           />
         </DetailsCard>
+        <DetailsCard title="Scans">
+          <p>Scan history is recorded here; image files are not stored.</p>
+          {roll.scans.length === 0 && <p>No scans have been recorded.</p>}
+        </DetailsCard>
+        {roll.scans.map((scan) => (
+          <DetailsCard key={scan.id} title="Scan">
+            <DetailsList
+              rows={[
+                ['Method', scan.method],
+                [
+                  'Provider',
+                  scan.selfScanned
+                    ? 'Self'
+                    : scan.labName &&
+                      `${scan.labName}${scan.labStatus === 'archived' ? ' (Archived)' : ''}`,
+                ],
+                [
+                  'Scanner',
+                  scan.scannerName &&
+                    `${scan.scannerName}${scan.scannerStatus === 'archived' ? ' (Archived)' : ''}`,
+                ],
+                ['Date', scan.scanDate && formatDate(scan.scanDate)],
+                ['Cost', scan.cost && formatPrice(scan.cost)],
+                ['Notes', scan.notes],
+              ]}
+            />
+          </DetailsCard>
+        ))}
         <DetailsCard title="Purchase, expiry and notes">
           <DetailsList
             rows={[
