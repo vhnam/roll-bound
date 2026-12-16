@@ -1,19 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@roll-bound/ui/components/alert-dialog';
-import { Button } from '@roll-bound/ui/components/button';
-
 import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
 import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
 import { fetchCatalogStocks } from '#/features/film-stocks/queries/film-stock-catalog.apis';
+
+import { CatalogArchiveDialog } from '#/shared/components/catalog/catalog-archive-dialog';
 
 /** Archive confirmation for a catalog stock: how many rolls use it, as a number only. */
 export function ArchiveStockDialog({
@@ -32,37 +23,14 @@ export function ArchiveStockDialog({
   const count = data?.find((item) => item.id === stock?.id)?.rollCount ?? null;
 
   return (
-    <AlertDialog
+    <CatalogArchiveDialog
       open={stock !== null}
-      onOpenChange={(open) => {
-        if (!open) actions.cancelArchive();
-      }}
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            Archive {stock?.brand} {stock?.name}?
-          </AlertDialogTitle>
-          <AlertDialogDescription>
-            {count === null
-              ? isError
-                ? 'Could not check how many rolls use it. Try again later.'
-                : 'Checking how many rolls use it…'
-              : `Used on ${count} ${count === 1 ? 'roll' : 'rolls'}. ${count === 1 ? 'It keeps' : 'They keep'} it.`}{' '}
-            It leaves discovery and the stock choice for new rolls.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button
-            variant="destructive"
-            disabled={count === null}
-            onClick={actions.confirmArchive}
-          >
-            Archive
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      title={`${stock?.brand} ${stock?.name}`}
+      rollCount={count}
+      isError={isError}
+      choice="stock choice"
+      onCancel={actions.cancelArchive}
+      onConfirm={actions.confirmArchive}
+    />
   );
 }

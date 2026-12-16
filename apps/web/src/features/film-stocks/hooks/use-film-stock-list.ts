@@ -13,6 +13,8 @@ import {
   type FilmStockFilters,
 } from '#/features/film-stocks/lib/film-stock-inventory';
 
+import { catalogTabs } from '#/shared/lib/catalog/catalog-scope';
+
 export function useFilmStockList() {
   const router = useRouter();
   const pathname = usePathname();
@@ -33,13 +35,11 @@ export function useFilmStockList() {
 
   const stocks = query.data ?? [];
   const rows = filterFilmStocks(stocks, filters, rules);
-  const tabs = rules.tabs.values.map((value) => ({
-    value,
-    label: rules.tabs.labels[value]!,
-    selected: rules.tabs.selected(filters) === value,
-    count: filterFilmStocks(stocks, rules.tabs.pick(filters, value), rules)
-      .length,
-  }));
+  const tabs = catalogTabs(
+    rules,
+    filters,
+    (tabFilters) => filterFilmStocks(stocks, tabFilters, rules).length
+  );
   function selectTab(value: string) {
     apply(rules.tabs.pick(filters, value));
   }

@@ -16,10 +16,6 @@ import {
 
 import { FilmStockRowMenu } from '#/features/film-stocks/components/film-stock-row-menu';
 import {
-  FilmStockStatusBadge,
-  FilmStockStatusButton,
-} from '#/features/film-stocks/components/film-stock-status';
-import {
   FILM_TYPE_LABELS,
   PRODUCTION_STATUS_LABELS,
   restoreButtonId,
@@ -32,6 +28,10 @@ import {
 } from '#/features/film-stocks/lib/film-stock-inventory';
 import type { FilmStock } from '#/features/film-stocks/queries';
 
+import {
+  CatalogStatusBadge,
+  CatalogStatusButton,
+} from '#/shared/components/catalog/catalog-status';
 import {
   MOTION_PICTURE_FILM_FORMAT_LABELS,
   STILL_FILM_FORMAT_LABELS,
@@ -101,7 +101,7 @@ export function FilmStockTable({
                 {stock.scope === 'personal' ? 'Mine' : 'Catalog'}
               </Badge>
               {stock.status === 'archived' && (
-                <FilmStockStatusBadge status={stock.status} className="ml-2" />
+                <CatalogStatusBadge status={stock.status} className="ml-2" />
               )}
             </TableCell>
             <TableCell>
@@ -131,7 +131,7 @@ export function FilmStockTable({
               {workspace.rules.canEdit(stock) && (
                 <div className="flex items-center justify-end gap-2">
                   {workspace.rules.canRestore(stock) && (
-                    <FilmStockStatusButton
+                    <CatalogStatusButton
                       id={restoreButtonId(stock.id)}
                       status={stock.status}
                       aria-label={`Restore ${stock.brand} ${stock.name}`}

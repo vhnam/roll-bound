@@ -1,27 +1,30 @@
 import { useEffect, useRef } from 'react';
 
-import {
-  filmStockTabId,
-  restoreButtonId,
-} from '#/features/film-stocks/constants/film-stocks.constants';
-import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
-import type { FilmStock } from '#/features/film-stocks/queries';
+import type { CatalogStatusActions } from '#/shared/hooks/use-catalog-status';
+import type { CatalogItem } from '#/shared/lib/catalog/catalog-scope';
+
+type Entry = { id: string; version: number; status: CatalogItem['status'] };
 
 /**
- * Moves focus on when a row restored under Archived leaves the list. Returns the
- * actions to give the rows.
+ * Moves focus on when a row restored under Archived leaves the list: to the next
+ * row's Restore button, or else to the Archived tab. Returns the actions to give
+ * the rows.
  */
-export function useRestoreFocus({
+export function useRestoreFocus<Item extends Entry>({
   enabled,
-  stocks,
+  items,
   rows,
   actions,
+  tabId,
+  restoreButtonId,
 }: {
   enabled: boolean;
-  stocks: FilmStock[];
-  rows: FilmStock[];
-  actions: FilmStockStatusActions;
-}): FilmStockStatusActions {
+  items: Item[];
+  rows: Item[];
+  actions: CatalogStatusActions<Item>;
+  tabId: (tab: string) => string;
+  restoreButtonId: (id: string) => string;
+}): CatalogStatusActions<Item> {
   const restoring = useRef(new Set<string>());
   const previousRows = useRef(rows);
 
@@ -36,7 +39,7 @@ export function useRestoreFocus({
       if (actions.isRejected(id)) restoring.current.delete(id);
       if (
         !restoring.current.has(id) ||
-        stocks.find((stock) => stock.id === id)?.status !== 'active'
+        items.find((item) => item.id === id)?.status !== 'active'
       )
         continue;
       restoring.current.delete(id);
@@ -51,18 +54,16 @@ export function useRestoreFocus({
           !actions.isPending(otherId) && rows.some((row) => row.id === otherId)
       );
       document
-        .getElementById(
-          next ? restoreButtonId(next.id) : filmStockTabId('archived')
-        )
+        .getElementById(next ? restoreButtonId(next.id) : tabId('archived'))
         ?.focus();
     }
   });
 
   return {
     ...actions,
-    changeStatus: (stock) => {
-      if (enabled) restoring.current.add(stock.id);
-      actions.changeStatus(stock);
+    changeStatus: (item) => {
+      if (enabled) restoring.current.add(item.id);
+      actions.changeStatus(item);
     },
   };
 }

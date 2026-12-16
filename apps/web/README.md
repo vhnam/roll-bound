@@ -71,12 +71,12 @@ apps/web/
     │   ├── auth/                       # auth-proxy.ts, session.ts (requireSessionUser)
     │   └── env.ts                      # validates the environment
     └── shared/                         # code with no business domain
-        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): form/ (field wrappers, password input, submit button, leave guard), list/ (header, pagination, skeleton, empty and load-error states, add link), layout/ (app-shell.tsx: the frame, workspace-header.tsx: tagline or switcher, the loading placeholder), auth/ (sign-in-link.tsx), details-card.tsx, user-avatar.tsx
-        ├── hooks/                      # use-list-message.ts (one toast at a time), use-sign-out.ts
+        ├── components/                 # shared components that are not shadcn/ui (shadcn goes to @roll-bound/ui): form/ (field wrappers, password input, submit button, leave guard), list/ (header, pagination, skeleton, empty and load-error states, add link, catalog Source/Status tabs), catalog/ (status badge and button, archive dialog), layout/ (app-shell.tsx: the frame, workspace-header.tsx: tagline or switcher, the loading placeholder), auth/ (sign-in-link.tsx), details-card.tsx, user-avatar.tsx
+        ├── hooks/                      # use-list-message.ts (one toast at a time), use-sign-out.ts, use-catalog-status.ts (archive, restore, Undo, unconfirmed-write recovery), use-restore-focus.ts
         ├── providers/                  # query-provider.tsx (TanStack Query)
         ├── schema/                     # new-password-form.schema.ts, for reset and create password
         ├── constants/                  # app, HTTP status and request header constants
-        └── lib/                        # api-client.ts (browser requests), rank-options.ts, auth/ (auth-client, next-path, leave-session), list/ (list-query, paging)
+        └── lib/                        # api-client.ts (browser requests), rank-options.ts, auth/ (auth-client, next-path, leave-session), list/ (list-query, paging), catalog/ (catalog-scope.ts: the personal and admin catalog scope rules and tabs)
 ```
 
 ### Rules
