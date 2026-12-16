@@ -1,6 +1,6 @@
 # Landing page
 
-**Status:** built; waiting for the unDraw files.
+**Status:** built.
 
 ## Problem Statement
 
@@ -53,7 +53,7 @@ One public page with a vintage "contact sheet / darkroom log" look built from th
 - Colors are theme tokens; `primary` is the safelight accent. A warm paper background, if used, is a Tailwind palette step scoped to the landing app, not an invented value and not a change to the shared theme.
 - Fonts stay as they are: Space Grotesk headings, Geist Mono body. Film edge lettering uses the existing fonts.
 - Vintage details are CSS or inline SVG: sprocket-hole dividers, film frames around the illustrations (numbered for the three job groups), ink-stamp status badges, faint grain in the hero only. Decoration is hidden from assistive technology. No VHS effects, light leaks or filters over screenshots.
-- unDraw's license allows free commercial use without attribution. “Landscape photographer” goes beside the closing call to action. The files are downloaded by hand, because the license forbids automated downloading, and committed to the landing app. Their accent color uses the `primary` token, they are checked in both themes, and they are hidden from assistive technology.
+- unDraw's license allows free commercial use without attribution. “Landscape photographer” goes beside the closing call to action. The files are downloaded by hand, because the license forbids automated downloading, and committed to the landing app. Their accent color uses the `primary` token and their cool greys become warm palette steps, they are checked in both themes, and they are hidden from assistive technology.
 - Film details, such as sprocket holes and stamps, stay as SVG drawn for this page.
 - Shared UI components come from the UI package. Film-themed pieces stay in the landing app.
 - The page is static and rendered on the server. No new dependency, no animation library.

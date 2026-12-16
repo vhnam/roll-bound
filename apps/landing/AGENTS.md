@@ -16,7 +16,7 @@ A single public page, organized like `apps/web`. Import across folders with `#/`
 | `src/app/`                | Thin routes                          |
 | `src/features/<feature>/` | Page content, behind its `index.ts`  |
 | `src/shared/`             | Code with no domain, such as env     |
-| `drawings/`               | unDraw SVG files, read at build time |
+| `public/illustrations/`   | unDraw SVG files, read at build time |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

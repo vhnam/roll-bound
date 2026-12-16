@@ -43,7 +43,7 @@ Copy `.env.example` to `.env.local` and fill in every value. `src/shared/lib/env
 
 ## Drawings
 
-The illustrations are [unDraw](https://undraw.co) drawings. Download each one by hand (the license forbids automated downloading) with the default accent color `#6c63ff`, which the page replaces with the `primary` token, and save it in `drawings/`:
+The illustrations are [unDraw](https://undraw.co) drawings. Download each one by hand (the license forbids automated downloading) with the default accent color `#6c63ff`. The page replaces the accent with the `primary` token and the cool greys with warm palette steps. Save it in `public/illustrations/`:
 
 | File                         | unDraw drawing         |
 | ---------------------------- | ---------------------- |
@@ -52,4 +52,4 @@ The illustrations are [unDraw](https://undraw.co) drawings. Download each one by
 | `photo-album.svg`            | Photo album            |
 | `landscape-photographer.svg` | Landscape photographer |
 
-The files are read at build time and inlined, so rebuild after you add one. A missing file leaves its frame empty.
+The files are read at build time and inlined, so rebuild after you add one. The build fails if a file is missing.
