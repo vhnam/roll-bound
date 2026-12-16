@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, desc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
+import { and, desc, eq, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
 
 import {
   type FilmRollAction,
@@ -580,6 +580,23 @@ export class FilmRollsService {
         throw invalidInput({
           developedDate: 'Enter a date on or after the submission date.',
         });
+      if (development?.developedDate) {
+        const [earlierScan] = await transaction
+          .select({ id: filmRollScans.id })
+          .from(filmRollScans)
+          .where(
+            and(
+              eq(filmRollScans.ownerId, ownerId),
+              eq(filmRollScans.rollId, id),
+              isNull(filmRollScans.deletedAt),
+              lt(filmRollScans.scanDate, development.developedDate)
+            )
+          );
+        if (earlierScan)
+          throw invalidInput({
+            developedDate: 'Enter a date on or before the scan dates.',
+          });
+      }
       await transaction
         .update(filmRolls)
         .set({
