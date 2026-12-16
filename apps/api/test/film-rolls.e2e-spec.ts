@@ -676,8 +676,79 @@ describe('/api/film-rolls', () => {
         expect(body.negativeCode).toBe('N-123');
         expect(body.submissionDate).toBe('2020-01-01');
       });
+    const scannerId = randomUUID();
     await http
-      .delete(`/api/film-rolls/${rollId}?expectedVersion=5`)
+      .post('/api/scanners')
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ id: scannerId, name: 'Home scanner' })
+      .expect(201);
+    const scan = {
+      id: randomUUID(),
+      method: 'scanner',
+      labId,
+      selfScanned: false,
+      scannerId,
+      scanDate: '2020-01-03',
+      cost: null,
+      notes: null,
+    };
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'addScan',
+        expectedVersion: 5,
+        scan: { ...scan, method: 'camera' },
+      })
+      .expect(400);
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'addScan',
+        expectedVersion: 5,
+        scan: { ...scan, labId: foreignLabId },
+      })
+      .expect(400);
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ action: 'addScan', expectedVersion: 5, scan })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('developed');
+        expect(body.scans).toHaveLength(1);
+      });
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'addScan',
+        expectedVersion: 6,
+        scan: {
+          ...scan,
+          id: randomUUID(),
+          method: 'camera',
+          scannerId: null,
+          labId: null,
+          selfScanned: true,
+        },
+      })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.scans).toHaveLength(2);
+        expect(
+          body.scans.find((item: { id: string }) => item.id === scan.id)
+            .scannerId
+        ).toBe(scannerId);
+      });
+    await http
+      .delete(`/api/film-rolls/${rollId}?expectedVersion=7`)
       .set('Origin', origin)
       .set('Cookie', owner)
       .expect(200);

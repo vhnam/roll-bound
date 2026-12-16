@@ -6,6 +6,7 @@ import { and, desc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
 
 import {
   type FilmRollAction,
+  type FilmRollScanWrite,
   type CreateFilmRolls,
   formatsOfStock,
   type UpdateFilmRoll,
@@ -22,9 +23,11 @@ import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { CamerasRepository } from '#/modules/gear/cameras/cameras.repository';
 import { assertLabChoice } from '#/modules/labs/lab-choice';
 import { labs } from '#/modules/labs/labs.table';
+import { assertScannerChoice } from '#/modules/scanners/scanner-choice';
+import { scanners } from '#/modules/scanners/scanners.table';
 
 import { planAction, planUpdate } from './film-roll-lifecycle';
-import { filmRolls, filmRollSessions } from './film-rolls.table';
+import { filmRolls, filmRollSessions, filmRollScans } from './film-rolls.table';
 
 @Injectable()
 export class FilmRollsService {
@@ -36,7 +39,8 @@ export class FilmRollsService {
     roll: typeof filmRolls.$inferSelect,
     stock: typeof filmStocks.$inferSelect,
     session: typeof filmRollSessions.$inferSelect | null,
-    labName: string | null
+    labName: string | null,
+    scans: Awaited<ReturnType<FilmRollsService['readScans']>>
   ) {
     const {
       ownerId: _ownerId,
@@ -48,6 +52,7 @@ export class FilmRollsService {
     return {
       ...fields,
       developmentLabName: labName,
+      scans,
       loading: session && {
         id: session.id,
         cameraId: session.cameraId,
@@ -70,6 +75,65 @@ export class FilmRollsService {
       },
     };
   }
+  private async readScans(ownerId: string, rollId: string) {
+    const rows = await this.db
+      .select({
+        scan: filmRollScans,
+        labName: labs.name,
+        labStatus: labs.status,
+        scannerName: scanners.name,
+        scannerStatus: scanners.status,
+      })
+      .from(filmRollScans)
+      .leftJoin(labs, eq(filmRollScans.labId, labs.id))
+      .leftJoin(scanners, eq(filmRollScans.scannerId, scanners.id))
+      .where(
+        and(
+          eq(filmRollScans.ownerId, ownerId),
+          eq(filmRollScans.rollId, rollId),
+          isNull(filmRollScans.deletedAt)
+        )
+      );
+    return rows.map(({ scan, ...references }) => ({
+      id: scan.id,
+      method: scan.method,
+      labId: scan.labId,
+      selfScanned: scan.selfScanned,
+      scannerId: scan.scannerId,
+      scanDate: scan.scanDate,
+      cost: scan.cost,
+      notes: scan.notes,
+      ...references,
+    }));
+  }
+  private async validateScan(
+    transaction: Transaction,
+    ownerId: string,
+    scan: FilmRollScanWrite,
+    developedDate: string | null,
+    old?: typeof filmRollScans.$inferSelect
+  ) {
+    if (scan.labId)
+      await assertLabChoice(
+        transaction,
+        ownerId,
+        'labId',
+        scan.labId,
+        old?.labId
+      );
+    if (scan.scannerId)
+      await assertScannerChoice(
+        transaction,
+        ownerId,
+        'scannerId',
+        scan.scannerId,
+        old?.scannerId
+      );
+    if (scan.scanDate && developedDate && scan.scanDate < developedDate)
+      throw invalidInput({
+        scanDate: 'Enter a date on or after the developed date.',
+      });
+  }
   async list(ownerId: string) {
     return this.db
       .select({
@@ -91,8 +155,16 @@ export class FilmRollsService {
       )
       .where(and(eq(filmRolls.ownerId, ownerId), isNull(filmRolls.deletedAt)))
       .then((rows) =>
-        rows.map(({ roll, stock, session, labName }) =>
-          this.toResponse(roll, stock, session, labName)
+        Promise.all(
+          rows.map(async ({ roll, stock, session, labName }) =>
+            this.toResponse(
+              roll,
+              stock,
+              session,
+              labName,
+              await this.readScans(ownerId, roll.id)
+            )
+          )
         )
       );
   }
@@ -127,7 +199,8 @@ export class FilmRollsService {
       result.roll,
       result.stock,
       result.session,
-      result.labName
+      result.labName,
+      await this.readScans(ownerId, id)
     );
   }
   private async validateStock(
@@ -196,7 +269,7 @@ export class FilmRollsService {
   async update(
     ownerId: string,
     id: string,
-    { expectedVersion, loading, ...fields }: UpdateFilmRoll
+    { expectedVersion, loading, scans, ...fields }: UpdateFilmRoll
   ) {
     await this.db.transaction(async (transaction) => {
       const [roll] = await transaction
@@ -274,6 +347,63 @@ export class FilmRollsService {
               isNull(filmRollSessions.deletedAt)
             )
           );
+      }
+
+      if (scans !== undefined) {
+        const existing = await transaction
+          .select()
+          .from(filmRollScans)
+          .where(
+            and(
+              eq(filmRollScans.ownerId, ownerId),
+              eq(filmRollScans.rollId, id),
+              isNull(filmRollScans.deletedAt)
+            )
+          );
+        if (new Set(scans.map((scan) => scan.id)).size !== scans.length)
+          throw invalidInput({ scans: 'Scan IDs must be unique.' });
+        for (const scan of scans) {
+          const old = existing.find((item) => item.id === scan.id);
+          await this.validateScan(
+            transaction,
+            ownerId,
+            scan,
+            roll.developedDate,
+            old
+          );
+          if (old)
+            await transaction
+              .update(filmRollScans)
+              .set({ ...scan, updatedAt: new Date() })
+              .where(
+                and(
+                  eq(filmRollScans.ownerId, ownerId),
+                  eq(filmRollScans.id, scan.id),
+                  isNull(filmRollScans.deletedAt)
+                )
+              );
+          else {
+            const inserted = await transaction
+              .insert(filmRollScans)
+              .values({ ...scan, ownerId, rollId: id })
+              .onConflictDoNothing()
+              .returning({ id: filmRollScans.id });
+            if (!inserted.length) throw idInUse('roll');
+          }
+        }
+        for (const old of existing.filter(
+          (item) => !scans.some((scan) => scan.id === item.id)
+        ))
+          await transaction
+            .update(filmRollScans)
+            .set({ deletedAt: new Date() })
+            .where(
+              and(
+                eq(filmRollScans.ownerId, ownerId),
+                eq(filmRollScans.id, old.id),
+                isNull(filmRollScans.deletedAt)
+              )
+            );
       }
 
       await transaction
@@ -409,6 +539,20 @@ export class FilmRollsService {
           })
           .onConflictDoNothing()
           .returning({ id: filmRollSessions.id });
+        if (!inserted.length) throw idInUse('roll');
+      }
+      if (input.action === 'addScan') {
+        await this.validateScan(
+          transaction,
+          ownerId,
+          input.scan,
+          roll.developedDate
+        );
+        const inserted = await transaction
+          .insert(filmRollScans)
+          .values({ ...input.scan, ownerId, rollId: id })
+          .onConflictDoNothing()
+          .returning({ id: filmRollScans.id });
         if (!inserted.length) throw idInUse('roll');
       }
       const development =

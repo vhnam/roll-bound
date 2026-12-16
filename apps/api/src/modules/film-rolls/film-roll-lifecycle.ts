@@ -86,6 +86,12 @@ export function planAction(
     return { status: input.action === 'sendToLab' ? 'sentToLab' : 'developed' };
   }
 
+  if (input.action === 'addScan') {
+    if (roll.status !== 'sentToLab' && roll.status !== 'developed')
+      throw notAvailable();
+    return { status: roll.status };
+  }
+
   if (input.action === 'unload') {
     if (roll.status !== 'loaded') throw notAvailable();
     if (!session) throw new Error('Loaded roll has no open session.');

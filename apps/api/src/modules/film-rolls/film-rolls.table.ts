@@ -15,6 +15,7 @@ import { timestamps } from '#/core/database/timestamps';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { cameras } from '#/modules/gear/cameras/cameras.table';
 import { labs } from '#/modules/labs/labs.table';
+import { scanners } from '#/modules/scanners/scanners.table';
 
 export const filmRolls = pgTable(
   'film_rolls',
@@ -95,5 +96,29 @@ export const filmRollSessions = pgTable(
     uniqueIndex('film_roll_sessions_camera_open_unique')
       .on(table.ownerId, table.cameraId)
       .where(sql`${table.open} and ${table.deletedAt} is null`),
+  ]
+);
+
+export const filmRollScans = pgTable(
+  'film_roll_scans',
+  {
+    ownerId: text('owner_id').notNull(),
+    id: uuid('id').notNull(),
+    rollId: uuid('roll_id').notNull(),
+    method: text('method').notNull(),
+    labId: uuid('lab_id').references(() => labs.id),
+    selfScanned: boolean('self_scanned').notNull().default(false),
+    scannerId: uuid('scanner_id').references(() => scanners.id),
+    scanDate: text('scan_date'),
+    cost: jsonb('cost').$type<{ amount: string; currency: string }>(),
+    notes: text('notes'),
+    ...timestamps(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ownerId, table.id] }),
+    foreignKey({
+      columns: [table.ownerId, table.rollId],
+      foreignColumns: [filmRolls.ownerId, filmRolls.id],
+    }).onDelete('cascade'),
   ]
 );

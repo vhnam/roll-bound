@@ -62,6 +62,44 @@ export const createFilmRollsSchema = z
     message: 'Enter an expiry year.',
   });
 
+export const SCAN_METHODS = ['scanner', 'camera', 'other', 'unknown'] as const;
+
+export const filmRollScanWriteSchema = z
+  .strictObject({
+    id: z.uuid(),
+    method: z.enum(SCAN_METHODS),
+    labId: z.uuid().nullable(),
+    selfScanned: z.boolean(),
+    scannerId: z.uuid().nullable(),
+    scanDate: purchaseDateSchema.nullable(),
+    cost: purchasePriceSchema.nullable(),
+    notes: optionalText(1000),
+  })
+  .superRefine((scan, context) => {
+    if (scan.scannerId && scan.method !== 'scanner')
+      context.addIssue({
+        code: 'custom',
+        path: ['scannerId'],
+        message: 'Choose a scanner only for the Scanner method.',
+      });
+    if (scan.labId && scan.selfScanned)
+      context.addIssue({
+        code: 'custom',
+        path: ['labId'],
+        message: 'Choose a lab or Self.',
+      });
+  });
+
+export const filmRollScanSchema = z.strictObject({
+  ...filmRollScanWriteSchema.shape,
+  labName: z.string().nullable(),
+  labStatus: z.enum(['active', 'archived']).nullable(),
+  scannerName: z.string().nullable(),
+  scannerStatus: z.enum(['active', 'archived']).nullable(),
+});
+export type FilmRollScan = z.output<typeof filmRollScanSchema>;
+export type FilmRollScanWrite = z.output<typeof filmRollScanWriteSchema>;
+
 export const updateFilmRollSchema = z
   .strictObject({
     filmStockId: fields.filmStockId,
@@ -76,6 +114,7 @@ export const updateFilmRollSchema = z
     shootingIso: fields.shootingIso.removeDefault(),
     process: fields.process.removeDefault(),
     expectedVersion: z.int().positive(),
+    scans: z.array(filmRollScanWriteSchema).optional(),
     loading: z
       .strictObject({
         cameraId: z.uuid(),
@@ -108,6 +147,7 @@ export const filmRollLoadingSchema = z.strictObject({
 });
 
 export const filmRollSchema = z.strictObject({
+  scans: z.array(filmRollScanSchema),
   loading: filmRollLoadingSchema.nullable(),
   developmentLabId: z.uuid().nullable(),
   developmentLabName: z.string().nullable(),
@@ -151,6 +191,11 @@ const developmentFields = {
 
 export const filmRollActionSchema = z
   .discriminatedUnion('action', [
+    z.strictObject({
+      action: z.literal('addScan'),
+      expectedVersion: z.int().positive(),
+      scan: filmRollScanWriteSchema,
+    }),
     z.strictObject({
       action: z.literal('markDeveloped'),
       expectedVersion: z.int().positive(),

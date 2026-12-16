@@ -157,3 +157,36 @@ describe('development actions', () => {
     ).toBe(false);
   });
 });
+
+describe('scan actions', () => {
+  const scan = {
+    id: rollId,
+    method: 'camera',
+    labId: null,
+    selfScanned: true,
+    scannerId: stockId,
+    scanDate: null,
+    cost: null,
+    notes: null,
+  };
+
+  it('rejects a scanner model for a camera scan', () => {
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'addScan',
+        expectedVersion: 1,
+        scan,
+      }).success
+    ).toBe(false);
+  });
+
+  it('accepts an unknown scanner for a scanner scan', () => {
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'addScan',
+        expectedVersion: 1,
+        scan: { ...scan, method: 'scanner', scannerId: null },
+      }).success
+    ).toBe(true);
+  });
+});
