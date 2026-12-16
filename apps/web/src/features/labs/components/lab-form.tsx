@@ -19,6 +19,7 @@ import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 
 import { useLabScanners } from '#/features/labs/components/lab-scanner-context';
+import { LabScannerList } from '#/features/labs/components/lab-scanner-list';
 import {
   OPERATING_STATUS_LABELS,
   countryName,
@@ -186,6 +187,7 @@ export function LabForm({
               control={control}
               name="description"
               label="Description (optional)"
+              placeholder="e.g. Family-run lab with a drop-off counter."
               description="Shown on the lab's details screen."
               maxLength={2000}
               onValueChange={onChange}
@@ -194,6 +196,7 @@ export function LabForm({
               control={control}
               name="address"
               label="Address (optional)"
+              placeholder="e.g. 12 Station Road, 46003"
             />
             <div className="grid grid-cols-2 gap-4">
               <InputField
@@ -223,12 +226,14 @@ export function LabForm({
                 control={control}
                 name="email"
                 label="Email (optional)"
+                placeholder="e.g. hello@example.com"
                 type="email"
               />
               <InputField
                 control={control}
                 name="phone"
                 label="Phone (optional)"
+                placeholder="e.g. +34 960 000 000"
                 type="tel"
               />
             </div>
@@ -236,6 +241,7 @@ export function LabForm({
               control={control}
               name="socialLinks"
               label="Social links (optional)"
+              placeholder="e.g. https://instagram.com/yourlab"
               description="Up to 5 HTTPS addresses, one per line."
             />
             <SelectField
@@ -274,50 +280,38 @@ export function LabForm({
                 onChange();
               }}
             />
-            {scannerIds.map((id) => {
-              const scanner = scannerOf(id);
-              return (
-                <div key={id} className="flex items-center gap-3">
-                  <span>
-                    {scanner?.name ?? id}
-                    {scanner?.status === 'archived' ? ' (Archived)' : ''}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      form.setValue(
-                        'scannerIds',
-                        scannerIds.filter((value) => value !== id),
-                        { shouldDirty: true }
-                      );
-                      if (defaultScannerId === id)
-                        form.setValue('defaultScannerId', '', {
-                          shouldDirty: true,
-                        });
-                      onChange();
-                    }}
-                  >
-                    Remove
-                  </button>
-                </div>
-              );
-            })}
-            <SelectField
-              control={control}
-              name="defaultScannerId"
-              label="Default scanner"
-              options={[
-                { value: '', label: 'None' },
-                ...scannerIds.map((id) => ({
-                  value: id,
-                  label: scannerOf(id)?.name ?? id,
-                  disabled:
-                    scannerOf(id)?.status === 'archived' &&
-                    id !== defaultScannerId,
-                })),
-              ]}
-              onValueChange={onChange}
+            <LabScannerList
+              rows={scannerIds.map((id) => ({ id, scanner: scannerOf(id) }))}
+              defaultScannerId={defaultScannerId}
+              onRemove={(id) => {
+                form.setValue(
+                  'scannerIds',
+                  scannerIds.filter((value) => value !== id),
+                  { shouldDirty: true }
+                );
+                if (defaultScannerId === id)
+                  form.setValue('defaultScannerId', '', { shouldDirty: true });
+                onChange();
+              }}
             />
+            {scannerIds.length > 0 && (
+              <SelectField
+                control={control}
+                name="defaultScannerId"
+                label="Default scanner"
+                options={[
+                  { value: '', label: 'None' },
+                  ...scannerIds.map((id) => ({
+                    value: id,
+                    label: scannerOf(id)?.name ?? id,
+                    disabled:
+                      scannerOf(id)?.status === 'archived' &&
+                      id !== defaultScannerId,
+                  })),
+                ]}
+                onValueChange={onChange}
+              />
+            )}
           </Section>
           <Section title="Services">
             <CheckboxGroupField
@@ -366,6 +360,7 @@ export function LabForm({
               control={control}
               name="serviceNotes"
               label="Service notes (optional)"
+              placeholder="e.g. C-41 runs on weekdays only."
               maxLength={1000}
             />
           </Section>

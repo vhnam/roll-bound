@@ -140,7 +140,7 @@ test('LB12: scanner selection and default persist, and removing the default clea
   expect(lab.scannerIds).toEqual([scannerId]);
   expect(lab.defaultScannerId).toBe(scannerId);
   await page.getByRole('link', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove Lab test scanner' }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page).toHaveURL(new RegExp(`/film/labs/${labId}$`));
   lab = await (await page.request.get(`/api/labs/${labId}`)).json();

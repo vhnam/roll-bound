@@ -139,12 +139,11 @@ test('SC6, SC10, SC12 and SC15: labs and scans keep their scanners', async ({
     expectedVersion: 1,
   });
   await page.goto(`/film/labs/${ids.firstLab}/edit`);
-  await expect(page.getByText('Renamed scanner (Archived)')).toBeVisible();
-  await page
-    .getByText('Renamed scanner (Archived)')
-    .locator('..')
-    .getByRole('button', { name: 'Remove' })
-    .click();
+  const listed = page
+    .getByRole('listitem')
+    .filter({ hasText: 'Renamed scanner' });
+  await expect(listed).toContainText('Archived');
+  await listed.getByRole('button', { name: 'Remove Renamed scanner' }).click();
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page).toHaveURL(new RegExp(`/film/labs/${ids.firstLab}$`));
   await expect(page.getByText(/Renamed scanner/)).toHaveCount(0);
