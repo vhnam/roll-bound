@@ -1,0 +1,183 @@
+'use client';
+
+import { IconBuildingStore } from '@tabler/icons-react';
+import { useRef } from 'react';
+
+import { Button } from '@roll-bound/ui/components/button';
+import {
+  Empty,
+  EmptyContent,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@roll-bound/ui/components/empty';
+
+import { LabTable } from '#/features/labs/components/lab-table';
+import {
+  labTabId,
+  restoreLabButtonId,
+} from '#/features/labs/constants/labs.constants';
+import { useLabList } from '#/features/labs/hooks/use-lab-list';
+import { useLabStatus } from '#/features/labs/hooks/use-lab-status';
+import {
+  DEFAULT_LAB_FILTERS,
+  hasActiveFilters,
+  labFilterOptions,
+} from '#/features/labs/lib/lab-inventory';
+
+import { AddLinkButton } from '#/shared/components/list/add-link-button';
+import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
+import { EmptyList } from '#/shared/components/list/empty-list';
+import { ListFilter } from '#/shared/components/list/list-filter';
+import { ListFrame } from '#/shared/components/list/list-frame';
+import { ListHeader } from '#/shared/components/list/list-header';
+import { ListLoadError } from '#/shared/components/list/list-load-error';
+import { ListSearch } from '#/shared/components/list/list-search';
+import { ListSkeleton } from '#/shared/components/list/list-skeleton';
+import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
+import { useRestoreFocus } from '#/shared/hooks/use-restore-focus';
+
+export function LabList() {
+  const list = useLabList();
+  const showsArchived = list.rules.showsRestorable(list.filters);
+  const actions = useLabStatus({ fadeRestored: showsArchived });
+  const rowActions = useRestoreFocus({
+    enabled: showsArchived,
+    items: list.labs,
+    rows: list.rows,
+    actions,
+    tabId: labTabId,
+    restoreButtonId: restoreLabButtonId,
+  });
+  const searchRef = useRef<HTMLInputElement>(null);
+  const clear = () => {
+    list.apply(DEFAULT_LAB_FILTERS);
+    searchRef.current?.focus();
+  };
+  const icon = <IconBuildingStore aria-hidden />;
+
+  return (
+    <div className="flex flex-col">
+      <ListHeader title={list.workspace.listTitle}>
+        <AddLinkButton
+          href={`${list.workspace.listPath}/new`}
+          label={list.workspace.addLabel}
+        />
+      </ListHeader>
+      <div className="flex flex-col gap-4 p-6">
+        {list.query.isPending && <ListSkeleton label="Loading labs" />}
+        {list.query.isError && (
+          <ListLoadError
+            message="Couldn't load labs."
+            isRetrying={list.query.isRefetching}
+            onRetry={() => void list.query.refetch()}
+          />
+        )}
+        {list.query.isSuccess && (
+          <div className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none">
+            <ListSearch
+              key={list.filters.search}
+              label="Search labs"
+              placeholder="Name, city or country"
+              applied={list.filters.search}
+              inputRef={searchRef}
+              onApply={(search) => list.apply({ ...list.filters, search })}
+            />
+
+            <div className="flex items-center gap-3">
+              <p aria-live="polite" className="text-sm text-muted-foreground">
+                {list.filters.search
+                  ? `${list.rows.length} of ${list.labs.length} labs match “${list.filters.search}”`
+                  : `${list.rows.length} ${list.rows.length === 1 ? 'lab' : 'labs'}`}
+              </p>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label="Clear filters"
+                className={
+                  hasActiveFilters(list.filters) ? undefined : 'invisible'
+                }
+                onClick={clear}
+              >
+                Clear
+              </Button>
+            </div>
+
+            <ListFrame
+              toolbar={
+                <>
+                  <CatalogTabs
+                    label={list.rules.tabs.label}
+                    tabs={list.tabs}
+                    tabId={labTabId}
+                    onSelect={list.selectTab}
+                  />
+                  <div className="flex flex-wrap items-center gap-1">
+                    {labFilterOptions(list.sourceLabs).map(
+                      ({ key, label, options }) => (
+                        <ListFilter
+                          key={key}
+                          label={label}
+                          value={list.filters[key] || 'all'}
+                          options={options}
+                          onChange={(value) =>
+                            list.apply({
+                              ...list.filters,
+                              [key]: value === 'all' ? '' : value,
+                            })
+                          }
+                        />
+                      )
+                    )}
+                    <ListSortMenu
+                      value={list.filters.sort}
+                      direction={list.filters.direction}
+                      options={[
+                        { value: 'name', label: 'Name' },
+                        { value: 'city', label: 'City' },
+                      ]}
+                      onValueChange={(sort) =>
+                        list.apply({ ...list.filters, sort })
+                      }
+                      onDirectionChange={(direction) =>
+                        list.apply({ ...list.filters, direction })
+                      }
+                    />
+                  </div>
+                </>
+              }
+            >
+              {showsArchived && list.sourceLabs.length === 0 ? (
+                <EmptyList
+                  icon={icon}
+                  title="No archived labs"
+                  description="Labs you archive show up here."
+                />
+              ) : list.labs.length === 0 ? (
+                <EmptyList
+                  icon={icon}
+                  title="No labs yet"
+                  description={list.rules.emptyDescription}
+                />
+              ) : list.rows.length ? (
+                <LabTable labs={list.rows} actions={rowActions} />
+              ) : (
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">{icon}</EmptyMedia>
+                    <EmptyTitle>No matches</EmptyTitle>
+                  </EmptyHeader>
+                  <EmptyContent>
+                    <Button variant="outline" size="sm" onClick={clear}>
+                      Clear filters
+                    </Button>
+                  </EmptyContent>
+                </Empty>
+              )}
+            </ListFrame>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
