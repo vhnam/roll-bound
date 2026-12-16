@@ -23,6 +23,7 @@ import {
   TableRow,
 } from '@roll-bound/ui/components/table';
 
+import { ScannerArchiveDialog } from '#/features/scanners/components/scanner-archive-dialog';
 import { useScannerStatus } from '#/features/scanners/hooks/use-scanner-status';
 import { fetchScanners } from '#/features/scanners/queries/scanners.apis';
 
@@ -49,10 +50,12 @@ import {
 import {
   catalogTabs,
   personalScopeRules,
+  catalogScopeRules,
 } from '#/shared/lib/catalog/catalog-scope';
 
 const noun = { one: 'scanner', many: 'scanners' };
-export function ScannerList() {
+export function ScannerList({ admin = false }: { admin?: boolean }) {
+  const rules = admin ? catalogScopeRules : personalScopeRules;
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -67,15 +70,15 @@ export function ScannerList() {
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
   const query = useQuery({
-    queryKey: ['scanners'],
-    queryFn: ({ signal }) => fetchScanners(signal),
+    queryKey: admin ? ['scanners', 'admin'] : ['scanners'],
+    queryFn: ({ signal }) => fetchScanners(signal, admin),
   });
   const scanners = query.data ?? [];
   const rowsFor = (next: typeof filters) =>
     scanners
       .filter(
         (scanner) =>
-          personalScopeRules.isInScope(scanner, next) &&
+          rules.isInScope(scanner, next) &&
           [scanner.name, scanner.description ?? ''].some((value) =>
             normalizeSearch(value).includes(normalizeSearch(next.search))
           )
@@ -87,7 +90,7 @@ export function ScannerList() {
           left.id.localeCompare(right.id)
       );
   const rows = rowsFor(filters);
-  const archived = filters.source === 'archived';
+  const archived = !admin && filters.source === 'archived';
   const statusActions = useScannerStatus({ fadeRestored: archived });
   const tabId = (tab: string) => `scanner-tab-${tab}`;
   const restoreButtonId = (id: string) => `restore-scanner-${id}`;
@@ -106,8 +109,12 @@ export function ScannerList() {
   };
   return (
     <div className="flex flex-col">
-      <ListHeader title="Scanners">
-        <AddLinkButton href="/film/scanners/new" label="Add scanner" />
+      <ScannerArchiveDialog actions={actions} />
+      <ListHeader title={admin ? 'Scanner catalog' : 'Scanners'}>
+        <AddLinkButton
+          href={admin ? '/admin/scanners/new' : '/film/scanners/new'}
+          label={admin ? 'Add catalog scanner' : 'Add scanner'}
+        />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
         {query.isPending && <ListSkeleton label="Loading scanners" />}
@@ -140,16 +147,14 @@ export function ScannerList() {
               toolbar={
                 <>
                   <CatalogTabs
-                    label="Source"
+                    label={rules.tabs.label}
                     tabs={catalogTabs(
-                      personalScopeRules,
+                      rules,
                       filters,
                       (next) => rowsFor(next).length
                     )}
                     tabId={tabId}
-                    onSelect={(tab) =>
-                      apply(personalScopeRules.tabs.pick(filters, tab))
-                    }
+                    onSelect={(tab) => apply(rules.tabs.pick(filters, tab))}
                   />
                   <ListSortMenu
                     value="name"
@@ -168,9 +173,7 @@ export function ScannerList() {
                 noun={noun}
                 isArchivedEmpty={
                   archived &&
-                  !scanners.some((scanner) =>
-                    personalScopeRules.isInScope(scanner, filters)
-                  )
+                  !scanners.some((scanner) => rules.isInScope(scanner, filters))
                 }
                 archivedDescription="Scanners you archive show up here."
                 isEmpty={scanners.length === 0}
@@ -221,9 +224,9 @@ export function ScannerList() {
                           )}
                         </TableCell>
                         <TableCell className={archived ? 'w-44' : 'w-12'}>
-                          {scanner.scope === 'personal' && (
+                          {(admin || scanner.scope === 'personal') && (
                             <div className="flex items-center justify-end gap-2">
-                              {scanner.status === 'archived' && (
+                              {!admin && scanner.status === 'archived' && (
                                 <CatalogStatusButton
                                   id={restoreButtonId(scanner.id)}
                                   status={scanner.status}
@@ -253,7 +256,7 @@ export function ScannerList() {
                                     disabled={actions.isPending(scanner.id)}
                                     render={
                                       <Link
-                                        href={`/film/scanners/${scanner.id}/edit`}
+                                        href={`${admin ? '/admin/scanners' : '/film/scanners'}/${scanner.id}/edit`}
                                       />
                                     }
                                   >
