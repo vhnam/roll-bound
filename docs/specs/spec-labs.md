@@ -98,11 +98,11 @@ The sidebar's **Film** group has **Rolls**, **Stocks**, **Labs** and **Scanners*
 - The same list frame as the other lists: the header row “Labs” with **Add lab**, search, the results line with Clear, then the frame.
 - **Source** tabs: All, Catalog, Mine and Archived, with counts, as film stocks have them. Personal labs show a “Mine” badge.
 - Search matches the name, city and country.
-- Filters: Country, Film format, Development process, Push/pull, Scanning, Scanner model, Operating status, and **Favorites only**. A service filter matches only labs where the value is confirmed; the filter label says so, such as “Confirmed: E-6”.
+- Filter: **Favorites only**.
 - Sort: name (the default), city, or favorites first.
-- Columns: star, Lab (name, with city and country below it), Development, Scanning, Operating status, and Your rolls (the number of the photographer's rolls that name the lab).
+- Columns: star, Lab (name, with the full address below it: address, city, country), Contact (phone and email) and Scanned rolls (the number of the photographer's rolls with a scan at the lab). A temporarily or permanently closed lab shows its operating status beside the name.
 - All, Catalog and Mine show no archived labs. Archived lists only the photographer's own archived personal labs, each with **Restore**, as film stocks do. Archived public labs never appear here.
-- The list keeps its search, Source, filters and order in the query string.
+- The list keeps its search, Source, Favorites only and order in the query string.
 
 ### Lab details
 
@@ -119,7 +119,7 @@ Add lab and Edit lab are full screens with the same header row, Save behavior, u
 
 The Admin Workspace sidebar has **Labs**, after Film stocks.
 
-- The list title is “Lab catalog”. It shows only public labs, with **Status** tabs: All, Active and Archived, and the same search and filters, without Favorites only.
+- The list title is “Lab catalog”. It shows only public labs, with **Status** tabs: All, Active and Archived, and the same search, without Favorites only.
 - **Add catalog lab** opens the same form as a personal lab, which says “Visible to every account.” above its fields. Private notes and favorites never appear in the Admin Workspace.
 - The row menu has Edit, then Archive or Restore.
 - The Archive confirmation says how many rolls name the lab, across all accounts, as a number only.
@@ -185,24 +185,24 @@ This section is a recommendation for the plan, not a requirement.
 
 ## Acceptance criteria
 
-| ID   | Action                                                                                                    | Observable result                                                                                                                      |
-| ---- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| LB1  | An administrator adds a public lab.                                                                       | Every account finds it in Labs and in the lab choice on its next load.                                                                 |
-| LB2  | A `user` calls each admin lab route, through the proxy and straight at the API.                           | 403 FORBIDDEN. Nothing changes.                                                                                                        |
-| LB3  | Search “valencia”, and filter by Confirmed E-6 and Scanning yes.                                          | Only labs in Valencia, then only labs with E-6 confirmed and scanning yes. A lab with development not recorded is not counted as “no”. |
-| LB4  | A photographer adds a personal lab from the lab choice while sending a roll, and saves.                   | The roll is saved with it. The lab shows “Mine”.                                                                                       |
-| LB5  | Another account requests that personal lab, lists labs, or saves a roll with its ID.                      | 404 for the lab. It is not listed. The roll is refused on the lab field.                                                               |
-| LB6  | A photographer stars a public lab and writes private notes. An administrator and another account open it. | Only the photographer sees the star and notes. The lab's own fields are unchanged.                                                     |
-| LB7  | A roll is developed at one lab and scanned at another.                                                    | The roll shows both. Each lab's details list it with its role.                                                                         |
-| LB8  | A roll is recorded as Self-developed, with a scan done by Self.                                           | It saves without any lab.                                                                                                              |
-| LB9  | A lab's services and name change after a roll names it.                                                   | The roll keeps its process, push/pull and notes, and shows the new name.                                                               |
-| LB10 | An administrator archives a lab that rolls name, then restores it.                                        | The rolls keep it, labelled “Archived”. It cannot be chosen for other rolls until restored. Private notes return with it.              |
-| LB11 | A lab is marked permanently closed.                                                                       | It stays listed with that label and can be chosen when recording a past roll.                                                          |
-| LB12 | A lab lists two scanner models, and one of them is listed by another lab.                                 | Both labs show it. Filtering by that model finds both.                                                                                 |
-| LB13 | A `user` opens the app.                                                                                   | Nothing of lab catalog management loads, as the workspaces spec requires.                                                              |
-| LB14 | Save a lab with multiple scanners and one default, then clear the default or remove that scanner.         | The default is optional; removing its scanner clears it. A default outside the list is refused.                                        |
-| LB15 | Record a scan at a lab with a default scanner, without knowing the scanner used.                          | The default is shown as a reference. The scan saves with no scanner selected.                                                          |
-| LB16 | Archive a lab's default scanner, then edit the lab.                                                       | The existing scanner and default remain labelled “Archived”; it cannot be newly selected as a default until restored.                  |
+| ID   | Action                                                                                                    | Observable result                                                                                                         |
+| ---- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| LB1  | An administrator adds a public lab.                                                                       | Every account finds it in Labs and in the lab choice on its next load.                                                    |
+| LB2  | A `user` calls each admin lab route, through the proxy and straight at the API.                           | 403 FORBIDDEN. Nothing changes.                                                                                           |
+| LB3  | Search “valencia”.                                                                                        | Only labs in Valencia are listed.                                                                                         |
+| LB4  | A photographer adds a personal lab from the lab choice while sending a roll, and saves.                   | The roll is saved with it. The lab shows “Mine”.                                                                          |
+| LB5  | Another account requests that personal lab, lists labs, or saves a roll with its ID.                      | 404 for the lab. It is not listed. The roll is refused on the lab field.                                                  |
+| LB6  | A photographer stars a public lab and writes private notes. An administrator and another account open it. | Only the photographer sees the star and notes. The lab's own fields are unchanged.                                        |
+| LB7  | A roll is developed at one lab and scanned at another.                                                    | The roll shows both. Each lab's details list it with its role.                                                            |
+| LB8  | A roll is recorded as Self-developed, with a scan done by Self.                                           | It saves without any lab.                                                                                                 |
+| LB9  | A lab's services and name change after a roll names it.                                                   | The roll keeps its process, push/pull and notes, and shows the new name.                                                  |
+| LB10 | An administrator archives a lab that rolls name, then restores it.                                        | The rolls keep it, labelled “Archived”. It cannot be chosen for other rolls until restored. Private notes return with it. |
+| LB11 | A lab is marked permanently closed.                                                                       | It stays listed with that label and can be chosen when recording a past roll.                                             |
+| LB12 | A lab lists two scanner models, and one of them is listed by another lab.                                 | Both labs show it. Filtering by that model finds both.                                                                    |
+| LB13 | A `user` opens the app.                                                                                   | Nothing of lab catalog management loads, as the workspaces spec requires.                                                 |
+| LB14 | Save a lab with multiple scanners and one default, then clear the default or remove that scanner.         | The default is optional; removing its scanner clears it. A default outside the list is refused.                           |
+| LB15 | Record a scan at a lab with a default scanner, without knowing the scanner used.                          | The default is shown as a reference. The scan saves with no scanner selected.                                             |
+| LB16 | Archive a lab's default scanner, then edit the lab.                                                       | The existing scanner and default remain labelled “Archived”; it cannot be newly selected as a default until restored.     |
 
 ## Verification
 

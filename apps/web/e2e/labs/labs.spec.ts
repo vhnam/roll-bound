@@ -23,29 +23,10 @@ async function addLabs(page: Page, labs: Omit<CreateLabBody, 'id'>[]) {
 
 const rows = (page: Page) => page.getByRole('table').getByRole('link');
 
-test('LB3: search and confirmed-service filters', async ({ page }) => {
+test('LB3: search by name and city', async ({ page }) => {
   await addLabs(page, [
-    {
-      name: 'Riverside Film Lab',
-      city: 'Valencia',
-      country: 'ES',
-      developmentProcesses: ['C-41', 'E-6'],
-      scanning: 'yes',
-    },
-    {
-      name: 'Old Quarter Darkroom',
-      city: 'Valencia',
-      developmentProcesses: ['E-6'],
-      scanning: 'no',
-    },
-    // Development and scanning not recorded.
-    { name: 'Mystery Lab', city: 'Valencia' },
-    {
-      name: 'Spree Lab',
-      city: 'Berlin',
-      developmentProcesses: ['E-6'],
-      scanning: 'yes',
-    },
+    { name: 'Riverside Film Lab', city: 'Valencia', country: 'ES' },
+    { name: 'Spree Lab', city: 'Berlin' },
   ]);
 
   // Mine only, so public labs from other tests stay out of the counts.
@@ -53,34 +34,9 @@ test('LB3: search and confirmed-service filters', async ({ page }) => {
   await page.getByLabel('Search labs').fill('valencia');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page).toHaveURL(/search=valencia/);
-  await expect(rows(page)).toHaveText([
-    'Mystery Lab',
-    'Old Quarter Darkroom',
-    'Riverside Film Lab',
-  ]);
-
-  await page.getByRole('combobox', { name: 'Development: All' }).click();
-  await page.getByRole('option', { name: 'Confirmed: E-6' }).click();
-  await expect(rows(page)).toHaveText([
-    'Old Quarter Darkroom',
-    'Riverside Film Lab',
-  ]);
-
-  await page.getByRole('combobox', { name: 'Scanning: All' }).click();
-  await page.getByRole('option', { name: 'Scanning: Yes' }).click();
-  await expect(page).toHaveURL(/process=E-6/);
-  await expect(page).toHaveURL(/scanning=yes/);
   await expect(rows(page)).toHaveText(['Riverside Film Lab']);
-
-  // Not recorded is never counted as "no".
-  await page.getByRole('combobox', { name: 'Confirmed: E-6' }).click();
-  await page.getByRole('option', { name: 'Development: All' }).click();
-  await page.getByRole('combobox', { name: 'Scanning: Yes' }).click();
-  await page.getByRole('option', { name: 'Scanning: No' }).click();
-  await expect(rows(page)).toHaveText(['Old Quarter Darkroom']);
-
   await page.reload();
-  await expect(rows(page)).toHaveText(['Old Quarter Darkroom']);
+  await expect(rows(page)).toHaveText(['Riverside Film Lab']);
 });
 
 test('LB11: a permanently closed lab stays listed with its label', async ({
@@ -168,38 +124,6 @@ test('LB14: creating a scanner preserves the lab draft', async ({ page }) => {
     lab.scanners.map((scanner: { name: string }) => scanner.name)
   ).toContain('New draft scanner');
   expect(lab.defaultScannerId).toBeNull();
-});
-
-test('LB16: archived scanner models remain filterable', async ({ page }) => {
-  const scannerId = randomUUID();
-  const headers = { Origin: new URL(page.url()).origin };
-  const created = await page.request.post('/api/scanners', {
-    headers,
-    data: { id: scannerId, name: 'Archived lab scanner' },
-  });
-  expect(created.status()).toBe(201);
-  await addLabs(page, [
-    { name: 'Filtered scanner lab', scannerIds: [scannerId] },
-    { name: 'Other filter lab' },
-  ]);
-  const archived = await page.request.put(`/api/scanners/${scannerId}`, {
-    headers,
-    data: {
-      name: 'Archived lab scanner',
-      description: null,
-      status: 'archived',
-      expectedVersion: 1,
-    },
-  });
-  expect(archived.status()).toBe(200);
-  await page.goto('/film/labs?source=mine');
-  await page.getByRole('combobox', { name: 'Scanner model: All' }).click();
-  await page
-    .getByRole('option', { name: 'Archived lab scanner (Archived)' })
-    .click();
-  await expect(rows(page)).toHaveText(['Filtered scanner lab']);
-  await page.reload();
-  await expect(rows(page)).toHaveText(['Filtered scanner lab']);
 });
 
 test('adding a lab, then its scanner, still returns to the roll', async ({

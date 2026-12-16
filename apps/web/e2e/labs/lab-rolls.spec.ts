@@ -120,8 +120,11 @@ test('LB7 and LB9: each lab lists the roll with its role, under its new name', a
   await page.goto(`/film/labs/${scanner}`);
   await expect(rollsCard(page).getByRole('listitem')).toContainText('Scanned');
   await page.goto('/film/labs?source=mine');
+  await expect(page.getByRole('row', { name: /Scan lab/ })).toContainText(
+    '1 scanned roll'
+  );
   await expect(page.getByRole('row', { name: /Dev lab/ })).toContainText(
-    '1 roll'
+    '0 scanned rolls'
   );
 
   await send(page, 'put', `/api/labs/${developer}`, {

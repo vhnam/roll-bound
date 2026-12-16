@@ -21,7 +21,6 @@ import { useLabStatus } from '#/features/labs/hooks/use-lab-status';
 import {
   DEFAULT_LAB_FILTERS,
   hasActiveFilters,
-  labFilterOptions,
 } from '#/features/labs/lib/lab-inventory';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
@@ -30,7 +29,6 @@ import {
   CatalogResultsLine,
 } from '#/shared/components/list/catalog-results';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
-import { ListFilter } from '#/shared/components/list/list-filter';
 import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
@@ -120,22 +118,6 @@ export function LabList() {
                     onSelect={list.selectTab}
                   />
                   <div className="flex flex-wrap items-center gap-1">
-                    {labFilterOptions(list.sourceLabs).map(
-                      ({ key, label, options }) => (
-                        <ListFilter
-                          key={key}
-                          label={label}
-                          value={list.filters[key] || 'all'}
-                          options={options}
-                          onChange={(value) =>
-                            list.apply({
-                              ...list.filters,
-                              [key]: value === 'all' ? '' : value,
-                            })
-                          }
-                        />
-                      )
-                    )}
                     {hasStars && (
                       <Button
                         variant="ghost"
