@@ -1,7 +1,8 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import {
@@ -58,6 +59,42 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
     control: form.control,
     name: 'negativeCode',
   });
+  // The form kept while Add lab is open.
+  const params = useSearchParams();
+  const draftKey = `film-roll-development-draft:${usePathname()}`;
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!params.has('resumeRoll') || restored.current) return;
+    restored.current = true;
+    try {
+      const saved = sessionStorage.getItem(draftKey);
+      if (!saved) return;
+      sessionStorage.removeItem(draftKey);
+      const draft = JSON.parse(saved);
+      form.reset({
+        ...draft.values,
+        developmentLabId: params.get('labId') ?? draft.values.developmentLabId,
+      });
+      // Restoring browser storage is an external synchronization.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setMode(draft.mode);
+    } catch {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setError('Could not restore the development draft.');
+    }
+  }, [draftKey, form, params]);
+  function saveDraft() {
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ mode, values: form.getValues() })
+      );
+      return true;
+    } catch {
+      setError('Could not save the development draft.');
+      return false;
+    }
+  }
   const action = useConfirmedAction({
     version: roll.version,
     read: () => apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`),
@@ -159,6 +196,7 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
           name="developmentLabId"
           label="Lab"
           currentLabId={roll.developmentLabId}
+          onAddLab={saveDraft}
         />
       )}
       {(provider !== 'self' || !!submissionDate) && (
