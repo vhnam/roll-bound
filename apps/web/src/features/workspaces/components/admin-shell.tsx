@@ -1,6 +1,11 @@
 'use client';
 
-import { IconCamera, IconHome, IconPlugConnected } from '@tabler/icons-react';
+import {
+  IconBuildingStore,
+  IconCamera,
+  IconHome,
+  IconPlugConnected,
+} from '@tabler/icons-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 import {
@@ -15,6 +20,7 @@ const navGroups: NavGroup[] = [
       { title: 'Admin home', href: '/admin', icon: IconHome, exact: true },
       { title: 'Mounts', href: '/admin/mounts', icon: IconPlugConnected },
       { title: 'Film stocks', href: '/admin/film-stocks', icon: IconCamera },
+      { title: 'Labs', href: '/admin/labs', icon: IconBuildingStore },
     ],
   },
 ];
@@ -32,6 +38,12 @@ const breadcrumbs: Record<string, Crumb[]> = {
     { title: 'Film stocks', href: '/admin/film-stocks' },
     { title: 'Add catalog stock' },
   ],
+  '/admin/labs': [{ title: 'Admin', href: '/admin' }, { title: 'Labs' }],
+  '/admin/labs/new': [
+    { title: 'Admin', href: '/admin' },
+    { title: 'Labs', href: '/admin/labs' },
+    { title: 'Add catalog lab' },
+  ],
   '/admin/mounts': [{ title: 'Admin', href: '/admin' }, { title: 'Mounts' }],
   '/admin/mounts/new': [
     { title: 'Admin', href: '/admin' },
@@ -41,6 +53,7 @@ const breadcrumbs: Record<string, Crumb[]> = {
 };
 
 const CATALOG_EDIT_PATH = /^\/admin\/film-stocks\/[^/]+\/edit$/;
+const LAB_EDIT_PATH = /^\/admin\/labs\/[^/]+\/edit$/;
 const EDIT_PATH = /^\/admin\/mounts\/[^/]+\/edit$/;
 
 const crumbsFor = (pathname: string): Crumb[] | undefined =>
@@ -50,6 +63,13 @@ const crumbsFor = (pathname: string): Crumb[] | undefined =>
         { title: 'Admin', href: '/admin' },
         { title: 'Film stocks', href: '/admin/film-stocks' },
         { title: 'Edit catalog stock' },
+      ]
+    : undefined) ??
+  (LAB_EDIT_PATH.test(pathname)
+    ? [
+        { title: 'Admin', href: '/admin' },
+        { title: 'Labs', href: '/admin/labs' },
+        { title: 'Edit catalog lab' },
       ]
     : undefined) ??
   (EDIT_PATH.test(pathname)

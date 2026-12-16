@@ -1,8 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, type SQL, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
+import {
+  listScope,
+  visibleScope,
+  writableScope,
+} from '#/core/database/catalog-scope';
 import type {
   Database,
   Executor,
@@ -76,42 +81,14 @@ export class FilmStocksRepository {
         and(
           eq(originalStocks.id, filmStocks.originalStockId),
           isNull(originalStocks.deletedAt),
-          this.accessibleScope(ownerId, originalStocks)
+          visibleScope(originalStocks, ownerId)
         )
       );
   }
 
-  private accessibleScope(
-    ownerId: string | null,
-    table:
-      | Pick<typeof filmStocks, 'scope' | 'ownerId'>
-      | Pick<typeof originalStocks, 'scope' | 'ownerId'> = filmStocks
-  ) {
-    return or(
-      eq(table.scope, 'public'),
-      ownerId === null
-        ? undefined
-        : and(eq(table.scope, 'personal'), eq(table.ownerId, ownerId))
-    );
-  }
-
   findAll(ownerId: string) {
     return this.selectStocks(ownerId)
-      .where(
-        and(
-          isNull(filmStocks.deletedAt),
-          or(
-            and(
-              eq(filmStocks.scope, 'public'),
-              eq(filmStocks.status, 'active')
-            ),
-            and(
-              eq(filmStocks.scope, 'personal'),
-              eq(filmStocks.ownerId, ownerId)
-            )
-          )
-        )
-      )
+      .where(listScope(filmStocks, ownerId))
       .orderBy(
         asc(sql`lower(${filmStocks.brand})`),
         asc(sql`lower(${filmStocks.name})`),
@@ -143,7 +120,7 @@ export class FilmStocksRepository {
       and(
         eq(filmStocks.id, id),
         isNull(filmStocks.deletedAt),
-        this.accessibleScope(ownerId)
+        visibleScope(filmStocks, ownerId)
       )
     );
     return stock;
@@ -161,7 +138,7 @@ export class FilmStocksRepository {
         and(
           eq(filmStocks.id, id),
           isNull(filmStocks.deletedAt),
-          this.accessibleScope(ownerId)
+          visibleScope(filmStocks, ownerId)
         )
       );
     return stock;
@@ -199,12 +176,6 @@ export class FilmStocksRepository {
     return result.rows[0]?.cycle ?? false;
   }
 
-  private writableScope(ownerId: string | null) {
-    return ownerId === null
-      ? eq(filmStocks.scope, 'public')
-      : and(eq(filmStocks.scope, 'personal'), eq(filmStocks.ownerId, ownerId));
-  }
-
   async lock(executor: Transaction, ownerId: string | null, id: string) {
     const [stock] = await executor
       .select({ version: filmStocks.version })
@@ -212,7 +183,7 @@ export class FilmStocksRepository {
       .where(
         and(
           eq(filmStocks.id, id),
-          this.writableScope(ownerId),
+          writableScope(filmStocks, ownerId),
           isNull(filmStocks.deletedAt)
         )
       )
@@ -246,7 +217,7 @@ export class FilmStocksRepository {
       .where(
         and(
           eq(filmStocks.id, id),
-          this.writableScope(ownerId),
+          writableScope(filmStocks, ownerId),
           isNull(filmStocks.deletedAt)
         )
       );

@@ -12,6 +12,7 @@ import {
 } from '#/common/film-stocks.constants';
 import {
   NOTES_MAX_LENGTH,
+  optionalHttpsUrl,
   optionalText,
   requiredText,
 } from '#/common/write.schema';
@@ -42,8 +43,6 @@ const processRecommendation = z.strictObject({
   recommendedShootingIso: z.int().min(1).max(25600).nullable().default(null),
 });
 
-type UrlConstructor = new (input: string) => { protocol: string };
-
 const writableFields = {
   brand: requiredText,
   name: requiredText,
@@ -60,18 +59,7 @@ const writableFields = {
   colorBalance: z.enum(COLOR_BALANCES).default('unspecified'),
   productionStatus: z.enum(FILM_PRODUCTION_STATUSES).default('unknown'),
   description: optionalText(NOTES_MAX_LENGTH).default(null),
-  productWebsite: optionalText(500)
-    .refine((value) => {
-      if (value === null) return true;
-      try {
-        const Url = (globalThis as typeof globalThis & { URL: UrlConstructor })
-          .URL;
-        return new Url(value).protocol === 'https:';
-      } catch {
-        return false;
-      }
-    }, 'Enter an HTTPS address.')
-    .default(null),
+  productWebsite: optionalHttpsUrl(500).default(null),
 };
 
 function checkFormatFamily(

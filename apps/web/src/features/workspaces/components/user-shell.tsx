@@ -1,6 +1,11 @@
 'use client';
 
-import { IconAperture, IconCamera, IconHome } from '@tabler/icons-react';
+import {
+  IconAperture,
+  IconBuildingStore,
+  IconCamera,
+  IconHome,
+} from '@tabler/icons-react';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 import {
@@ -43,6 +48,12 @@ const navGroups: NavGroup[] = [
         icon: IconCamera,
         focusHeading: true,
       },
+      {
+        title: 'Labs',
+        href: '/film/labs',
+        icon: IconBuildingStore,
+        focusHeading: true,
+      },
     ],
   },
 ];
@@ -68,6 +79,12 @@ const breadcrumbs: Record<string, Crumb[]> = {
     { title: 'Stocks', href: '/film/stocks' },
     { title: 'Add film stock' },
   ],
+  '/film/labs': [{ title: 'Film' }, { title: 'Labs' }],
+  '/film/labs/new': [
+    { title: 'Film' },
+    { title: 'Labs', href: '/film/labs' },
+    { title: 'Add lab' },
+  ],
   '/film/rolls': [{ title: 'Film' }, { title: 'Rolls' }],
   '/film/rolls/new': [
     { title: 'Film' },
@@ -79,7 +96,11 @@ const breadcrumbs: Record<string, Crumb[]> = {
 // One item: the shell can't know its name, so the trail says "Camera" or "Lens".
 const ITEM_PATH = /^\/gear\/(cameras|lenses)\/([^/]+)(\/edit)?$/;
 const FILM_ROLL_PATH = /^\/film\/rolls\/([^/]+)(\/edit)?$/;
-const FILM_STOCK_PATH = /^\/film\/stocks\/([^/]+)(\/edit)?$/;
+const FILM_ITEM_PATH = /^\/film\/(stocks|labs)\/([^/]+)(\/edit)?$/;
+const FILM_SECTIONS = {
+  stocks: { list: 'Stocks', item: 'Film stock' },
+  labs: { list: 'Labs', item: 'Lab' },
+} as const;
 const SECTIONS = {
   cameras: { list: 'Cameras', item: 'Camera' },
   lenses: { list: 'Lenses', item: 'Lens' },
@@ -118,20 +139,21 @@ function crumbsFor(pathname: string): Crumb[] | undefined {
         ]
       : [...trail, { title: 'Film roll' }];
   }
-  const filmStockMatch = FILM_STOCK_PATH.exec(pathname);
-  if (!filmStockMatch) return undefined;
-  const [stockPath, , edit] = filmStockMatch;
+  const filmItemMatch = FILM_ITEM_PATH.exec(pathname);
+  if (!filmItemMatch) return undefined;
+  const [itemPath, section, , edit] = filmItemMatch;
+  const { list, item } = FILM_SECTIONS[section as keyof typeof FILM_SECTIONS];
   const trail: Crumb[] = [
     { title: 'Film' },
-    { title: 'Stocks', href: '/film/stocks' },
+    { title: list, href: `/film/${section}` },
   ];
   return edit
     ? [
         ...trail,
-        { title: 'Film stock', href: stockPath.slice(0, -edit.length) },
+        { title: item, href: itemPath.slice(0, -edit.length) },
         { title: 'Edit' },
       ]
-    : [...trail, { title: 'Film stock' }];
+    : [...trail, { title: item }];
 }
 
 type UserShellProps = PropsWithChildren<{

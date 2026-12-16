@@ -1,0 +1,133 @@
+import { z } from 'zod';
+
+import {
+  COUNTRY_CODES,
+  FILM_PROCESSES,
+  LAB_OPERATING_STATUSES,
+  LAB_SERVICE_ANSWERS,
+  LAB_SOCIAL_LINKS_MAX,
+  STILL_FILM_FORMATS,
+  labFieldsSchema,
+  type Lab,
+} from '@roll-bound/contracts';
+
+const isHttps = (value: string) => {
+  try {
+    return new URL(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const text = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Use ${max.toLocaleString('en')} characters or fewer.`);
+
+const httpsText = text(500).refine(
+  (value) => !value || isHttps(value),
+  'Enter an HTTPS address.'
+);
+
+/** The social links field holds one link per line. */
+const socialLinkLines = (value: string) =>
+  value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+export const labFormSchema = z.strictObject({
+  name: text(200).min(1, 'Enter the name.'),
+  description: z.string().max(2000, 'Use 2,000 characters or fewer.'),
+  address: text(500),
+  city: text(200),
+  country: z.enum(COUNTRY_CODES).or(z.literal('')),
+  website: httpsText,
+  email: text(254).refine(
+    (value) => !value || z.email().safeParse(value).success,
+    'Enter an email address.'
+  ),
+  phone: text(50),
+  socialLinks: z.string().superRefine((value, context) => {
+    const links = socialLinkLines(value);
+    if (links.length > LAB_SOCIAL_LINKS_MAX) {
+      context.addIssue({
+        code: 'custom',
+        message: `Enter up to ${LAB_SOCIAL_LINKS_MAX} links.`,
+      });
+    } else if (links.some((link) => link.length > 500 || !isHttps(link))) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Enter each link as an HTTPS address, one per line.',
+      });
+    }
+  }),
+  operatingStatus: z.enum(LAB_OPERATING_STATUSES),
+  filmFormats: z.array(z.enum(STILL_FILM_FORMATS)),
+  developmentProcesses: z.array(z.enum(FILM_PROCESSES)),
+  pushPull: z.enum(LAB_SERVICE_ANSWERS),
+  scanning: z.enum(LAB_SERVICE_ANSWERS),
+  additionalServices: text(500),
+  serviceNotes: text(1000),
+});
+
+export type LabFormValues = z.input<typeof labFormSchema>;
+
+export const EMPTY_LAB_FORM: LabFormValues = {
+  name: '',
+  description: '',
+  address: '',
+  city: '',
+  country: '',
+  website: '',
+  email: '',
+  phone: '',
+  socialLinks: '',
+  operatingStatus: 'unknown',
+  filmFormats: [],
+  developmentProcesses: [],
+  pushPull: 'unknown',
+  scanning: 'unknown',
+  additionalServices: '',
+  serviceNotes: '',
+};
+
+export function toLabFormValues(lab: Lab): LabFormValues {
+  return {
+    name: lab.name,
+    description: lab.description ?? '',
+    address: lab.address ?? '',
+    city: lab.city ?? '',
+    country: lab.country ?? '',
+    website: lab.website ?? '',
+    email: lab.email ?? '',
+    phone: lab.phone ?? '',
+    socialLinks: lab.socialLinks.join('\n'),
+    operatingStatus: lab.operatingStatus,
+    filmFormats: [...(lab.filmFormats ?? [])],
+    developmentProcesses: [...(lab.developmentProcesses ?? [])],
+    pushPull: lab.pushPull,
+    scanning: lab.scanning,
+    additionalServices: lab.additionalServices ?? '',
+    serviceNotes: lab.serviceNotes ?? '',
+  };
+}
+
+/** The writable lab fields that the form values describe. Blank becomes not recorded. */
+export const toLabFields = (values: LabFormValues) =>
+  labFieldsSchema.parse({
+    ...values,
+    country: values.country || null,
+    socialLinks: socialLinkLines(values.socialLinks),
+  });
+
+/** The api's field errors, on the form fields that show them. */
+export function labFieldErrors(fields: Record<string, string> | undefined) {
+  return Object.entries(fields ?? {}).flatMap(([field, reason]) => {
+    const formField = field.split('.')[0]!;
+    return formField in EMPTY_LAB_FORM
+      ? [{ field: formField as keyof LabFormValues, reason }]
+      : [];
+  });
+}

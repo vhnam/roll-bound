@@ -7,7 +7,7 @@ import { HTTP_STATUS } from '#/shared/constants/http-status.constants';
 
 // The account, gear and admin mount routes the web app uses; anything else answers 404 without reaching the api.
 const ALLOWED_PATH =
-  /^\/api\/(?:account\/(?:password|archive)|mounts|(?:film-stocks(?:\/[\w-]+)?|film-rolls(?:\/[\w-]+(?:\/actions)?)?)|admin\/(?:mounts(?:\/[\w-]+)?|film-stocks(?:\/[\w-]+)?)|gear\/(?:cameras(?:\/[\w-]+(?:\/sessions)?)?|lenses(?:\/[\w-]+)?))$/;
+  /^\/api\/(?:account\/(?:password|archive)|mounts|(?:film-stocks(?:\/[\w-]+)?|film-rolls(?:\/[\w-]+(?:\/actions)?)?)|labs(?:\/[\w-]+(?:\/preference)?)?|admin\/(?:mounts(?:\/[\w-]+)?|film-stocks(?:\/[\w-]+)?|labs(?:\/[\w-]+)?)|gear\/(?:cameras(?:\/[\w-]+(?:\/sessions)?)?|lenses(?:\/[\w-]+)?))$/;
 // The api checks the origin of writes itself (TrustedOriginGuard), so it is forwarded.
 const FORWARDED_REQUEST_HEADERS = [
   'cookie',

@@ -1,26 +1,16 @@
 'use client';
 
-import { IconCamera, IconSearch } from '@tabler/icons-react';
-import { useRef, useState, type RefObject } from 'react';
-
-import { Badge } from '@roll-bound/ui/components/badge';
-import { Button } from '@roll-bound/ui/components/button';
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@roll-bound/ui/components/empty';
-import { Input } from '@roll-bound/ui/components/input';
-import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
+import { IconCamera } from '@tabler/icons-react';
+import { useRef } from 'react';
 
 import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
-import { filmStockTabId } from '#/features/film-stocks/constants/film-stocks.constants';
+import {
+  filmStockTabId,
+  restoreButtonId,
+} from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
 import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
-import { useRestoreFocus } from '#/features/film-stocks/hooks/use-restore-focus';
 import {
   DEFAULT_FILM_STOCK_FILTERS,
   filmStockFilterOptions,
@@ -28,74 +18,21 @@ import {
 } from '#/features/film-stocks/lib/film-stock-inventory';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
-import { EmptyList } from '#/shared/components/list/empty-list';
+import {
+  CatalogListContent,
+  CatalogResultsLine,
+} from '#/shared/components/list/catalog-results';
+import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
+import { ListFilter } from '#/shared/components/list/list-filter';
 import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
+import { ListSearch } from '#/shared/components/list/list-search';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
+import { useRestoreFocus } from '#/shared/hooks/use-restore-focus';
 
-type FilterOption = { value: string; label: string };
-
-function FilmStockSearch({
-  applied,
-  inputRef,
-  onApply,
-}: {
-  applied: string;
-  inputRef: RefObject<HTMLInputElement | null>;
-  onApply: (search: string) => void;
-}) {
-  const [text, setText] = useState(applied);
-  return (
-    <form
-      role="search"
-      className="flex"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onApply(text.trim());
-      }}
-    >
-      <Input
-        ref={inputRef}
-        aria-label="Search film stocks"
-        placeholder="Brand, name or manufacturer"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-      />
-      <Button type="submit" variant="outline" className="px-4">
-        <IconSearch aria-hidden data-icon="inline-start" />
-        Search
-      </Button>
-    </form>
-  );
-}
-
-function FilmStockFilter({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: FilterOption[];
-  onChange: (value: string) => void;
-}) {
-  const triggerLabel =
-    options.find((option) => option.value === value)?.label ?? label;
-  const searchLabel = label.replace(/^Filter by /, 'Search ');
-  return (
-    <FilterCombobox
-      triggerLabel={triggerLabel}
-      title={label}
-      searchLabel={searchLabel}
-      options={options}
-      value={value}
-      onValueChange={onChange}
-    />
-  );
-}
+const FILM_STOCK_NOUN = { one: 'film stock', many: 'film stocks' };
 
 export function FilmStockList() {
   const list = useFilmStockList();
@@ -103,9 +40,11 @@ export function FilmStockList() {
   const actions = useFilmStockStatus({ fadeRestored: showsArchived });
   const rowActions = useRestoreFocus({
     enabled: showsArchived,
-    stocks: list.stocks,
+    items: list.stocks,
     rows: list.rows,
     actions,
+    tabId: filmStockTabId,
+    restoreButtonId,
   });
   const searchRef = useRef<HTMLInputElement>(null);
   const filterOptions = filmStockFilterOptions(list.sourceStocks);
@@ -134,59 +73,36 @@ export function FilmStockList() {
         )}
         {list.query.isSuccess && (
           <div className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none">
-            <FilmStockSearch
+            <ListSearch
               key={list.filters.search}
+              label="Search film stocks"
+              placeholder="Brand, name or manufacturer"
               applied={list.filters.search}
               inputRef={searchRef}
               onApply={(search) => list.apply({ ...list.filters, search })}
             />
 
-            <div className="flex items-center gap-3">
-              <p aria-live="polite" className="text-sm text-muted-foreground">
-                {list.filters.search
-                  ? `${list.rows.length} of ${list.stocks.length} film stocks match “${list.filters.search}”`
-                  : `${list.rows.length} ${list.rows.length === 1 ? 'film stock' : 'film stocks'}`}
-              </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label="Clear filters"
-                className={
-                  hasActiveFilters(list.filters) ? undefined : 'invisible'
-                }
-                onClick={clear}
-              >
-                Clear
-              </Button>
-            </div>
+            <CatalogResultsLine
+              noun={FILM_STOCK_NOUN}
+              shown={list.rows.length}
+              total={list.stocks.length}
+              search={list.filters.search}
+              canClear={hasActiveFilters(list.filters)}
+              onClear={clear}
+            />
 
             <ListFrame
               toolbar={
                 <>
-                  <div
-                    role="group"
-                    aria-label={list.rules.tabs.label}
-                    className="flex gap-1"
-                  >
-                    {list.tabs.map(({ value, label, selected, count }) => (
-                      <Button
-                        key={value}
-                        id={filmStockTabId(value)}
-                        variant="ghost"
-                        aria-pressed={selected}
-                        className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
-                        onClick={() => list.selectTab(value)}
-                      >
-                        {label}{' '}
-                        <Badge variant={selected ? 'default' : 'secondary'}>
-                          {count}
-                        </Badge>
-                      </Button>
-                    ))}
-                  </div>
+                  <CatalogTabs
+                    label={list.rules.tabs.label}
+                    tabs={list.tabs}
+                    tabId={filmStockTabId}
+                    onSelect={list.selectTab}
+                  />
                   <div className="flex flex-wrap items-center gap-1">
                     {filterOptions.map(({ key, label, options }) => (
-                      <FilmStockFilter
+                      <ListFilter
                         key={key}
                         label={label}
                         value={list.filters[key] || 'all'}
@@ -227,35 +143,20 @@ export function FilmStockList() {
                 </>
               }
             >
-              {showsArchived && list.sourceStocks.length === 0 ? (
-                <EmptyList
-                  icon={<IconCamera aria-hidden />}
-                  title="No archived film stocks"
-                  description="Stocks you archive show up here."
-                />
-              ) : list.stocks.length === 0 ? (
-                <EmptyList
-                  icon={<IconCamera aria-hidden />}
-                  title="No film stocks yet"
-                  description={list.rules.emptyDescription}
-                />
-              ) : list.rows.length ? (
+              <CatalogListContent
+                icon={<IconCamera aria-hidden />}
+                noun={FILM_STOCK_NOUN}
+                isArchivedEmpty={
+                  showsArchived && list.sourceStocks.length === 0
+                }
+                archivedDescription="Stocks you archive show up here."
+                isEmpty={list.stocks.length === 0}
+                emptyDescription={list.rules.emptyDescription}
+                hasRows={list.rows.length > 0}
+                onClear={clear}
+              >
                 <FilmStockTable stocks={list.rows} actions={rowActions} />
-              ) : (
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <IconCamera aria-hidden />
-                    </EmptyMedia>
-                    <EmptyTitle>No matches</EmptyTitle>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    <Button variant="outline" size="sm" onClick={clear}>
-                      Clear filters
-                    </Button>
-                  </EmptyContent>
-                </Empty>
-              )}
+              </CatalogListContent>
             </ListFrame>
           </div>
         )}
