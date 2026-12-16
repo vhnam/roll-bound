@@ -6,6 +6,8 @@ import {
   type CreateLab,
   createLabSchema,
   ERROR_CODES,
+  type SaveLabPreference,
+  saveLabPreferenceSchema,
   type UpdateLab,
   updateLabSchema,
 } from '@roll-bound/contracts';
@@ -31,7 +33,7 @@ export class LabsController {
     @Session() session: UserSession,
     @Param('id', { schema: itemId }) id: string
   ) {
-    return this.labs.findOne(session.user.id, id);
+    return this.labs.detail(session.user.id, id);
   }
 
   @Post()
@@ -49,5 +51,14 @@ export class LabsController {
     @Body({ schema: updateLabSchema }) body: UpdateLab
   ) {
     return this.labs.update(session.user.id, id, body);
+  }
+
+  @Put(':id/preference')
+  savePreference(
+    @Session() session: UserSession,
+    @Param('id', { schema: itemId }) id: string,
+    @Body({ schema: saveLabPreferenceSchema }) body: SaveLabPreference
+  ) {
+    return this.labs.savePreference(session.user.id, id, body);
   }
 }

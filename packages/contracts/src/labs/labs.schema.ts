@@ -78,9 +78,42 @@ export const labSchema = z.strictObject({
   version: z.int().positive(),
 });
 
+// The caller's own star and notes on a lab. They are never stored on the lab, so
+// any account can keep them on any lab it can see. A field left out keeps its
+// saved value, so the list's star can save without knowing the notes.
+export const saveLabPreferenceSchema = z.strictObject({
+  favorite: z.boolean().optional(),
+  notes: optionalText(NOTES_MAX_LENGTH).optional(),
+  /** Absent for the first save. */
+  expectedVersion: z.int().positive().optional(),
+});
+
+export const labPreferenceSchema = z.strictObject({
+  favorite: z.boolean(),
+  notes: z.string().nullable(),
+  version: z.int().positive(),
+});
+
+/** A lab on the caller's own routes, with the caller's star. */
+export const labListItemSchema = labSchema.safeExtend({
+  favorite: z.boolean(),
+  /** Null until the caller first saves a star or notes. */
+  preferenceVersion: z.int().positive().nullable(),
+});
+
+/** One lab on the caller's own routes, with the caller's private notes. */
+export const labDetailSchema = labListItemSchema.safeExtend({
+  notes: z.string().nullable(),
+});
+
 export type LabFields = z.output<typeof labFieldsSchema>;
 export type CreateLab = z.output<typeof createLabSchema>;
 export type CreateLabBody = z.input<typeof createLabSchema>;
 export type UpdateLab = z.output<typeof updateLabSchema>;
 export type UpdateLabBody = z.input<typeof updateLabSchema>;
 export type Lab = z.output<typeof labSchema>;
+export type SaveLabPreference = z.output<typeof saveLabPreferenceSchema>;
+export type SaveLabPreferenceBody = z.input<typeof saveLabPreferenceSchema>;
+export type LabPreference = z.output<typeof labPreferenceSchema>;
+export type LabListItem = z.output<typeof labListItemSchema>;
+export type LabDetail = z.output<typeof labDetailSchema>;

@@ -6,7 +6,12 @@ import type { Pool } from 'pg';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
-import { labSchema } from '@roll-bound/contracts';
+import {
+  labDetailSchema,
+  labListItemSchema,
+  labPreferenceSchema,
+  labSchema,
+} from '@roll-bound/contracts';
 
 import { AppModule } from '#/app.module';
 import { env } from '#/core/config/env';
@@ -306,5 +311,162 @@ describe('/api/labs (e2e)', () => {
       status: 'active',
       expectedVersion: 1,
     }).expect(404);
+  });
+
+  describe('favorites and private notes', () => {
+    const insertPublic = async (name = 'Starred') => {
+      const id = randomUUID();
+      publicLabIds.push(id);
+      await pool.query(
+        `INSERT INTO labs (id, scope, owner_id, name) VALUES ($1, 'public', null, $2)`,
+        [id, name]
+      );
+      return id;
+    };
+    const savePreference = (id: string, cookie: string[], body: object) =>
+      write('put', `/api/labs/${id}/preference`, cookie, body);
+
+    it('keeps the star and notes to the photographer, and never changes the lab (LB6)', async () => {
+      const id = await insertPublic();
+      const starred = await savePreference(id, owner, {
+        favorite: true,
+      }).expect(200);
+      expect(labPreferenceSchema.parse(starred.body)).toEqual({
+        favorite: true,
+        notes: null,
+        version: 1,
+      });
+      const noted = await savePreference(id, owner, {
+        notes: 'Ask for **Marta**.',
+        expectedVersion: 1,
+      }).expect(200);
+      expect(noted.body).toEqual({
+        favorite: true,
+        notes: 'Ask for **Marta**.',
+        version: 2,
+      });
+
+      const detail = await http()
+        .get(`/api/labs/${id}`)
+        .set('Cookie', owner)
+        .expect(200);
+      expect(labDetailSchema.parse(detail.body)).toMatchObject({
+        favorite: true,
+        notes: 'Ask for **Marta**.',
+        preferenceVersion: 2,
+        version: 1,
+        name: 'Starred',
+      });
+      const list = await http()
+        .get('/api/labs')
+        .set('Cookie', owner)
+        .expect(200);
+      const listed = list.body.find((item: { id: string }) => item.id === id);
+      expect(labListItemSchema.parse(listed)).toMatchObject({
+        favorite: true,
+        preferenceVersion: 2,
+      });
+      expect(listed).not.toHaveProperty('notes');
+
+      for (const cookie of [stranger, administrator]) {
+        const other = await http()
+          .get(`/api/labs/${id}`)
+          .set('Cookie', cookie)
+          .expect(200);
+        expect(other.body).toMatchObject({
+          favorite: false,
+          notes: null,
+          preferenceVersion: null,
+        });
+        const otherList = await http()
+          .get('/api/labs')
+          .set('Cookie', cookie)
+          .expect(200);
+        expect(
+          otherList.body.find((item: { id: string }) => item.id === id)
+        ).toMatchObject({ favorite: false, preferenceVersion: null });
+      }
+      const admin = await http()
+        .get(`/api/admin/labs/${id}`)
+        .set('Cookie', administrator)
+        .expect(200);
+      const adminList = await http()
+        .get('/api/admin/labs')
+        .set('Cookie', administrator)
+        .expect(200);
+      for (const item of [
+        admin.body,
+        adminList.body.find((entry: { id: string }) => entry.id === id),
+      ]) {
+        expect(item).toMatchObject({ id, name: 'Starred' });
+        for (const key of ['favorite', 'notes', 'preferenceVersion']) {
+          expect(item).not.toHaveProperty(key);
+        }
+      }
+    });
+
+    it('checks the version and saves a first record only once', async () => {
+      const id = await insertPublic();
+      await savePreference(id, owner, { favorite: true }).expect(200);
+      for (const body of [
+        { favorite: false },
+        { favorite: false, expectedVersion: 2 },
+      ]) {
+        const stale = await savePreference(id, owner, body).expect(409);
+        expect(stale.body.code).toBe('STALE_VERSION');
+      }
+      const unsaved = await insertPublic();
+      const invented = await savePreference(unsaved, owner, {
+        favorite: true,
+        expectedVersion: 1,
+      }).expect(409);
+      expect(invented.body.code).toBe('STALE_VERSION');
+      const refused = await savePreference(id, owner, {
+        notes: 'x'.repeat(2001),
+        expectedVersion: 1,
+      }).expect(400);
+      expect(refused.body.code).toBe('INVALID_INPUT');
+    });
+
+    it('answers 404 for a lab the caller cannot see, and keeps notes through archive', async () => {
+      const personal = (
+        await write('post', '/api/labs', owner, lab()).expect(201)
+      ).body;
+      const hidden = await savePreference(personal.id, stranger, {
+        favorite: true,
+      }).expect(404);
+      expect(hidden.body.code).toBe('NOT_FOUND');
+      await savePreference(randomUUID(), owner, { favorite: true }).expect(404);
+
+      await savePreference(personal.id, owner, {
+        favorite: true,
+        notes: 'Kept',
+      }).expect(200);
+      const { id, scope: _scope, version: _version, ...fields } = personal;
+      await write('put', `/api/labs/${id}`, owner, {
+        ...fields,
+        status: 'archived',
+        expectedVersion: 1,
+      }).expect(200);
+      const archived = await http()
+        .get(`/api/labs/${id}`)
+        .set('Cookie', owner)
+        .expect(200);
+      expect(archived.body).toMatchObject({ favorite: true, notes: 'Kept' });
+      await write('put', `/api/labs/${id}`, owner, {
+        ...fields,
+        status: 'active',
+        expectedVersion: 2,
+      }).expect(200);
+      const restored = await http()
+        .get(`/api/labs/${id}`)
+        .set('Cookie', owner)
+        .expect(200);
+      expect(restored.body).toMatchObject({
+        status: 'active',
+        favorite: true,
+        notes: 'Kept',
+      });
+    });
   });
 });
