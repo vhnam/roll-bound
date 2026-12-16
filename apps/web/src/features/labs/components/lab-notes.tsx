@@ -4,9 +4,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { type LabDetail, NOTES_MAX_LENGTH } from '@roll-bound/contracts';
+import { NOTES_MAX_LENGTH } from '@roll-bound/contracts';
 
 import type { useLabPreference } from '#/features/labs/hooks/use-lab-preference';
+import type { ListedLab } from '#/features/labs/lib/lab-inventory';
 
 import { DetailsCard } from '#/shared/components/details-card';
 import { RichTextField } from '#/shared/components/form/rich-text-field';
@@ -23,7 +24,7 @@ export function LabNotes({
   lab,
   preference,
 }: {
-  lab: LabDetail;
+  lab: ListedLab;
   preference: ReturnType<typeof useLabPreference>;
 }) {
   const form = useForm({

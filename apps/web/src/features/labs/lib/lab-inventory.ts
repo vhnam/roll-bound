@@ -3,7 +3,7 @@ import {
   LAB_OPERATING_STATUSES,
   STILL_FILM_FORMATS,
   type Lab,
-  type LabListItem,
+  type LabDetail,
 } from '@roll-bound/contracts';
 
 import {
@@ -22,9 +22,9 @@ import type {
 
 export type LabSort = 'name' | 'city' | 'favorites';
 
-/** A lab in the list; only the caller's own routes carry the caller's star. */
+/** A lab as shown; only the caller's own routes carry the caller's star and notes. */
 export type ListedLab = Lab &
-  Partial<Pick<LabListItem, 'favorite' | 'preferenceVersion'>>;
+  Partial<Pick<LabDetail, 'favorite' | 'preferenceVersion' | 'notes'>>;
 
 export type LabFilters = {
   source: CatalogSource;

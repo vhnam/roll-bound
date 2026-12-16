@@ -4,7 +4,6 @@ import { IconBuildingStore } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 
-import type { LabDetail } from '@roll-bound/contracts';
 import {
   Alert,
   AlertAction,
@@ -30,6 +29,7 @@ import {
   useLabWorkspace,
   workspaceLabQuery,
 } from '#/features/labs/hooks/use-lab-workspace';
+import type { ListedLab } from '#/features/labs/lib/lab-inventory';
 
 import {
   CatalogStatusBadge,
@@ -111,7 +111,7 @@ const link = (href: string) => (
   </a>
 );
 
-function LoadedLabDetails({ lab }: { lab: LabDetail }) {
+function LoadedLabDetails({ lab }: { lab: ListedLab }) {
   const actions = useLabStatus();
   const preference = useLabPreference();
   // Stars and notes belong to the caller, so the admin catalog has none.
