@@ -323,6 +323,34 @@
       }
     },
     {
+      "files": ["apps/web/src/features/labs/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["#/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              },
+              {
+                "group": ["#/features/**", "!#/features/labs/**"],
+                "message": "Features don't import each other; move shared code to shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/web/src/app/**"],
       "rules": {
         "no-restricted-imports": [
@@ -337,7 +365,8 @@
                 "group": [
                   "#/features/auth/**",
                   "#/features/gear/*/**",
-                  "!#/features/gear/*/admin"
+                  "!#/features/gear/*/admin",
+                  "#/features/labs/**"
                 ],
                 "message": "Import a feature through its index.ts (for example #/features/gear/lenses)."
               }

@@ -20,7 +20,6 @@ import { FieldGroup } from '@roll-bound/ui/components/field';
 
 import {
   COLOR_BALANCE_LABELS,
-  FILM_PROCESS_LABELS,
   FILM_TYPE_LABELS,
   PRODUCTION_STATUS_LABELS,
 } from '#/features/film-stocks/constants/film-stocks.constants';
@@ -45,6 +44,7 @@ import {
   MOTION_PICTURE_FILM_FORMAT_LABELS,
   STILL_FILM_FORMAT_LABELS,
 } from '#/shared/constants/film-format-labels';
+import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 import type { EditSave } from '#/shared/hooks/use-edit-save';
 
 type FilmStockFormController = ReturnType<typeof useAddFilmStockForm>;

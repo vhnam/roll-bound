@@ -1,7 +1,7 @@
 'use client';
 
-import { IconCamera, IconSearch } from '@tabler/icons-react';
-import { useRef, useState, type RefObject } from 'react';
+import { IconCamera } from '@tabler/icons-react';
+import { useRef } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -11,8 +11,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
-import { Input } from '@roll-bound/ui/components/input';
-import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
 import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
@@ -31,74 +29,14 @@ import {
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
 import { EmptyList } from '#/shared/components/list/empty-list';
+import { ListFilter } from '#/shared/components/list/list-filter';
 import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
+import { ListSearch } from '#/shared/components/list/list-search';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
 import { useRestoreFocus } from '#/shared/hooks/use-restore-focus';
-
-type FilterOption = { value: string; label: string };
-
-function FilmStockSearch({
-  applied,
-  inputRef,
-  onApply,
-}: {
-  applied: string;
-  inputRef: RefObject<HTMLInputElement | null>;
-  onApply: (search: string) => void;
-}) {
-  const [text, setText] = useState(applied);
-  return (
-    <form
-      role="search"
-      className="flex"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onApply(text.trim());
-      }}
-    >
-      <Input
-        ref={inputRef}
-        aria-label="Search film stocks"
-        placeholder="Brand, name or manufacturer"
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-      />
-      <Button type="submit" variant="outline" className="px-4">
-        <IconSearch aria-hidden data-icon="inline-start" />
-        Search
-      </Button>
-    </form>
-  );
-}
-
-function FilmStockFilter({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: FilterOption[];
-  onChange: (value: string) => void;
-}) {
-  const triggerLabel =
-    options.find((option) => option.value === value)?.label ?? label;
-  const searchLabel = label.replace(/^Filter by /, 'Search ');
-  return (
-    <FilterCombobox
-      triggerLabel={triggerLabel}
-      title={label}
-      searchLabel={searchLabel}
-      options={options}
-      value={value}
-      onValueChange={onChange}
-    />
-  );
-}
 
 export function FilmStockList() {
   const list = useFilmStockList();
@@ -139,8 +77,10 @@ export function FilmStockList() {
         )}
         {list.query.isSuccess && (
           <div className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none">
-            <FilmStockSearch
+            <ListSearch
               key={list.filters.search}
+              label="Search film stocks"
+              placeholder="Brand, name or manufacturer"
               applied={list.filters.search}
               inputRef={searchRef}
               onApply={(search) => list.apply({ ...list.filters, search })}
@@ -176,7 +116,7 @@ export function FilmStockList() {
                   />
                   <div className="flex flex-wrap items-center gap-1">
                     {filterOptions.map(({ key, label, options }) => (
-                      <FilmStockFilter
+                      <ListFilter
                         key={key}
                         label={label}
                         value={list.filters[key] || 'all'}

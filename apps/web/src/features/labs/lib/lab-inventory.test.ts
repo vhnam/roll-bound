@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+
+import { labFieldsSchema, labSchema, type Lab } from '@roll-bound/contracts';
+
+import {
+  DEFAULT_LAB_FILTERS,
+  filterLabs,
+  labFilterOptions,
+  readLabFilters,
+  writeLabFilters,
+} from './lab-inventory';
+
+let next = 0;
+const lab = (fields: Partial<Lab>): Lab =>
+  labSchema.parse({
+    ...labFieldsSchema.parse({ name: 'Lab' }),
+    id: `00000000-0000-4000-8000-${String(++next).padStart(12, '0')}`,
+    scope: 'public',
+    status: 'active',
+    version: 1,
+    ...fields,
+  });
+
+const riverside = lab({
+  name: 'Riverside Film Lab',
+  city: 'Valencia',
+  country: 'ES',
+  developmentProcesses: ['C-41', 'E-6'],
+  scanning: 'yes',
+});
+const notRecorded = lab({ name: 'Mystery Lab', city: 'Valencia' });
+const noScans = lab({
+  name: 'Darkroom Valencia',
+  developmentProcesses: ['E-6'],
+  scanning: 'no',
+});
+const berlin = lab({
+  name: 'Berlin Lab',
+  city: 'Berlin',
+  country: 'DE',
+  developmentProcesses: ['E-6'],
+  scanning: 'yes',
+  scope: 'personal',
+});
+
+const names = (labs: Lab[]) => labs.map((item) => item.name);
+
+describe('lab list', () => {
+  const all = [riverside, notRecorded, noScans, berlin];
+
+  it('searches the name, city and country name', () => {
+    const search = (text: string) =>
+      names(filterLabs(all, { ...DEFAULT_LAB_FILTERS, search: text }));
+    expect(search(' valencia ')).toEqual([
+      'Darkroom Valencia',
+      'Mystery Lab',
+      'Riverside Film Lab',
+    ]);
+    expect(search('germany')).toEqual(['Berlin Lab']);
+  });
+
+  it('matches a service filter only where the value is confirmed (LB3)', () => {
+    const filters = { ...DEFAULT_LAB_FILTERS, search: 'valencia' };
+    expect(names(filterLabs(all, { ...filters, process: 'E-6' }))).toEqual([
+      'Darkroom Valencia',
+      'Riverside Film Lab',
+    ]);
+    expect(
+      names(filterLabs(all, { ...filters, process: 'E-6', scanning: 'yes' }))
+    ).toEqual(['Riverside Film Lab']);
+    // Not recorded is not "no".
+    expect(names(filterLabs(all, { ...filters, scanning: 'no' }))).toEqual([
+      'Darkroom Valencia',
+    ]);
+  });
+
+  it('sorts by city with labs without a city last, either way', () => {
+    const byCity = (direction: 'asc' | 'desc') =>
+      names(
+        filterLabs(all, { ...DEFAULT_LAB_FILTERS, sort: 'city', direction })
+      );
+    expect(byCity('asc')).toEqual([
+      'Berlin Lab',
+      'Mystery Lab',
+      'Riverside Film Lab',
+      'Darkroom Valencia',
+    ]);
+    expect(byCity('desc')).toEqual([
+      'Mystery Lab',
+      'Riverside Film Lab',
+      'Berlin Lab',
+      'Darkroom Valencia',
+    ]);
+  });
+
+  it('offers only the values some lab has confirmed, worded as confirmed', () => {
+    const options = labFilterOptions([riverside, notRecorded]);
+    expect(options.find(({ key }) => key === 'process')?.options).toEqual([
+      { value: 'all', label: 'Development: All' },
+      { value: 'C-41', label: 'Confirmed: C-41' },
+      { value: 'E-6', label: 'Confirmed: E-6' },
+    ]);
+    expect(options.find(({ key }) => key === 'country')?.options).toEqual([
+      { value: 'all', label: 'Country: All' },
+      { value: 'ES', label: 'Country: Spain' },
+    ]);
+    expect(options.find(({ key }) => key === 'format')).toBeUndefined();
+  });
+
+  it('keeps the list state in the query string', () => {
+    const filters = {
+      ...DEFAULT_LAB_FILTERS,
+      source: 'mine' as const,
+      search: 'valencia',
+      country: 'ES',
+      process: 'E-6',
+      scanning: 'yes',
+      operatingStatus: 'open',
+      sort: 'city' as const,
+      direction: 'desc' as const,
+    };
+    expect(
+      readLabFilters(new URLSearchParams(writeLabFilters(filters)))
+    ).toEqual(filters);
+    expect(writeLabFilters(DEFAULT_LAB_FILTERS)).toBe('');
+  });
+});
