@@ -1,17 +1,16 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { DrizzleQueryError } from 'drizzle-orm';
 
 import {
   type AdminMount,
   type CreateMount,
-  ERROR_CODES,
   type Mount,
   type UpdateMount,
 } from '@roll-bound/contracts';
 
 import type { Database, Executor } from '#/core/database/database.constants';
-import { ApiError } from '#/core/http/api-error';
+import { uniqueViolation } from '#/core/database/unique-violation';
+import { idInUse } from '#/core/http/api-error';
 import {
   assertVersion,
   gearNotFound,
@@ -22,26 +21,11 @@ import {
 
 import { MountsRepository } from './mounts.repository';
 
-const UNIQUE_VIOLATION = '23505';
-
 // A repeated name or ID is a unique violation; which one is told by the index.
 function asConflict(error: unknown): unknown {
-  if (
-    error instanceof DrizzleQueryError &&
-    (error.cause as { code?: string } | undefined)?.code === UNIQUE_VIOLATION
-  ) {
-    const { constraint } = error.cause as { constraint?: string };
-    if (constraint === 'mounts_name_index') {
-      return mountNameInUse();
-    }
-    if (constraint === 'mounts_pkey') {
-      return new ApiError(
-        HttpStatus.CONFLICT,
-        ERROR_CODES.ID_IN_USE,
-        'A mount with this ID already exists.'
-      );
-    }
-  }
+  const constraint = uniqueViolation(error)?.constraint;
+  if (constraint === 'mounts_name_index') return mountNameInUse();
+  if (constraint === 'mounts_pkey') return idInUse('mount');
   return error;
 }
 

@@ -24,3 +24,25 @@ export function invalidInput(fields: Record<string, string>) {
     fields
   );
 }
+
+// `noun` names the item in the message, in lower case: "film stock".
+export const notFound = (noun: string) =>
+  new ApiError(
+    HttpStatus.NOT_FOUND,
+    ERROR_CODES.NOT_FOUND,
+    `This ${noun} was not found.`
+  );
+
+export const staleVersion = (noun: string) =>
+  new ApiError(
+    HttpStatus.CONFLICT,
+    ERROR_CODES.STALE_VERSION,
+    `This ${noun} was changed since you opened it.`
+  );
+
+export const idInUse = (noun: string) =>
+  new ApiError(
+    HttpStatus.CONFLICT,
+    ERROR_CODES.ID_IN_USE,
+    `A ${noun} with this ID already exists.`
+  );
