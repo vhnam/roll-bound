@@ -8,13 +8,6 @@ import {
 import { useRef } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@roll-bound/ui/components/empty';
 
 import { LabTable } from '#/features/labs/components/lab-table';
 import {
@@ -32,8 +25,11 @@ import {
 
 import { CatalogArchiveDialog } from '#/shared/components/catalog/catalog-archive-dialog';
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
+import {
+  CatalogListContent,
+  CatalogResultsLine,
+} from '#/shared/components/list/catalog-results';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
-import { EmptyList } from '#/shared/components/list/empty-list';
 import { ListFilter } from '#/shared/components/list/list-filter';
 import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
@@ -42,6 +38,8 @@ import { ListSearch } from '#/shared/components/list/list-search';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
 import { useRestoreFocus } from '#/shared/hooks/use-restore-focus';
+
+const LAB_NOUN = { one: 'lab', many: 'labs' };
 
 export function LabList() {
   const list = useLabList();
@@ -110,24 +108,14 @@ export function LabList() {
               onApply={(search) => list.apply({ ...list.filters, search })}
             />
 
-            <div className="flex items-center gap-3">
-              <p aria-live="polite" className="text-sm text-muted-foreground">
-                {list.filters.search
-                  ? `${list.rows.length} of ${list.labs.length} labs match “${list.filters.search}”`
-                  : `${list.rows.length} ${list.rows.length === 1 ? 'lab' : 'labs'}`}
-              </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label="Clear filters"
-                className={
-                  hasActiveFilters(list.filters) ? undefined : 'invisible'
-                }
-                onClick={clear}
-              >
-                Clear
-              </Button>
-            </div>
+            <CatalogResultsLine
+              noun={LAB_NOUN}
+              shown={list.rows.length}
+              total={list.labs.length}
+              search={list.filters.search}
+              canClear={hasActiveFilters(list.filters)}
+              onClear={clear}
+            />
 
             <ListFrame
               toolbar={
@@ -204,37 +192,22 @@ export function LabList() {
                 </>
               }
             >
-              {showsArchived && list.sourceLabs.length === 0 ? (
-                <EmptyList
-                  icon={icon}
-                  title="No archived labs"
-                  description="Labs you archive show up here."
-                />
-              ) : list.labs.length === 0 ? (
-                <EmptyList
-                  icon={icon}
-                  title="No labs yet"
-                  description={list.rules.emptyDescription}
-                />
-              ) : list.rows.length ? (
+              <CatalogListContent
+                icon={icon}
+                noun={LAB_NOUN}
+                isArchivedEmpty={showsArchived && list.sourceLabs.length === 0}
+                archivedDescription="Labs you archive show up here."
+                isEmpty={list.labs.length === 0}
+                emptyDescription={list.rules.emptyDescription}
+                hasRows={list.rows.length > 0}
+                onClear={clear}
+              >
                 <LabTable
                   labs={list.rows}
                   actions={rowActions}
                   preference={hasStars ? preference : undefined}
                 />
-              ) : (
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">{icon}</EmptyMedia>
-                    <EmptyTitle>No matches</EmptyTitle>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    <Button variant="outline" size="sm" onClick={clear}>
-                      Clear filters
-                    </Button>
-                  </EmptyContent>
-                </Empty>
-              )}
+              </CatalogListContent>
             </ListFrame>
           </div>
         )}
