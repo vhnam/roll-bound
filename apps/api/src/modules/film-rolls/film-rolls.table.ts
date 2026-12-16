@@ -14,6 +14,7 @@ import {
 import { timestamps } from '#/core/database/timestamps';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { cameras } from '#/modules/gear/cameras/cameras.table';
+import { labs } from '#/modules/labs/labs.table';
 
 export const filmRolls = pgTable(
   'film_rolls',
@@ -38,6 +39,17 @@ export const filmRolls = pgTable(
     expiryMonth: integer('expiry_month'),
     shootingIso: integer('shooting_iso'),
     process: text('process'),
+    developmentLabId: uuid('development_lab_id').references(() => labs.id),
+    selfDeveloped: boolean('self_developed').notNull().default(false),
+    submissionDate: text('submission_date'),
+    pushPull: integer('push_pull').notNull().default(0),
+    negativeCode: text('negative_code'),
+    processingNotes: text('processing_notes'),
+    developedDate: text('developed_date'),
+    processingCost: jsonb('processing_cost').$type<{
+      amount: string;
+      currency: string;
+    }>(),
     version: integer('version').notNull().default(1),
     ...timestamps(),
   },

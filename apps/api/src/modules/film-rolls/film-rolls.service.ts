@@ -20,6 +20,8 @@ import {
 } from '#/core/http/api-error';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { CamerasRepository } from '#/modules/gear/cameras/cameras.repository';
+import { assertLabChoice } from '#/modules/labs/lab-choice';
+import { labs } from '#/modules/labs/labs.table';
 
 import { planAction, planUpdate } from './film-roll-lifecycle';
 import { filmRolls, filmRollSessions } from './film-rolls.table';
@@ -33,7 +35,8 @@ export class FilmRollsService {
   private toResponse(
     roll: typeof filmRolls.$inferSelect,
     stock: typeof filmStocks.$inferSelect,
-    session: typeof filmRollSessions.$inferSelect | null
+    session: typeof filmRollSessions.$inferSelect | null,
+    labName: string | null
   ) {
     const {
       ownerId: _ownerId,
@@ -44,6 +47,7 @@ export class FilmRollsService {
     } = roll;
     return {
       ...fields,
+      developmentLabName: labName,
       loading: session && {
         id: session.id,
         cameraId: session.cameraId,
@@ -68,9 +72,15 @@ export class FilmRollsService {
   }
   async list(ownerId: string) {
     return this.db
-      .select({ roll: filmRolls, stock: filmStocks, session: filmRollSessions })
+      .select({
+        roll: filmRolls,
+        stock: filmStocks,
+        session: filmRollSessions,
+        labName: labs.name,
+      })
       .from(filmRolls)
       .innerJoin(filmStocks, eq(filmRolls.filmStockId, filmStocks.id))
+      .leftJoin(labs, eq(filmRolls.developmentLabId, labs.id))
       .leftJoin(
         filmRollSessions,
         and(
@@ -81,16 +91,22 @@ export class FilmRollsService {
       )
       .where(and(eq(filmRolls.ownerId, ownerId), isNull(filmRolls.deletedAt)))
       .then((rows) =>
-        rows.map(({ roll, stock, session }) =>
-          this.toResponse(roll, stock, session)
+        rows.map(({ roll, stock, session, labName }) =>
+          this.toResponse(roll, stock, session, labName)
         )
       );
   }
   async find(ownerId: string, id: string) {
     const [result] = await this.db
-      .select({ roll: filmRolls, stock: filmStocks, session: filmRollSessions })
+      .select({
+        roll: filmRolls,
+        stock: filmStocks,
+        session: filmRollSessions,
+        labName: labs.name,
+      })
       .from(filmRolls)
       .innerJoin(filmStocks, eq(filmRolls.filmStockId, filmStocks.id))
+      .leftJoin(labs, eq(filmRolls.developmentLabId, labs.id))
       .leftJoin(
         filmRollSessions,
         and(
@@ -107,7 +123,12 @@ export class FilmRollsService {
         )
       );
     if (!result) throw notFound('roll');
-    return this.toResponse(result.roll, result.stock, result.session);
+    return this.toResponse(
+      result.roll,
+      result.stock,
+      result.session,
+      result.labName
+    );
   }
   private async validateStock(
     transaction: Transaction,
@@ -390,9 +411,45 @@ export class FilmRollsService {
           .returning({ id: filmRollSessions.id });
         if (!inserted.length) throw idInUse('roll');
       }
+      const development =
+        input.action === 'sendToLab' || input.action === 'markDeveloped'
+          ? input
+          : null;
+      if (development?.developmentLabId) {
+        await assertLabChoice(
+          transaction,
+          ownerId,
+          'developmentLabId',
+          development.developmentLabId,
+          roll.developmentLabId
+        );
+      }
+      if (development?.selfDeveloped && development.developmentLabId)
+        throw invalidInput({
+          developmentLabId: 'Choose a lab or self-development.',
+        });
+      if (
+        development?.submissionDate &&
+        development.developedDate &&
+        development.developedDate < development.submissionDate
+      )
+        throw invalidInput({
+          developedDate: 'Enter a date on or after the submission date.',
+        });
       await transaction
         .update(filmRolls)
         .set({
+          ...(development && {
+            developmentLabId: development.developmentLabId,
+            selfDeveloped: development.selfDeveloped,
+            submissionDate: development.submissionDate,
+            process: development.process,
+            pushPull: development.pushPull,
+            negativeCode: development.negativeCode,
+            processingNotes: development.processingNotes,
+            developedDate: development.developedDate,
+            processingCost: development.processingCost,
+          }),
           status: plan.status,
           notes: plan.notes,
           shootingIso: plan.shootingIso,

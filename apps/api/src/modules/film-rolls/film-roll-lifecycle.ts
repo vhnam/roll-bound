@@ -31,7 +31,13 @@ export type LifecycleFacts = {
 
 /** What to write. `closeSession` ends the roll's open session. */
 export type LifecyclePlan = {
-  status: 'loaded' | 'exposed' | 'discarded' | 'inStock';
+  status:
+    | 'loaded'
+    | 'exposed'
+    | 'discarded'
+    | 'inStock'
+    | 'sentToLab'
+    | 'developed';
   notes?: string | null;
   shootingIso?: number | null;
   closeSession?: {
@@ -74,6 +80,10 @@ export function planAction(
           ? { unloadedDate: input.unloadedDate ?? today }
           : undefined,
     };
+  }
+
+  if (input.action === 'sendToLab' || input.action === 'markDeveloped') {
+    return { status: input.action === 'sendToLab' ? 'sentToLab' : 'developed' };
   }
 
   if (input.action === 'unload') {
