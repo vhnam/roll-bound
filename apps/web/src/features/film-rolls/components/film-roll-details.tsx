@@ -40,6 +40,7 @@ import {
   formatPrice,
 } from '#/shared/components/details-card';
 import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
+import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 import { isNotFound } from '#/shared/lib/api-client';
 
@@ -222,7 +223,7 @@ function LoadedFilmRoll({
           <DetailsCard key={scan.id} title="Scan">
             <DetailsList
               rows={[
-                ['Method', scan.method],
+                ['Method', SCAN_METHOD_LABELS[scan.method]],
                 [
                   'Provider',
                   scan.selfScanned

@@ -341,7 +341,7 @@ test('loads a roll and records unloading details', async ({
     .toBe(10);
   await page.getByRole('button', { name: 'Send to lab' }).click();
   await page.getByLabel('Lab negative code').fill('N-123');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Save as sent' }).click();
   await expect
     .poll(
       async () =>
@@ -391,7 +391,7 @@ test('loads a roll and records unloading details', async ({
   await page.getByLabel('Development by').click();
   await page.getByRole('option', { name: 'Self-developed' }).click();
   await expect(page.getByLabel('Lab negative code')).toHaveValue('N-123');
-  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('button', { name: 'Save as developed' }).click();
   await expect
     .poll(
       async () =>

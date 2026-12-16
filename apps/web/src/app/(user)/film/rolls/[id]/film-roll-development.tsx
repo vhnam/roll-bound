@@ -17,6 +17,7 @@ import { LabChoiceField, LabServicesNote } from '#/features/labs';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
+import { SubmitButton } from '#/shared/components/form/submit-button';
 import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 import {
   type ActionResult,
@@ -229,9 +230,11 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
           Check save
         </Button>
       )}
-      <Button type="submit" disabled={action.pending || action.uncertain}>
-        Save
-      </Button>
+      <SubmitButton
+        label={mode === 'sendToLab' ? 'Save as sent' : 'Save as developed'}
+        isSaving={action.pending}
+        disabled={action.uncertain}
+      />
       <Button type="button" variant="outline" onClick={() => setMode(null)}>
         Cancel
       </Button>
