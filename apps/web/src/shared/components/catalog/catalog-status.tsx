@@ -1,15 +1,16 @@
 import type { ComponentProps } from 'react';
 
-import type { FilmStock } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 import { Spinner } from '@roll-bound/ui/components/spinner';
 
-export function FilmStockStatusBadge({
+import type { CatalogItem } from '#/shared/lib/catalog/catalog-scope';
+
+export function CatalogStatusBadge({
   status,
   className,
 }: {
-  status: FilmStock['status'];
+  status: CatalogItem['status'];
   className?: string;
 }) {
   return (
@@ -22,13 +23,13 @@ export function FilmStockStatusBadge({
   );
 }
 
-export function FilmStockStatusButton({
+export function CatalogStatusButton({
   status,
   isPending = false,
   disabled,
   ...props
 }: {
-  status: FilmStock['status'];
+  status: CatalogItem['status'];
   isPending?: boolean;
 } & Omit<ComponentProps<typeof Button>, 'variant' | 'children' | 'className'>) {
   return (

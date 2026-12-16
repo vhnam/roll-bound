@@ -3,7 +3,6 @@
 import { IconCamera, IconSearch } from '@tabler/icons-react';
 import { useRef, useState, type RefObject } from 'react';
 
-import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 import {
   Empty,
@@ -17,10 +16,12 @@ import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
 import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
-import { filmStockTabId } from '#/features/film-stocks/constants/film-stocks.constants';
+import {
+  filmStockTabId,
+  restoreButtonId,
+} from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
 import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
-import { useRestoreFocus } from '#/features/film-stocks/hooks/use-restore-focus';
 import {
   DEFAULT_FILM_STOCK_FILTERS,
   filmStockFilterOptions,
@@ -28,12 +29,14 @@ import {
 } from '#/features/film-stocks/lib/film-stock-inventory';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
+import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
 import { EmptyList } from '#/shared/components/list/empty-list';
 import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
+import { useRestoreFocus } from '#/shared/hooks/use-restore-focus';
 
 type FilterOption = { value: string; label: string };
 
@@ -103,9 +106,11 @@ export function FilmStockList() {
   const actions = useFilmStockStatus({ fadeRestored: showsArchived });
   const rowActions = useRestoreFocus({
     enabled: showsArchived,
-    stocks: list.stocks,
+    items: list.stocks,
     rows: list.rows,
     actions,
+    tabId: filmStockTabId,
+    restoreButtonId,
   });
   const searchRef = useRef<HTMLInputElement>(null);
   const filterOptions = filmStockFilterOptions(list.sourceStocks);
@@ -163,27 +168,12 @@ export function FilmStockList() {
             <ListFrame
               toolbar={
                 <>
-                  <div
-                    role="group"
-                    aria-label={list.rules.tabs.label}
-                    className="flex gap-1"
-                  >
-                    {list.tabs.map(({ value, label, selected, count }) => (
-                      <Button
-                        key={value}
-                        id={filmStockTabId(value)}
-                        variant="ghost"
-                        aria-pressed={selected}
-                        className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
-                        onClick={() => list.selectTab(value)}
-                      >
-                        {label}{' '}
-                        <Badge variant={selected ? 'default' : 'secondary'}>
-                          {count}
-                        </Badge>
-                      </Button>
-                    ))}
-                  </div>
+                  <CatalogTabs
+                    label={list.rules.tabs.label}
+                    tabs={list.tabs}
+                    tabId={filmStockTabId}
+                    onSelect={list.selectTab}
+                  />
                   <div className="flex flex-wrap items-center gap-1">
                     {filterOptions.map(({ key, label, options }) => (
                       <FilmStockFilter

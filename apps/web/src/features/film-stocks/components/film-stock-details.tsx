@@ -15,10 +15,6 @@ import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import {
-  FilmStockStatusBadge,
-  FilmStockStatusButton,
-} from '#/features/film-stocks/components/film-stock-status';
-import {
   COLOR_BALANCE_LABELS,
   FILM_STOCKS_PATH,
   FILM_TYPE_LABELS,
@@ -34,6 +30,10 @@ import {
 } from '#/features/film-stocks/lib/film-stock-inventory';
 import type { FilmStock } from '#/features/film-stocks/queries';
 
+import {
+  CatalogStatusBadge,
+  CatalogStatusButton,
+} from '#/shared/components/catalog/catalog-status';
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
 import {
   MOTION_PICTURE_FILM_FORMAT_LABELS,
@@ -106,7 +106,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
           <Badge variant={isPersonal ? 'secondary' : 'outline'}>
             {isPersonal ? 'Mine' : 'Catalog'}
           </Badge>
-          <FilmStockStatusBadge status={stock.status} />
+          <CatalogStatusBadge status={stock.status} />
         </div>
         <div className="flex shrink-0 gap-2">
           <Link
@@ -133,7 +133,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
           )}
           {isPersonal && stock.status === 'active' && (
             <>
-              <FilmStockStatusButton
+              <CatalogStatusButton
                 status={stock.status}
                 isPending={isPending}
                 onClick={changeArchiveStatus}
@@ -147,7 +147,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
             </>
           )}
           {isPersonal && stock.status === 'archived' && (
-            <FilmStockStatusButton
+            <CatalogStatusButton
               status={stock.status}
               isPending={isPending}
               onClick={changeArchiveStatus}

@@ -13,7 +13,6 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { FilmStockForm } from '#/features/film-stocks/components/film-stock-form';
-import { FilmStockStatusBadge } from '#/features/film-stocks/components/film-stock-status';
 import { useEditFilmStockForm } from '#/features/film-stocks/hooks/use-edit-film-stock-form';
 import {
   useFilmStockWorkspace,
@@ -21,6 +20,7 @@ import {
 } from '#/features/film-stocks/hooks/use-film-stock-workspace';
 import { type FilmStock } from '#/features/film-stocks/queries';
 
+import { CatalogStatusBadge } from '#/shared/components/catalog/catalog-status';
 import { isNotFound } from '#/shared/lib/api-client';
 
 export type FilmStockEditActions = (
@@ -102,7 +102,7 @@ function LoadedFilmStockForm({
         renderActions ? (
           renderActions(stock, controller)
         ) : (
-          <FilmStockStatusBadge status={stock.status} />
+          <CatalogStatusBadge status={stock.status} />
         )
       }
       currentStockId={stock.id}

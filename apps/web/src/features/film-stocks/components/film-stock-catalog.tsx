@@ -10,10 +10,6 @@ import {
 } from '#/features/film-stocks/components/edit-film-stock-form';
 import { FilmStockList } from '#/features/film-stocks/components/film-stock-list';
 import {
-  FilmStockStatusBadge,
-  FilmStockStatusButton,
-} from '#/features/film-stocks/components/film-stock-status';
-import {
   FilmStockWorkspaceContext,
   type FilmStockWorkspace,
 } from '#/features/film-stocks/hooks/use-film-stock-workspace';
@@ -24,6 +20,11 @@ import {
   fetchCatalogStock,
   updateCatalogStock,
 } from '#/features/film-stocks/queries/film-stock-catalog.apis';
+
+import {
+  CatalogStatusBadge,
+  CatalogStatusButton,
+} from '#/shared/components/catalog/catalog-status';
 
 const catalogPath = '/admin/film-stocks';
 const workspace: FilmStockWorkspace = {
@@ -82,7 +83,7 @@ const renderCatalogActions: FilmStockEditActions = (stock, controller) => {
   return (
     <>
       <ArchiveStockDialog actions={statusActions} />
-      <FilmStockStatusBadge status={stock.status} />
+      <CatalogStatusBadge status={stock.status} />
       {hint && (
         <span
           id="catalog-stock-status-note"
@@ -109,7 +110,7 @@ const renderCatalogActions: FilmStockEditActions = (stock, controller) => {
           Check again
         </Button>
       )}
-      <FilmStockStatusButton
+      <CatalogStatusButton
         status={stock.status}
         isPending={isPending}
         disabled={!controller.canChangeStatus}
