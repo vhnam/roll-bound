@@ -32,7 +32,12 @@ export function useRestoreFocus({
     previousRows.current = rows;
     if (!enabled) restoring.current.clear();
     for (const id of restoring.current) {
-      if (stocks.find((stock) => stock.id === id)?.status !== 'active')
+      // Nothing to move on from: the row may still leave later, restored elsewhere.
+      if (actions.isRejected(id)) restoring.current.delete(id);
+      if (
+        !restoring.current.has(id) ||
+        stocks.find((stock) => stock.id === id)?.status !== 'active'
+      )
         continue;
       restoring.current.delete(id);
       const index = before.findIndex((row) => row.id === id);

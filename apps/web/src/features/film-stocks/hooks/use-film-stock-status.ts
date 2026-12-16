@@ -46,6 +46,8 @@ export function useFilmStockStatus({
   });
   const messages = useListMessage();
   const inFlight = useRef(new Set<string>());
+  // Restores and archives known not to have saved.
+  const rejected = useRef(new Set<string>());
   const [unsettled, setUnsettled] = useState<
     ReadonlyMap<string, () => Promise<void>>
   >(new Map());
@@ -105,6 +107,7 @@ export function useFilmStockStatus({
       // settle read the stock here, so `latest` is set.
       saved(result.latest!, before.status, offerUndo);
     } else if (result.outcome === 'changed') {
+      rejected.current.add(before.id);
       block(before.id, false);
       setUnsettled((current) => {
         const next = new Map(current);
@@ -141,6 +144,7 @@ export function useFilmStockStatus({
   ) {
     if (inFlight.current.has(before.id)) return;
     inFlight.current.add(before.id);
+    rejected.current.delete(before.id);
     block(before.id, true);
     messages.close();
     try {
@@ -153,6 +157,7 @@ export function useFilmStockStatus({
       saved(result, before.status, offerUndo);
     } catch (error) {
       if (isRefusal(error)) {
+        rejected.current.add(before.id);
         block(before.id, false);
         messages.show({
           title: `Could not change this film stock. ${error.message}`,
@@ -173,6 +178,7 @@ export function useFilmStockStatus({
   }
 
   return {
+    isRejected: (id: string) => rejected.current.has(id),
     isLeaving: (id: string) => leaving.has(id),
     isPending: (id: string) => blocked.has(id),
     isUnconfirmed: (id: string) => unsettled.has(id),
