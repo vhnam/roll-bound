@@ -1,0 +1,35 @@
+'use client';
+
+import { IconMoon, IconSun } from '@tabler/icons-react';
+import { useTheme } from 'next-themes';
+import { useSyncExternalStore } from 'react';
+
+import { Button } from '@roll-bound/ui/components/button';
+import { withThemeTransition } from '@roll-bound/ui/providers/theme-provider';
+
+const subscribe = () => () => {};
+
+export function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  // The theme is known only in the browser: the server's HTML names no target.
+  const isClient = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false
+  );
+  const next = resolvedTheme === 'dark' ? 'light' : 'dark';
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="motion-reduce:transition-none"
+      aria-label={isClient ? `Switch to ${next} theme` : 'Switch theme'}
+      onClick={() => withThemeTransition(() => setTheme(next))}
+    >
+      {/* CSS picks the icon, so it is right before the page hydrates. */}
+      <IconMoon aria-hidden className="dark:hidden" />
+      <IconSun aria-hidden className="hidden dark:block" />
+    </Button>
+  );
+}

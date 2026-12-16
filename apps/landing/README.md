@@ -34,3 +34,22 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 ## Environment variables
 
 Copy `.env.example` to `.env.local` and fill in every value. `lib/env.ts` validates them, and the app stops on a missing or invalid one.
+
+| Variable              | Holds                                                |
+| --------------------- | ---------------------------------------------------- |
+| `PORT`                | Port of the landing page                             |
+| `NODE_ENV`            | `development`, `test` or `production`                |
+| `NEXT_PUBLIC_WEB_URL` | Origin of the web app, such as http://localhost:3000 |
+
+## Drawings
+
+The illustrations are [unDraw](https://undraw.co) drawings. Download each one by hand (the license forbids automated downloading) with the default accent color `#6c63ff`, which the page replaces with the `primary` token, and save it in `drawings/`:
+
+| File                         | unDraw drawing         |
+| ---------------------------- | ---------------------- |
+| `moments-captured.svg`       | Moments Captured       |
+| `photographer.svg`           | Photographer           |
+| `photo-album.svg`            | Photo album            |
+| `landscape-photographer.svg` | Landscape photographer |
+
+The files are read at build time and inlined, so rebuild after you add one. A missing file leaves its frame empty.
