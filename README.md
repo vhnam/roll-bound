@@ -16,17 +16,17 @@ A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a Ne
 
 | Spec                                                        | Status      |
 | ----------------------------------------------------------- | ----------- |
-| [Gears Management](docs/specs/spec-gears-management.md)     | IN-PROGRESS |
+| [Gears Management](docs/specs/spec-gears-management.md)     | DONE        |
 | [Workspaces and Roles](docs/specs/spec-workspaces.md)       | DONE        |
-| [Film Stocks](docs/specs/spec-film-stocks.md)               | TODO        |
-| [Film Rolls](docs/specs/spec-film-rolls.md)                 | TODO        |
+| [Film Stocks](docs/specs/spec-film-stocks.md)               | DONE        |
+| [Film Rolls](docs/specs/spec-film-rolls.md)                 | IN-PROGRESS |
 | [Mounts](docs/specs/spec-mounts.md)                         | IN-PROGRESS |
-| [Labs](docs/specs/spec-labs.md)                             | TODO        |
-| [Scanners](docs/specs/spec-scanners.md)                     | TODO        |
+| [Labs](docs/specs/spec-labs.md)                             | DONE        |
+| [Scanners](docs/specs/spec-scanners.md)                     | DONE        |
 | [Account Management](docs/specs/spec-account-management.md) | DONE        |
 | [Language](docs/specs/spec-language.md)                     | TODO        |
 | [Lab Receipts](docs/specs/spec-lab-receipts.md)             | TODO        |
-| [Landing Page](docs/specs/spec-landing-page.md)             | IN-PROGRESS |
+| [Landing Page](docs/specs/spec-landing-page.md)             | DONE        |
 
 Later, with no spec yet:
 
