@@ -2,15 +2,16 @@ import { cn } from 'cn';
 
 import { buttonVariants } from '@roll-bound/ui/components/button';
 
-import { Drawing } from '#/components/drawing';
+import { Drawing } from '#/features/landing/components/drawing';
 import {
   ContactSheet,
   NumberedFrame,
   SprocketDivider,
   Stamp,
-} from '#/components/film';
-import { ThemeToggle } from '#/components/theme-toggle';
-import { env } from '#/lib/env';
+} from '#/features/landing/components/film';
+import { ThemeToggle } from '#/features/landing/components/theme-toggle';
+
+import { env } from '#/shared/lib/env';
 
 const signUpUrl = new URL('/auth/sign-up', env.NEXT_PUBLIC_WEB_URL).href;
 const signInUrl = new URL('/auth/sign-in', env.NEXT_PUBLIC_WEB_URL).href;
@@ -44,7 +45,7 @@ const buttonClass = (options?: Parameters<typeof buttonVariants>[0]) =>
 
 const ctaClass = cn(buttonClass({ size: 'lg' }), 'h-11 px-6 text-sm');
 
-export default function Page() {
+export function LandingPage() {
   return (
     <>
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-2 p-4">

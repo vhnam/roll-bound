@@ -33,7 +33,7 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in every value. `lib/env.ts` validates them, and the app stops on a missing or invalid one.
+Copy `.env.example` to `.env.local` and fill in every value. `src/shared/lib/env.ts` validates them, and the app stops on a missing or invalid one.
 
 | Variable              | Holds                                                |
 | --------------------- | ---------------------------------------------------- |
