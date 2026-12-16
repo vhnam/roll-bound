@@ -1,6 +1,5 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
@@ -18,14 +17,13 @@ import { buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 
+import { useLabScanners } from '#/features/labs/components/lab-scanner-context';
 import {
   OPERATING_STATUS_LABELS,
   countryName,
 } from '#/features/labs/constants/labs.constants';
 import type { useAddLabForm } from '#/features/labs/hooks/use-add-lab-form';
 import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
-import { ScannerChoiceField } from '#/features/scanners/components/scanner-choice-field';
-import { fetchScanners } from '#/features/scanners/queries/scanners.apis';
 
 import { SignInLink } from '#/shared/components/auth/sign-in-link';
 import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
@@ -122,10 +120,7 @@ export function LabForm({
   }, [form, pathname, searchParams]);
   const scannerIds = useWatch({ control, name: 'scannerIds' });
   const defaultScannerId = useWatch({ control, name: 'defaultScannerId' });
-  const scanners = useQuery({
-    queryKey: ['scanners'],
-    queryFn: ({ signal }) => fetchScanners(signal),
-  });
+  const { Choice: ScannerChoiceField, scanners } = useLabScanners();
 
   return (
     <FieldNotesContext value={controller.edit?.notes ?? {}}>
@@ -273,7 +268,7 @@ export function LabForm({
               }}
             />
             {scannerIds.map((id) => {
-              const scanner = scanners.data?.find((item) => item.id === id);
+              const scanner = scanners.find((item) => item.id === id);
               return (
                 <div key={id} className="flex items-center gap-3">
                   <span>
@@ -308,10 +303,9 @@ export function LabForm({
                 { value: '', label: 'None' },
                 ...scannerIds.map((id) => ({
                   value: id,
-                  label:
-                    scanners.data?.find((item) => item.id === id)?.name ?? id,
+                  label: scanners.find((item) => item.id === id)?.name ?? id,
                   disabled:
-                    scanners.data?.find((item) => item.id === id)?.status ===
+                    scanners.find((item) => item.id === id)?.status ===
                       'archived' && id !== defaultScannerId,
                 })),
               ]}

@@ -111,7 +111,7 @@ export function ScannerChoiceField<Values extends FieldValues, Output>({
           onSelect: () => {
             if (onAddScanner?.() !== false)
               router.push(
-                `/film/scanners/new?returnToRoll=${encodeURIComponent(pathname)}`
+                `${publicOnly ? '/admin/scanners/new' : '/film/scanners/new'}?returnToRoll=${encodeURIComponent(pathname)}`
               );
           },
         },

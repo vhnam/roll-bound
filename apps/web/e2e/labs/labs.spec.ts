@@ -132,9 +132,11 @@ test('LB12: scanner selection and default persist, and removing the default clea
   await page.getByLabel('Default scanner').click();
   await page.getByRole('option', { name: 'Lab test scanner' }).click();
   await page.getByRole('button', { name: 'Add lab', exact: true }).click();
-  await expect(page).toHaveURL(/\/film\/labs\/[\w-]+$/);
+  await expect(page).toHaveURL(/\/film\/labs\/[0-9a-f-]{36}$/);
   const labId = page.url().split('/').pop();
-  let lab = await (await page.request.get(`/api/labs/${labId}`)).json();
+  const labResponse = await page.request.get(`/api/labs/${labId}`);
+  expect(labResponse.status()).toBe(200);
+  let lab = await labResponse.json();
   expect(lab.scannerIds).toEqual([scannerId]);
   expect(lab.defaultScannerId).toBe(scannerId);
   await page.getByRole('link', { name: 'Edit' }).click();
@@ -144,4 +146,58 @@ test('LB12: scanner selection and default persist, and removing the default clea
   lab = await (await page.request.get(`/api/labs/${labId}`)).json();
   expect(lab.scannerIds).toEqual([]);
   expect(lab.defaultScannerId).toBeNull();
+});
+
+test('LB14: creating a scanner preserves the lab draft', async ({ page }) => {
+  await page.goto('/film/labs/new');
+  await page.getByLabel('Name', { exact: true }).fill('Draft lab');
+  await page.getByLabel('Add scanner model').click();
+  await page.getByText('Add scanner', { exact: true }).click();
+  await expect(page).toHaveURL(/\/film\/scanners\/new/);
+  await page.getByLabel('Name', { exact: true }).fill('New draft scanner');
+  await page.getByRole('button', { name: 'Add scanner', exact: true }).click();
+  await expect(page).toHaveURL(/\/film\/labs\/new/);
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue(
+    'Draft lab'
+  );
+  await page.getByRole('button', { name: 'Add lab', exact: true }).click();
+  await expect(page).toHaveURL(/\/film\/labs\/[0-9a-f-]{36}$/);
+  const labId = page.url().split('/').pop();
+  const lab = await (await page.request.get(`/api/labs/${labId}`)).json();
+  expect(
+    lab.scanners.map((scanner: { name: string }) => scanner.name)
+  ).toContain('New draft scanner');
+  expect(lab.defaultScannerId).toBeNull();
+});
+
+test('LB16: archived scanner models remain filterable', async ({ page }) => {
+  const scannerId = randomUUID();
+  const headers = { Origin: new URL(page.url()).origin };
+  const created = await page.request.post('/api/scanners', {
+    headers,
+    data: { id: scannerId, name: 'Archived lab scanner' },
+  });
+  expect(created.status()).toBe(201);
+  await addLabs(page, [
+    { name: 'Filtered scanner lab', scannerIds: [scannerId] },
+    { name: 'Other filter lab' },
+  ]);
+  const archived = await page.request.put(`/api/scanners/${scannerId}`, {
+    headers,
+    data: {
+      name: 'Archived lab scanner',
+      description: null,
+      status: 'archived',
+      expectedVersion: 1,
+    },
+  });
+  expect(archived.status()).toBe(200);
+  await page.goto('/film/labs?source=mine');
+  await page.getByRole('combobox', { name: 'Scanner model: All' }).click();
+  await page
+    .getByRole('option', { name: 'Archived lab scanner (Archived)' })
+    .click();
+  await expect(rows(page)).toHaveText(['Filtered scanner lab']);
+  await page.reload();
+  await expect(rows(page)).toHaveText(['Filtered scanner lab']);
 });
