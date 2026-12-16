@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 
 import {
   useLabWorkspace,
@@ -11,6 +12,7 @@ import {
   readLabFilters,
   writeLabFilters,
   type LabFilters,
+  type ListedLab,
 } from '#/features/labs/lib/lab-inventory';
 
 import { catalogTabs } from '#/shared/lib/catalog/catalog-scope';
@@ -22,7 +24,14 @@ export function useLabList() {
   const workspace = useLabWorkspace();
   const { rules } = workspace;
   const query = useQuery(workspaceLabsQuery(workspace));
-  const filters = readLabFilters(new URLSearchParams(searchParams.toString()));
+  const queryString = searchParams.toString();
+  const filters = readLabFilters(new URLSearchParams(queryString));
+  // Unstarred under Favorites only: kept in place until the list changes, so a second tap undoes it.
+  const [kept, setKept] = useState({
+    query: queryString,
+    ids: new Set<string>(),
+  });
+  const keptIds = kept.query === queryString ? kept.ids : undefined;
 
   function apply(next: LabFilters) {
     const queryString = writeLabFilters(next);
@@ -35,11 +44,11 @@ export function useLabList() {
   return {
     query,
     labs,
-    rows: filterLabs(labs, filters, rules),
+    rows: filterLabs(labs, filters, rules, keptIds),
     tabs: catalogTabs(
       rules,
       filters,
-      (tabFilters) => filterLabs(labs, tabFilters, rules).length
+      (tabFilters) => filterLabs(labs, tabFilters, rules, keptIds).length
     ),
     selectTab: (tab: string) => apply(rules.tabs.pick(filters, tab)),
     /** The labs under the chosen tab, before search and filters. */
@@ -52,6 +61,14 @@ export function useLabList() {
       },
       rules
     ),
+    /** Call before a star changes, so an unstarred row stays under Favorites only. */
+    keepUnstarred: (lab: Pick<ListedLab, 'id' | 'favorite'>) => {
+      if (!filters.favoritesOnly || !lab.favorite) return;
+      setKept({
+        query: queryString,
+        ids: new Set(keptIds).add(lab.id),
+      });
+    },
     workspace,
     rules,
     filters,

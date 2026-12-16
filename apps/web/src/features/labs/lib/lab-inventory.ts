@@ -97,16 +97,19 @@ export const hasActiveFilters = (filters: LabFilters) =>
   filters.favoritesOnly ||
   FILTER_KEYS.some((key) => filters[key]);
 
+const NO_IDS: ReadonlySet<string> = new Set();
+
 const normalize = (value: string) =>
   value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
 
 export function matchesLab(
   lab: ListedLab,
   filters: LabFilters,
-  rules: CatalogScopeRules = personalLabRules
+  rules: CatalogScopeRules = personalLabRules,
+  kept: ReadonlySet<string> = NO_IDS
 ) {
   if (!rules.isInScope(lab, filters)) return false;
-  if (filters.favoritesOnly && !lab.favorite) return false;
+  if (filters.favoritesOnly && !lab.favorite && !kept.has(lab.id)) return false;
   const needle = normalize(filters.search);
   if (
     needle &&
@@ -165,10 +168,12 @@ function compareLabs(left: ListedLab, right: ListedLab, filters: LabFilters) {
 export function filterLabs<Item extends ListedLab>(
   labs: Item[],
   filters: LabFilters,
-  rules: CatalogScopeRules = personalLabRules
+  rules: CatalogScopeRules = personalLabRules,
+  /** Unstarred under Favorites only, but kept in place until the list changes. */
+  kept?: ReadonlySet<string>
 ) {
   return labs
-    .filter((lab) => matchesLab(lab, filters, rules))
+    .filter((lab) => matchesLab(lab, filters, rules, kept))
     .sort((left, right) => compareLabs(left, right, filters));
 }
 

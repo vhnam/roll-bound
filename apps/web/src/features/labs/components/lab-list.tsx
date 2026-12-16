@@ -55,7 +55,16 @@ export function LabList() {
     tabId: labTabId,
     restoreButtonId: restoreLabButtonId,
   });
-  const preference = useLabPreference();
+  const labPreference = useLabPreference();
+  const preference = {
+    ...labPreference,
+    toggleFavorite: (
+      lab: Parameters<typeof labPreference.toggleFavorite>[0]
+    ) => {
+      list.keepUnstarred(lab);
+      return labPreference.toggleFavorite(lab);
+    },
+  };
   // Stars belong to the caller, so the admin catalog has none.
   const hasStars = list.rules.scope === 'personal';
   const searchRef = useRef<HTMLInputElement>(null);

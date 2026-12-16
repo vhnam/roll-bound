@@ -143,3 +143,32 @@ test('private notes: leaving asks first, and a lost answer is checked again', as
   await page.getByRole('link', { name: 'Back to labs' }).click();
   await expect(page).toHaveURL(/\/film\/labs$/);
 });
+
+test('under Favorites only, an unstarred lab stays until the list changes', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await addPersonalLab(page, 'Starred Lab');
+  await page.goto('/film/labs?source=mine');
+  const star = page.getByRole('button', { name: 'Favorite, Starred Lab' });
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Favorites only' }).click();
+  await expect(page).toHaveURL(/favorites=1/);
+  await star.click();
+  await expect(
+    page.getByText('Starred Lab removed from favorites.')
+  ).toBeVisible();
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  // A second tap undoes it.
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+
+  await page.getByRole('button', { name: /^Sort: / }).click();
+  await page.getByRole('menuitemradio', { name: 'City' }).click();
+  await expect(page.getByRole('link', { name: 'Starred Lab' })).toBeHidden();
+});
