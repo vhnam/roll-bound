@@ -42,7 +42,8 @@ export type LabWorkspace = {
   savedPath: (id: string) => string;
 };
 
-export const LabWorkspaceContext = createContext<LabWorkspace>({
+/** The photographer's own labs: the default workspace and the lab choice's. */
+export const personalLabWorkspace: LabWorkspace = {
   rules: personalLabRules,
   listPath: LABS_PATH,
   listTitle: 'Labs',
@@ -55,7 +56,9 @@ export const LabWorkspaceContext = createContext<LabWorkspace>({
   openPath: labPath,
   editPath: labEditPath,
   savedPath: labPath,
-});
+};
+
+export const LabWorkspaceContext = createContext(personalLabWorkspace);
 
 export const useLabWorkspace = () => useContext(LabWorkspaceContext);
 

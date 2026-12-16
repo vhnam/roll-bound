@@ -69,10 +69,13 @@ export function LabForm({
   headerActions,
   submitLabel,
   controller,
+  cancelHref,
 }: {
   heading: string;
   headerActions?: ReactNode;
   submitLabel: string;
+  /** Where Cancel leads; the list by default. */
+  cancelHref?: string;
   controller: ReturnType<typeof useAddLabForm> & {
     edit?: EditSave;
     isSaveBlocked?: boolean;
@@ -108,7 +111,7 @@ export function LabForm({
             )}
             {headerActions}
             <Link
-              href={workspace.listPath}
+              href={cancelHref ?? workspace.listPath}
               className={buttonVariants({ variant: 'outline' })}
             >
               Cancel
