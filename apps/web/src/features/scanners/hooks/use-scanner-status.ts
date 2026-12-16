@@ -3,9 +3,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { Scanner } from '@roll-bound/contracts';
 
 import {
-  fetchScanner,
-  updateScanner,
-} from '#/features/scanners/queries/scanners.apis';
+  useScannerWorkspace,
+  workspaceScannerQuery,
+} from '#/features/scanners/hooks/use-scanner-workspace';
 
 import { useCatalogStatus } from '#/shared/hooks/use-catalog-status';
 
@@ -13,23 +13,20 @@ export function useScannerStatus({
   fadeRestored = false,
 }: { fadeRestored?: boolean } = {}) {
   const queryClient = useQueryClient();
+  const workspace = useScannerWorkspace();
   return useCatalogStatus<Scanner>({
     noun: 'scanner',
-    queryKey: ['scanners'],
+    queryKey: workspace.queryKey,
+    confirmArchive: workspace.admin,
     fadeRestored,
     update: (scanner, status) =>
-      updateScanner({
+      workspace.updateScanner({
         id: scanner.id,
         name: scanner.name,
         description: scanner.description,
         status,
         expectedVersion: scanner.version,
       }),
-    read: (id) =>
-      queryClient.fetchQuery({
-        queryKey: ['scanners', id],
-        queryFn: ({ signal }) => fetchScanner(id, signal),
-        staleTime: 0,
-      }),
+    read: (id) => queryClient.fetchQuery(workspaceScannerQuery(workspace, id)),
   });
 }

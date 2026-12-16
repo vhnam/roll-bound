@@ -1,0 +1,25 @@
+import { z } from 'zod';
+
+import { env } from '#/core/config/env';
+import { createPool } from '#/core/database/pool.factory';
+
+const [name] = process.argv.slice(2);
+const prefix = 'E2E catalog scanner ';
+if (
+  !new URL(env.DATABASE_URL).pathname.endsWith('_e2e') ||
+  !name?.startsWith(prefix) ||
+  !z.uuid().safeParse(name.slice(prefix.length)).success
+) {
+  throw new Error(
+    'Expected an e2e database and a unique catalog scanner name.'
+  );
+}
+const pool = createPool();
+try {
+  await pool.query(
+    "DELETE FROM scanners WHERE scope = 'public' AND name = $1",
+    [name]
+  );
+} finally {
+  await pool.end();
+}

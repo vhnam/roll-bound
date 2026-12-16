@@ -7,6 +7,7 @@ import type { Scanner } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 
+import { ScannerArchiveDialog } from '#/features/scanners/components/scanner-archive-dialog';
 import { useAddScannerForm } from '#/features/scanners/hooks/use-add-scanner-form';
 import { useEditScannerForm } from '#/features/scanners/hooks/use-edit-scanner-form';
 import {
@@ -41,8 +42,12 @@ function Form({
   scanner?: Scanner;
 }) {
   const { form, message, onChange, onSubmit } = controller;
+  const workspace = useScannerWorkspace();
   return (
     <FieldNotesContext value={controller.edit?.notes ?? {}}>
+      {controller.statusActions && (
+        <ScannerArchiveDialog actions={controller.statusActions} />
+      )}
       <form onSubmit={onSubmit} onChange={onChange} noValidate>
         <div className="sticky top-12 z-10 flex items-center gap-3 border-b bg-background px-8 py-2">
           <h1 className="flex-1 font-heading text-2xl">{heading}</h1>
@@ -74,20 +79,21 @@ function Form({
             </Button>
           )}
           <Link
-            href="/film/scanners"
+            href={workspace.listPath}
             className={buttonVariants({ variant: 'outline' })}
           >
             Cancel
           </Link>
           {message?.needsSignIn && <SignInLink />}
           <SubmitButton
-            label={scanner ? 'Save changes' : 'Add scanner'}
+            label={scanner ? 'Save changes' : workspace.addLabel}
             isSaving={controller.isSaving}
             disabled={controller.isSaveBlocked}
           />
         </div>
         <div className="flex flex-col gap-6 p-8" inert={controller.isSending}>
           {controller.edit && <SaveConflictNotice edit={controller.edit} />}
+          {workspace.admin && <p>Visible to every account.</p>}
           <InputField
             control={form.control}
             name="name"
@@ -112,7 +118,12 @@ function Form({
   );
 }
 export function AddScannerForm() {
-  return <Form controller={useAddScannerForm()} heading="Add scanner" />;
+  return (
+    <Form
+      controller={useAddScannerForm()}
+      heading={useScannerWorkspace().addLabel}
+    />
+  );
 }
 function LoadedScanner({ scanner }: { scanner: Scanner }) {
   return (
@@ -130,13 +141,13 @@ export function EditScannerForm({ id }: { id: string }) {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
-  if (query.data?.scope === 'personal')
+  if (query.data && workspace.rules.canEdit(query.data))
     return <LoadedScanner scanner={query.data} />;
   if (query.isPending) return <p>Loading scanner…</p>;
   return (
     <div>
       <p>Scanner unavailable.</p>
-      <Link href="/film/scanners">Back to scanners</Link>
+      <Link href={workspace.listPath}>Back to scanners</Link>
       {query.isError && (
         <Button onClick={() => void query.refetch()}>Retry</Button>
       )}
