@@ -144,6 +144,13 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
               onToggle={() => void preference.toggleFavorite(lab)}
             />
           )}
+          {isPersonal && (
+            <CatalogStatusButton
+              status={lab.status}
+              isPending={actions.isPending(lab.id)}
+              onClick={() => actions.changeStatus(lab)}
+            />
+          )}
           <Link
             href={LABS_PATH}
             className={buttonVariants({ variant: 'outline' })}
@@ -158,15 +165,12 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
               Check again
             </Button>
           )}
-          {isPersonal && (
-            <CatalogStatusButton
-              status={lab.status}
-              isPending={actions.isPending(lab.id)}
-              onClick={() => actions.changeStatus(lab)}
-            />
-          )}
           {isPersonal && lab.status === 'active' && (
-            <Link href={labEditPath(lab.id)} className={buttonVariants()}>
+            <Link
+              href={labEditPath(lab.id)}
+              // As wide as Archive, so the main action is the easy one to hit.
+              className={buttonVariants({ className: 'min-w-28' })}
+            >
               Edit
             </Link>
           )}
