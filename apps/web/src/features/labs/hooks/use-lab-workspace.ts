@@ -1,4 +1,3 @@
-import { queryOptions } from '@tanstack/react-query';
 import { createContext, useContext } from 'react';
 
 import {
@@ -17,6 +16,11 @@ import {
   fetchLabs,
   updateLab,
 } from '#/features/labs/queries/labs.apis';
+
+import {
+  catalogItemQuery,
+  catalogListQuery,
+} from '#/shared/lib/catalog/catalog-queries';
 
 /**
  * What differs between the personal lab screens and the admin catalog, which
@@ -63,14 +67,7 @@ export const LabWorkspaceContext = createContext(personalLabWorkspace);
 export const useLabWorkspace = () => useContext(LabWorkspaceContext);
 
 export const workspaceLabsQuery = (workspace: LabWorkspace) =>
-  queryOptions({
-    queryKey: workspace.queryKey,
-    queryFn: ({ signal }) => workspace.fetchLabs(signal),
-  });
+  catalogListQuery(workspace.queryKey, workspace.fetchLabs);
 
 export const workspaceLabQuery = (workspace: LabWorkspace, id: string) =>
-  queryOptions({
-    queryKey: [...workspace.queryKey, id],
-    queryFn: ({ signal }) => workspace.fetchLab(id, signal),
-    staleTime: 0,
-  });
+  catalogItemQuery(workspace.queryKey, id, workspace.fetchLab);

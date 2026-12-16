@@ -1,6 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { DrizzleQueryError } from 'drizzle-orm';
 
 import {
   type CreateLab,
@@ -14,42 +13,18 @@ import {
 } from '@roll-bound/contracts';
 
 import type { Database } from '#/core/database/database.constants';
-import { ApiError } from '#/core/http/api-error';
+import { isUniqueViolation } from '#/core/database/unique-violation';
+import {
+  ApiError,
+  idInUse,
+  notFound,
+  staleVersion,
+} from '#/core/http/api-error';
 
 import { LabsRepository } from './labs.repository';
 
-const UNIQUE_VIOLATION = '23505';
-
-const isUniqueViolation = (error: unknown) =>
-  error instanceof DrizzleQueryError &&
-  (error.cause as { code?: string } | undefined)?.code === UNIQUE_VIOLATION;
-
-function asConflict(error: unknown): unknown {
-  if (isUniqueViolation(error)) {
-    return new ApiError(
-      HttpStatus.CONFLICT,
-      ERROR_CODES.ID_IN_USE,
-      'A lab with this ID already exists.'
-    );
-  }
-  return error;
-}
-
-function notFound() {
-  return new ApiError(
-    HttpStatus.NOT_FOUND,
-    ERROR_CODES.NOT_FOUND,
-    'This lab was not found.'
-  );
-}
-
-function staleVersion() {
-  return new ApiError(
-    HttpStatus.CONFLICT,
-    ERROR_CODES.STALE_VERSION,
-    'This lab was changed since you opened it.'
-  );
-}
+const asConflict = (error: unknown) =>
+  isUniqueViolation(error) ? idInUse('lab') : error;
 
 function stalePreference() {
   return new ApiError(
@@ -108,7 +83,7 @@ export class LabsService {
     try {
       await this.db.transaction(async (transaction) => {
         if (!(await this.labs.findOne(ownerId, labId, transaction))) {
-          throw notFound();
+          throw notFound('lab');
         }
         if (expectedVersion === undefined) {
           // A concurrent first save makes this insert fail as stale.
@@ -139,7 +114,7 @@ export class LabsService {
 
   async findOne(ownerId: string | null, id: string): Promise<Lab> {
     const lab = await this.labs.findOne(ownerId, id);
-    if (!lab) throw notFound();
+    if (!lab) throw notFound('lab');
     return toResponse(lab);
   }
 
@@ -177,8 +152,8 @@ export class LabsService {
   ) {
     await this.db.transaction(async (transaction) => {
       const current = await this.labs.lock(transaction, ownerId, id);
-      if (!current) throw notFound();
-      if (current.version !== expectedVersion) throw staleVersion();
+      if (!current) throw notFound('lab');
+      if (current.version !== expectedVersion) throw staleVersion('lab');
       await this.labs.update(transaction, ownerId, id, input);
     });
     return this.findOne(ownerId, id);

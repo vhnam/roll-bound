@@ -115,6 +115,14 @@ describe('lab list', () => {
     expect(hasActiveFilters(filters)).toBe(true);
   });
 
+  it('keeps a lab just unstarred under Favorites only', () => {
+    const filters = { ...DEFAULT_LAB_FILTERS, favoritesOnly: true };
+    const kept = new Set([riverside.id]);
+    expect(
+      names(filterLabs([berlin, riverside], filters, undefined, kept))
+    ).toEqual(['Riverside Film Lab']);
+  });
+
   it('sorts favorites first, then by name either way', () => {
     const starred = [
       riverside,

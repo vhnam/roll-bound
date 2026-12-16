@@ -5,6 +5,35 @@ import { expect, test } from '../auth/auth-fixtures';
 import { signInTo } from '../gear/lens-actions';
 import { cleanupCatalogLab } from './lab-actions';
 
+test('LB2: users cannot read or write catalog labs through the proxy', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  const headers = { Origin: new URL(page.url()).origin };
+  const id = randomUUID();
+  const responses = [
+    await page.request.get('/api/admin/labs'),
+    await page.request.post('/api/admin/labs', {
+      data: { id, name: 'Riverside Film Lab' },
+      headers,
+    }),
+    await page.request.get(`/api/admin/labs/${id}`),
+    await page.request.put(`/api/admin/labs/${id}`, {
+      data: {
+        name: 'Riverside Film Lab',
+        status: 'active',
+        expectedVersion: 1,
+      },
+      headers,
+    }),
+  ];
+  for (const response of responses) {
+    expect(response.status()).toBe(403);
+    expect((await response.json()).code).toBe('FORBIDDEN');
+  }
+});
+
 test('LB1: an administrator adds a public lab that every account finds in Labs', async ({
   page,
   browser,

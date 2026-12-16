@@ -1,25 +1,27 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { DrizzleQueryError } from 'drizzle-orm';
 
 import {
   type AdminFilmStock,
   type CreateFilmStock,
   type FilmStock,
   type UpdateFilmStock,
-  ERROR_CODES,
 } from '@roll-bound/contracts';
 
 import type { Database, Transaction } from '#/core/database/database.constants';
-import { ApiError, invalidInput } from '#/core/http/api-error';
+import { isUniqueViolation } from '#/core/database/unique-violation';
+import {
+  idInUse,
+  invalidInput,
+  notFound,
+  staleVersion,
+} from '#/core/http/api-error';
 
 import {
   type FilmStockRow,
   FilmStocksRepository,
   type FilmStockValues,
 } from './film-stocks.repository';
-
-const UNIQUE_VIOLATION = '23505';
 
 function toValues({ boxIso, ...fields }: Omit<CreateFilmStock, 'id'>) {
   return {
@@ -69,7 +71,7 @@ async function validateOriginalStock(
       originalStockId
     ))
   ) {
-    throw notFound();
+    throw notFound('film stock');
   }
   if (
     await stocks.originalChainContains(
@@ -85,35 +87,8 @@ async function validateOriginalStock(
   }
 }
 
-function asConflict(error: unknown): unknown {
-  if (
-    error instanceof DrizzleQueryError &&
-    (error.cause as { code?: string } | undefined)?.code === UNIQUE_VIOLATION
-  ) {
-    return new ApiError(
-      HttpStatus.CONFLICT,
-      ERROR_CODES.ID_IN_USE,
-      'A film stock with this ID already exists.'
-    );
-  }
-  return error;
-}
-
-function notFound() {
-  return new ApiError(
-    HttpStatus.NOT_FOUND,
-    ERROR_CODES.NOT_FOUND,
-    'This film stock was not found.'
-  );
-}
-
-function staleVersion() {
-  return new ApiError(
-    HttpStatus.CONFLICT,
-    ERROR_CODES.STALE_VERSION,
-    'This film stock was changed since you opened it.'
-  );
-}
+const asConflict = (error: unknown) =>
+  isUniqueViolation(error) ? idInUse('film stock') : error;
 
 @Injectable()
 export class FilmStocksService {
@@ -128,7 +103,7 @@ export class FilmStocksService {
 
   async findOne(ownerId: string | null, id: string): Promise<FilmStock> {
     const stock = await this.stocks.findOne(ownerId, id);
-    if (!stock) throw notFound();
+    if (!stock) throw notFound('film stock');
     return toResponse(stock);
   }
 
@@ -187,8 +162,8 @@ export class FilmStocksService {
       if (input.originalStockId)
         await this.stocks.lockOriginalStockLineage(transaction);
       const current = await this.stocks.lock(transaction, ownerId, id);
-      if (!current) throw notFound();
-      if (current.version !== expectedVersion) throw staleVersion();
+      if (!current) throw notFound('film stock');
+      if (current.version !== expectedVersion) throw staleVersion('film stock');
       await validateOriginalStock(
         this.stocks,
         ownerId,

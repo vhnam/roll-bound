@@ -26,7 +26,12 @@ type UrlConstructor = new (input: string) => { protocol: string };
 
 const HTTPS_MESSAGE = 'Enter an HTTPS address.';
 
+// The URL parser drops tabs and line breaks inside an address; the database refuses them.
+// oxlint-disable-next-line no-control-regex -- control characters are what it finds.
+const WHITESPACE_OR_CONTROL = /[\s\u0000-\u001f\u007f]/;
+
 function isHttpsUrl(value: string) {
+  if (WHITESPACE_OR_CONTROL.test(value)) return false;
   try {
     const Url = (globalThis as typeof globalThis & { URL: UrlConstructor }).URL;
     return new Url(value).protocol === 'https:';

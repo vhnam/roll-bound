@@ -3,15 +3,6 @@
 import { IconCamera } from '@tabler/icons-react';
 import { useRef } from 'react';
 
-import { Button } from '@roll-bound/ui/components/button';
-import {
-  Empty,
-  EmptyContent,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@roll-bound/ui/components/empty';
-
 import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
 import {
@@ -27,8 +18,11 @@ import {
 } from '#/features/film-stocks/lib/film-stock-inventory';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
+import {
+  CatalogListContent,
+  CatalogResultsLine,
+} from '#/shared/components/list/catalog-results';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
-import { EmptyList } from '#/shared/components/list/empty-list';
 import { ListFilter } from '#/shared/components/list/list-filter';
 import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
@@ -37,6 +31,8 @@ import { ListSearch } from '#/shared/components/list/list-search';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
 import { useRestoreFocus } from '#/shared/hooks/use-restore-focus';
+
+const FILM_STOCK_NOUN = { one: 'film stock', many: 'film stocks' };
 
 export function FilmStockList() {
   const list = useFilmStockList();
@@ -86,24 +82,14 @@ export function FilmStockList() {
               onApply={(search) => list.apply({ ...list.filters, search })}
             />
 
-            <div className="flex items-center gap-3">
-              <p aria-live="polite" className="text-sm text-muted-foreground">
-                {list.filters.search
-                  ? `${list.rows.length} of ${list.stocks.length} film stocks match “${list.filters.search}”`
-                  : `${list.rows.length} ${list.rows.length === 1 ? 'film stock' : 'film stocks'}`}
-              </p>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label="Clear filters"
-                className={
-                  hasActiveFilters(list.filters) ? undefined : 'invisible'
-                }
-                onClick={clear}
-              >
-                Clear
-              </Button>
-            </div>
+            <CatalogResultsLine
+              noun={FILM_STOCK_NOUN}
+              shown={list.rows.length}
+              total={list.stocks.length}
+              search={list.filters.search}
+              canClear={hasActiveFilters(list.filters)}
+              onClear={clear}
+            />
 
             <ListFrame
               toolbar={
@@ -157,35 +143,20 @@ export function FilmStockList() {
                 </>
               }
             >
-              {showsArchived && list.sourceStocks.length === 0 ? (
-                <EmptyList
-                  icon={<IconCamera aria-hidden />}
-                  title="No archived film stocks"
-                  description="Stocks you archive show up here."
-                />
-              ) : list.stocks.length === 0 ? (
-                <EmptyList
-                  icon={<IconCamera aria-hidden />}
-                  title="No film stocks yet"
-                  description={list.rules.emptyDescription}
-                />
-              ) : list.rows.length ? (
+              <CatalogListContent
+                icon={<IconCamera aria-hidden />}
+                noun={FILM_STOCK_NOUN}
+                isArchivedEmpty={
+                  showsArchived && list.sourceStocks.length === 0
+                }
+                archivedDescription="Stocks you archive show up here."
+                isEmpty={list.stocks.length === 0}
+                emptyDescription={list.rules.emptyDescription}
+                hasRows={list.rows.length > 0}
+                onClear={clear}
+              >
                 <FilmStockTable stocks={list.rows} actions={rowActions} />
-              ) : (
-                <Empty>
-                  <EmptyHeader>
-                    <EmptyMedia variant="icon">
-                      <IconCamera aria-hidden />
-                    </EmptyMedia>
-                    <EmptyTitle>No matches</EmptyTitle>
-                  </EmptyHeader>
-                  <EmptyContent>
-                    <Button variant="outline" size="sm" onClick={clear}>
-                      Clear filters
-                    </Button>
-                  </EmptyContent>
-                </Empty>
-              )}
+              </CatalogListContent>
             </ListFrame>
           </div>
         )}

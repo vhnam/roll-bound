@@ -6,6 +6,9 @@ import { invalidInput } from '#/core/http/api-error';
 
 import { labs } from './labs.table';
 
+/** The roll field that names the lab: the development lab, or a scan's lab. */
+export type LabChoicePath = 'developmentLabId' | `scans.${number}.labId`;
+
 /**
  * Refuses a lab that a record cannot name: a missing lab, another account's
  * personal lab, or an archived lab that is not already the record's lab
@@ -16,7 +19,7 @@ import { labs } from './labs.table';
 export async function assertLabChoice(
   transaction: Transaction,
   ownerId: string,
-  field: string,
+  field: LabChoicePath,
   labId: string,
   currentLabId?: string | null
 ) {

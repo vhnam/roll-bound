@@ -12,20 +12,30 @@ import {
   STILL_FILM_FORMAT_LABELS,
 } from '#/shared/constants/film-format-labels';
 import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
+import {
+  compareText,
+  normalizeSearch,
+  readCatalogQuery,
+  type SortDirection,
+  writeCatalogQuery,
+} from '#/shared/lib/catalog/catalog-query';
+import type {
+  CatalogSource,
+  CatalogStatusFilter,
+} from '#/shared/lib/catalog/catalog-scope';
 
-export type FilmStockSource = 'all' | 'catalog' | 'mine' | 'archived';
 export type FilmStockSort = 'title' | 'boxIso' | 'productionStatus';
 
 export type FilmStockFilters = {
-  source: FilmStockSource;
-  status: 'all' | 'active' | 'archived';
+  source: CatalogSource;
+  status: CatalogStatusFilter;
   search: string;
   filmType: string;
   format: string;
   boxIso: string;
   process: string;
   sort: FilmStockSort;
-  direction: 'asc' | 'desc';
+  direction: SortDirection;
 };
 
 export const DEFAULT_FILM_STOCK_FILTERS: FilmStockFilters = {
@@ -160,21 +170,17 @@ export const hasActiveFilters = (filters: FilmStockFilters) =>
     filters.process
   );
 
-function normalize(value: string) {
-  return value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
-}
-
 export function matchesFilmStock(
   stock: FilmStock,
   filters: FilmStockFilters,
   rules: FilmStockScopeRules = personalRules
 ) {
   if (!rules.isInScope(stock, filters)) return false;
-  const needle = normalize(filters.search);
+  const needle = normalizeSearch(filters.search);
   if (
     needle &&
     ![stock.brand, stock.name, stock.manufacturer ?? ''].some((value) =>
-      normalize(value).includes(needle)
+      normalizeSearch(value).includes(needle)
     )
   ) {
     return false;
@@ -212,9 +218,6 @@ export function matchesFilmStock(
   }
   return true;
 }
-
-const compareText = (left: string, right: string) =>
-  left.localeCompare(right, undefined, { sensitivity: 'base' });
 
 function compareBoxIso(left: FilmStock, right: FilmStock) {
   const leftIso = left.boxIso?.min ?? Number.POSITIVE_INFINITY;
@@ -270,36 +273,25 @@ export function availableValues<Value extends string | number>(
 export function readFilmStockFilters(
   params: URLSearchParams
 ): FilmStockFilters {
-  const source = params.get('source');
-  const status = params.get('status');
   const sort = params.get('sort');
-  const direction = params.get('direction');
   return {
-    source:
-      source === 'catalog' || source === 'mine' || source === 'archived'
-        ? source
-        : 'all',
-    status: status === 'active' || status === 'archived' ? status : 'all',
+    ...readCatalogQuery(params),
     search: params.get('search') ?? '',
     filmType: params.get('type') ?? '',
     format: params.get('format') ?? '',
     boxIso: params.get('iso') ?? '',
     process: params.get('process') ?? '',
     sort: sort === 'boxIso' || sort === 'productionStatus' ? sort : 'title',
-    direction: direction === 'desc' ? 'desc' : 'asc',
   };
 }
 
 export function writeFilmStockFilters(filters: FilmStockFilters) {
-  const params = new URLSearchParams();
-  if (filters.status !== 'all') params.set('status', filters.status);
-  if (filters.source !== 'all') params.set('source', filters.source);
-  if (filters.search) params.set('search', filters.search);
-  if (filters.filmType) params.set('type', filters.filmType);
-  if (filters.format) params.set('format', filters.format);
-  if (filters.boxIso) params.set('iso', filters.boxIso);
-  if (filters.process) params.set('process', filters.process);
-  if (filters.sort !== 'title') params.set('sort', filters.sort);
-  if (filters.direction !== 'asc') params.set('direction', filters.direction);
-  return params.toString();
+  return writeCatalogQuery(filters, (params) => {
+    if (filters.search) params.set('search', filters.search);
+    if (filters.filmType) params.set('type', filters.filmType);
+    if (filters.format) params.set('format', filters.format);
+    if (filters.boxIso) params.set('iso', filters.boxIso);
+    if (filters.process) params.set('process', filters.process);
+    if (filters.sort !== 'title') params.set('sort', filters.sort);
+  });
 }

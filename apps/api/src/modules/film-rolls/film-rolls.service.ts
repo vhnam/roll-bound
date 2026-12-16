@@ -1,43 +1,28 @@
 import { randomInt } from 'node:crypto';
 
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, isNull, or, type SQL, sql } from 'drizzle-orm';
 
 import {
   type FilmRollAction,
   type CreateFilmRolls,
-  ERROR_CODES,
   formatsOfStock,
   type UpdateFilmRoll,
 } from '@roll-bound/contracts';
 
 import type { Database, Transaction } from '#/core/database/database.constants';
-import { ApiError, invalidInput } from '#/core/http/api-error';
+import {
+  idInUse,
+  invalidInput,
+  notFound,
+  staleVersion,
+} from '#/core/http/api-error';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { CamerasRepository } from '#/modules/gear/cameras/cameras.repository';
 
 import { planAction, planUpdate } from './film-roll-lifecycle';
 import { filmRolls, filmRollSessions } from './film-rolls.table';
-
-const notFound = () =>
-  new ApiError(
-    HttpStatus.NOT_FOUND,
-    ERROR_CODES.NOT_FOUND,
-    'This roll was not found.'
-  );
-const stale = () =>
-  new ApiError(
-    HttpStatus.CONFLICT,
-    ERROR_CODES.STALE_VERSION,
-    'This roll was changed since you opened it.'
-  );
-const idInUse = () =>
-  new ApiError(
-    HttpStatus.CONFLICT,
-    ERROR_CODES.ID_IN_USE,
-    'A roll with this ID already exists.'
-  );
 
 @Injectable()
 export class FilmRollsService {
@@ -121,7 +106,7 @@ export class FilmRollsService {
           isNull(filmRolls.deletedAt)
         )
       );
-    if (!result) throw notFound();
+    if (!result) throw notFound('roll');
     return this.toResponse(result.roll, result.stock, result.session);
   }
   private async validateStock(
@@ -179,7 +164,7 @@ export class FilmRollsService {
             .select({ id: filmRolls.id })
             .from(filmRolls)
             .where(and(eq(filmRolls.ownerId, ownerId), eq(filmRolls.id, id)));
-          if (existing) throw idInUse();
+          if (existing) throw idInUse('roll');
         }
         if (!inserted)
           throw new Error('Could not generate a unique roll short ID.');
@@ -204,8 +189,8 @@ export class FilmRollsService {
           )
         )
         .for('update');
-      if (!roll) throw notFound();
-      if (roll.version !== expectedVersion) throw stale();
+      if (!roll) throw notFound('roll');
+      if (roll.version !== expectedVersion) throw staleVersion('roll');
       await this.validateStock(
         transaction,
         ownerId,
@@ -284,7 +269,7 @@ export class FilmRollsService {
     return this.find(ownerId, id);
   }
   async cameraSessions(ownerId: string, id: string) {
-    if (!(await this.cameras.findOne(ownerId, id))) throw notFound();
+    if (!(await this.cameras.findOne(ownerId, id))) throw notFound('roll');
     const rows = await this.db
       .select({ session: filmRollSessions, roll: filmRolls, stock: filmStocks })
       .from(filmRollSessions)
@@ -329,8 +314,8 @@ export class FilmRollsService {
           )
         )
         .for('update');
-      if (!roll) throw notFound();
-      if (roll.version !== input.expectedVersion) throw stale();
+      if (!roll) throw notFound('roll');
+      if (roll.version !== input.expectedVersion) throw staleVersion('roll');
 
       const openSessions = (where: SQL | undefined) =>
         transaction
@@ -403,7 +388,7 @@ export class FilmRollsService {
           })
           .onConflictDoNothing()
           .returning({ id: filmRollSessions.id });
-        if (!inserted.length) throw idInUse();
+        if (!inserted.length) throw idInUse('roll');
       }
       await transaction
         .update(filmRolls)
@@ -436,8 +421,8 @@ export class FilmRollsService {
           )
         )
         .for('update');
-      if (!roll) throw notFound();
-      if (roll.version !== expectedVersion) throw stale();
+      if (!roll) throw notFound('roll');
+      if (roll.version !== expectedVersion) throw staleVersion('roll');
       const [session] = await transaction
         .select()
         .from(filmRollSessions)

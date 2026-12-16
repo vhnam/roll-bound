@@ -243,7 +243,7 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
             ]}
           />
         </DetailsCard>
-        {hasPreference && <LabNotes lab={lab} preference={preference} />}
+        {hasPreference && <LabNotes lab={lab} />}
       </div>
     </div>
   );
