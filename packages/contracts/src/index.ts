@@ -19,3 +19,4 @@ export * from './labs/labs.constants';
 export * from './labs/labs.schema';
 export * from './film-rolls/film-roll-formats';
 export * from './film-rolls/film-rolls.schema';
+export * from './scanners/scanners.schema';
