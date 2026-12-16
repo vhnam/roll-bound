@@ -30,6 +30,7 @@ import {
   labFilterOptions,
 } from '#/features/labs/lib/lab-inventory';
 
+import { CatalogArchiveDialog } from '#/shared/components/catalog/catalog-archive-dialog';
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
 import { EmptyList } from '#/shared/components/list/empty-list';
@@ -66,6 +67,14 @@ export function LabList() {
 
   return (
     <div className="flex flex-col">
+      {/* Opens only in a workspace that confirms archiving. The roll count comes with roll links. */}
+      <CatalogArchiveDialog
+        open={actions.confirming !== null}
+        title={actions.confirming?.name ?? ''}
+        choice="lab choice"
+        onCancel={actions.cancelArchive}
+        onConfirm={actions.confirmArchive}
+      />
       <ListHeader title={list.workspace.listTitle}>
         <AddLinkButton
           href={`${list.workspace.listPath}/new`}
