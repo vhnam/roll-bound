@@ -51,7 +51,10 @@ export class LabsService {
     labs: object[],
     executor?: Transaction
   ): Promise<Lab[]> {
-    const models = await this.labs.scannerModels(executor);
+    const models = await this.labs.scannerModels(
+      labs.map((lab) => (lab as Lab).id),
+      executor
+    );
     return labs.map((lab) => {
       const record = lab as Lab;
       const scanners = models
@@ -219,9 +222,7 @@ export class LabsService {
       if (!current) throw notFound('lab');
       if (current.version !== expectedVersion) throw staleVersion('lab');
       const existing = await this.labs.findOne(ownerId, id, transaction);
-      const previous = (await this.labs.scannerModels(transaction)).filter(
-        (model) => model.labId === id
-      );
+      const previous = await this.labs.scannerModels([id], transaction);
       await this.validateScanners(
         transaction,
         ownerId,

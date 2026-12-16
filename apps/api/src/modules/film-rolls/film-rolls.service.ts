@@ -2,7 +2,17 @@ import { randomInt } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, desc, eq, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  or,
+  type SQL,
+  sql,
+} from 'drizzle-orm';
 
 import {
   type FilmRollAction,
@@ -52,7 +62,10 @@ export class FilmRollsService {
     return {
       ...fields,
       developmentLabName: labName,
-      scans,
+      // The query may hold other rolls' scans.
+      scans: scans
+        .filter((scan) => scan.rollId === roll.id)
+        .map(({ rollId: _rollId, ...scan }) => scan),
       loading: session && {
         id: session.id,
         cameraId: session.cameraId,
@@ -75,7 +88,8 @@ export class FilmRollsService {
       },
     };
   }
-  private async readScans(ownerId: string, rollId: string) {
+  /** The scans of the named rolls, in one query. */
+  private async readScans(ownerId: string, rollIds: string[]) {
     const rows = await this.db
       .select({
         scan: filmRollScans,
@@ -90,11 +104,12 @@ export class FilmRollsService {
       .where(
         and(
           eq(filmRollScans.ownerId, ownerId),
-          eq(filmRollScans.rollId, rollId),
+          inArray(filmRollScans.rollId, rollIds),
           isNull(filmRollScans.deletedAt)
         )
       );
     return rows.map(({ scan, ...references }) => ({
+      rollId: scan.rollId,
       id: scan.id,
       method: scan.method,
       labId: scan.labId,
@@ -135,7 +150,7 @@ export class FilmRollsService {
       });
   }
   async list(ownerId: string) {
-    return this.db
+    const rows = await this.db
       .select({
         roll: filmRolls,
         stock: filmStocks,
@@ -153,20 +168,14 @@ export class FilmRollsService {
           isNull(filmRollSessions.deletedAt)
         )
       )
-      .where(and(eq(filmRolls.ownerId, ownerId), isNull(filmRolls.deletedAt)))
-      .then((rows) =>
-        Promise.all(
-          rows.map(async ({ roll, stock, session, labName }) =>
-            this.toResponse(
-              roll,
-              stock,
-              session,
-              labName,
-              await this.readScans(ownerId, roll.id)
-            )
-          )
-        )
-      );
+      .where(and(eq(filmRolls.ownerId, ownerId), isNull(filmRolls.deletedAt)));
+    const scans = await this.readScans(
+      ownerId,
+      rows.map(({ roll }) => roll.id)
+    );
+    return rows.map(({ roll, stock, session, labName }) =>
+      this.toResponse(roll, stock, session, labName, scans)
+    );
   }
   async find(ownerId: string, id: string) {
     const [result] = await this.db
@@ -200,7 +209,7 @@ export class FilmRollsService {
       result.stock,
       result.session,
       result.labName,
-      await this.readScans(ownerId, id)
+      await this.readScans(ownerId, [id])
     );
   }
   private async validateStock(

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, asc, eq, getColumns, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, getColumns, isNull, sql } from 'drizzle-orm';
 
 import {
   listScope,
@@ -136,7 +136,7 @@ export class LabsRepository {
       );
   }
 
-  async scannerModels(executor: Executor = this.db) {
+  async scannerModels(labIds: string[], executor: Executor = this.db) {
     return executor
       .select({
         labId: labScanners.labId,
@@ -146,7 +146,13 @@ export class LabsRepository {
       })
       .from(labScanners)
       .innerJoin(scanners, eq(labScanners.scannerId, scanners.id))
-      .where(and(isNull(labScanners.deletedAt), isNull(scanners.deletedAt)));
+      .where(
+        and(
+          inArray(labScanners.labId, labIds),
+          isNull(labScanners.deletedAt),
+          isNull(scanners.deletedAt)
+        )
+      );
   }
 
   async setScanners(
