@@ -6,10 +6,13 @@ export const env = createEnv({
     NODE_ENV: z.enum(['development', 'test', 'production']),
   },
   clientPrefix: 'NEXT_PUBLIC_',
-  client: {},
+  client: {
+    NEXT_PUBLIC_WEB_URL: z.url(),
+  },
   // Next.js inlines a NEXT_PUBLIC_ value only where the code names it in full, so list every variable here.
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
+    NEXT_PUBLIC_WEB_URL: process.env.NEXT_PUBLIC_WEB_URL,
   },
   emptyStringAsUndefined: true,
 });

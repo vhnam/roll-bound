@@ -9,14 +9,14 @@ The root `AGENTS.md` rules apply here too.
 
 ## Layout
 
-A single public page, with no `src/` folder. Import across folders with `#/`.
+A single public page, organized like `apps/web`. Import across folders with `#/`, which points at `src/`. Imports go one way: `app/` → `features/` → `shared/`.
 
-| Folder        | Holds             |
-| ------------- | ----------------- |
-| `app/`        | Layout and page   |
-| `components/` | Page components   |
-| `hooks/`      | React hooks       |
-| `lib/`        | `env.ts`, helpers |
+| Folder                    | Holds                                |
+| ------------------------- | ------------------------------------ |
+| `src/app/`                | Thin routes                          |
+| `src/features/<feature>/` | Page content, behind its `index.ts`  |
+| `src/shared/`             | Code with no domain, such as env     |
+| `public/illustrations/`   | unDraw SVG files, read at build time |
 
 <!-- BEGIN:nextjs-agent-rules -->
 
