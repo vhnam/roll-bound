@@ -22,6 +22,31 @@ export function optionalText(maxLength = TEXT_MAX_LENGTH) {
     .transform((value) => value || null);
 }
 
+type UrlConstructor = new (input: string) => { protocol: string };
+
+const HTTPS_MESSAGE = 'Enter an HTTPS address.';
+
+function isHttpsUrl(value: string) {
+  try {
+    const Url = (globalThis as typeof globalThis & { URL: UrlConstructor }).URL;
+    return new Url(value).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function httpsUrl(maxLength = 500) {
+  return z.string().trim().max(maxLength).refine(isHttpsUrl, HTTPS_MESSAGE);
+}
+
+// Blank becomes null, as in optionalText.
+export function optionalHttpsUrl(maxLength = 500) {
+  return optionalText(maxLength).refine(
+    (value) => value === null || isHttpsUrl(value),
+    HTTPS_MESSAGE
+  );
+}
+
 // A create may omit the personal inventory fields; an update must send their current
 // values, so that a missing field never clears a saved one.
 export function omittableOnCreate<Schema extends z.ZodType>(

@@ -16,12 +16,8 @@ import {
   STILL_FILM_FORMATS,
 } from '@roll-bound/contracts';
 
+import { textArray } from '#/core/database/text-array';
 import { timestamps } from '#/core/database/timestamps';
-
-function textArray(values: readonly string[]) {
-  const literals = values.map((value) => `'${value.replaceAll("'", "''")}'`);
-  return sql.raw(`array[${literals.join(', ')}]::text[]`);
-}
 
 // Public and personal stocks share one record shape. A custom migration adds the
 // owner foreign key because Better Auth owns the user table.
