@@ -15,6 +15,7 @@ A single public page, with no `src/` folder. Import across folders with `#/`.
 | ------------- | ----------------- |
 | `app/`        | Layout and page   |
 | `components/` | Page components   |
+| `drawings/`   | unDraw SVG files  |
 | `hooks/`      | React hooks       |
 | `lib/`        | `env.ts`, helpers |
 

@@ -1,6 +1,6 @@
 # Landing page
 
-**Status:** to be built.
+**Status:** built; waiting for the unDraw files.
 
 ## Problem Statement
 
@@ -29,7 +29,7 @@ One public page with a vintage "contact sheet / darkroom log" look built from th
 15. As a screen reader user, I want one top heading, ordered section headings, silent illustrations and decoration, so that the page makes sense read aloud.
 16. As a visitor with low vision, I want text to meet 4.5:1 contrast in both themes, so that I can read it.
 17. As a visitor who reduces motion, I want no animated movement, so that the page does not bother me.
-18. As a visitor on a slow connection, I want images sized and loaded as needed, so that the page appears quickly and does not jump.
+18. As a visitor on a slow connection, I want the drawings to arrive with the page at a set size, so that it needs no extra image requests and does not jump.
 19. As someone sharing the link, I want a title and description, so that the preview says what Rollbound is.
 20. As the owner, I want the landing page to use the shared theme and components, so that it stays consistent with the app.
 21. As the owner, I want the web app's address to be configuration, so that each environment links to the right place.
@@ -52,7 +52,7 @@ One public page with a vintage "contact sheet / darkroom log" look built from th
 - The groups are stacked sections that are all visible, not tabs or a carousel.
 - Colors are theme tokens; `primary` is the safelight accent. A warm paper background, if used, is a Tailwind palette step scoped to the landing app, not an invented value and not a change to the shared theme.
 - Fonts stay as they are: Space Grotesk headings, Geist Mono body. Film edge lettering uses the existing fonts.
-- Vintage details are CSS or inline SVG: sprocket-hole dividers, numbered film frames around the illustrations, ink-stamp status badges, faint grain in the hero only. Decoration is hidden from assistive technology. No VHS effects, light leaks or filters over screenshots.
+- Vintage details are CSS or inline SVG: sprocket-hole dividers, film frames around the illustrations (numbered for the three job groups), ink-stamp status badges, faint grain in the hero only. Decoration is hidden from assistive technology. No VHS effects, light leaks or filters over screenshots.
 - unDraw's license allows free commercial use without attribution. “Landscape photographer” goes beside the closing call to action. The files are downloaded by hand, because the license forbids automated downloading, and committed to the landing app. Their accent color uses the `primary` token, they are checked in both themes, and they are hidden from assistive technology.
 - Film details, such as sprocket holes and stamps, stay as SVG drawn for this page.
 - Shared UI components come from the UI package. Film-themed pieces stay in the landing app.
@@ -61,7 +61,7 @@ One public page with a vintage "contact sheet / darkroom log" look built from th
 - The theme follows the device until the visitor uses the header toggle, which switches between light and dark and is remembered in that browser. It uses the existing theme provider and its cross-fade, which is skipped under reduced motion. The toggle is an icon button with an accessible name that says what it will do, and it keeps its size before and after the page loads.
 - The landing page and the web app keep their theme choices separately when they are on different origins.
 - Content is in English. Translating the landing page is out of scope in the Language spec.
-- The drawings are sized and lazy-loaded below the hero, so the page does not jump. The page does not wait for the mobile app to be released.
+- The drawings are inlined into the page at build time, which lets their accent take the `primary` token. They are sized by their frames, so the page does not jump. The page does not wait for the mobile app to be released.
 
 ## Testing Decisions
 
