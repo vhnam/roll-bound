@@ -22,7 +22,7 @@ test('adds and edits a scanner, and archives and restores it from edit', async (
     .getByRole('button', { name: 'Actions for Updated scanner' })
     .click();
   await page.getByRole('menuitem', { name: 'Edit' }).click();
-  await page.getByRole('button', { name: 'Archive' }).click();
+  await page.getByRole('button', { name: 'Archive', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Restore' })).toBeEnabled();
   await page.getByRole('button', { name: 'Restore' }).click();
   await expect(page.getByRole('button', { name: 'Archive' })).toBeEnabled();
