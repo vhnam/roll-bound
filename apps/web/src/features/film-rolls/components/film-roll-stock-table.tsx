@@ -18,7 +18,8 @@ import {
   expiryLabel,
   type groupRolls,
 } from '#/features/film-rolls/lib/film-roll-inventory';
-import { filmRollTitle } from '#/features/film-rolls/lib/film-roll-title';
+
+import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 export function FilmRollStockTable({
   groups,

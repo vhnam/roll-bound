@@ -31,7 +31,6 @@ import {
   expiryLabel,
   expiryStatus,
 } from '#/features/film-rolls/lib/film-roll-inventory';
-import { filmRollTitle } from '#/features/film-rolls/lib/film-roll-title';
 
 import {
   DetailsCard,
@@ -40,9 +39,11 @@ import {
   formatPrice,
 } from '#/shared/components/details-card';
 import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
+import { ROLL_STATUS_LABELS } from '#/shared/constants/roll-status-labels';
 import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 import { isNotFound } from '#/shared/lib/api-client';
+import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 const STATUS_VARIANTS = {
   inStock: 'secondary',
@@ -51,15 +52,6 @@ const STATUS_VARIANTS = {
   sentToLab: 'secondary',
   developed: 'outline',
   discarded: 'destructive',
-} as const;
-
-const STATUS_LABELS = {
-  inStock: 'In stock',
-  loaded: 'Loaded',
-  exposed: 'Exposed',
-  sentToLab: 'Sent to lab',
-  developed: 'Developed',
-  discarded: 'Discarded',
 } as const;
 
 export function FilmRollDetails({
@@ -143,7 +135,7 @@ function LoadedFilmRoll({
               {filmRollTitle(roll)}
             </h1>
             <Badge variant={STATUS_VARIANTS[roll.status]}>
-              {STATUS_LABELS[roll.status]}
+              {ROLL_STATUS_LABELS[roll.status]}
             </Badge>
             <ArchivedStockBadge stock={roll.stock} />
             {roll.scans.length > 0 && (
