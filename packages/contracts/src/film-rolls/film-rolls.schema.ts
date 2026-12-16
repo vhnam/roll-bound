@@ -62,6 +62,44 @@ export const createFilmRollsSchema = z
     message: 'Enter an expiry year.',
   });
 
+export const SCAN_METHODS = ['scanner', 'camera', 'other', 'unknown'] as const;
+
+export const filmRollScanWriteSchema = z
+  .strictObject({
+    id: z.uuid(),
+    method: z.enum(SCAN_METHODS),
+    labId: z.uuid().nullable(),
+    selfScanned: z.boolean(),
+    scannerId: z.uuid().nullable(),
+    scanDate: purchaseDateSchema.nullable(),
+    cost: purchasePriceSchema.nullable(),
+    notes: optionalText(1000),
+  })
+  .superRefine((scan, context) => {
+    if (scan.scannerId && scan.method !== 'scanner')
+      context.addIssue({
+        code: 'custom',
+        path: ['scannerId'],
+        message: 'Choose a scanner only for the Scanner method.',
+      });
+    if (scan.labId && scan.selfScanned)
+      context.addIssue({
+        code: 'custom',
+        path: ['labId'],
+        message: 'Choose a lab or Self.',
+      });
+  });
+
+export const filmRollScanSchema = z.strictObject({
+  ...filmRollScanWriteSchema.shape,
+  labName: z.string().nullable(),
+  labStatus: z.enum(['active', 'archived']).nullable(),
+  scannerName: z.string().nullable(),
+  scannerStatus: z.enum(['active', 'archived']).nullable(),
+});
+export type FilmRollScan = z.output<typeof filmRollScanSchema>;
+export type FilmRollScanWrite = z.output<typeof filmRollScanWriteSchema>;
+
 export const updateFilmRollSchema = z
   .strictObject({
     filmStockId: fields.filmStockId,
@@ -76,6 +114,7 @@ export const updateFilmRollSchema = z
     shootingIso: fields.shootingIso.removeDefault(),
     process: fields.process.removeDefault(),
     expectedVersion: z.int().positive(),
+    scans: z.array(filmRollScanWriteSchema).optional(),
     loading: z
       .strictObject({
         cameraId: z.uuid(),
@@ -108,7 +147,17 @@ export const filmRollLoadingSchema = z.strictObject({
 });
 
 export const filmRollSchema = z.strictObject({
+  scans: z.array(filmRollScanSchema),
   loading: filmRollLoadingSchema.nullable(),
+  developmentLabId: z.uuid().nullable(),
+  developmentLabName: z.string().nullable(),
+  selfDeveloped: z.boolean(),
+  submissionDate: z.string().nullable(),
+  pushPull: z.int().min(-3).max(3),
+  negativeCode: z.string().nullable(),
+  processingNotes: z.string().nullable(),
+  developedDate: z.string().nullable(),
+  processingCost: purchasePriceSchema.nullable(),
   ...fields,
   id: z.uuid(),
   shortId: z.string().length(6),
@@ -128,34 +177,82 @@ export type FilmRoll = z.output<typeof filmRollSchema>;
 export type CreateFilmRollsBody = z.input<typeof createFilmRollsSchema>;
 export type UpdateFilmRollBody = z.input<typeof updateFilmRollSchema>;
 
-export const filmRollActionSchema = z.discriminatedUnion('action', [
-  z.strictObject({
-    action: z.literal('discard'),
-    expectedVersion: z.int().positive(),
-    reason: z.string().trim().min(1).max(2000),
-    // The photographer's own day; the server can't know their time zone.
-    unloadedDate: purchaseDateSchema.optional(),
-  }),
-  z.strictObject({
-    action: z.literal('returnToStock'),
-    expectedVersion: z.int().positive(),
-  }),
-  z.strictObject({
-    action: z.literal('load'),
-    sessionId: z.uuid(),
-    expectedVersion: z.int().positive(),
-    cameraId: z.uuid(),
-    loadedDate: purchaseDateSchema.nullable(),
-    shootingIso: z.int().min(1).max(25600).nullable(),
-  }),
-  z.strictObject({
-    action: z.literal('unload'),
-    expectedVersion: z.int().positive(),
-    unloadedDate: purchaseDateSchema.nullable(),
-    exposedFrames: z.int().min(0).max(999).nullable(),
-    shootingNotes: optionalText(1000),
-  }),
-]);
+const developmentFields = {
+  developmentLabId: z.uuid().nullable(),
+  selfDeveloped: z.boolean(),
+  submissionDate: purchaseDateSchema.nullable(),
+  process: z.enum(FILM_PROCESSES).nullable(),
+  pushPull: z.int().min(-3).max(3),
+  negativeCode: optionalText(200),
+  processingNotes: optionalText(1000),
+  developedDate: purchaseDateSchema.nullable(),
+  processingCost: purchasePriceSchema.nullable(),
+};
+
+export const filmRollActionSchema = z
+  .discriminatedUnion('action', [
+    z.strictObject({
+      action: z.literal('addScan'),
+      expectedVersion: z.int().positive(),
+      scan: filmRollScanWriteSchema,
+    }),
+    z.strictObject({
+      action: z.literal('markDeveloped'),
+      expectedVersion: z.int().positive(),
+      ...developmentFields,
+    }),
+    z.strictObject({
+      action: z.literal('sendToLab'),
+      expectedVersion: z.int().positive(),
+      ...developmentFields,
+    }),
+    z.strictObject({
+      action: z.literal('discard'),
+      expectedVersion: z.int().positive(),
+      reason: z.string().trim().min(1).max(2000),
+      // The photographer's own day; the server can't know their time zone.
+      unloadedDate: purchaseDateSchema.optional(),
+    }),
+    z.strictObject({
+      action: z.literal('returnToStock'),
+      expectedVersion: z.int().positive(),
+    }),
+    z.strictObject({
+      action: z.literal('load'),
+      sessionId: z.uuid(),
+      expectedVersion: z.int().positive(),
+      cameraId: z.uuid(),
+      loadedDate: purchaseDateSchema.nullable(),
+      shootingIso: z.int().min(1).max(25600).nullable(),
+    }),
+    z.strictObject({
+      action: z.literal('unload'),
+      expectedVersion: z.int().positive(),
+      unloadedDate: purchaseDateSchema.nullable(),
+      exposedFrames: z.int().min(0).max(999).nullable(),
+      shootingNotes: optionalText(1000),
+    }),
+  ])
+  .superRefine((value, context) => {
+    if (value.action !== 'sendToLab' && value.action !== 'markDeveloped')
+      return;
+    if (value.selfDeveloped && value.developmentLabId)
+      context.addIssue({
+        code: 'custom',
+        path: ['developmentLabId'],
+        message: 'Choose a lab or self-development.',
+      });
+    if (
+      value.submissionDate &&
+      value.developedDate &&
+      value.developedDate < value.submissionDate
+    )
+      context.addIssue({
+        code: 'custom',
+        path: ['developedDate'],
+        message: 'Enter a date on or after the submission date.',
+      });
+  });
 
 export type FilmRollAction = z.output<typeof filmRollActionSchema>;
 

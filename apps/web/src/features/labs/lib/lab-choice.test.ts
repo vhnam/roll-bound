@@ -13,6 +13,7 @@ const lab = ({
   ...labSchema.parse({
     ...labFieldsSchema.parse({ name: 'Lab' }),
     id: `00000000-0000-4000-8000-${String(++next).padStart(12, '0')}`,
+    scanners: [],
     scope: 'public',
     status: 'active',
     version: 1,

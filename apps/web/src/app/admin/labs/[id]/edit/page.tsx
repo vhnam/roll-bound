@@ -4,6 +4,8 @@ import { EditCatalogLabForm } from '#/features/labs/admin';
 
 import { requireAdmin } from '#/server/auth/session';
 
+import { LabScanners } from '#/app/components/lab-scanner-provider';
+
 export const metadata: Metadata = { title: 'Edit catalog lab · Admin' };
 
 export default async function Page({
@@ -13,5 +15,9 @@ export default async function Page({
 }) {
   await requireAdmin();
   const { id } = await params;
-  return <EditCatalogLabForm id={id} />;
+  return (
+    <LabScanners>
+      <EditCatalogLabForm id={id} />
+    </LabScanners>
+  );
 }

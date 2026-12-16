@@ -70,6 +70,9 @@ export const labFormSchema = z.strictObject({
   scanning: z.enum(LAB_SERVICE_ANSWERS),
   additionalServices: text(500),
   serviceNotes: text(1000),
+  scannerIds: z.array(z.string()),
+  defaultScannerId: z.string(),
+  scannerChoice: z.string(),
 });
 
 export type LabFormValues = z.input<typeof labFormSchema>;
@@ -91,6 +94,9 @@ export const EMPTY_LAB_FORM: LabFormValues = {
   scanning: 'unknown',
   additionalServices: '',
   serviceNotes: '',
+  scannerIds: [],
+  defaultScannerId: '',
+  scannerChoice: '',
 };
 
 export function toLabFormValues(lab: Lab): LabFormValues {
@@ -111,13 +117,19 @@ export function toLabFormValues(lab: Lab): LabFormValues {
     scanning: lab.scanning,
     additionalServices: lab.additionalServices ?? '',
     serviceNotes: lab.serviceNotes ?? '',
+    scannerIds: lab.scannerIds,
+    defaultScannerId: lab.defaultScannerId ?? '',
+    scannerChoice: '',
   };
 }
 
 /** The writable lab fields that the form values describe. Blank becomes not recorded. */
 export const toLabFields = (values: LabFormValues) =>
   labFieldsSchema.parse({
-    ...values,
+    ...Object.fromEntries(
+      Object.entries(values).filter(([key]) => key !== 'scannerChoice')
+    ),
+    defaultScannerId: values.defaultScannerId || null,
     country: values.country || null,
     socialLinks: socialLinkLines(values.socialLinks),
   });

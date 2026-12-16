@@ -11,6 +11,9 @@ export default defineConfig({
       '#/common': fileURLToPath(
         new URL('../../packages/contracts/src/common', import.meta.url)
       ),
+      '#/scanners': fileURLToPath(
+        new URL('../../packages/contracts/src/scanners', import.meta.url)
+      ),
       '#': fileURLToPath(new URL('./src', import.meta.url)),
       // The contracts source, so tests don't need packages/contracts built first.
       '@roll-bound/contracts': fileURLToPath(

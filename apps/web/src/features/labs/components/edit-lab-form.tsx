@@ -95,6 +95,7 @@ function LoadedLabForm({
   return (
     <LabForm
       heading={`Edit ${lab.name}`}
+      labScanners={lab.scanners}
       submitLabel="Save changes"
       controller={controller}
       headerActions={

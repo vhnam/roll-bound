@@ -1,0 +1,396 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5ff0cd4b-eaff-475c-9b94-3c73fe9ba68b",
+  "prevIds": [
+    "cf9b1087-44f1-4604-b277-e447d8514663"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_roll_scans"
+      ],
+      "writes": [
+        "s|tbl|public.film_roll_scans",
+        "n|tbl|public.film_roll_scans",
+        "e|tbl|public.film_roll_scans",
+        "n|rel|public.film_roll_scans",
+        "n|type|public.film_roll_scans",
+        "n|rel|public.film_roll_scans_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_roll_scans"
+      ],
+      "writes": [
+        "s|fk|public.film_roll_scans.film_roll_scans_lab_id_labs_id_fkey",
+        "n|fk|public.film_roll_scans.film_roll_scans_lab_id_labs_id_fkey",
+        "e|fk|public.film_roll_scans.film_roll_scans_lab_id_labs_id_fkey",
+        "n|con|public.film_roll_scans.film_roll_scans_lab_id_labs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_scans",
+        "n|sch|public",
+        "n|tbl|public.labs",
+        "n|sch|public",
+        "n|col|public.film_roll_scans.lab_id",
+        "n|col|public.labs.id",
+        "e|uniqueness|public.labs.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_roll_scans"
+      ],
+      "writes": [
+        "s|fk|public.film_roll_scans.film_roll_scans_scanner_id_scanners_id_fkey",
+        "n|fk|public.film_roll_scans.film_roll_scans_scanner_id_scanners_id_fkey",
+        "e|fk|public.film_roll_scans.film_roll_scans_scanner_id_scanners_id_fkey",
+        "n|con|public.film_roll_scans.film_roll_scans_scanner_id_scanners_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_scans",
+        "n|sch|public",
+        "n|tbl|public.scanners",
+        "n|sch|public",
+        "n|col|public.film_roll_scans.scanner_id",
+        "n|col|public.scanners.id",
+        "e|uniqueness|public.scanners.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_roll_scans"
+      ],
+      "writes": [
+        "s|fk|public.film_roll_scans.film_roll_scans_owner_id_roll_id_film_rolls_owner_id_id_fkey",
+        "n|fk|public.film_roll_scans.film_roll_scans_owner_id_roll_id_film_rolls_owner_id_id_fkey",
+        "e|fk|public.film_roll_scans.film_roll_scans_owner_id_roll_id_film_rolls_owner_id_id_fkey",
+        "n|con|public.film_roll_scans.film_roll_scans_owner_id_roll_id_film_rolls_owner_id_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_scans",
+        "n|sch|public",
+        "n|tbl|public.film_rolls",
+        "n|sch|public",
+        "n|col|public.film_roll_scans.owner_id",
+        "n|col|public.film_roll_scans.roll_id",
+        "n|col|public.film_rolls.owner_id",
+        "n|col|public.film_rolls.id",
+        "e|uniqueness|public.film_rolls.id.owner_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "film_roll_scans",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "owner_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "roll_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "method",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "lab_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "self_scanned",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "scanner_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "scan_date",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "cost",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "deleted_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "film_roll_scans_lab_id_labs_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "lab_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "labs",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "film_roll_scans_scanner_id_scanners_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "scanner_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "scanners",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "film_roll_scans_owner_id_roll_id_film_rolls_owner_id_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "owner_id",
+          "roll_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "film_rolls",
+        "columnsTo": [
+          "owner_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_scans",
+        "name": "film_roll_scans_pkey",
+        "columns": [
+          "owner_id",
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

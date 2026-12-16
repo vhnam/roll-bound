@@ -14,6 +14,7 @@ function roll(over: Partial<FilmRoll> & { name?: string }): FilmRoll {
     filmStockId: 'stock-1',
     format: '135',
     status: 'inStock',
+    scans: [],
     createdAt: '2026-01-01T00:00:00.000Z',
     expiryYear: null,
     expiryMonth: null,
@@ -35,6 +36,7 @@ describe('readRollFilters', () => {
   it('defaults to the available rolls, newest first', () => {
     expect(read()).toEqual({
       search: '',
+      digitized: 'all',
       status: 'inStock',
       stockId: 'all',
       view: 'roll',

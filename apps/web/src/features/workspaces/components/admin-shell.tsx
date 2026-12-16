@@ -21,6 +21,7 @@ const navGroups: NavGroup[] = [
       { title: 'Mounts', href: '/admin/mounts', icon: IconPlugConnected },
       { title: 'Film stocks', href: '/admin/film-stocks', icon: IconCamera },
       { title: 'Labs', href: '/admin/labs', icon: IconBuildingStore },
+      { title: 'Scanners', href: '/admin/scanners', icon: IconCamera },
     ],
   },
 ];
@@ -37,6 +38,10 @@ const breadcrumbs: Record<string, Crumb[]> = {
     { title: 'Admin', href: '/admin' },
     { title: 'Film stocks', href: '/admin/film-stocks' },
     { title: 'Add catalog stock' },
+  ],
+  '/admin/scanners': [
+    { title: 'Admin', href: '/admin' },
+    { title: 'Scanners' },
   ],
   '/admin/labs': [{ title: 'Admin', href: '/admin' }, { title: 'Labs' }],
   '/admin/labs/new': [

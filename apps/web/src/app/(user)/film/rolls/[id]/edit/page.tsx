@@ -1,4 +1,4 @@
-import { EditFilmRollForm } from '#/features/film-rolls';
+import { EditRollWithScans } from './edit-roll-with-scans';
 export default async function EditFilmRollPage({
   params,
   searchParams,
@@ -9,7 +9,7 @@ export default async function EditFilmRollPage({
   const { id } = await params;
   const { filmStockId, resumeRoll } = await searchParams;
   return (
-    <EditFilmRollForm
+    <EditRollWithScans
       id={id}
       filmStockId={filmStockId}
       resumeRoll={resumeRoll === '1'}

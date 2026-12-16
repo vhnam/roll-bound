@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
+import type { UseFormReturn } from 'react-hook-form';
 import { useWatch } from 'react-hook-form';
 
 import { FILM_PROCESSES, type FilmRoll } from '@roll-bound/contracts';
@@ -12,7 +13,10 @@ import { monthName } from '@roll-bound/ui/lib/date';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
-import { useRollForm } from '#/features/film-rolls/hooks/use-film-rolls';
+import {
+  useRollForm,
+  type RollFormValues,
+} from '#/features/film-rolls/hooks/use-film-rolls';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
@@ -28,14 +32,21 @@ export function FilmRollForm({
   existing,
   filmStockId,
   resumeRoll,
+  Scans,
 }: {
   existing?: FilmRoll;
   filmStockId?: string;
   resumeRoll?: boolean;
+  Scans?: ComponentType<{
+    form: UseFormReturn<RollFormValues>;
+    roll: FilmRoll;
+    saveDraft: (index: number) => boolean;
+  }>;
 }) {
   const {
     form,
     addFilmStock,
+    saveScanDraft,
     stocks,
     selected,
     formats,
@@ -392,6 +403,9 @@ export function FilmRollForm({
                   </FieldGroup>
                 </CardContent>
               </Card>
+            )}
+            {existing && Scans && (
+              <Scans form={form} roll={existing} saveDraft={saveScanDraft} />
             )}
           </fieldset>
           {idConflict && (

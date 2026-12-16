@@ -91,6 +91,7 @@ export function groupRolls(
 
 export type RollFilters = {
   search: string;
+  digitized: string;
   /** A status, or 'all'. */
   status: string;
   /** A film stock id, or 'all'. */
@@ -119,6 +120,7 @@ export function readRollFilters(params: URLSearchParams): RollFilters {
   const sort = params.get('sort');
   return {
     search: params.get('search') ?? '',
+    digitized: one('digitized', ['yes', 'no'], 'all'),
     status: one('status', ['all', ...FILM_ROLL_STATUSES], 'inStock'),
     stockId: params.get('stock') || 'all',
     view: params.get('view') === 'stock' ? 'stock' : 'roll',
@@ -158,12 +160,15 @@ export function queryRolls(
   filters: RollFilters,
   today = new Date()
 ) {
-  const { search, status, stockId, expiry, before, format, type } = filters;
+  const { search, status, stockId, expiry, before, format, type, digitized } =
+    filters;
   const needle = search.trim().toLowerCase();
   const rows = all
     .filter(
       (roll) =>
         (status === 'all' || roll.status === status) &&
+        (digitized === 'all' ||
+          roll.scans.length > 0 === (digitized === 'yes')) &&
         (stockId === 'all' || roll.filmStockId === stockId) &&
         (format === 'all' || roll.format === format) &&
         (type === 'all' || roll.stock.filmType === type) &&
@@ -207,6 +212,7 @@ export function queryRolls(
     statusCounts[roll.status] = (statusCounts[roll.status] ?? 0) + 1;
 
   const activeCount = [
+    digitized !== 'all',
     stockId !== 'all',
     format !== 'all',
     type !== 'all',

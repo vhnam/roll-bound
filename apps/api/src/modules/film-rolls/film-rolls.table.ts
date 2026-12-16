@@ -14,6 +14,8 @@ import {
 import { timestamps } from '#/core/database/timestamps';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { cameras } from '#/modules/gear/cameras/cameras.table';
+import { labs } from '#/modules/labs/labs.table';
+import { scanners } from '#/modules/scanners/scanners.table';
 
 export const filmRolls = pgTable(
   'film_rolls',
@@ -38,6 +40,17 @@ export const filmRolls = pgTable(
     expiryMonth: integer('expiry_month'),
     shootingIso: integer('shooting_iso'),
     process: text('process'),
+    developmentLabId: uuid('development_lab_id').references(() => labs.id),
+    selfDeveloped: boolean('self_developed').notNull().default(false),
+    submissionDate: text('submission_date'),
+    pushPull: integer('push_pull').notNull().default(0),
+    negativeCode: text('negative_code'),
+    processingNotes: text('processing_notes'),
+    developedDate: text('developed_date'),
+    processingCost: jsonb('processing_cost').$type<{
+      amount: string;
+      currency: string;
+    }>(),
     version: integer('version').notNull().default(1),
     ...timestamps(),
   },
@@ -83,5 +96,29 @@ export const filmRollSessions = pgTable(
     uniqueIndex('film_roll_sessions_camera_open_unique')
       .on(table.ownerId, table.cameraId)
       .where(sql`${table.open} and ${table.deletedAt} is null`),
+  ]
+);
+
+export const filmRollScans = pgTable(
+  'film_roll_scans',
+  {
+    ownerId: text('owner_id').notNull(),
+    id: uuid('id').notNull(),
+    rollId: uuid('roll_id').notNull(),
+    method: text('method').notNull(),
+    labId: uuid('lab_id').references(() => labs.id),
+    selfScanned: boolean('self_scanned').notNull().default(false),
+    scannerId: uuid('scanner_id').references(() => scanners.id),
+    scanDate: text('scan_date'),
+    cost: jsonb('cost').$type<{ amount: string; currency: string }>(),
+    notes: text('notes'),
+    ...timestamps(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ownerId, table.id] }),
+    foreignKey({
+      columns: [table.ownerId, table.rollId],
+      foreignColumns: [filmRolls.ownerId, filmRolls.id],
+    }).onDelete('cascade'),
   ]
 );

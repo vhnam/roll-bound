@@ -7,7 +7,10 @@ import { invalidInput } from '#/core/http/api-error';
 import { labs } from './labs.table';
 
 /** The roll field that names the lab: the development lab, or a scan's lab. */
-export type LabChoicePath = 'developmentLabId' | `scans.${number}.labId`;
+export type LabChoicePath =
+  | 'developmentLabId'
+  | 'labId'
+  | `scans.${number}.labId`;
 
 /**
  * Refuses a lab that a record cannot name: a missing lab, another account's

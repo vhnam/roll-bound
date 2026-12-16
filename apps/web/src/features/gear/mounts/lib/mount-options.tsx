@@ -1,7 +1,7 @@
-import { mountExcerpt } from '#/features/gear/mounts/lib/mount-excerpt';
 import type { Mount } from '#/features/gear/mounts/queries';
 
 import type { SearchOption } from '#/shared/components/form/search-select-field';
+import { markdownExcerpt } from '#/shared/lib/markdown-excerpt';
 
 /**
  * The choices of a mount picker: every mount by name, each with the start of its
@@ -13,7 +13,7 @@ export function mountOptions(
 ): SearchOption[] {
   return [
     ...mounts.map((mount) => {
-      const excerpt = mountExcerpt(mount.description);
+      const excerpt = markdownExcerpt(mount.description);
       return {
         value: mount.id,
         label: mount.name,

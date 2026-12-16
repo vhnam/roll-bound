@@ -11,6 +11,8 @@ const ADMIN_ONLY = [
   'Every photographer sees this name.',
   'Film stock catalog',
   'Lab catalog',
+  'Scanner catalog',
+  'Add catalog scanner',
   'Visible to every account.',
 ];
 const USER_ONLY = ['Add lens', 'Shutter speeds', 'Aperture markings'];
@@ -27,6 +29,8 @@ const USER_SCREENS = [
   '/film/stocks/00000000-0000-4000-8000-000000000000/edit',
   '/film/labs',
   '/film/labs/new',
+  '/film/scanners',
+  '/film/scanners/new',
 ];
 const ADMIN_SCREENS = [
   '/admin',
@@ -39,6 +43,9 @@ const ADMIN_SCREENS = [
   '/admin/labs',
   '/admin/labs/new',
   '/admin/labs/00000000-0000-4000-8000-000000000000/edit',
+  '/admin/scanners',
+  '/admin/scanners/new',
+  '/admin/scanners/00000000-0000-4000-8000-000000000000/edit',
 ];
 
 /** Opens each screen and returns every script and style body, and every api path, it asked for. */

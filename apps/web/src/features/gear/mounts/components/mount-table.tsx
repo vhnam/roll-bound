@@ -20,8 +20,9 @@ import {
 } from '@roll-bound/ui/components/table';
 
 import { editMountPath } from '#/features/gear/mounts/constants/mounts.constants';
-import { mountExcerpt } from '#/features/gear/mounts/lib/mount-excerpt';
 import type { AdminMount } from '#/features/gear/mounts/queries';
+
+import { markdownExcerpt } from '#/shared/lib/markdown-excerpt';
 
 type MountTableProps = {
   mounts: AdminMount[];
@@ -84,9 +85,9 @@ function MountRow({ mount, onDelete }: MountRowProps) {
       </TableCell>
       <TableCell
         className="max-w-md truncate text-muted-foreground"
-        title={mountExcerpt(mount.description)}
+        title={markdownExcerpt(mount.description)}
       >
-        {mountExcerpt(mount.description)}
+        {markdownExcerpt(mount.description)}
       </TableCell>
       {/* One width, so a count that changes shifts no column. */}
       <TableCell className="w-36 min-w-36 text-muted-foreground">

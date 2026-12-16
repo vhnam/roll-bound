@@ -54,6 +54,12 @@ const navGroups: NavGroup[] = [
         icon: IconBuildingStore,
         focusHeading: true,
       },
+      {
+        title: 'Scanners',
+        href: '/film/scanners',
+        icon: IconCamera,
+        focusHeading: true,
+      },
     ],
   },
 ];
@@ -78,6 +84,12 @@ const breadcrumbs: Record<string, Crumb[]> = {
     { title: 'Film' },
     { title: 'Stocks', href: '/film/stocks' },
     { title: 'Add film stock' },
+  ],
+  '/film/scanners': [{ title: 'Film' }, { title: 'Scanners' }],
+  '/film/scanners/new': [
+    { title: 'Film' },
+    { title: 'Scanners', href: '/film/scanners' },
+    { title: 'Add scanner' },
   ],
   '/film/labs': [{ title: 'Film' }, { title: 'Labs' }],
   '/film/labs/new': [
@@ -124,6 +136,12 @@ function crumbsFor(pathname: string): Crumb[] | undefined {
         ]
       : [...trail, { title: item }];
   }
+  if (/^\/film\/scanners\/[^/]+\/edit$/.test(pathname))
+    return [
+      { title: 'Film' },
+      { title: 'Scanners', href: '/film/scanners' },
+      { title: 'Edit scanner' },
+    ];
   const filmRollMatch = FILM_ROLL_PATH.exec(pathname);
   if (filmRollMatch) {
     const [rollPath, , edit] = filmRollMatch;

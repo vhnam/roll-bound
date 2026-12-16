@@ -20,7 +20,6 @@ import { DeleteMountDialog } from '#/features/gear/mounts/components/delete-moun
 import { MountTable } from '#/features/gear/mounts/components/mount-table';
 import { NEW_MOUNT_PATH } from '#/features/gear/mounts/constants/mounts.constants';
 import { useDeleteMount } from '#/features/gear/mounts/hooks/use-delete-mount';
-import { mountExcerpt } from '#/features/gear/mounts/lib/mount-excerpt';
 import {
   type AdminMount,
   adminMountsQuery,
@@ -33,6 +32,7 @@ import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListPagination } from '#/shared/components/list/list-pagination';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { paginate, readPaging, writePaging } from '#/shared/lib/list/paging';
+import { markdownExcerpt } from '#/shared/lib/markdown-excerpt';
 
 const SEARCH_PARAM = 'search';
 
@@ -40,7 +40,7 @@ const matches = (mount: AdminMount, search: string) => {
   const needle = search.toLowerCase();
   return (
     mount.name.toLowerCase().includes(needle) ||
-    mountExcerpt(mount.description).toLowerCase().includes(needle)
+    markdownExcerpt(mount.description).toLowerCase().includes(needle)
   );
 };
 

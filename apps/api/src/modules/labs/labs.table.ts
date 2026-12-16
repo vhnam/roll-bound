@@ -49,6 +49,8 @@ export const labs = pgTable(
     scanning: text('scanning').notNull().default('unknown'),
     additionalServices: text('additional_services'),
     serviceNotes: text('service_notes'),
+    // A composite foreign key to lab_scanners is added in a custom migration.
+    defaultScannerId: uuid('default_scanner_id'),
     status: text('status').notNull().default('active'),
     version: integer('version').notNull().default(1),
     ...timestamps(),
