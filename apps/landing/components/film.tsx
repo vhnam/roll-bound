@@ -29,23 +29,25 @@ export function ContactSheet() {
         <div key={strip} className="space-y-1">
           <div className={cn('h-1.5', SPROCKETS)} />
           <div className="grid grid-cols-4 gap-1 sm:grid-cols-6">
-            {FRAMES.map((tone, index) => (
-              <div key={tone} className="max-sm:nth-[n+5]:hidden">
-                <div
-                  className={cn(
-                    'relative aspect-3/2 overflow-hidden bg-linear-to-b',
-                    FRAMES[(index + strip * 2) % FRAMES.length]
-                  )}
-                >
-                  <div className="absolute bottom-0 h-1/3 w-full bg-stone-900/40 [clip-path:polygon(0_100%,0_60%,30%_10%,55%_70%,75%_35%,100%_80%,100%_100%)]" />
-                  {strip === 1 && index === 2 && (
-                    // The frame picked with a grease pencil.
-                    <div className="absolute inset-0.5 -rotate-3 rounded-[50%] border-2 border-primary" />
-                  )}
+            {[...FRAMES.slice(strip * 2), ...FRAMES.slice(0, strip * 2)].map(
+              (tone, index) => (
+                <div key={tone} className="max-sm:nth-[n+5]:hidden">
+                  <div
+                    className={cn(
+                      'relative aspect-3/2 overflow-hidden bg-linear-to-b',
+                      tone
+                    )}
+                  >
+                    <div className="absolute bottom-0 h-1/3 w-full bg-stone-900/40 [clip-path:polygon(0_100%,0_60%,30%_10%,55%_70%,75%_35%,100%_80%,100%_100%)]" />
+                    {strip === 1 && index === 2 && (
+                      // The frame picked with a grease pencil.
+                      <div className="absolute inset-0.5 -rotate-3 rounded-[50%] border-2 border-primary" />
+                    )}
+                  </div>
+                  <p className="pt-0.5">{strip * FRAMES.length + index + 1}A</p>
                 </div>
-                <p className="pt-0.5">{strip * FRAMES.length + index + 1}A</p>
-              </div>
-            ))}
+              )
+            )}
           </div>
           <div className={cn('h-1.5', SPROCKETS)} />
         </div>
@@ -57,14 +59,14 @@ export function ContactSheet() {
 export function NumberedFrame({
   number,
   children,
-}: PropsWithChildren<{ number: string }>) {
+}: PropsWithChildren<{ number?: string }>) {
   return (
     <div className="w-full bg-stone-900 px-2 text-[10px] text-stone-300">
       <div aria-hidden className={cn('my-2 h-1.5', SPROCKETS)} />
       {/* A pale print in both themes, so a drawing's dark lines stay visible. */}
       <div className="bg-stone-100 p-4">{children}</div>
       <p aria-hidden className="flex justify-between py-1 select-none">
-        <span>▸ {number}</span>
+        <span>▸{number && ` ${number}`}</span>
         <span>ROLLBOUND 400</span>
       </p>
     </div>

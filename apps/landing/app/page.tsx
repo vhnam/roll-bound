@@ -20,7 +20,7 @@ const JOBS = [
     number: '01',
     label: 'Get ready',
     headline: 'Know what you can take out.',
-    text: 'Keep your cameras, lenses and mounts in one list, and see which rolls are in stock before you leave. If your film is not in the catalog, add it as a personal stock.',
+    text: 'Keep lists of your cameras and lenses, with their mounts, and see which rolls are in stock before you leave. If your film is not in the catalog, add it as a personal stock.',
     drawing: 'moments-captured',
   },
   {
@@ -128,7 +128,7 @@ export default function Page() {
               Load your first roll
             </a>
           </div>
-          <NumberedFrame number="04">
+          <NumberedFrame>
             <Drawing name="landscape-photographer" />
           </NumberedFrame>
         </section>
