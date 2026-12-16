@@ -15,9 +15,12 @@ import {
 import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
+import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
+import { filmStockTabId } from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
 import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
+import { useRestoreFocus } from '#/features/film-stocks/hooks/use-restore-focus';
 import {
   DEFAULT_FILM_STOCK_FILTERS,
   filmStockFilterOptions,
@@ -96,7 +99,14 @@ function FilmStockFilter({
 
 export function FilmStockList() {
   const list = useFilmStockList();
-  const actions = useFilmStockStatus();
+  const showsArchived = list.rules.showsRestorable(list.filters);
+  const actions = useFilmStockStatus({ fadeRestored: showsArchived });
+  const rowActions = useRestoreFocus({
+    enabled: showsArchived,
+    stocks: list.stocks,
+    rows: list.rows,
+    actions,
+  });
   const searchRef = useRef<HTMLInputElement>(null);
   const filterOptions = filmStockFilterOptions(list.sourceStocks);
   const clear = () => {
@@ -106,6 +116,7 @@ export function FilmStockList() {
 
   return (
     <div className="flex flex-col">
+      <ArchiveStockDialog actions={actions} />
       <ListHeader title={list.workspace.listTitle}>
         <AddLinkButton
           href={`${list.workspace.listPath}/new`}
@@ -160,6 +171,7 @@ export function FilmStockList() {
                     {list.tabs.map(({ value, label, selected, count }) => (
                       <Button
                         key={value}
+                        id={filmStockTabId(value)}
                         variant="ghost"
                         aria-pressed={selected}
                         className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
@@ -187,21 +199,6 @@ export function FilmStockList() {
                         }
                       />
                     ))}
-                    {list.rules.hasArchivedToggle(list.filters) && (
-                      <Button
-                        variant="ghost"
-                        aria-pressed={list.filters.showArchived}
-                        className="aria-pressed:bg-background"
-                        onClick={() =>
-                          list.apply({
-                            ...list.filters,
-                            showArchived: !list.filters.showArchived,
-                          })
-                        }
-                      >
-                        Show archived
-                      </Button>
-                    )}
                     <ListSortMenu
                       value={list.filters.sort}
                       direction={list.filters.direction}
@@ -230,14 +227,20 @@ export function FilmStockList() {
                 </>
               }
             >
-              {list.stocks.length === 0 ? (
+              {showsArchived && list.sourceStocks.length === 0 ? (
+                <EmptyList
+                  icon={<IconCamera aria-hidden />}
+                  title="No archived film stocks"
+                  description="Stocks you archive show up here."
+                />
+              ) : list.stocks.length === 0 ? (
                 <EmptyList
                   icon={<IconCamera aria-hidden />}
                   title="No film stocks yet"
                   description={list.rules.emptyDescription}
                 />
               ) : list.rows.length ? (
-                <FilmStockTable stocks={list.rows} actions={actions} />
+                <FilmStockTable stocks={list.rows} actions={rowActions} />
               ) : (
                 <Empty>
                   <EmptyHeader>

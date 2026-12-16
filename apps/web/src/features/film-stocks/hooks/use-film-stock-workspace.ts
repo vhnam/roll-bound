@@ -24,6 +24,8 @@ export type FilmStockWorkspace = {
   listTitle: string;
   addLabel: string;
   visibilityNote?: string;
+  /** Archiving asks first, and says how many rolls use the stock. */
+  confirmArchive?: boolean;
   queryKey: readonly string[];
   fetchStocks: typeof fetchFilmStocks;
   createStock: typeof createFilmStock;

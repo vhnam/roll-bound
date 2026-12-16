@@ -22,16 +22,18 @@ describe('personalRules', () => {
     expect(inScope(stock('public', 'archived'))).toBe(false);
   });
 
-  it('shows archived personal stocks only under Mine with the toggle on', () => {
+  it('shows archived personal stocks only under Archived', () => {
     const archived = stock('personal', 'archived');
-    expect(inScope(archived)).toBe(false);
-    expect(inScope(archived, { source: 'mine' })).toBe(false);
-    expect(inScope(archived, { source: 'mine', showArchived: true })).toBe(
-      true
-    );
-    expect(inScope(archived, { source: 'all', showArchived: true })).toBe(
-      false
-    );
+    for (const source of ['all', 'catalog', 'mine'] as const)
+      expect(inScope(archived, { source })).toBe(false);
+    expect(inScope(archived, { source: 'archived' })).toBe(true);
+  });
+
+  it('keeps active and catalog stocks out of Archived', () => {
+    const source = 'archived';
+    expect(inScope(stock('personal', 'active'), { source })).toBe(false);
+    expect(inScope(stock('public', 'active'), { source })).toBe(false);
+    expect(inScope(stock('public', 'archived'), { source })).toBe(false);
   });
 
   it('narrows by source', () => {
@@ -44,10 +46,13 @@ describe('personalRules', () => {
   it('edits and offers only what it can', () => {
     expect(personalRules.canEdit(stock('public', 'active'))).toBe(false);
     expect(personalRules.allowsOriginal(stock('public', 'active'))).toBe(true);
-    expect(personalRules.hasArchivedToggle(filters({ source: 'mine' }))).toBe(
-      true
-    );
-    expect(personalRules.hasArchivedToggle(filters({}))).toBe(false);
+  });
+
+  it('offers Restore only for archived personal stocks', () => {
+    expect(personalRules.canRestore(stock('personal', 'archived'))).toBe(true);
+    expect(personalRules.canRestore(stock('personal', 'active'))).toBe(false);
+    expect(personalRules.canRestore(stock('public', 'archived'))).toBe(false);
+    expect(catalogRules.canRestore(stock('public', 'archived'))).toBe(false);
   });
 
   it('picks a tab by source', () => {
@@ -74,9 +79,6 @@ describe('catalogRules', () => {
   it('edits and offers only catalog stocks', () => {
     expect(catalogRules.canEdit(stock('personal', 'active'))).toBe(false);
     expect(catalogRules.allowsOriginal(stock('personal', 'active'))).toBe(
-      false
-    );
-    expect(catalogRules.hasArchivedToggle(filters({ source: 'mine' }))).toBe(
       false
     );
   });

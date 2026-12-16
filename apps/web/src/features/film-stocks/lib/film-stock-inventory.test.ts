@@ -53,7 +53,7 @@ const archivedStock = filmStockSchema.parse({
 });
 
 describe('film stock inventory', () => {
-  it('combines filters and scopes archived stocks to Mine when enabled', () => {
+  it('combines filters, and lists archived stocks only under Archived', () => {
     expect(
       filterFilmStocks([publicStock, personalStock, archivedStock], {
         ...DEFAULT_FILM_STOCK_FILTERS,
@@ -68,17 +68,9 @@ describe('film stock inventory', () => {
     expect(
       filterFilmStocks([publicStock, personalStock, archivedStock], {
         ...DEFAULT_FILM_STOCK_FILTERS,
-        source: 'mine',
-        showArchived: true,
+        source: 'archived',
       })
-    ).toContain(archivedStock);
-    expect(
-      filterFilmStocks([publicStock, personalStock, archivedStock], {
-        ...DEFAULT_FILM_STOCK_FILTERS,
-        source: 'all',
-        showArchived: true,
-      })
-    ).not.toContain(archivedStock);
+    ).toEqual([archivedStock]);
   });
 
   it('keeps list state in the query string and reads it back', () => {
@@ -88,7 +80,6 @@ describe('film stock inventory', () => {
       search: 'Lomo',
       format: '120',
       boxIso: '100-400',
-      showArchived: true,
       sort: 'boxIso' as const,
       direction: 'desc' as const,
     };
@@ -97,6 +88,13 @@ describe('film stock inventory', () => {
     expect(
       readFilmStockFilters(new URLSearchParams('source=bad&sort=bad'))
     ).toEqual(DEFAULT_FILM_STOCK_FILTERS);
+    expect(
+      readFilmStockFilters(new URLSearchParams('source=archived')).source
+    ).toBe('archived');
+    // A link saved while "Show archived" existed.
+    expect(
+      readFilmStockFilters(new URLSearchParams('source=mine&archived=true'))
+    ).toEqual({ ...DEFAULT_FILM_STOCK_FILTERS, source: 'mine' });
   });
 
   it('filters the admin catalog by status without including personal stocks', () => {
@@ -194,7 +192,7 @@ describe('film stock inventory', () => {
       hasActiveFilters({
         ...DEFAULT_FILM_STOCK_FILTERS,
         status: 'archived',
-        showArchived: true,
+        source: 'archived',
         sort: 'boxIso',
       })
     ).toBe(false);

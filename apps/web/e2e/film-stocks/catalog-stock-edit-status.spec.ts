@@ -1,6 +1,32 @@
+import type { Page } from '@playwright/test';
+
 import { filmStockSchema } from '@roll-bound/contracts';
 
 import { test, expect } from './film-stock-fixtures';
+
+const confirmArchive = async (page: Page) => {
+  await page
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Archive', exact: true })
+    .click();
+  // The header's Archive button is ambiguous while the dialog is still closing.
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+};
+
+test('admin Archive confirmation shows the roll count and archives only after confirming', async ({
+  page,
+  stock,
+}) => {
+  await page.goto(`/admin/film-stocks/${stock.id}/edit`);
+  await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toContainText('Used on 0 rolls. They keep it.');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByRole('button', { name: 'Archive', exact: true })
+  ).toBeEnabled();
+});
 
 test('admin Edit archives and restores a stock with Undo while staying on the screen', async ({
   page,
@@ -8,6 +34,7 @@ test('admin Edit archives and restores a stock with Undo while staying on the sc
 }) => {
   await page.goto(`/admin/film-stocks/${stock.id}/edit`);
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await confirmArchive(page);
   await expect(
     page.getByRole('button', { name: 'Restore', exact: true })
   ).toBeEnabled();
@@ -20,6 +47,7 @@ test('admin Edit archives and restores a stock with Undo while staying on the sc
     page.getByRole('button', { name: 'Archive', exact: true })
   ).toBeEnabled();
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await confirmArchive(page);
   await expect(
     page.getByRole('button', { name: 'Restore', exact: true })
   ).toBeEnabled();
@@ -68,6 +96,7 @@ test('admin Edit requires saving or discarding the draft before changing status'
     stock.name
   );
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await confirmArchive(page);
   await expect(
     page.getByRole('button', { name: 'Restore', exact: true })
   ).toBeEnabled();
@@ -114,6 +143,7 @@ test('admin Edit locks both writes while a status change is pending', async ({
   });
   try {
     await page.getByRole('button', { name: 'Archive', exact: true }).click();
+    await confirmArchive(page);
     await expect(
       page.getByRole('button', { name: 'Archive', exact: true })
     ).toBeDisabled();
@@ -156,6 +186,7 @@ test('admin Edit recovers an unconfirmed archive through Check again without ano
     else await route.continue();
   });
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await confirmArchive(page);
   const check = page
     .locator('form')
     .getByRole('button', { name: 'Check again', exact: true });
@@ -188,6 +219,7 @@ test('Undo preserves a draft and discarding it rebases the next save on the curr
 }) => {
   await page.goto(`/admin/film-stocks/${stock.id}/edit`);
   await page.getByRole('button', { name: 'Archive', exact: true }).click();
+  await confirmArchive(page);
   await expect(
     page.getByRole('button', { name: 'Restore', exact: true })
   ).toBeEnabled();

@@ -3,6 +3,7 @@
 import { Button } from '@roll-bound/ui/components/button';
 
 import { AddFilmStockForm } from '#/features/film-stocks/components/add-film-stock-form';
+import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
 import {
   EditFilmStockForm,
   type FilmStockEditActions,
@@ -31,6 +32,7 @@ const workspace: FilmStockWorkspace = {
   listTitle: 'Film stock catalog',
   addLabel: 'Add catalog stock',
   visibilityNote: 'Visible to every account.',
+  confirmArchive: true,
   queryKey: ['film-stocks', 'admin'],
   fetchStocks: fetchCatalogStocks,
   createStock: createCatalogStock,
@@ -79,6 +81,7 @@ const renderCatalogActions: FilmStockEditActions = (stock, controller) => {
 
   return (
     <>
+      <ArchiveStockDialog actions={statusActions} />
       <FilmStockStatusBadge status={stock.status} />
       {hint && (
         <span

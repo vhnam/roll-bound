@@ -24,6 +24,7 @@ import {
   TableRow,
 } from '@roll-bound/ui/components/table';
 
+import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 import { useRollDelete } from '#/features/film-rolls/hooks/use-film-rolls';
 import {
   expiryLabel,
@@ -81,11 +82,7 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
             Added
           </Badge>
         )}
-        {roll.stock.status === 'archived' && (
-          <Badge variant="outline" className="ml-2">
-            Stock archived
-          </Badge>
-        )}
+        <ArchivedStockBadge stock={roll.stock} className="ml-2" />
       </TableCell>
       <TableCell>
         {expiryLabel(roll)}

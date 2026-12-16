@@ -127,7 +127,13 @@ export function FilmRollForm({
                           )
                           .map((stock) => ({
                             value: stock.id,
-                            label: `${stock.brand} ${stock.name}${stock.status === 'archived' ? ' (Archived)' : stock.scope === 'personal' ? ' (Mine)' : ''}`,
+                            label: `${stock.brand} ${stock.name}${[
+                              stock.scope === 'personal' && 'Mine',
+                              stock.status === 'archived' && 'Archived',
+                            ]
+                              .filter(Boolean)
+                              .join(', ')
+                              .replace(/^(.+)$/, ' ($1)')}`,
                           })),
                         {
                           value: 'add-new-film-stock',

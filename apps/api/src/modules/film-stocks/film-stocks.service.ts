@@ -3,6 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { DrizzleQueryError } from 'drizzle-orm';
 
 import {
+  type AdminFilmStock,
   type CreateFilmStock,
   type FilmStock,
   type UpdateFilmStock,
@@ -131,8 +132,11 @@ export class FilmStocksService {
     return toResponse(stock);
   }
 
-  async listPublic(): Promise<FilmStock[]> {
-    return (await this.stocks.findAllPublic()).map(toResponse);
+  async listPublic(): Promise<AdminFilmStock[]> {
+    return (await this.stocks.findAllPublic()).map((stock) => ({
+      ...toResponse(stock),
+      rollCount: stock.rollCount,
+    }));
   }
 
   create(ownerId: string, input: CreateFilmStock) {

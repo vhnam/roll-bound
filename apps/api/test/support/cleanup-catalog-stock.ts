@@ -21,6 +21,10 @@ if (
 const pool = createPool();
 try {
   await pool.query(
+    "DELETE FROM film_rolls WHERE film_stock_id IN (SELECT id FROM film_stocks WHERE scope = 'public' AND brand = $1)",
+    [brand]
+  );
+  await pool.query(
     "DELETE FROM film_stocks WHERE scope = 'public' AND brand = $1",
     [brand]
   );

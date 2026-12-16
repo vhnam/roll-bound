@@ -87,25 +87,26 @@ The sidebar has a **Film** group with **Rolls**, **Stocks**, **Labs** and **Scan
 ### Stock list
 
 - It follows the gear list frame: the header row with the title “Film stocks” and **Add film stock**, search on its own row, the results line with Clear, then one frame.
-- The frame header holds **Source** tabs at the left, with their counts: All, Catalog and Mine. All starts selected. At the right are the filters and the Sort menu.
+- The frame header holds **Source** tabs at the left, with their counts: All, Catalog, Mine and Archived. All starts selected. At the right are the filters and the Sort menu.
 - Each row shows the source, so a public and a personal stock with the same name can be told apart: a “Mine” badge on personal stocks.
 - Columns: Stock (title, with the manufacturer below it when it differs from the brand), Type, ISO, Formats (labelled Still or Cine), Process, Production status.
 - Process shows process names when there are one or two recommendations. With more than two, it shows each process with its recommended ISO when set, in the form “C-41 · ISO 200”.
 - Discontinued stocks show “Discontinued” in Production status and are otherwise listed like any other.
 - The list keeps its search, Source, filters and order in the query string, as the gear lists do.
 
-| Control       | Behavior                                                                                                                                           |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Search        | On Enter or the Search button. Matches brand, name and manufacturer, ignoring case and extra spaces.                                               |
-| Film type     | Single choice, starts at All.                                                                                                                      |
-| Format        | Single choice, starts at All. Still and cine formats are separate choices. A stock matches when the corresponding format list includes the choice. |
-| ISO           | Single choice of the Box ISO values present, starts at All.                                                                                        |
-| Process       | Single choice, starts at All.                                                                                                                      |
-| Show archived | Under Mine only: also shows the photographer's archived personal stocks, labelled “Archived”.                                                      |
-| Sort          | Title (default), ISO, or production status, ascending or descending. Ties break by title, then ID.                                                 |
+| Control   | Behavior                                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search    | On Enter or the Search button. Matches brand, name and manufacturer, ignoring case and extra spaces.                                               |
+| Film type | Single choice, starts at All.                                                                                                                      |
+| Format    | Single choice, starts at All. Still and cine formats are separate choices. A stock matches when the corresponding format list includes the choice. |
+| ISO       | Single choice of the Box ISO values present, starts at All.                                                                                        |
+| Process   | Single choice, starts at All.                                                                                                                      |
+| Sort      | Title (default), ISO, or production status, ascending or descending. Ties break by title, then ID.                                                 |
 
 - A filter shows only values present in the stocks under the current Source tab, and only when it has at least two values.
-- Archived public stocks never appear here.
+- All, Catalog and Mine show no archived stocks. Archived lists only the photographer's own archived personal stocks, labelled “Archived”. Archived public stocks never appear here.
+- Each row under Archived has a **Restore** button, and its row menu has Restore too. Restore offers Undo, as Archive does. The restored row fades out, except under reduced motion, and focus moves to the next row, or to the Archived tab when no row is left.
+- With nothing archived, the Archived tab says “No archived film stocks. Stocks you archive show up here.”
 - States follow the gear lists: loading placeholders, no matches with Clear, and a load failure with Retry. With no stocks at all, the list says “No film stocks yet. Add your own to see it here.”
 
 ### Stock details
@@ -202,7 +203,7 @@ This section is a recommendation for the plan, not a requirement.
 | FS6  | A photographer searches and filters stocks by type, format, ISO and process, under each Source tab. | Only stocks meeting every condition show, with correct counts. Archived public stocks never show.                                                         |
 | FS7  | An administrator archives a public stock that rolls use.                                            | It leaves discovery and the stock choice. Existing rolls keep it, labelled “Stock archived”, and its details open from them. Restoring it brings it back. |
 | FS8  | A stock is marked discontinued and stays active.                                                    | It is still listed and can be chosen for new rolls, labelled “Discontinued”.                                                                              |
-| FS9  | A photographer archives and restores a personal stock.                                              | Same as FS7, for their own stocks. Undo is offered.                                                                                                       |
+| FS9  | A photographer archives a personal stock, then restores it from the Archived tab.                   | Same as FS7, for their own stocks. It moves between Mine and Archived, with counts to match, and Undo is offered.                                         |
 | FS10 | A `user` opens the app.                                                                             | Nothing of film stock management from the Admin Workspace loads, as the workspaces spec requires.                                                         |
 
 ## Verification
