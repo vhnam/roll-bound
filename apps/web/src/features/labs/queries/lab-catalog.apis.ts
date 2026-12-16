@@ -1,4 +1,9 @@
-import type { CreateLabBody, Lab, UpdateLabBody } from '@roll-bound/contracts';
+import type {
+  AdminLab,
+  CreateLabBody,
+  Lab,
+  UpdateLabBody,
+} from '@roll-bound/contracts';
 
 import { apiRequest } from '#/shared/lib/api-client';
 
@@ -7,7 +12,7 @@ const catalogLabPath = (id: string) =>
   `${CATALOG_API_PATH}/${encodeURIComponent(id)}`;
 
 export const fetchCatalogLabs = (signal?: AbortSignal) =>
-  apiRequest<Lab[]>(CATALOG_API_PATH, { signal });
+  apiRequest<AdminLab[]>(CATALOG_API_PATH, { signal });
 
 export const fetchCatalogLab = (id: string, signal?: AbortSignal) =>
   apiRequest<Lab>(catalogLabPath(id), { signal });

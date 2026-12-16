@@ -25,6 +25,7 @@ const workspace: LabWorkspace = {
   addLabel: 'Add catalog lab',
   visibilityNote: 'Visible to every account.',
   confirmArchive: true,
+  fetchRollCounts: fetchCatalogLabs,
   queryKey: ['labs', 'admin'],
   fetchLabs: fetchCatalogLabs,
   fetchLab: fetchCatalogLab,

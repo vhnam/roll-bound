@@ -24,7 +24,9 @@ import {
 import type { useLabPreference } from '#/features/labs/hooks/use-lab-preference';
 import type { LabStatusActions } from '#/features/labs/hooks/use-lab-status';
 import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
+import { useOwnRolls } from '#/features/labs/hooks/use-own-rolls';
 import { type ListedLab, labPlace } from '#/features/labs/lib/lab-inventory';
+import { rollsAtLab } from '#/features/labs/lib/lab-rolls';
 
 import {
   CatalogStatusBadge,
@@ -32,6 +34,9 @@ import {
 } from '#/shared/components/catalog/catalog-status';
 import { FavoriteButton } from '#/shared/components/favorite-button';
 import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
+
+const rollCountLabel = ({ length }: unknown[]) =>
+  `${length} ${length === 1 ? 'roll' : 'rolls'}`;
 
 export function LabTable({
   labs,
@@ -44,6 +49,8 @@ export function LabTable({
   preference?: ReturnType<typeof useLabPreference>;
 }) {
   const workspace = useLabWorkspace();
+  // Undefined in the catalog; its data stays empty.
+  const rolls = useOwnRolls();
   // One width for every row, so the columns hold while rows come and go.
   const showsRestore = labs.every(workspace.rules.canRestore);
   return (
@@ -57,6 +64,9 @@ export function LabTable({
           <TableHead scope="col">Scanning</TableHead>
           <TableHead scope="col">Scanner models</TableHead>
           <TableHead scope="col">Operating status</TableHead>
+          {workspace.fetchRolls && (
+            <TableHead scope="col">Your rolls</TableHead>
+          )}
           <TableHead scope="col">Actions</TableHead>
         </TableRow>
       </TableHeader>
@@ -133,6 +143,13 @@ export function LabTable({
                 OPERATING_STATUS_LABELS[lab.operatingStatus]
               )}
             </TableCell>
+            {workspace.fetchRolls && (
+              <TableCell className="w-20">
+                {rolls.data
+                  ? rollCountLabel(rollsAtLab(rolls.data, lab.id))
+                  : '—'}
+              </TableCell>
+            )}
             <TableCell className={showsRestore ? 'w-44' : 'w-12'}>
               {workspace.rules.canEdit(lab) && (
                 <div className="flex items-center justify-end gap-2">

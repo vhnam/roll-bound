@@ -9,6 +9,7 @@ import { useRef } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
 
+import { LabArchiveDialog } from '#/features/labs/components/lab-archive-dialog';
 import { LabTable } from '#/features/labs/components/lab-table';
 import {
   labTabId,
@@ -23,7 +24,6 @@ import {
   labFilterOptions,
 } from '#/features/labs/lib/lab-inventory';
 
-import { CatalogArchiveDialog } from '#/shared/components/catalog/catalog-archive-dialog';
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import {
   CatalogListContent,
@@ -74,14 +74,7 @@ export function LabList() {
 
   return (
     <div className="flex flex-col">
-      {/* Opens only in a workspace that confirms archiving. The roll count comes with roll links. */}
-      <CatalogArchiveDialog
-        open={actions.confirming !== null}
-        title={actions.confirming?.name ?? ''}
-        choice="lab choice"
-        onCancel={actions.cancelArchive}
-        onConfirm={actions.confirmArchive}
-      />
+      <LabArchiveDialog actions={actions} />
       <ListHeader title={list.workspace.listTitle}>
         <AddLinkButton
           href={`${list.workspace.listPath}/new`}

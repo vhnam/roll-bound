@@ -15,6 +15,7 @@ import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import { LabNotes } from '#/features/labs/components/lab-notes';
+import { LabRollsCard } from '#/features/labs/components/lab-rolls-card';
 import {
   LABS_PATH,
   OPERATING_STATUS_LABELS,
@@ -253,6 +254,7 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
           />
         </DetailsCard>
         {hasPreference && <LabNotes lab={lab} />}
+        {hasPreference && <LabRollsCard labId={lab.id} />}
       </div>
     </div>
   );

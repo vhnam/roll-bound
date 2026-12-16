@@ -2,6 +2,8 @@
 
 import { createContext, useContext } from 'react';
 
+import type { AdminLab } from '@roll-bound/contracts';
+
 import {
   LABS_PATH,
   labEditPath,
@@ -16,6 +18,7 @@ import {
   createLab,
   fetchLab,
   fetchLabs,
+  fetchOwnRolls,
   updateLab,
 } from '#/features/labs/queries/labs.apis';
 
@@ -34,8 +37,11 @@ export type LabWorkspace = {
   listTitle: string;
   addLabel: string;
   visibilityNote?: string;
-  /** Archiving asks first. */
+  /** Archiving asks first, and shows how many rolls use the lab. */
   confirmArchive?: boolean;
+  fetchRollCounts?: (signal?: AbortSignal) => Promise<AdminLab[]>;
+  /** The caller's own rolls, to count and list those that name a lab. */
+  fetchRolls?: typeof fetchOwnRolls;
   queryKey: readonly string[];
   fetchLabs: (signal?: AbortSignal) => Promise<ListedLab[]>;
   fetchLab: (id: string, signal?: AbortSignal) => Promise<ListedLab>;
@@ -59,6 +65,7 @@ export const personalLabWorkspace: LabWorkspace = {
   fetchLab,
   createLab,
   updateLab,
+  fetchRolls: fetchOwnRolls,
   openPath: labPath,
   editPath: labEditPath,
   savedPath: labPath,
