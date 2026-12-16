@@ -35,7 +35,7 @@ A scanner's title is its name. Technical specification fields are outside this d
 - Archive takes a scanner out of discovery and out of the scanner choice for new labs and scans. Labs and scans that name it keep it, labelled “Archived”.
 - No scanner is ever permanently deleted.
 - Administrators archive and restore public scanners. A photographer archives and restores their own.
-- **Personal scanner:** choose Archive from its row in Scanner List or from Edit Scanner. Save immediately without a confirmation dialog, then show an Undo action. Under Mine, enable Show archived to find it and choose Restore from its row or Edit Scanner. Restore also saves immediately and offers Undo.
+- **Personal scanner:** choose Archive from its row in Scanner List or from Edit Scanner. Save immediately without a confirmation dialog, then show an Undo action. Find it under the Archived tab and choose Restore from its row or Edit Scanner. Restore also saves immediately and offers Undo.
 - **Catalog scanner:** an administrator chooses Archive from its row in Scanner List or from Edit Scanner. Open a confirmation dialog that names the scanner and shows the number of labs and scans that reference it across all accounts. Explain that those records keep the scanner. The dialog shows counts only, never account identities. Cancel closes the dialog without a change. Confirm saves the archive and offers Undo.
 - **Restore catalog scanner:** choose Restore from its archived row or Edit Scanner. Save immediately without a confirmation dialog, then offer Undo. A successful restore makes the scanner available in discovery and new choices again.
 - For either scope, report a refused or unconfirmed write using the same recovery behavior as the gear list actions. Do not show a success or Undo action until the change is confirmed.
@@ -83,11 +83,11 @@ Scanner management has exactly three screens: **Scanner List**, **Add Scanner** 
 ### Scanner list
 
 - The same list frame as the other lists: the header row “Scanners” with **Add scanner**, search, the results line with Clear, then the frame.
-- **Source** tabs: All, Catalog and Mine, with counts. Personal scanners show a “Mine” badge.
+- **Source** tabs: All, Catalog, Mine and Archived, with counts, as film stocks have them. Personal scanners show a “Mine” badge.
 - Search matches the name and description, ignoring case and extra spaces. Sort by name.
 - Each row shows the name, a plain-text description excerpt when present, and source; personal scanners show “Mine”.
 - Each personal scanner row offers Edit and Archive or Restore. The list does not link to a Scanner Details screen.
-- Under Mine, **Show archived** also shows the photographer's archived personal scanners. Archived public scanners never appear here.
+- All, Catalog and Mine show no archived scanners. Archived lists only the photographer's own archived personal scanners. Archived public scanners never appear here.
 - The list keeps its search, Source, filters and order in the query string.
 
 There is no Scanner Details screen. Lab-to-scanner links remain on lab records, and scan history remains on each roll. Manage a personal scanner from its list row.

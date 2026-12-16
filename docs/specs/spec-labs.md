@@ -96,12 +96,12 @@ The sidebar's **Film** group has **Rolls**, **Stocks**, **Labs** and **Scanners*
 ### Lab list
 
 - The same list frame as the other lists: the header row “Labs” with **Add lab**, search, the results line with Clear, then the frame.
-- **Source** tabs: All, Catalog and Mine, with counts. Personal labs show a “Mine” badge.
+- **Source** tabs: All, Catalog, Mine and Archived, with counts, as film stocks have them. Personal labs show a “Mine” badge.
 - Search matches the name, city and country.
 - Filters: Country, Film format, Development process, Push/pull, Scanning, Scanner model, Operating status, and **Favorites only**. A service filter matches only labs where the value is confirmed; the filter label says so, such as “Confirmed: E-6”.
 - Sort: name (the default), city, or favorites first.
 - Columns: star, Lab (name, with city and country below it), Development, Scanning, Operating status, and Your rolls (the number of the photographer's rolls that name the lab).
-- Under Mine, **Show archived** also shows the photographer's archived personal labs. Archived public labs never appear here.
+- All, Catalog and Mine show no archived labs. Archived lists only the photographer's own archived personal labs, each with **Restore**, as film stocks do. Archived public labs never appear here.
 - The list keeps its search, Source, filters and order in the query string.
 
 ### Lab details
@@ -117,7 +117,7 @@ Add lab and Edit lab are full screens with the same header row, Save behavior, u
 
 ## Catalog management (Admin Workspace)
 
-The Admin Workspace sidebar has **Labs**, after Mounts.
+The Admin Workspace sidebar has **Labs**, after Film stocks.
 
 - The list title is “Lab catalog”. It shows only public labs, with **Status** tabs: All, Active and Archived, and the same search and filters, without Favorites only.
 - **Add catalog lab** opens the same form as a personal lab, which says “Visible to every account.” above its fields. Private notes and favorites never appear in the Admin Workspace.
