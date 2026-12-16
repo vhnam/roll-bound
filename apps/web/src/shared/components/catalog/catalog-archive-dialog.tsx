@@ -22,10 +22,10 @@ export function CatalogArchiveDialog({
   open: boolean;
   /** The item's name, as the title shows it. */
   title: string;
-  /** Null until the count has loaded. */
-  rollCount: number | null;
+  /** Null until the count has loaded; left out when the item has no count yet. */
+  rollCount?: number | null;
   /** The count could not load. */
-  isError: boolean;
+  isError?: boolean;
   /** Where new rolls choose the item: "stock choice". */
   choice: string;
   onCancel: () => void;
@@ -42,11 +42,13 @@ export function CatalogArchiveDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Archive {title}?</AlertDialogTitle>
           <AlertDialogDescription>
-            {rollCount === null
-              ? isError
-                ? 'Could not check how many rolls use it. Try again later.'
-                : 'Checking how many rolls use it…'
-              : `Used on ${rollCount} ${rollCount === 1 ? 'roll' : 'rolls'}. ${rollCount === 1 ? 'It keeps' : 'They keep'} it.`}{' '}
+            {rollCount === undefined
+              ? null
+              : rollCount === null
+                ? isError
+                  ? 'Could not check how many rolls use it. Try again later.'
+                  : 'Checking how many rolls use it…'
+                : `Used on ${rollCount} ${rollCount === 1 ? 'roll' : 'rolls'}. ${rollCount === 1 ? 'It keeps' : 'They keep'} it.`}{' '}
             It leaves discovery and the {choice} for new rolls.
           </AlertDialogDescription>
         </AlertDialogHeader>
