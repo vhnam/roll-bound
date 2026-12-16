@@ -8,6 +8,7 @@ import { useWatch } from 'react-hook-form';
 import {
   COUNTRY_CODES,
   FILM_PROCESSES,
+  type Lab,
   LAB_OPERATING_STATUSES,
   LAB_SERVICE_ANSWERS,
   STILL_FILM_FORMATS,
@@ -73,8 +74,11 @@ export function LabForm({
   submitLabel,
   controller,
   cancelHref,
+  labScanners = [],
 }: {
   heading: string;
+  /** The saved lab's scanners, which include archived public ones. */
+  labScanners?: Lab['scanners'];
   headerActions?: ReactNode;
   submitLabel: string;
   /** Where Cancel leads; the list by default. */
@@ -121,6 +125,9 @@ export function LabForm({
   const scannerIds = useWatch({ control, name: 'scannerIds' });
   const defaultScannerId = useWatch({ control, name: 'defaultScannerId' });
   const { Choice: ScannerChoiceField, scanners } = useLabScanners();
+  const scannerOf = (id: string) =>
+    scanners.find((item) => item.id === id) ??
+    labScanners.find((item) => item.id === id);
 
   return (
     <FieldNotesContext value={controller.edit?.notes ?? {}}>
@@ -268,7 +275,7 @@ export function LabForm({
               }}
             />
             {scannerIds.map((id) => {
-              const scanner = scanners.find((item) => item.id === id);
+              const scanner = scannerOf(id);
               return (
                 <div key={id} className="flex items-center gap-3">
                   <span>
@@ -303,10 +310,10 @@ export function LabForm({
                 { value: '', label: 'None' },
                 ...scannerIds.map((id) => ({
                   value: id,
-                  label: scanners.find((item) => item.id === id)?.name ?? id,
+                  label: scannerOf(id)?.name ?? id,
                   disabled:
-                    scanners.find((item) => item.id === id)?.status ===
-                      'archived' && id !== defaultScannerId,
+                    scannerOf(id)?.status === 'archived' &&
+                    id !== defaultScannerId,
                 })),
               ]}
               onValueChange={onChange}
