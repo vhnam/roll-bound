@@ -201,3 +201,22 @@ test('LB16: archived scanner models remain filterable', async ({ page }) => {
   await page.reload();
   await expect(rows(page)).toHaveText(['Filtered scanner lab']);
 });
+
+test('adding a lab, then its scanner, still returns to the roll', async ({
+  page,
+}) => {
+  await page.goto(
+    `/film/labs/new?returnToRoll=${encodeURIComponent('/film/rolls/new')}`
+  );
+  await page.getByLabel('Name', { exact: true }).fill('Roll return lab');
+  await page.getByLabel('Add scanner model').click();
+  await page.getByText('Add scanner', { exact: true }).click();
+  await expect(page).toHaveURL(/\/film\/scanners\/new/);
+  await page.getByLabel('Name', { exact: true }).fill('Roll return scanner');
+  await page.getByRole('button', { name: 'Add scanner', exact: true }).click();
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue(
+    'Roll return lab'
+  );
+  await page.getByRole('button', { name: 'Add lab', exact: true }).click();
+  await expect(page).toHaveURL(/\/film\/rolls\/new\?resumeRoll=1&labId=/);
+});
