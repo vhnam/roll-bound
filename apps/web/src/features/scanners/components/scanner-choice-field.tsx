@@ -18,6 +18,7 @@ export type ScannerChoiceFieldProps<
 > = FieldControlProps<Values, string, Output> & {
   label: string;
   currentScannerId?: string | null;
+  publicOnly?: boolean;
   atLabIds?: readonly string[];
   defaultScannerId?: string | null;
   onAddScanner?: () => boolean | void;
@@ -32,6 +33,7 @@ export function ScannerChoiceField<Values extends FieldValues, Output>({
   name,
   label,
   currentScannerId,
+  publicOnly,
   atLabIds,
   defaultScannerId,
   onAddScanner,
@@ -58,7 +60,8 @@ export function ScannerChoiceField<Values extends FieldValues, Output>({
   ]
     .filter(
       (scanner) =>
-        scanner.status === 'active' || scanner.id === currentScannerId
+        (!publicOnly || scanner.scope === 'public') &&
+        (scanner.status === 'active' || scanner.id === currentScannerId)
     )
     .sort(
       (left, right) =>

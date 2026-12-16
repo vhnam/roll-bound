@@ -1,7 +1,10 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { useEffect, type ReactNode } from 'react';
+import { useWatch } from 'react-hook-form';
 
 import {
   COUNTRY_CODES,
@@ -21,6 +24,8 @@ import {
 } from '#/features/labs/constants/labs.constants';
 import type { useAddLabForm } from '#/features/labs/hooks/use-add-lab-form';
 import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
+import { ScannerChoiceField } from '#/features/scanners/components/scanner-choice-field';
+import { fetchScanners } from '#/features/scanners/queries/scanners.apis';
 
 import { SignInLink } from '#/shared/components/auth/sign-in-link';
 import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
@@ -86,6 +91,41 @@ export function LabForm({
     controller;
   const { control } = form;
   const workspace = useLabWorkspace();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    if (!searchParams.has('resumeRoll')) return;
+    const key = `lab-draft:${pathname}`;
+    const saved = sessionStorage.getItem(key);
+    if (!saved) return;
+    sessionStorage.removeItem(key);
+    try {
+      const { values, query } = JSON.parse(saved);
+      const scannerId = searchParams.get('scannerId');
+      form.reset(
+        {
+          ...values,
+          scannerIds: scannerId
+            ? [...new Set([...values.scannerIds, scannerId])]
+            : values.scannerIds,
+        },
+        { keepDefaultValues: true }
+      );
+      window.history.replaceState(
+        null,
+        '',
+        query ? `${pathname}?${query}` : pathname
+      );
+    } catch {
+      /* Ignore an invalid draft. */
+    }
+  }, [form, pathname, searchParams]);
+  const scannerIds = useWatch({ control, name: 'scannerIds' });
+  const defaultScannerId = useWatch({ control, name: 'defaultScannerId' });
+  const scanners = useQuery({
+    queryKey: ['scanners'],
+    queryFn: ({ signal }) => fetchScanners(signal),
+  });
 
   return (
     <FieldNotesContext value={controller.edit?.notes ?? {}}>
@@ -204,6 +244,77 @@ export function LabForm({
                 LAB_OPERATING_STATUSES,
                 OPERATING_STATUS_LABELS
               )}
+              onValueChange={onChange}
+            />
+          </Section>
+          <Section title="Scanners">
+            <ScannerChoiceField
+              publicOnly={workspace.rules.scope === 'public'}
+              control={control}
+              name="scannerChoice"
+              label="Add scanner model"
+              onAddScanner={() => {
+                sessionStorage.setItem(
+                  `lab-draft:${pathname}`,
+                  JSON.stringify({
+                    values: form.getValues(),
+                    query: searchParams.toString(),
+                  })
+                );
+              }}
+              onValueChange={() => {
+                const id = form.getValues('scannerChoice');
+                if (id && !scannerIds.includes(id))
+                  form.setValue('scannerIds', [...scannerIds, id], {
+                    shouldDirty: true,
+                  });
+                form.setValue('scannerChoice', '');
+                onChange();
+              }}
+            />
+            {scannerIds.map((id) => {
+              const scanner = scanners.data?.find((item) => item.id === id);
+              return (
+                <div key={id} className="flex items-center gap-3">
+                  <span>
+                    {scanner?.name ?? id}
+                    {scanner?.status === 'archived' ? ' (Archived)' : ''}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      form.setValue(
+                        'scannerIds',
+                        scannerIds.filter((value) => value !== id),
+                        { shouldDirty: true }
+                      );
+                      if (defaultScannerId === id)
+                        form.setValue('defaultScannerId', '', {
+                          shouldDirty: true,
+                        });
+                      onChange();
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              );
+            })}
+            <SelectField
+              control={control}
+              name="defaultScannerId"
+              label="Default scanner"
+              options={[
+                { value: '', label: 'None' },
+                ...scannerIds.map((id) => ({
+                  value: id,
+                  label:
+                    scanners.data?.find((item) => item.id === id)?.name ?? id,
+                  disabled:
+                    scanners.data?.find((item) => item.id === id)?.status ===
+                      'archived' && id !== defaultScannerId,
+                })),
+              ]}
               onValueChange={onChange}
             />
           </Section>

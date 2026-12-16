@@ -42,6 +42,7 @@ export type LabFilters = {
   process: string;
   pushPull: string;
   scanning: string;
+  scanner: string;
   operatingStatus: string;
   favoritesOnly: boolean;
   sort: LabSort;
@@ -54,6 +55,7 @@ export type LabFilterKey =
   | 'process'
   | 'pushPull'
   | 'scanning'
+  | 'scanner'
   | 'operatingStatus';
 
 export const DEFAULT_LAB_FILTERS: LabFilters = {
@@ -65,6 +67,7 @@ export const DEFAULT_LAB_FILTERS: LabFilters = {
   process: '',
   pushPull: '',
   scanning: '',
+  scanner: '',
   operatingStatus: '',
   favoritesOnly: false,
   sort: 'name',
@@ -78,6 +81,7 @@ const FILTER_PARAMS: Record<LabFilterKey, string> = {
   process: 'process',
   pushPull: 'pushPull',
   scanning: 'scanning',
+  scanner: 'scanner',
   operatingStatus: 'operating',
 };
 const FILTER_KEYS = Object.keys(FILTER_PARAMS) as LabFilterKey[];
@@ -89,6 +93,7 @@ const FILTER_FIELDS = {
   process: 'developmentProcesses',
   pushPull: 'pushPull',
   scanning: 'scanning',
+  scanner: 'scannerIds',
   operatingStatus: 'operatingStatus',
 } as const satisfies Record<LabFilterKey, keyof Lab>;
 
@@ -247,6 +252,27 @@ export function labFilterOptions(labs: Lab[]): LabFilterSpec[] {
       label: 'Filter by scanning',
       all: 'Scanning',
       options: answers('scanning', 'Scanning'),
+    },
+    {
+      key: 'scanner',
+      label: 'Filter by scanner model',
+      all: 'Scanner model',
+      options: [
+        ...new Map(
+          labs.flatMap((lab) =>
+            lab.scanners.map(
+              (scanner) =>
+                [
+                  scanner.id,
+                  {
+                    value: scanner.id,
+                    label: `${scanner.name}${scanner.status === 'archived' ? ' (Archived)' : ''}`,
+                  },
+                ] as const
+            )
+          )
+        ).values(),
+      ].sort((left, right) => compareText(left.label, right.label)),
     },
     {
       key: 'operatingStatus',

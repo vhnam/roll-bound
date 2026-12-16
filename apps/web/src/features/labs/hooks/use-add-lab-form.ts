@@ -51,17 +51,10 @@ export function useAddLabForm(returnToRoll?: string) {
       const saved = await queryClient.fetchQuery(
         workspaceLabQuery(workspace, draftId)
       );
-      const sent: Lab = {
-        ...fields,
-        id: draftId,
-        scope: workspace.rules.scope,
-        status: 'active',
-        version: 1,
-      };
       if (
         saved.scope === workspace.rules.scope &&
-        JSON.stringify(toLabFormValues(saved)) ===
-          JSON.stringify(toLabFormValues(sent))
+        JSON.stringify(toLabFields(toLabFormValues(saved))) ===
+          JSON.stringify(fields)
       ) {
         added(saved);
         return;

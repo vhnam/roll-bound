@@ -233,6 +233,15 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
               ],
               ['Push/pull', SERVICE_ANSWER_LABELS[lab.pushPull]],
               ['Scanning', SERVICE_ANSWER_LABELS[lab.scanning]],
+              [
+                'Scanner models',
+                lab.scanners
+                  .map(
+                    (scanner) =>
+                      `${scanner.name}${scanner.status === 'archived' ? ' (Archived)' : ''}${scanner.id === lab.defaultScannerId ? ' (Default)' : ''}`
+                  )
+                  .join(', ') || null,
+              ],
               ['Additional services', lab.additionalServices],
               [
                 'Service notes',

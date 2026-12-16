@@ -42,6 +42,7 @@ describe('lab form', () => {
       scope: 'personal' as const,
       status: 'active' as const,
       version: 1,
+      scanners: [],
     };
     expect(toLabFormValues(lab)).toEqual(values);
   });

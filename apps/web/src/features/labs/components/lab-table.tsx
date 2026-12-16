@@ -55,6 +55,7 @@ export function LabTable({
           <TableHead scope="col">Lab</TableHead>
           <TableHead scope="col">Development</TableHead>
           <TableHead scope="col">Scanning</TableHead>
+          <TableHead scope="col">Scanner models</TableHead>
           <TableHead scope="col">Operating status</TableHead>
           <TableHead scope="col">Actions</TableHead>
         </TableRow>
@@ -115,6 +116,14 @@ export function LabTable({
               )}
             </TableCell>
             <TableCell>{SERVICE_ANSWER_LABELS[lab.scanning]}</TableCell>
+            <TableCell>
+              {lab.scanners
+                .map(
+                  (scanner) =>
+                    `${scanner.name}${scanner.status === 'archived' ? ' (Archived)' : ''}`
+                )
+                .join(', ') || '—'}
+            </TableCell>
             <TableCell>
               {lab.operatingStatus === 'permanentlyClosed' ? (
                 <Badge variant="outline">
