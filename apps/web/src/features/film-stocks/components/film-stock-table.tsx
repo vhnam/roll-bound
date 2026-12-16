@@ -22,7 +22,7 @@ import {
 import {
   FILM_TYPE_LABELS,
   PRODUCTION_STATUS_LABELS,
-  restoreFilmStockId,
+  restoreButtonId,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
 import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
@@ -46,7 +46,7 @@ export function FilmStockTable({
 }) {
   const workspace = useFilmStockWorkspace();
   // One width for every row, so the columns hold while rows come and go.
-  const restorable =
+  const showsRestore =
     workspace.rules.scope === 'personal' &&
     stocks.every((stock) => stock.status === 'archived');
   return (
@@ -129,13 +129,13 @@ export function FilmStockTable({
             <TableCell>
               {PRODUCTION_STATUS_LABELS[stock.productionStatus]}
             </TableCell>
-            <TableCell className={restorable ? 'w-44' : 'w-12'}>
+            <TableCell className={showsRestore ? 'w-44' : 'w-12'}>
               {workspace.rules.canEdit(stock) && (
                 <div className="flex items-center justify-end gap-2">
                   {workspace.rules.scope === 'personal' &&
                     stock.status === 'archived' && (
                       <FilmStockStatusButton
-                        id={restoreFilmStockId(stock.id)}
+                        id={restoreButtonId(stock.id)}
                         status={stock.status}
                         aria-label={`Restore ${stock.brand} ${stock.name}`}
                         isPending={actions.isPending(stock.id)}

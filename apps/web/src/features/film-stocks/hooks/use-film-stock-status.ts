@@ -49,7 +49,6 @@ export function useFilmStockStatus({
   const [unsettled, setUnsettled] = useState<
     ReadonlyMap<string, () => Promise<void>>
   >(new Map());
-  const [restored, setRestored] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<FilmStock | null>(null);
   const [blocked, setBlocked] = useState<ReadonlySet<string>>(new Set());
   function block(id: string, value: boolean) {
@@ -72,7 +71,6 @@ export function useFilmStockStatus({
       next.delete(stock.id);
       return next;
     });
-    if (stock.status === 'active') setRestored(stock.id);
     setUnsettled((current) => {
       const next = new Map(current);
       next.delete(stock.id);
@@ -175,7 +173,6 @@ export function useFilmStockStatus({
   }
 
   return {
-    restored,
     isLeaving: (id: string) => leaving.has(id),
     isPending: (id: string) => blocked.has(id),
     isUnconfirmed: (id: string) => unsettled.has(id),
