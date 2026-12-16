@@ -6,7 +6,6 @@ import {
   DEFAULT_LAB_FILTERS,
   filterLabs,
   hasActiveFilters,
-  labFilterOptions,
   readLabFilters,
   writeLabFilters,
 } from './lab-inventory';
@@ -61,21 +60,6 @@ describe('lab list', () => {
     expect(search('germany')).toEqual(['Berlin Lab']);
   });
 
-  it('matches a service filter only where the value is confirmed (LB3)', () => {
-    const filters = { ...DEFAULT_LAB_FILTERS, search: 'valencia' };
-    expect(names(filterLabs(all, { ...filters, process: 'E-6' }))).toEqual([
-      'Darkroom Valencia',
-      'Riverside Film Lab',
-    ]);
-    expect(
-      names(filterLabs(all, { ...filters, process: 'E-6', scanning: 'yes' }))
-    ).toEqual(['Riverside Film Lab']);
-    // Not recorded is not "no".
-    expect(names(filterLabs(all, { ...filters, scanning: 'no' }))).toEqual([
-      'Darkroom Valencia',
-    ]);
-  });
-
   it('sorts by city with labs without a city last, either way', () => {
     const byCity = (direction: 'asc' | 'desc') =>
       names(
@@ -93,20 +77,6 @@ describe('lab list', () => {
       'Berlin Lab',
       'Darkroom Valencia',
     ]);
-  });
-
-  it('offers only the values some lab has confirmed, worded as confirmed', () => {
-    const options = labFilterOptions([riverside, notRecorded]);
-    expect(options.find(({ key }) => key === 'process')?.options).toEqual([
-      { value: 'all', label: 'Development: All' },
-      { value: 'C-41', label: 'Confirmed: C-41' },
-      { value: 'E-6', label: 'Confirmed: E-6' },
-    ]);
-    expect(options.find(({ key }) => key === 'country')?.options).toEqual([
-      { value: 'all', label: 'Country: All' },
-      { value: 'ES', label: 'Country: Spain' },
-    ]);
-    expect(options.find(({ key }) => key === 'format')).toBeUndefined();
   });
 
   it('shows only starred labs under Favorites only, and counts it as a filter', () => {
@@ -158,10 +128,6 @@ describe('lab list', () => {
       ...DEFAULT_LAB_FILTERS,
       source: 'mine' as const,
       search: 'valencia',
-      country: 'ES',
-      process: 'E-6',
-      scanning: 'yes',
-      operatingStatus: 'open',
       favoritesOnly: true,
       sort: 'favorites' as const,
       direction: 'desc' as const,

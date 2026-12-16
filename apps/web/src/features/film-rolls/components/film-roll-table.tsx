@@ -30,7 +30,8 @@ import {
   expiryLabel,
   expiryStatus,
 } from '#/features/film-rolls/lib/film-roll-inventory';
-import { filmRollTitle } from '#/features/film-rolls/lib/film-roll-title';
+
+import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
   const deletion = useRollDelete(roll, false);

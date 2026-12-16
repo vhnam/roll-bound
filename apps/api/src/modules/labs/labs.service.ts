@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 
 import {
+  type AdminLab,
   type CreateLab,
   ERROR_CODES,
   type Lab,
@@ -160,8 +161,9 @@ export class LabsService {
     return saved;
   }
 
-  async listPublic(): Promise<Lab[]> {
-    return this.attachScanners(await this.labs.findAllPublic());
+  async listPublic(): Promise<AdminLab[]> {
+    const labs = await this.labs.findAllPublic();
+    return (await this.attachScanners(labs)) as AdminLab[];
   }
 
   async findOne(ownerId: string | null, id: string): Promise<Lab> {

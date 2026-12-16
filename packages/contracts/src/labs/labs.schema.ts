@@ -123,6 +123,11 @@ export const labPreferenceSchema = z.strictObject({
 });
 
 /** A lab on the caller's own routes, with the caller's star. */
+/** A public lab in the catalog; only administrators get the roll count. */
+export const adminLabSchema = labSchema.safeExtend({
+  rollCount: z.int().nonnegative(),
+});
+
 export const labListItemSchema = labSchema.safeExtend({
   favorite: z.boolean(),
   /** Null until the caller first saves a star or notes. */
@@ -145,3 +150,4 @@ export type SaveLabPreferenceBody = z.input<typeof saveLabPreferenceSchema>;
 export type LabPreference = z.output<typeof labPreferenceSchema>;
 export type LabListItem = z.output<typeof labListItemSchema>;
 export type LabDetail = z.output<typeof labDetailSchema>;
+export type AdminLab = z.output<typeof adminLabSchema>;

@@ -9,6 +9,7 @@ import { useRef } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
 
+import { LabArchiveDialog } from '#/features/labs/components/lab-archive-dialog';
 import { LabTable } from '#/features/labs/components/lab-table';
 import {
   labTabId,
@@ -20,17 +21,14 @@ import { useLabStatus } from '#/features/labs/hooks/use-lab-status';
 import {
   DEFAULT_LAB_FILTERS,
   hasActiveFilters,
-  labFilterOptions,
 } from '#/features/labs/lib/lab-inventory';
 
-import { CatalogArchiveDialog } from '#/shared/components/catalog/catalog-archive-dialog';
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import {
   CatalogListContent,
   CatalogResultsLine,
 } from '#/shared/components/list/catalog-results';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
-import { ListFilter } from '#/shared/components/list/list-filter';
 import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
@@ -74,14 +72,7 @@ export function LabList() {
 
   return (
     <div className="flex flex-col">
-      {/* Opens only in a workspace that confirms archiving. The roll count comes with roll links. */}
-      <CatalogArchiveDialog
-        open={actions.confirming !== null}
-        title={actions.confirming?.name ?? ''}
-        choice="lab choice"
-        onCancel={actions.cancelArchive}
-        onConfirm={actions.confirmArchive}
-      />
+      <LabArchiveDialog actions={actions} />
       <ListHeader title={list.workspace.listTitle}>
         <AddLinkButton
           href={`${list.workspace.listPath}/new`}
@@ -127,22 +118,6 @@ export function LabList() {
                     onSelect={list.selectTab}
                   />
                   <div className="flex flex-wrap items-center gap-1">
-                    {labFilterOptions(list.sourceLabs).map(
-                      ({ key, label, options }) => (
-                        <ListFilter
-                          key={key}
-                          label={label}
-                          value={list.filters[key] || 'all'}
-                          options={options}
-                          onChange={(value) =>
-                            list.apply({
-                              ...list.filters,
-                              [key]: value === 'all' ? '' : value,
-                            })
-                          }
-                        />
-                      )
-                    )}
                     {hasStars && (
                       <Button
                         variant="ghost"

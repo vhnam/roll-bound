@@ -7,6 +7,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 
 import {
+  adminLabSchema,
   labDetailSchema,
   labListItemSchema,
   labPreferenceSchema,
@@ -73,6 +74,79 @@ describe('/api/labs (e2e)', () => {
     await pool.query('DELETE FROM labs WHERE id = ANY($1)', [publicLabIds]);
     await pool.query('DELETE FROM "user" WHERE email = ANY($1)', [emails]);
     await app.close();
+  });
+
+  it('counts the rolls of every account that name a public lab, once each', async () => {
+    const labId = randomUUID();
+    publicLabIds.push(labId);
+    await write('post', '/api/admin/labs', administrator, {
+      id: labId,
+      name: 'Counted lab',
+    }).expect(201);
+    const stockId = randomUUID();
+    const rollIds = Array.from({ length: 5 }, () => randomUUID());
+    const users = await pool.query(
+      'SELECT id FROM "user" WHERE email = ANY($1)',
+      [emails.slice(0, 2)]
+    );
+    await pool.query(
+      "INSERT INTO film_stocks (id, scope, brand, name) VALUES ($1, 'public', 'Test', 'Counted')",
+      [stockId]
+    );
+    // Developed here, scanned here, both, deleted roll, deleted scan.
+    const cases = [
+      { developed: true },
+      { scanned: true },
+      { developed: true, scanned: true },
+      { developed: true, deleted: true },
+      { scanned: true, scanDeleted: true },
+    ];
+    try {
+      for (const [index, item] of cases.entries()) {
+        const ownerId = users.rows[index % 2]!.id;
+        await pool.query(
+          "INSERT INTO film_rolls (owner_id, id, short_id, film_stock_id, format, development_lab_id, deleted_at) VALUES ($1, $2, $3, $4, '135', $5, $6)",
+          [
+            ownerId,
+            rollIds[index],
+            randomUUID(),
+            stockId,
+            item.developed ? labId : null,
+            item.deleted ? new Date() : null,
+          ]
+        );
+        if (item.scanned)
+          await pool.query(
+            "INSERT INTO film_roll_scans (owner_id, id, roll_id, method, lab_id, deleted_at) VALUES ($1, $2, $3, 'unknown', $4, $5)",
+            [
+              ownerId,
+              randomUUID(),
+              rollIds[index],
+              labId,
+              item.scanDeleted ? new Date() : null,
+            ]
+          );
+      }
+      const list = await http()
+        .get('/api/admin/labs')
+        .set('Cookie', administrator)
+        .expect(200);
+      const counted = list.body.find(
+        (item: { id: string }) => item.id === labId
+      );
+      expect(adminLabSchema.parse(counted).rollCount).toBe(3);
+      const mine = await http()
+        .get(`/api/labs/${labId}`)
+        .set('Cookie', owner)
+        .expect(200);
+      expect(mine.body).not.toHaveProperty('rollCount');
+    } finally {
+      await pool.query('DELETE FROM film_roll_scans WHERE roll_id = ANY($1)', [
+        rollIds,
+      ]);
+      await pool.query('DELETE FROM film_rolls WHERE id = ANY($1)', [rollIds]);
+      await pool.query('DELETE FROM film_stocks WHERE id = $1', [stockId]);
+    }
   });
 
   it('enforces scanner scope and preserves archived selections', async () => {

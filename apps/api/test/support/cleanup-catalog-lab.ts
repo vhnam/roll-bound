@@ -18,6 +18,15 @@ if (
 
 const pool = createPool();
 try {
+  const named = "(SELECT id FROM labs WHERE scope = 'public' AND name = $1)";
+  // The test account's rolls and notes may still name the lab.
+  await pool.query(
+    `UPDATE film_rolls SET development_lab_id = NULL WHERE development_lab_id IN ${named}`,
+    [name]
+  );
+  await pool.query(`DELETE FROM lab_preferences WHERE lab_id IN ${named}`, [
+    name,
+  ]);
   await pool.query("DELETE FROM labs WHERE scope = 'public' AND name = $1", [
     name,
   ]);

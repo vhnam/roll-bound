@@ -15,6 +15,7 @@ import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import { LabNotes } from '#/features/labs/components/lab-notes';
+import { LabRollsCard } from '#/features/labs/components/lab-rolls-card';
 import {
   LABS_PATH,
   OPERATING_STATUS_LABELS,
@@ -143,6 +144,13 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
               onToggle={() => void preference.toggleFavorite(lab)}
             />
           )}
+          {isPersonal && (
+            <CatalogStatusButton
+              status={lab.status}
+              isPending={actions.isPending(lab.id)}
+              onClick={() => actions.changeStatus(lab)}
+            />
+          )}
           <Link
             href={LABS_PATH}
             className={buttonVariants({ variant: 'outline' })}
@@ -157,15 +165,12 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
               Check again
             </Button>
           )}
-          {isPersonal && (
-            <CatalogStatusButton
-              status={lab.status}
-              isPending={actions.isPending(lab.id)}
-              onClick={() => actions.changeStatus(lab)}
-            />
-          )}
           {isPersonal && lab.status === 'active' && (
-            <Link href={labEditPath(lab.id)} className={buttonVariants()}>
+            <Link
+              href={labEditPath(lab.id)}
+              // As wide as Archive, so the main action is the easy one to hit.
+              className={buttonVariants({ className: 'min-w-28' })}
+            >
               Edit
             </Link>
           )}
@@ -253,6 +258,7 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
           />
         </DetailsCard>
         {hasPreference && <LabNotes lab={lab} />}
+        {hasPreference && <LabRollsCard labId={lab.id} />}
       </div>
     </div>
   );

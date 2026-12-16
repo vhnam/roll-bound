@@ -15,7 +15,8 @@ import {
 import { Button } from '@roll-bound/ui/components/button';
 
 import { useRollDelete } from '#/features/film-rolls/hooks/use-film-rolls';
-import { filmRollTitle } from '#/features/film-rolls/lib/film-roll-title';
+
+import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 export function FilmRollDelete({
   roll,

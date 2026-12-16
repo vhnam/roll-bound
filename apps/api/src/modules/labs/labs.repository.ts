@@ -12,6 +12,10 @@ import type {
   Executor,
   Transaction,
 } from '#/core/database/database.constants';
+import {
+  filmRolls,
+  filmRollScans,
+} from '#/modules/film-rolls/film-rolls.table';
 import { scanners } from '#/modules/scanners/scanners.table';
 
 import { labPreferences } from './lab-preferences.table';
@@ -65,7 +69,11 @@ export class LabsRepository {
 
   findAllPublic() {
     return this.db
-      .select(labColumns)
+      .select({
+        ...labColumns,
+        // A roll counts once, however many of its development and scans name the lab.
+        rollCount: sql<number>`(select count(*)::int from ${filmRolls} where ${filmRolls.deletedAt} is null and (${filmRolls.developmentLabId} = ${labs.id} or exists (select 1 from ${filmRollScans} where ${filmRollScans.ownerId} = ${filmRolls.ownerId} and ${filmRollScans.rollId} = ${filmRolls.id} and ${filmRollScans.labId} = ${labs.id} and ${filmRollScans.deletedAt} is null)))`,
+      })
       .from(labs)
       .where(and(isNull(labs.deletedAt), eq(labs.scope, 'public')))
       .orderBy(...byName);

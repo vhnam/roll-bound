@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import type { FilmRoll } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -17,21 +18,29 @@ import {
 import { LabRowMenu } from '#/features/labs/components/lab-row-menu';
 import {
   OPERATING_STATUS_LABELS,
-  SERVICE_ANSWER_LABELS,
-  confirmedListLabel,
   restoreLabButtonId,
 } from '#/features/labs/constants/labs.constants';
 import type { useLabPreference } from '#/features/labs/hooks/use-lab-preference';
 import type { LabStatusActions } from '#/features/labs/hooks/use-lab-status';
 import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
-import { type ListedLab, labPlace } from '#/features/labs/lib/lab-inventory';
+import { useOwnRolls } from '#/features/labs/hooks/use-own-rolls';
+import { type ListedLab, labAddress } from '#/features/labs/lib/lab-inventory';
 
 import {
   CatalogStatusBadge,
   CatalogStatusButton,
 } from '#/shared/components/catalog/catalog-status';
 import { FavoriteButton } from '#/shared/components/favorite-button';
-import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
+
+const CONTACT_LINK =
+  'underline-offset-4 hover:underline focus-visible:underline';
+
+function scannedLabel(rolls: FilmRoll[], labId: string) {
+  const count = rolls.filter((roll) =>
+    roll.scans.some((scan) => scan.labId === labId)
+  ).length;
+  return `${count} scanned ${count === 1 ? 'roll' : 'rolls'}`;
+}
 
 export function LabTable({
   labs,
@@ -44,6 +53,8 @@ export function LabTable({
   preference?: ReturnType<typeof useLabPreference>;
 }) {
   const workspace = useLabWorkspace();
+  // Undefined in the catalog; its data stays empty.
+  const rolls = useOwnRolls();
   // One width for every row, so the columns hold while rows come and go.
   const showsRestore = labs.every(workspace.rules.canRestore);
   return (
@@ -53,10 +64,10 @@ export function LabTable({
         <TableRow>
           {preference && <TableHead scope="col">Favorite</TableHead>}
           <TableHead scope="col">Lab</TableHead>
-          <TableHead scope="col">Development</TableHead>
-          <TableHead scope="col">Scanning</TableHead>
-          <TableHead scope="col">Scanner models</TableHead>
-          <TableHead scope="col">Operating status</TableHead>
+          <TableHead scope="col">Contact</TableHead>
+          {workspace.fetchRolls && (
+            <TableHead scope="col">Scanned rolls</TableHead>
+          )}
           <TableHead scope="col">Actions</TableHead>
         </TableRow>
       </TableHeader>
@@ -92,6 +103,12 @@ export function LabTable({
                 {lab.scope === 'personal' && (
                   <Badge variant="secondary">Mine</Badge>
                 )}
+                {lab.operatingStatus !== 'open' &&
+                  lab.operatingStatus !== 'unknown' && (
+                    <Badge variant="outline">
+                      {OPERATING_STATUS_LABELS[lab.operatingStatus]}
+                    </Badge>
+                  )}
                 {lab.status === 'archived' && (
                   <CatalogStatusBadge status={lab.status} />
                 )}
@@ -105,34 +122,35 @@ export function LabTable({
                   </Button>
                 )}
               </div>
-              {labPlace(lab) && (
-                <p className="text-xs text-muted-foreground">{labPlace(lab)}</p>
+              {labAddress(lab) && (
+                <p className="text-xs text-muted-foreground">
+                  {labAddress(lab)}
+                </p>
               )}
             </TableCell>
-            <TableCell>
-              {confirmedListLabel(
-                lab.developmentProcesses,
-                FILM_PROCESS_LABELS
-              )}
+            <TableCell className="w-60">
+              <div className="flex flex-col items-start gap-0.5">
+                {lab.phone && (
+                  <a
+                    href={`tel:${lab.phone.replace(/[^+\d]/g, '')}`}
+                    className={CONTACT_LINK}
+                  >
+                    {lab.phone}
+                  </a>
+                )}
+                {lab.email && (
+                  <a href={`mailto:${lab.email}`} className={CONTACT_LINK}>
+                    {lab.email}
+                  </a>
+                )}
+                {!lab.phone && !lab.email && '—'}
+              </div>
             </TableCell>
-            <TableCell>{SERVICE_ANSWER_LABELS[lab.scanning]}</TableCell>
-            <TableCell>
-              {lab.scanners
-                .map(
-                  (scanner) =>
-                    `${scanner.name}${scanner.status === 'archived' ? ' (Archived)' : ''}`
-                )
-                .join(', ') || '—'}
-            </TableCell>
-            <TableCell>
-              {lab.operatingStatus === 'permanentlyClosed' ? (
-                <Badge variant="outline">
-                  {OPERATING_STATUS_LABELS.permanentlyClosed}
-                </Badge>
-              ) : (
-                OPERATING_STATUS_LABELS[lab.operatingStatus]
-              )}
-            </TableCell>
+            {workspace.fetchRolls && (
+              <TableCell className="w-36">
+                {rolls.data ? scannedLabel(rolls.data, lab.id) : '—'}
+              </TableCell>
+            )}
             <TableCell className={showsRestore ? 'w-44' : 'w-12'}>
               {workspace.rules.canEdit(lab) && (
                 <div className="flex items-center justify-end gap-2">
