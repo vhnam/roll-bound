@@ -77,7 +77,12 @@ export function SearchSelectField<Values extends FieldValues, Output>({
           rankOptions(
             (all as readonly SearchOption[]).filter((option) => !option.pinned),
             query
-          )
+          ).sort((left, right) => {
+            const groupOrder = [...new Set(all.map((option) => option.group))];
+            return (
+              groupOrder.indexOf(left.group) - groupOrder.indexOf(right.group)
+            );
+          })
         }
         placeholder={placeholder}
         noMatchText={noMatchText}

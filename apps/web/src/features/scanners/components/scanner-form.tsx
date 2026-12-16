@@ -27,6 +27,7 @@ function Form({
   controller,
   heading,
   scanner,
+  cancelHref,
 }: {
   controller: ReturnType<typeof useAddScannerForm> & {
     edit?: EditSave;
@@ -39,6 +40,7 @@ function Form({
   };
   heading: string;
   scanner?: Scanner;
+  cancelHref?: string;
 }) {
   const { form, message, onChange, onSubmit } = controller;
   return (
@@ -74,7 +76,7 @@ function Form({
             </Button>
           )}
           <Link
-            href="/film/scanners"
+            href={cancelHref ?? '/film/scanners'}
             className={buttonVariants({ variant: 'outline' })}
           >
             Cancel
@@ -111,8 +113,14 @@ function Form({
     </FieldNotesContext>
   );
 }
-export function AddScannerForm() {
-  return <Form controller={useAddScannerForm()} heading="Add scanner" />;
+export function AddScannerForm({ returnToRoll }: { returnToRoll?: string }) {
+  return (
+    <Form
+      controller={useAddScannerForm(returnToRoll)}
+      heading="Add scanner"
+      cancelHref={returnToRoll ? `${returnToRoll}?resumeRoll=1` : undefined}
+    />
+  );
 }
 function LoadedScanner({ scanner }: { scanner: Scanner }) {
   return (
