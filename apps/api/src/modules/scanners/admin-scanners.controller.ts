@@ -25,6 +25,11 @@ export class AdminScannersController {
     return this.scanners.listPublic();
   }
 
+  @Get(':id')
+  detail(@Param('id', { schema: z.uuid() }) id: string) {
+    return this.scanners.findOne(null, id);
+  }
+
   @Post()
   create(@Body({ schema: createScannerSchema }) body: CreateScanner) {
     return this.scanners.createPublic(body);
