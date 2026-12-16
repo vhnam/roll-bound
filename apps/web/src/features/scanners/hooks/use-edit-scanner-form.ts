@@ -54,9 +54,9 @@ export function useEditScannerForm(scanner: Scanner) {
       typeof value === 'string'
         ? value || 'Not recorded'
         : JSON.stringify(value),
-    onSaved: (saved) => {
+    onSaved: () => {
       toast.add({ title: 'Scanner changes saved.', type: 'success' });
-      startTransition(() => router.replace(workspace.savedPath(saved.id)));
+      startTransition(() => router.replace(workspace.listPath));
     },
     onRefused: state.showRefusal,
     setMessage,

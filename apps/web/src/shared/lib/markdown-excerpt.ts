@@ -2,9 +2,9 @@ const EXCERPT_MAX_LENGTH = 80;
 
 /**
  * The first line of a Markdown description as plain text, cut at about 80
- * characters with an ellipsis. The mount choice and the admin table show it.
+ * characters with an ellipsis, for lists and choices.
  */
-export function mountExcerpt(description: string | null) {
+export function markdownExcerpt(description: string | null) {
   const firstLine = description
     ?.split('\n')
     .map((line) => line.trim())

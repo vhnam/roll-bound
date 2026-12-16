@@ -17,7 +17,7 @@ export function useScannerStatus({
   return useCatalogStatus<Scanner>({
     noun: 'scanner',
     queryKey: workspace.queryKey,
-    confirmArchive: workspace.admin,
+    confirmArchive: !!workspace.fetchReferenceCounts,
     fadeRestored,
     update: (scanner, status) =>
       workspace.updateScanner({

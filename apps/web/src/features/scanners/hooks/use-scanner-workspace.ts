@@ -1,42 +1,58 @@
-import { usePathname } from 'next/navigation';
+import { createContext, useContext } from 'react';
+
+import type { AdminScanner, Scanner } from '@roll-bound/contracts';
 
 import {
   createScanner,
   fetchScanner,
+  fetchScanners,
   updateScanner,
-  createCatalogScanner,
-  fetchCatalogScanner,
-  updateCatalogScanner,
 } from '#/features/scanners/queries/scanners.apis';
 
 import { catalogItemQuery } from '#/shared/lib/catalog/catalog-queries';
+import {
+  type CatalogScopeRules,
+  personalScopeRules,
+} from '#/shared/lib/catalog/catalog-scope';
 
-const personal = {
+/**
+ * What differs between the personal scanner screens and the admin catalog,
+ * which wraps the same list and forms in its own workspace.
+ */
+export type ScannerWorkspace = {
+  rules: CatalogScopeRules;
+  scope: Scanner['scope'];
+  listPath: string;
+  listTitle: string;
+  addLabel: string;
+  visibilityNote?: string;
+  /** Archiving asks first, and shows what references the scanner. */
+  fetchReferenceCounts?: (signal?: AbortSignal) => Promise<AdminScanner[]>;
+  queryKey: readonly string[];
+  fetchScanners: (signal?: AbortSignal) => Promise<Scanner[]>;
+  fetchScanner: typeof fetchScanner;
+  createScanner: typeof createScanner;
+  updateScanner: typeof updateScanner;
+};
+
+const personal: ScannerWorkspace = {
+  rules: personalScopeRules,
+  scope: 'personal',
+  listPath: '/film/scanners',
+  listTitle: 'Scanners',
+  addLabel: 'Add scanner',
+  queryKey: ['scanners'],
+  fetchScanners,
+  fetchScanner,
   createScanner,
   updateScanner,
-  fetchScanner,
-  queryKey: ['scanners'],
-  rules: {
-    scope: 'personal' as 'personal' | 'public',
-    canEdit: (scanner: { scope: string }) => scanner.scope === 'personal',
-  },
-  listPath: '/film/scanners',
-  addLabel: 'Add scanner',
-  savedPath: (_id: string) => '/film/scanners',
-  admin: false,
 };
-const catalog: typeof personal = {
-  createScanner: createCatalogScanner,
-  updateScanner: updateCatalogScanner,
-  fetchScanner: fetchCatalogScanner,
-  queryKey: ['scanners', 'admin'],
-  rules: { scope: 'public', canEdit: (scanner) => scanner.scope === 'public' },
-  listPath: '/admin/scanners',
-  addLabel: 'Add catalog scanner',
-  savedPath: (_id) => '/admin/scanners',
-  admin: true,
-};
-export const useScannerWorkspace = () =>
-  usePathname().startsWith('/admin/') ? catalog : personal;
-export const workspaceScannerQuery = (workspace: typeof personal, id: string) =>
-  catalogItemQuery(workspace.queryKey, id, workspace.fetchScanner);
+
+export const ScannerWorkspaceContext = createContext(personal);
+
+export const useScannerWorkspace = () => useContext(ScannerWorkspaceContext);
+
+export const workspaceScannerQuery = (
+  workspace: ScannerWorkspace,
+  id: string
+) => catalogItemQuery(workspace.queryKey, id, workspace.fetchScanner);

@@ -25,7 +25,7 @@ import {
 
 import { ScannerArchiveDialog } from '#/features/scanners/components/scanner-archive-dialog';
 import { useScannerStatus } from '#/features/scanners/hooks/use-scanner-status';
-import { fetchScanners } from '#/features/scanners/queries/scanners.apis';
+import { useScannerWorkspace } from '#/features/scanners/hooks/use-scanner-workspace';
 
 import { CatalogStatusButton } from '#/shared/components/catalog/catalog-status';
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
@@ -47,15 +47,14 @@ import {
   readCatalogQuery,
   writeCatalogQuery,
 } from '#/shared/lib/catalog/catalog-query';
-import {
-  catalogTabs,
-  personalScopeRules,
-  catalogScopeRules,
-} from '#/shared/lib/catalog/catalog-scope';
+import { catalogTabs } from '#/shared/lib/catalog/catalog-scope';
+import { markdownExcerpt } from '#/shared/lib/markdown-excerpt';
 
 const noun = { one: 'scanner', many: 'scanners' };
-export function ScannerList({ admin = false }: { admin?: boolean }) {
-  const rules = admin ? catalogScopeRules : personalScopeRules;
+export function ScannerList() {
+  const workspace = useScannerWorkspace();
+  const { rules } = workspace;
+  const admin = workspace.scope === 'public';
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -70,8 +69,8 @@ export function ScannerList({ admin = false }: { admin?: boolean }) {
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
   };
   const query = useQuery({
-    queryKey: admin ? ['scanners', 'admin'] : ['scanners'],
-    queryFn: ({ signal }) => fetchScanners(signal, admin),
+    queryKey: workspace.queryKey,
+    queryFn: ({ signal }) => workspace.fetchScanners(signal),
   });
   const scanners = query.data ?? [];
   const rowsFor = (next: typeof filters) =>
@@ -110,10 +109,10 @@ export function ScannerList({ admin = false }: { admin?: boolean }) {
   return (
     <div className="flex flex-col">
       <ScannerArchiveDialog actions={actions} />
-      <ListHeader title={admin ? 'Scanner catalog' : 'Scanners'}>
+      <ListHeader title={workspace.listTitle}>
         <AddLinkButton
-          href={admin ? '/admin/scanners/new' : '/film/scanners/new'}
-          label={admin ? 'Add catalog scanner' : 'Add scanner'}
+          href={`${workspace.listPath}/new`}
+          label={workspace.addLabel}
         />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
@@ -219,7 +218,7 @@ export function ScannerList({ admin = false }: { admin?: boolean }) {
                           </div>
                           {scanner.description && (
                             <p className="line-clamp-2 text-xs text-muted-foreground">
-                              {scanner.description}
+                              {markdownExcerpt(scanner.description)}
                             </p>
                           )}
                         </TableCell>
@@ -256,7 +255,7 @@ export function ScannerList({ admin = false }: { admin?: boolean }) {
                                     disabled={actions.isPending(scanner.id)}
                                     render={
                                       <Link
-                                        href={`${admin ? '/admin/scanners' : '/film/scanners'}/${scanner.id}/edit`}
+                                        href={`${workspace.listPath}/${scanner.id}/edit`}
                                       />
                                     }
                                   >

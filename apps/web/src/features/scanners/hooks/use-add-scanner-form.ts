@@ -44,7 +44,7 @@ export function useAddScannerForm(returnToRoll?: string) {
       router.replace(
         returnToRoll
           ? `${returnToRoll}?resumeRoll=1&scannerId=${encodeURIComponent(scanner.id)}`
-          : workspace.savedPath(scanner.id)
+          : workspace.listPath
       )
     );
   }
@@ -58,12 +58,12 @@ export function useAddScannerForm(returnToRoll?: string) {
       const sent: Scanner = {
         ...fields,
         id: draftId,
-        scope: workspace.rules.scope,
+        scope: workspace.scope,
         status: 'active',
         version: 1,
       };
       if (
-        saved.scope === workspace.rules.scope &&
+        saved.scope === workspace.scope &&
         JSON.stringify(toScannerFormValues(saved)) ===
           JSON.stringify(toScannerFormValues(sent))
       ) {

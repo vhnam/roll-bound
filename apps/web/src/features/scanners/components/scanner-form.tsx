@@ -95,7 +95,7 @@ function Form({
         </div>
         <div className="flex flex-col gap-6 p-8" inert={controller.isSending}>
           {controller.edit && <SaveConflictNotice edit={controller.edit} />}
-          {workspace.admin && <p>Visible to every account.</p>}
+          {workspace.visibilityNote && <p>{workspace.visibilityNote}</p>}
           <InputField
             control={form.control}
             name="name"

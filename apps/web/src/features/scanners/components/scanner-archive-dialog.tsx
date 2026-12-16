@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 
 import {
   AlertDialog,
@@ -12,16 +12,19 @@ import {
 import { Button } from '@roll-bound/ui/components/button';
 
 import type { useScannerStatus } from '#/features/scanners/hooks/use-scanner-status';
-import { fetchAdminScanners } from '#/features/scanners/queries/scanners.apis';
+import { useScannerWorkspace } from '#/features/scanners/hooks/use-scanner-workspace';
 export function ScannerArchiveDialog({
   actions,
 }: {
   actions: ReturnType<typeof useScannerStatus>;
 }) {
+  const { fetchReferenceCounts } = useScannerWorkspace();
   const counts = useQuery({
     queryKey: ['scanner-archive-counts', actions.confirming?.id],
-    queryFn: ({ signal }) => fetchAdminScanners(signal),
-    enabled: actions.confirming !== null,
+    queryFn:
+      actions.confirming && fetchReferenceCounts
+        ? ({ signal }) => fetchReferenceCounts(signal)
+        : skipToken,
     staleTime: 0,
   });
   const scanner = counts.data?.find(
@@ -45,7 +48,8 @@ export function ScannerArchiveDialog({
               : counts.isError
                 ? 'Could not check references. Try again later.'
                 : 'Checking references…'}{' '}
-            It will no longer be available for new selections.
+            Those records keep the scanner. It will no longer be available for
+            new selections.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

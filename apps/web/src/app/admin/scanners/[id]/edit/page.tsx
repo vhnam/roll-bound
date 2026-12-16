@@ -1,4 +1,4 @@
-import { EditScannerForm } from '#/features/scanners/components/scanner-form';
+import { EditCatalogScannerForm } from '#/features/scanners/admin';
 
 import { requireAdmin } from '#/server/auth/session';
 export default async function Page({
@@ -8,5 +8,5 @@ export default async function Page({
 }) {
   await requireAdmin();
   const { id } = await params;
-  return <EditScannerForm id={id} />;
+  return <EditCatalogScannerForm id={id} />;
 }
