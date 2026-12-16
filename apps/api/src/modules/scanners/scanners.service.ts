@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 
 import {
+  type AdminScanner,
   type CreateScanner,
   type Scanner,
   type UpdateScanner,
@@ -34,8 +35,12 @@ export class ScannersService {
     return this.findOne(ownerId, id);
   }
 
-  async listPublic(): Promise<Scanner[]> {
-    return (await this.scanners.findAllPublic()).map(toResponse);
+  async listPublic(): Promise<AdminScanner[]> {
+    return (await this.scanners.findAllPublic()).map((scanner) => ({
+      ...toResponse(scanner),
+      labCount: scanner.labCount,
+      scanCount: scanner.scanCount,
+    }));
   }
 
   async findOne(ownerId: string | null, id: string): Promise<Scanner> {
