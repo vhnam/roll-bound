@@ -108,3 +108,52 @@ describe('discard actions', () => {
     ).toBe(true);
   });
 });
+
+describe('development actions', () => {
+  it('accepts marking an exposed roll developed without a provider', () => {
+    expect(
+      filmRollActionSchema.safeParse({
+        action: 'markDeveloped',
+        expectedVersion: 1,
+        developmentLabId: null,
+        selfDeveloped: false,
+        submissionDate: null,
+        process: null,
+        pushPull: 0,
+        negativeCode: null,
+        processingNotes: null,
+        developedDate: null,
+        processingCost: null,
+      }).success
+    ).toBe(true);
+  });
+  it('rejects invalid push/pull and conflicting development providers', () => {
+    const input = {
+      action: 'markDeveloped',
+      expectedVersion: 1,
+      developmentLabId: null,
+      selfDeveloped: false,
+      submissionDate: '2020-01-02',
+      process: null,
+      pushPull: 0,
+      negativeCode: null,
+      processingNotes: null,
+      developedDate: '2020-01-03',
+      processingCost: null,
+    };
+    expect(
+      filmRollActionSchema.safeParse({ ...input, pushPull: 4 }).success
+    ).toBe(false);
+    expect(
+      filmRollActionSchema.safeParse({ ...input, developedDate: '2020-01-01' })
+        .success
+    ).toBe(false);
+    expect(
+      filmRollActionSchema.safeParse({
+        ...input,
+        selfDeveloped: true,
+        developmentLabId: stockId,
+      }).success
+    ).toBe(false);
+  });
+});

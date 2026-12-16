@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import type { ComponentType } from 'react';
 
 import type { FilmFormat, FilmRoll } from '@roll-bound/contracts';
 import {
@@ -60,7 +61,13 @@ const STATUS_LABELS = {
   discarded: 'Discarded',
 } as const;
 
-export function FilmRollDetails({ id }: { id: string }) {
+export function FilmRollDetails({
+  id,
+  Development,
+}: {
+  id: string;
+  Development?: ComponentType<{ roll: FilmRoll }>;
+}) {
   const query = useRoll(id);
   const roll = query.data;
   useDocumentTitle(roll ? filmRollTitle(roll) : null);
@@ -111,10 +118,18 @@ export function FilmRollDetails({ id }: { id: string }) {
     );
   }
 
-  return <LoadedFilmRoll id={id} roll={roll} />;
+  return <LoadedFilmRoll id={id} roll={roll} Development={Development} />;
 }
 
-function LoadedFilmRoll({ id, roll }: { id: string; roll: FilmRoll }) {
+function LoadedFilmRoll({
+  id,
+  roll,
+  Development,
+}: {
+  id: string;
+  roll: FilmRoll;
+  Development?: ComponentType<{ roll: FilmRoll }>;
+}) {
   const loading = useFilmRollLoading(roll);
   const discard = useFilmRollDiscard(roll);
   const expiry = expiryStatus(roll);
@@ -149,6 +164,7 @@ function LoadedFilmRoll({ id, roll }: { id: string; roll: FilmRoll }) {
       <div className="flex flex-col gap-6 p-8">
         <FilmRollLoadingForm roll={roll} loading={loading} />
         <FilmRollDiscardPanel discard={discard} />
+        {Development && <Development roll={roll} />}
 
         <DetailsCard title="Roll">
           <DetailsList
@@ -170,6 +186,31 @@ function LoadedFilmRoll({ id, roll }: { id: string; roll: FilmRoll }) {
           />
         </DetailsCard>
 
+        <DetailsCard title="Development">
+          <DetailsList
+            rows={[
+              [
+                'Development by',
+                roll.selfDeveloped ? 'Self-developed' : roll.developmentLabName,
+              ],
+              [
+                'Submission date',
+                roll.submissionDate && formatDate(roll.submissionDate),
+              ],
+              ['Push/pull', roll.pushPull],
+              ['Lab negative code', roll.negativeCode],
+              ['Processing notes', roll.processingNotes],
+              [
+                'Developed date',
+                roll.developedDate && formatDate(roll.developedDate),
+              ],
+              [
+                'Processing cost',
+                roll.processingCost && formatPrice(roll.processingCost),
+              ],
+            ]}
+          />
+        </DetailsCard>
         <DetailsCard title="Purchase, expiry and notes">
           <DetailsList
             rows={[

@@ -583,8 +583,100 @@ describe('/api/film-rolls', () => {
       })
       .expect(409)
       .expect(({ body }) => expect(body.code).toBe('INVALID_STATUS'));
+    const labId = randomUUID();
+    const lab = (
+      await http
+        .post('/api/labs')
+        .set('Origin', origin)
+        .set('Cookie', owner)
+        .send({ id: labId, name: 'Original lab' })
+        .expect(201)
+    ).body;
+    const foreignLabId = randomUUID();
     await http
-      .delete(`/api/film-rolls/${rollId}?expectedVersion=3`)
+      .post('/api/labs')
+      .set('Origin', origin)
+      .set('Cookie', stranger)
+      .send({ id: foreignLabId, name: 'Private lab' })
+      .expect(201);
+    const development = {
+      developmentLabId: labId,
+      selfDeveloped: false,
+      submissionDate: '2020-01-01',
+      process: 'C-41',
+      pushPull: 1,
+      negativeCode: 'N-123',
+      processingNotes: 'Careful',
+      developedDate: null,
+      processingCost: null,
+    };
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'sendToLab',
+        expectedVersion: 3,
+        ...development,
+        developmentLabId: foreignLabId,
+      })
+      .expect(400);
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ action: 'sendToLab', expectedVersion: 3, ...development })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('sentToLab');
+        expect(body.pushPull).toBe(1);
+      });
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ action: 'markDeveloped', expectedVersion: 3, ...development })
+      .expect(409);
+    const {
+      id: _labId,
+      scope: _scope,
+      version: _labVersion,
+      ...labFields
+    } = lab;
+    await http
+      .put(`/api/labs/${labId}`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({ ...labFields, name: 'Renamed lab', expectedVersion: 1 })
+      .expect(200);
+    await http
+      .get(`/api/film-rolls/${rollId}`)
+      .set('Cookie', owner)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.developmentLabName).toBe('Renamed lab');
+        expect(body.process).toBe('C-41');
+      });
+    await http
+      .post(`/api/film-rolls/${rollId}/actions`)
+      .set('Origin', origin)
+      .set('Cookie', owner)
+      .send({
+        action: 'markDeveloped',
+        expectedVersion: 4,
+        ...development,
+        developmentLabId: null,
+        selfDeveloped: true,
+        developedDate: '2020-01-02',
+      })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.status).toBe('developed');
+        expect(body.negativeCode).toBe('N-123');
+        expect(body.submissionDate).toBe('2020-01-01');
+      });
+    await http
+      .delete(`/api/film-rolls/${rollId}?expectedVersion=5`)
       .set('Origin', origin)
       .set('Cookie', owner)
       .expect(200);

@@ -1,0 +1,328 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "56083f3e-419c-47c9-ad5b-d5061568cc15",
+  "prevIds": [
+    "97335593-9287-4e39-b432-6ff47e544347"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_rolls",
+        "development_lab_id"
+      ],
+      "writes": [
+        "s|col|public.film_rolls.development_lab_id",
+        "n|col|public.film_rolls.development_lab_id",
+        "e|col|public.film_rolls.development_lab_id"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_rolls",
+        "self_developed"
+      ],
+      "writes": [
+        "s|col|public.film_rolls.self_developed",
+        "n|col|public.film_rolls.self_developed",
+        "e|col|public.film_rolls.self_developed"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_rolls",
+        "submission_date"
+      ],
+      "writes": [
+        "s|col|public.film_rolls.submission_date",
+        "n|col|public.film_rolls.submission_date",
+        "e|col|public.film_rolls.submission_date"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_rolls",
+        "push_pull"
+      ],
+      "writes": [
+        "s|col|public.film_rolls.push_pull",
+        "n|col|public.film_rolls.push_pull",
+        "e|col|public.film_rolls.push_pull"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_rolls",
+        "negative_code"
+      ],
+      "writes": [
+        "s|col|public.film_rolls.negative_code",
+        "n|col|public.film_rolls.negative_code",
+        "e|col|public.film_rolls.negative_code"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_rolls",
+        "processing_notes"
+      ],
+      "writes": [
+        "s|col|public.film_rolls.processing_notes",
+        "n|col|public.film_rolls.processing_notes",
+        "e|col|public.film_rolls.processing_notes"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_rolls",
+        "developed_date"
+      ],
+      "writes": [
+        "s|col|public.film_rolls.developed_date",
+        "n|col|public.film_rolls.developed_date",
+        "e|col|public.film_rolls.developed_date"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_rolls",
+        "processing_cost"
+      ],
+      "writes": [
+        "s|col|public.film_rolls.processing_cost",
+        "n|col|public.film_rolls.processing_cost",
+        "e|col|public.film_rolls.processing_cost"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_rolls"
+      ],
+      "writes": [
+        "s|fk|public.film_rolls.film_rolls_development_lab_id_labs_id_fkey",
+        "n|fk|public.film_rolls.film_rolls_development_lab_id_labs_id_fkey",
+        "e|fk|public.film_rolls.film_rolls_development_lab_id_labs_id_fkey",
+        "n|con|public.film_rolls.film_rolls_development_lab_id_labs_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_rolls",
+        "n|sch|public",
+        "n|tbl|public.labs",
+        "n|sch|public",
+        "n|col|public.film_rolls.development_lab_id",
+        "n|col|public.labs.id",
+        "e|uniqueness|public.labs.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "development_lab_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "self_developed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "submission_date",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "push_pull",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "negative_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "processing_notes",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "developed_date",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "processing_cost",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_rolls",
+        "name": "film_rolls_development_lab_id_labs_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "development_lab_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "labs",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    }
+  ]
+}
