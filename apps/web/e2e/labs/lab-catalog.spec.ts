@@ -1,26 +1,9 @@
-import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
 import { setRole } from '../auth/auth-actions';
 import { expect, test } from '../auth/auth-fixtures';
 import { signInTo } from '../gear/lens-actions';
-
-function cleanupCatalogLab(name: string) {
-  execFileSync(
-    'pnpm',
-    [
-      '--filter',
-      '@roll-bound/api',
-      'exec',
-      'node',
-      'scripts/with-e2e-db.ts',
-      'node',
-      'test/support/cleanup-catalog-lab.ts',
-      name,
-    ],
-    { stdio: 'pipe' }
-  );
-}
+import { cleanupCatalogLab } from './lab-actions';
 
 test('LB1: an administrator adds a public lab that every account finds in Labs', async ({
   page,

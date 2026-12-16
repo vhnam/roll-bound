@@ -6,6 +6,7 @@ import {
   labEditPath,
   labPath,
 } from '#/features/labs/constants/labs.constants';
+import type { ListedLab } from '#/features/labs/lib/lab-inventory';
 import {
   type LabScopeRules,
   personalLabRules,
@@ -30,8 +31,8 @@ export type LabWorkspace = {
   /** Archiving asks first. */
   confirmArchive?: boolean;
   queryKey: readonly string[];
-  fetchLabs: typeof fetchLabs;
-  fetchLab: typeof fetchLab;
+  fetchLabs: (signal?: AbortSignal) => Promise<ListedLab[]>;
+  fetchLab: (id: string, signal?: AbortSignal) => Promise<ListedLab>;
   createLab: typeof createLab;
   updateLab: typeof updateLab;
   /** Where a row in the list leads. */

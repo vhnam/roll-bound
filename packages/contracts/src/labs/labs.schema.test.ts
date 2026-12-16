@@ -4,6 +4,7 @@ import {
   createLabSchema,
   labFieldsSchema,
   labSchema,
+  saveLabPreferenceSchema,
   updateLabSchema,
 } from './labs.schema';
 
@@ -183,5 +184,29 @@ describe('lab write and response schemas', () => {
         version: 1,
       })
     ).toMatchObject({ scope: 'personal', status: 'active', version: 1 });
+  });
+});
+
+describe('saveLabPreferenceSchema', () => {
+  it('saves only what is sent, and blank notes as none', () => {
+    expect(saveLabPreferenceSchema.parse({ favorite: true })).toEqual({
+      favorite: true,
+    });
+    expect(
+      saveLabPreferenceSchema.parse({ notes: '  ', expectedVersion: 2 })
+    ).toEqual({ notes: null, expectedVersion: 2 });
+  });
+
+  it('caps notes at the gear notes limit and refuses other fields', () => {
+    const paths = (input: unknown) =>
+      saveLabPreferenceSchema
+        .safeParse(input)
+        .error?.issues.map((issue) => issue.path.join('.'));
+    expect(paths({ notes: 'x'.repeat(2000) })).toBeUndefined();
+    expect(paths({ notes: 'x'.repeat(2001) })).toEqual(['notes']);
+    expect(paths({ favorite: true, name: 'Lab' })).toEqual(['']);
+    expect(paths({ favorite: true, expectedVersion: 0 })).toEqual([
+      'expectedVersion',
+    ]);
   });
 });

@@ -3,6 +3,7 @@ import {
   LAB_OPERATING_STATUSES,
   STILL_FILM_FORMATS,
   type Lab,
+  type LabDetail,
 } from '@roll-bound/contracts';
 
 import {
@@ -19,7 +20,11 @@ import type {
   CatalogStatusFilter,
 } from '#/shared/lib/catalog/catalog-scope';
 
-export type LabSort = 'name' | 'city';
+export type LabSort = 'name' | 'city' | 'favorites';
+
+/** A lab as shown; only the caller's own routes carry the caller's star and notes. */
+export type ListedLab = Lab &
+  Partial<Pick<LabDetail, 'favorite' | 'preferenceVersion' | 'notes'>>;
 
 export type LabFilters = {
   source: CatalogSource;
@@ -31,6 +36,7 @@ export type LabFilters = {
   pushPull: string;
   scanning: string;
   operatingStatus: string;
+  favoritesOnly: boolean;
   sort: LabSort;
   direction: 'asc' | 'desc';
 };
@@ -53,6 +59,7 @@ export const DEFAULT_LAB_FILTERS: LabFilters = {
   pushPull: '',
   scanning: '',
   operatingStatus: '',
+  favoritesOnly: false,
   sort: 'name',
   direction: 'asc',
 };
@@ -86,17 +93,20 @@ export const labPlace = (lab: Lab) =>
 
 /** Whether the search or a filter narrows the list; the tabs and sorting do not count. */
 export const hasActiveFilters = (filters: LabFilters) =>
-  !!filters.search || FILTER_KEYS.some((key) => filters[key]);
+  !!filters.search ||
+  filters.favoritesOnly ||
+  FILTER_KEYS.some((key) => filters[key]);
 
 const normalize = (value: string) =>
   value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
 
 export function matchesLab(
-  lab: Lab,
+  lab: ListedLab,
   filters: LabFilters,
   rules: CatalogScopeRules = personalLabRules
 ) {
   if (!rules.isInScope(lab, filters)) return false;
+  if (filters.favoritesOnly && !lab.favorite) return false;
   const needle = normalize(filters.search);
   if (
     needle &&
@@ -124,9 +134,16 @@ function recordsValue(lab: Lab, key: LabFilterKey, value: string) {
 const compareText = (left: string, right: string) =>
   left.localeCompare(right, undefined, { sensitivity: 'base' });
 
-function compareLabs(left: Lab, right: Lab, filters: LabFilters) {
+function compareLabs(left: ListedLab, right: ListedLab, filters: LabFilters) {
   let comparison = 0;
-  if (filters.sort === 'city') {
+  if (filters.sort === 'favorites') {
+    // Favorites stay first either way; the direction orders names within each group.
+    comparison = Number(!left.favorite) - Number(!right.favorite);
+    if (!comparison) {
+      comparison = compareText(left.name, right.name);
+      if (filters.direction === 'desc') comparison *= -1;
+    }
+  } else if (filters.sort === 'city') {
     // Labs without a city go last, whichever way the list is sorted.
     if (!left.city || !right.city) {
       comparison = Number(!left.city) - Number(!right.city);
@@ -145,8 +162,8 @@ function compareLabs(left: Lab, right: Lab, filters: LabFilters) {
   );
 }
 
-export function filterLabs(
-  labs: Lab[],
+export function filterLabs<Item extends ListedLab>(
+  labs: Item[],
   filters: LabFilters,
   rules: CatalogScopeRules = personalLabRules
 ) {
@@ -248,6 +265,7 @@ export function labFilterOptions(labs: Lab[]): LabFilterSpec[] {
 
 export function readLabFilters(params: URLSearchParams): LabFilters {
   const source = params.get('source');
+  const sort = params.get('sort');
   const status = params.get('status');
   return {
     ...DEFAULT_LAB_FILTERS,
@@ -260,7 +278,8 @@ export function readLabFilters(params: URLSearchParams): LabFilters {
     ...Object.fromEntries(
       FILTER_KEYS.map((key) => [key, params.get(FILTER_PARAMS[key]) ?? ''])
     ),
-    sort: params.get('sort') === 'city' ? 'city' : 'name',
+    favoritesOnly: params.get('favorites') === '1',
+    sort: sort === 'city' || sort === 'favorites' ? sort : 'name',
     direction: params.get('direction') === 'desc' ? 'desc' : 'asc',
   };
 }
@@ -273,6 +292,7 @@ export function writeLabFilters(filters: LabFilters) {
   for (const key of FILTER_KEYS) {
     if (filters[key]) params.set(FILTER_PARAMS[key], filters[key]);
   }
+  if (filters.favoritesOnly) params.set('favorites', '1');
   if (filters.sort !== 'name') params.set('sort', filters.sort);
   if (filters.direction !== 'asc') params.set('direction', filters.direction);
   return params.toString();

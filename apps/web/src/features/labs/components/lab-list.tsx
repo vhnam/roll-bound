@@ -1,6 +1,10 @@
 'use client';
 
-import { IconBuildingStore } from '@tabler/icons-react';
+import {
+  IconBuildingStore,
+  IconStar,
+  IconStarFilled,
+} from '@tabler/icons-react';
 import { useRef } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -18,6 +22,7 @@ import {
   restoreLabButtonId,
 } from '#/features/labs/constants/labs.constants';
 import { useLabList } from '#/features/labs/hooks/use-lab-list';
+import { useLabPreference } from '#/features/labs/hooks/use-lab-preference';
 import { useLabStatus } from '#/features/labs/hooks/use-lab-status';
 import {
   DEFAULT_LAB_FILTERS,
@@ -50,6 +55,9 @@ export function LabList() {
     tabId: labTabId,
     restoreButtonId: restoreLabButtonId,
   });
+  const preference = useLabPreference();
+  // Stars belong to the caller, so the admin catalog has none.
+  const hasStars = list.rules.scope === 'personal';
   const searchRef = useRef<HTMLInputElement>(null);
   const clear = () => {
     list.apply(DEFAULT_LAB_FILTERS);
@@ -138,12 +146,43 @@ export function LabList() {
                         />
                       )
                     )}
+                    {hasStars && (
+                      <Button
+                        variant="ghost"
+                        aria-pressed={list.filters.favoritesOnly}
+                        className="aria-pressed:bg-background"
+                        onClick={() =>
+                          list.apply({
+                            ...list.filters,
+                            favoritesOnly: !list.filters.favoritesOnly,
+                          })
+                        }
+                      >
+                        {list.filters.favoritesOnly ? (
+                          <IconStarFilled
+                            data-icon="inline-start"
+                            className="text-primary"
+                          />
+                        ) : (
+                          <IconStar data-icon="inline-start" />
+                        )}
+                        Favorites only
+                      </Button>
+                    )}
                     <ListSortMenu
                       value={list.filters.sort}
                       direction={list.filters.direction}
                       options={[
                         { value: 'name', label: 'Name' },
                         { value: 'city', label: 'City' },
+                        ...(hasStars
+                          ? [
+                              {
+                                value: 'favorites' as const,
+                                label: 'Favorites first',
+                              },
+                            ]
+                          : []),
                       ]}
                       onValueChange={(sort) =>
                         list.apply({ ...list.filters, sort })
@@ -169,7 +208,11 @@ export function LabList() {
                   description={list.rules.emptyDescription}
                 />
               ) : list.rows.length ? (
-                <LabTable labs={list.rows} actions={rowActions} />
+                <LabTable
+                  labs={list.rows}
+                  actions={rowActions}
+                  preference={hasStars ? preference : undefined}
+                />
               ) : (
                 <Empty>
                   <EmptyHeader>

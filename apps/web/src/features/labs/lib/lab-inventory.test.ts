@@ -5,6 +5,7 @@ import { labFieldsSchema, labSchema, type Lab } from '@roll-bound/contracts';
 import {
   DEFAULT_LAB_FILTERS,
   filterLabs,
+  hasActiveFilters,
   labFilterOptions,
   readLabFilters,
   writeLabFilters,
@@ -107,6 +108,42 @@ describe('lab list', () => {
     expect(options.find(({ key }) => key === 'format')).toBeUndefined();
   });
 
+  it('shows only starred labs under Favorites only, and counts it as a filter', () => {
+    const starred = [{ ...berlin, favorite: true }, riverside, notRecorded];
+    const filters = { ...DEFAULT_LAB_FILTERS, favoritesOnly: true };
+    expect(names(filterLabs(starred, filters))).toEqual(['Berlin Lab']);
+    expect(hasActiveFilters(filters)).toBe(true);
+  });
+
+  it('sorts favorites first, then by name either way', () => {
+    const starred = [
+      riverside,
+      { ...noScans, favorite: true },
+      notRecorded,
+      { ...berlin, favorite: true },
+    ];
+    const sorted = (direction: 'asc' | 'desc') =>
+      names(
+        filterLabs(starred, {
+          ...DEFAULT_LAB_FILTERS,
+          sort: 'favorites',
+          direction,
+        })
+      );
+    expect(sorted('asc')).toEqual([
+      'Berlin Lab',
+      'Darkroom Valencia',
+      'Mystery Lab',
+      'Riverside Film Lab',
+    ]);
+    expect(sorted('desc')).toEqual([
+      'Darkroom Valencia',
+      'Berlin Lab',
+      'Riverside Film Lab',
+      'Mystery Lab',
+    ]);
+  });
+
   it('keeps the list state in the query string', () => {
     const filters = {
       ...DEFAULT_LAB_FILTERS,
@@ -116,7 +153,8 @@ describe('lab list', () => {
       process: 'E-6',
       scanning: 'yes',
       operatingStatus: 'open',
-      sort: 'city' as const,
+      favoritesOnly: true,
+      sort: 'favorites' as const,
       direction: 'desc' as const,
     };
     expect(

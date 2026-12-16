@@ -161,6 +161,7 @@ Writes use a client-generated ID for creation and `expectedVersion` for updates,
 | POST /api/admin/labs          | Admin       | ID and every writable field                                           | 201 with the saved public lab.                                                                                               |
 | PUT /api/admin/labs/{id}      | Admin       | Every writable field, `status` and `expectedVersion`                  | 200 with the updated public lab.                                                                                             |
 
+- The preference PUT keeps the saved value of `favorite` or `notes` when it is left out, so the list's star saves without the notes. The caller's lab routes carry `preferenceVersion`, null before the first save, which is the next save's `expectedVersion`. Lab writes answer without the preference.
 - `rollCount` counts rolls of every account that name the lab for development or scanning, deleted rolls excluded. Only administrators get it.
 - The per-lab roll counts and lists for a photographer come from their own `GET /api/film-rolls`.
 - Shapes, value lists and codes are in `@roll-bound/contracts`. The process values are shared with film stocks and rolls. A stale write answers 409 STALE_VERSION.

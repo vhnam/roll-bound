@@ -4,7 +4,6 @@ import { IconBuildingStore } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 
-import type { Lab } from '@roll-bound/contracts';
 import {
   Alert,
   AlertAction,
@@ -15,6 +14,7 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
+import { LabNotes } from '#/features/labs/components/lab-notes';
 import {
   LABS_PATH,
   OPERATING_STATUS_LABELS,
@@ -23,17 +23,20 @@ import {
   countryName,
   labEditPath,
 } from '#/features/labs/constants/labs.constants';
+import { useLabPreference } from '#/features/labs/hooks/use-lab-preference';
 import { useLabStatus } from '#/features/labs/hooks/use-lab-status';
 import {
   useLabWorkspace,
   workspaceLabQuery,
 } from '#/features/labs/hooks/use-lab-workspace';
+import type { ListedLab } from '#/features/labs/lib/lab-inventory';
 
 import {
   CatalogStatusBadge,
   CatalogStatusButton,
 } from '#/shared/components/catalog/catalog-status';
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
+import { FavoriteButton } from '#/shared/components/favorite-button';
 import { STILL_FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
@@ -108,8 +111,11 @@ const link = (href: string) => (
   </a>
 );
 
-function LoadedLabDetails({ lab }: { lab: Lab }) {
+function LoadedLabDetails({ lab }: { lab: ListedLab }) {
   const actions = useLabStatus();
+  const preference = useLabPreference();
+  // Stars and notes belong to the caller, so the admin catalog has none.
+  const hasPreference = useLabWorkspace().rules.scope === 'personal';
   const isPersonal = lab.scope === 'personal';
 
   return (
@@ -127,7 +133,16 @@ function LoadedLabDetails({ lab }: { lab: Lab }) {
           )}
           <CatalogStatusBadge status={lab.status} />
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 items-center gap-2">
+          {hasPreference && (
+            <FavoriteButton
+              name={lab.name}
+              favorite={preference.favorite(lab)}
+              isSaving={preference.isStarring(lab.id)}
+              isDisabled={preference.isStarring(lab.id)}
+              onToggle={() => void preference.toggleFavorite(lab)}
+            />
+          )}
           <Link
             href={LABS_PATH}
             className={buttonVariants({ variant: 'outline' })}
@@ -228,6 +243,7 @@ function LoadedLabDetails({ lab }: { lab: Lab }) {
             ]}
           />
         </DetailsCard>
+        {hasPreference && <LabNotes lab={lab} preference={preference} />}
       </div>
     </div>
   );

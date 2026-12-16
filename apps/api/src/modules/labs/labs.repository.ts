@@ -13,6 +13,7 @@ import type {
   Transaction,
 } from '#/core/database/database.constants';
 
+import { labPreferences } from './lab-preferences.table';
 import { labs } from './labs.table';
 
 const {
@@ -33,6 +34,18 @@ export type LabValues = Omit<
   | 'updatedAt'
   | 'deletedAt'
 >;
+
+const preferenceColumns = {
+  labId: labPreferences.labId,
+  favorite: labPreferences.favorite,
+  notes: labPreferences.notes,
+  version: labPreferences.version,
+};
+
+const ownPreferences = (ownerId: string) =>
+  and(eq(labPreferences.ownerId, ownerId), isNull(labPreferences.deletedAt));
+
+export type PreferenceValues = { favorite?: boolean; notes?: string | null };
 
 const byName = [asc(sql`lower(${labs.name})`), asc(labs.id)];
 
@@ -119,5 +132,54 @@ export class LabsRepository {
           isNull(labs.deletedAt)
         )
       );
+  }
+
+  findPreferences(ownerId: string) {
+    return this.db
+      .select(preferenceColumns)
+      .from(labPreferences)
+      .where(ownPreferences(ownerId));
+  }
+
+  async findPreference(
+    ownerId: string,
+    labId: string,
+    executor: Executor = this.db
+  ) {
+    const [preference] = await executor
+      .select(preferenceColumns)
+      .from(labPreferences)
+      .where(and(ownPreferences(ownerId), eq(labPreferences.labId, labId)));
+    return preference;
+  }
+
+  async lockPreference(executor: Transaction, ownerId: string, labId: string) {
+    const [preference] = await executor
+      .select({ version: labPreferences.version })
+      .from(labPreferences)
+      .where(and(ownPreferences(ownerId), eq(labPreferences.labId, labId)))
+      .for('update');
+    return preference;
+  }
+
+  async insertPreference(
+    executor: Transaction,
+    ownerId: string,
+    labId: string,
+    values: PreferenceValues
+  ) {
+    await executor.insert(labPreferences).values({ ...values, ownerId, labId });
+  }
+
+  async updatePreference(
+    executor: Transaction,
+    ownerId: string,
+    labId: string,
+    values: PreferenceValues
+  ) {
+    await executor
+      .update(labPreferences)
+      .set({ ...values, version: sql`${labPreferences.version} + 1` })
+      .where(and(ownPreferences(ownerId), eq(labPreferences.labId, labId)));
   }
 }
