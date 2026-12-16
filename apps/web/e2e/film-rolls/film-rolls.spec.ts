@@ -558,3 +558,130 @@ test('validates roll fields before creating a roll', async ({
   );
   await expect(page).toHaveURL(/\/film\/rolls\/new/);
 });
+
+test('scan lab defaults are references and adding a scanner restores the draft', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  const ids = {
+    stock: randomUUID(),
+    camera: randomUUID(),
+    roll: randomUUID(),
+    scanner: randomUUID(),
+    lab: randomUUID(),
+  };
+  const post = async (path: string, data: object) => {
+    const response = await page.request.post(path, {
+      headers: { Origin: new URL(page.url()).origin },
+      data,
+    });
+    expect(response.ok()).toBeTruthy();
+    return response.json();
+  };
+  await post('/api/film-stocks', {
+    id: ids.stock,
+    brand: 'Kodak',
+    name: 'Test',
+    formats: ['135'],
+  });
+  await post('/api/gear/cameras', {
+    id: ids.camera,
+    brand: 'Nikon',
+    model: 'Test',
+    nickname: null,
+    format: 'perBack',
+    lensType: 'interchangeable',
+    mountId: null,
+    builtInLens: null,
+  });
+  await post('/api/scanners', { id: ids.scanner, name: 'Lab default scanner' });
+  await post('/api/labs', {
+    id: ids.lab,
+    name: 'Scan test lab',
+    scannerIds: [ids.scanner],
+    defaultScannerId: ids.scanner,
+  });
+  await post('/api/film-rolls', {
+    ids: [ids.roll],
+    filmStockId: ids.stock,
+    format: '135',
+  });
+  let roll = await post(`/api/film-rolls/${ids.roll}/actions`, {
+    action: 'load',
+    sessionId: randomUUID(),
+    expectedVersion: 1,
+    cameraId: ids.camera,
+    loadedDate: null,
+    shootingIso: null,
+  });
+  roll = await post(`/api/film-rolls/${ids.roll}/actions`, {
+    action: 'unload',
+    expectedVersion: roll.version,
+    unloadedDate: null,
+    exposedFrames: null,
+    shootingNotes: null,
+  });
+  await post(`/api/film-rolls/${ids.roll}/actions`, {
+    action: 'sendToLab',
+    expectedVersion: roll.version,
+    developmentLabId: null,
+    selfDeveloped: false,
+    submissionDate: null,
+    process: null,
+    pushPull: 0,
+    negativeCode: null,
+    processingNotes: null,
+    developedDate: null,
+    processingCost: null,
+  });
+  await page.goto(`/film/rolls/${ids.roll}`);
+  await page.getByRole('button', { name: 'Add scan' }).click();
+  await page.getByLabel('Scanned by').click();
+  await page.getByRole('option', { name: 'Lab', exact: true }).click();
+  await page.getByLabel('Lab', { exact: true }).fill('Scan test lab');
+  await page.getByRole('option', { name: /Scan test lab/ }).click();
+  await expect(page.getByLabel('Scanner model')).toHaveValue('');
+  await page.getByLabel('Scanner model').click();
+  await expect(
+    page.getByRole('option', {
+      name: /Lab default scanner.*Default at this lab/,
+    })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Save scan' }).click();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .scans
+    )
+    .toMatchObject([{ labId: ids.lab, scannerId: null }]);
+  await page.getByRole('button', { name: 'Add scan' }).click();
+  await page.getByLabel('Notes', { exact: true }).fill('Keep this draft');
+  await page.getByLabel('Scanner model').click();
+  await page.getByRole('option', { name: 'Add scanner' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('New personal scanner');
+  await page.getByRole('button', { name: 'Add scanner', exact: true }).click();
+  await expect(page.getByLabel('Notes', { exact: true })).toHaveValue(
+    'Keep this draft'
+  );
+  await expect(page.getByLabel('Scanner model')).toHaveValue(
+    /New personal scanner/
+  );
+  await page.getByRole('button', { name: 'Save scan' }).click();
+  await expect
+    .poll(
+      async () =>
+        (await (await page.request.get(`/api/film-rolls/${ids.roll}`)).json())
+          .scans
+    )
+    .toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          scannerName: 'New personal scanner',
+          notes: 'Keep this draft',
+        }),
+      ])
+    );
+});
