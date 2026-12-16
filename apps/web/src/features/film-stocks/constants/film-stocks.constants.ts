@@ -1,6 +1,5 @@
 import type {
   COLOR_BALANCES,
-  FILM_PROCESSES,
   FILM_PRODUCTION_STATUSES,
   FILM_TYPES,
 } from '@roll-bound/contracts';
@@ -22,14 +21,6 @@ export const FILM_TYPE_LABELS = {
   blackAndWhiteReversal: 'Black-and-white reversal',
   other: 'Other',
 } satisfies Record<(typeof FILM_TYPES)[number], string>;
-
-export const FILM_PROCESS_LABELS = {
-  'C-41': 'C-41',
-  'E-6': 'E-6',
-  'ECN-2': 'ECN-2',
-  blackAndWhite: 'Black-and-white',
-  other: 'Other',
-} satisfies Record<(typeof FILM_PROCESSES)[number], string>;
 
 export const COLOR_BALANCE_LABELS = {
   daylight: 'Daylight',

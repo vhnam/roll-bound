@@ -1,9 +1,6 @@
 import type { FilmProcess, FilmType } from '@roll-bound/contracts';
 
-import {
-  FILM_PROCESS_LABELS,
-  FILM_TYPE_LABELS,
-} from '#/features/film-stocks/constants/film-stocks.constants';
+import { FILM_TYPE_LABELS } from '#/features/film-stocks/constants/film-stocks.constants';
 import {
   type FilmStockScopeRules,
   personalRules,
@@ -14,6 +11,7 @@ import {
   MOTION_PICTURE_FILM_FORMAT_LABELS,
   STILL_FILM_FORMAT_LABELS,
 } from '#/shared/constants/film-format-labels';
+import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 
 export type FilmStockSource = 'all' | 'catalog' | 'mine' | 'archived';
 export type FilmStockSort = 'title' | 'boxIso' | 'productionStatus';
