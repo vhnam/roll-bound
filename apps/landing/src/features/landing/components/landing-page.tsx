@@ -21,21 +21,21 @@ const JOBS = [
     number: '01',
     label: 'Get ready',
     headline: 'Know what you can take out.',
-    text: 'Keep lists of your cameras and lenses, with their mounts, and see which rolls are in stock before you leave. If your film is not in the catalog, add it as a personal stock.',
+    text: 'See your cameras, lenses and film stock before you head out. Missing a film? Add your own.',
     drawing: 'moments-captured',
   },
   {
     number: '02',
     label: 'Shoot',
     headline: 'Remember what is loaded.',
-    text: 'Load a roll into a camera and it is marked Loaded. Unload it and it is marked Exposed, so you do not mix up fresh film with shot film.',
+    text: 'Load a roll and it is marked Loaded. Unload it and it is marked Exposed.',
     drawing: 'photographer',
   },
   {
     number: '03',
     label: 'After the last frame',
     headline: 'Follow your film to the lab and back.',
-    text: 'Record which lab has each roll and mark it Developed when it is done. Note its scans and the scanner used. Rollbound keeps that record, not the image files.',
+    text: 'See which lab has each roll. Mark it Developed and note its scans. Your image files stay with you.',
     drawing: 'photo-album',
   },
 ] as const;
@@ -45,6 +45,10 @@ const buttonClass = (options?: Parameters<typeof buttonVariants>[0]) =>
 
 const ctaClass = cn(buttonClass({ size: 'lg' }), 'h-11 px-6 text-sm');
 
+// Light outline: the theme's ring color is too faint on the dark footer.
+const footerLinkClass =
+  'py-3 underline-offset-4 hover:text-stone-50 hover:underline focus-visible:outline-2 focus-visible:outline-stone-50';
+
 export function LandingPage() {
   return (
     <>
@@ -52,10 +56,13 @@ export function LandingPage() {
         <span className="font-heading font-bold">Rollbound</span>
         <div className="flex items-center gap-1 sm:gap-2">
           <ThemeToggle />
-          <a href={signInUrl} className={buttonClass({ variant: 'ghost' })}>
+          <a
+            href={signInUrl}
+            className={cn(buttonClass({ variant: 'ghost' }), 'max-sm:h-11')}
+          >
             Open app
           </a>
-          <a href={signUpUrl} className={buttonClass()}>
+          <a href={signUpUrl} className={cn(buttonClass(), 'max-sm:h-11')}>
             Get started
           </a>
         </div>
@@ -82,8 +89,7 @@ export function LandingPage() {
               Know where every roll is.
             </h1>
             <p className="max-w-xl text-sm/loose">
-              Keep track of your gear and film, from the shelf to the camera to
-              the lab.
+              Track every camera, lens and roll.
             </p>
             <a href={signUpUrl} className={ctaClass}>
               Get started
@@ -110,7 +116,7 @@ export function LandingPage() {
                 <h2 className="text-2xl font-bold text-balance sm:text-3xl">
                   {headline}
                 </h2>
-                <p className="text-sm/loose">{text}</p>
+                <p className="text-sm/loose text-pretty">{text}</p>
               </div>
               <NumberedFrame number={number}>
                 <Drawing name={drawing} />
@@ -135,9 +141,26 @@ export function LandingPage() {
         </section>
       </main>
 
-      <SprocketDivider />
-      <footer className="mx-auto max-w-5xl p-4 text-xs text-muted-foreground">
-        Rollbound · A logbook for analog film photography
+      <footer className="bg-stone-900 text-stone-300">
+        <div className="pt-3">
+          <SprocketDivider />
+        </div>
+        <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 py-12 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-2">
+            <p className="font-heading text-3xl font-bold text-stone-50">
+              Rollbound
+            </p>
+            <p className="text-sm">Your film logbook, from shelf to scans.</p>
+          </div>
+          <nav aria-label="Footer" className="flex gap-6 text-sm">
+            <a href={signInUrl} className={footerLinkClass}>
+              Open app
+            </a>
+            <a href={signUpUrl} className={footerLinkClass}>
+              Get started
+            </a>
+          </nav>
+        </div>
       </footer>
     </>
   );

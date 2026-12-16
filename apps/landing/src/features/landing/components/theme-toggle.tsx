@@ -23,7 +23,7 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      className="motion-reduce:transition-none"
+      className="motion-reduce:transition-none max-sm:size-11"
       aria-label={isClient ? `Switch to ${next} theme` : 'Switch theme'}
       onClick={() => withThemeTransition(() => setTheme(next))}
     >
