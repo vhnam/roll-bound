@@ -1,7 +1,7 @@
 'use client';
 
 import { IconCamera, IconSearch } from '@tabler/icons-react';
-import { useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
@@ -17,6 +17,10 @@ import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
 
 import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
 import { FilmStockTable } from '#/features/film-stocks/components/film-stock-table';
+import {
+  filmStockTabId,
+  restoreFilmStockId,
+} from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
 import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
 import {
@@ -97,7 +101,32 @@ function FilmStockFilter({
 
 export function FilmStockList() {
   const list = useFilmStockList();
-  const actions = useFilmStockStatus();
+  const showsArchived =
+    list.rules.scope === 'personal' && list.filters.source === 'archived';
+  const actions = useFilmStockStatus({ fadeRestored: showsArchived });
+  // The row to focus once each restored row has gone.
+  const nextRows = useRef(new Map<string, string | undefined>());
+  const changeStatus: typeof actions.changeStatus = (stock) => {
+    if (showsArchived) {
+      const index = list.rows.findIndex((row) => row.id === stock.id);
+      nextRows.current.set(
+        stock.id,
+        (list.rows[index + 1] ?? list.rows[index - 1])?.id
+      );
+    }
+    actions.changeStatus(stock);
+  };
+  useEffect(() => {
+    const id = actions.restored;
+    if (!id || !nextRows.current.has(id)) return;
+    if (list.rows.some((row) => row.id === id)) return;
+    const next = nextRows.current.get(id);
+    nextRows.current.delete(id);
+    const target =
+      (next && document.getElementById(restoreFilmStockId(next))) ||
+      document.getElementById(filmStockTabId('archived'));
+    target?.focus();
+  }, [actions.restored, list.rows]);
   const searchRef = useRef<HTMLInputElement>(null);
   const filterOptions = filmStockFilterOptions(list.sourceStocks);
   const clear = () => {
@@ -162,6 +191,7 @@ export function FilmStockList() {
                     {list.tabs.map(({ value, label, selected, count }) => (
                       <Button
                         key={value}
+                        id={filmStockTabId(value)}
                         variant="ghost"
                         aria-pressed={selected}
                         className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
@@ -189,21 +219,6 @@ export function FilmStockList() {
                         }
                       />
                     ))}
-                    {list.rules.hasArchivedToggle(list.filters) && (
-                      <Button
-                        variant="ghost"
-                        aria-pressed={list.filters.showArchived}
-                        className="aria-pressed:bg-background"
-                        onClick={() =>
-                          list.apply({
-                            ...list.filters,
-                            showArchived: !list.filters.showArchived,
-                          })
-                        }
-                      >
-                        Show archived
-                      </Button>
-                    )}
                     <ListSortMenu
                       value={list.filters.sort}
                       direction={list.filters.direction}
@@ -238,8 +253,17 @@ export function FilmStockList() {
                   title="No film stocks yet"
                   description={list.rules.emptyDescription}
                 />
+              ) : showsArchived && list.sourceStocks.length === 0 ? (
+                <EmptyList
+                  icon={<IconCamera aria-hidden />}
+                  title="No archived film stocks"
+                  description="Stocks you archive show up here."
+                />
               ) : list.rows.length ? (
-                <FilmStockTable stocks={list.rows} actions={actions} />
+                <FilmStockTable
+                  stocks={list.rows}
+                  actions={{ ...actions, changeStatus }}
+                />
               ) : (
                 <Empty>
                   <EmptyHeader>

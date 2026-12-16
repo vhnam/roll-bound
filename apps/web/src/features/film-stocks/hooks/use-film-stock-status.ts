@@ -19,17 +19,37 @@ import { settle } from '#/shared/hooks/use-confirmed-action';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { isRefusal, isSessionEnded } from '#/shared/lib/api-client';
 
-export function useFilmStockStatus() {
+/** The length of the row's fade, which the table's `duration-200` matches. */
+const LEAVE_MS = 200;
+
+export function useFilmStockStatus({
+  fadeRestored = false,
+}: {
+  /** Restoring takes the row out of the list, so it fades first. */
+  fadeRestored?: boolean;
+} = {}) {
   const workspace = useFilmStockWorkspace();
   const queryClient = useQueryClient();
-  const { mutateAsync: update } = useUpdateFilmStockMutation(
-    workspace.updateStock
-  );
+  const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
+  // Waits before the list is read again, so the counts change as the row goes.
+  const { mutateAsync: update } = useUpdateFilmStockMutation(async (input) => {
+    const result = await workspace.updateStock(input);
+    if (
+      fadeRestored &&
+      result.status === 'active' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setLeaving((current) => new Set(current).add(result.id));
+      await new Promise((resolve) => setTimeout(resolve, LEAVE_MS));
+    }
+    return result;
+  });
   const messages = useListMessage();
   const inFlight = useRef(new Set<string>());
   const [unsettled, setUnsettled] = useState<
     ReadonlyMap<string, () => Promise<void>>
   >(new Map());
+  const [restored, setRestored] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<FilmStock | null>(null);
   const [blocked, setBlocked] = useState<ReadonlySet<string>>(new Set());
   function block(id: string, value: boolean) {
@@ -47,6 +67,12 @@ export function useFilmStockStatus() {
     offerUndo: boolean
   ) {
     block(stock.id, false);
+    setLeaving((current) => {
+      const next = new Set(current);
+      next.delete(stock.id);
+      return next;
+    });
+    if (stock.status === 'active') setRestored(stock.id);
     setUnsettled((current) => {
       const next = new Map(current);
       next.delete(stock.id);
@@ -76,6 +102,8 @@ export function useFilmStockStatus() {
       isDone: (latest) => latest.status === target,
     });
     if (result.outcome === 'saved') {
+      // The list was last read before the change was confirmed.
+      await queryClient.invalidateQueries({ queryKey: workspace.queryKey });
       // settle read the stock here, so `latest` is set.
       saved(result.latest!, before.status, offerUndo);
     } else if (result.outcome === 'changed') {
@@ -147,6 +175,8 @@ export function useFilmStockStatus() {
   }
 
   return {
+    restored,
+    isLeaving: (id: string) => leaving.has(id),
     isPending: (id: string) => blocked.has(id),
     isUnconfirmed: (id: string) => unsettled.has(id),
     checkAgain: (id: string) => void unsettled.get(id)?.(),

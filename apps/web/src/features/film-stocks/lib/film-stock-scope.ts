@@ -13,8 +13,6 @@ export type FilmStockScopeRules = {
   canEdit: (stock: FilmStock) => boolean;
   /** Whether the stock can be chosen as an original. */
   allowsOriginal: (stock: FilmStock) => boolean;
-  /** The "Show archived" toggle only exists for a person's own stocks. */
-  hasArchivedToggle: (filters: FilmStockFilters) => boolean;
   emptyDescription: string;
   tabs: {
     label: string;
@@ -29,23 +27,26 @@ export type FilmStockScopeRules = {
 export const personalRules: FilmStockScopeRules = {
   scope: 'personal',
   isInScope: (stock, filters) => {
-    if (filters.source === 'catalog' && stock.scope !== 'public') return false;
-    if (filters.source === 'mine' && stock.scope !== 'personal') return false;
-    // Catalog stocks show only while active; personal ones also when archived and asked for.
-    if (stock.scope === 'public') return stock.status === 'active';
-    return (
-      stock.status !== 'archived' ||
-      (filters.source === 'mine' && filters.showArchived)
-    );
+    // Only personal stocks can be restored here, so archived catalog ones never show.
+    if (filters.source === 'archived')
+      return stock.scope === 'personal' && stock.status === 'archived';
+    if (stock.status === 'archived') return false;
+    if (filters.source === 'catalog') return stock.scope === 'public';
+    if (filters.source === 'mine') return stock.scope === 'personal';
+    return true;
   },
   canEdit: (stock) => stock.scope === 'personal',
   allowsOriginal: () => true,
-  hasArchivedToggle: (filters) => filters.source === 'mine',
   emptyDescription: 'Add your own to see it here.',
   tabs: {
     label: 'Source',
-    values: ['all', 'catalog', 'mine'],
-    labels: { all: 'All', catalog: 'Catalog', mine: 'Mine' },
+    values: ['all', 'catalog', 'mine', 'archived'],
+    labels: {
+      all: 'All',
+      catalog: 'Catalog',
+      mine: 'Mine',
+      archived: 'Archived',
+    },
     selected: (filters) => filters.source,
     pick: (filters, tab) => ({
       ...filters,
@@ -61,7 +62,6 @@ export const catalogRules: FilmStockScopeRules = {
     (filters.status === 'all' || stock.status === filters.status),
   canEdit: (stock) => stock.scope === 'public',
   allowsOriginal: (stock) => stock.scope === 'public',
-  hasArchivedToggle: () => false,
   emptyDescription: 'Add a catalog stock to see it here.',
   tabs: {
     label: 'Status',

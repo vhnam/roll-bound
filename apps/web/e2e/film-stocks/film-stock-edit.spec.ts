@@ -256,7 +256,7 @@ for (const scope of ['public', 'personal'] as const) {
         );
       } else {
         await page.goto(
-          `${listPath}?source=mine&archived=true&search=${encodeURIComponent(stock.brand)}`
+          `${listPath}?source=archived&search=${encodeURIComponent(stock.brand)}`
         );
       }
       await row

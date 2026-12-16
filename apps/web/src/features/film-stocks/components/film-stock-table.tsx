@@ -15,10 +15,14 @@ import {
 } from '@roll-bound/ui/components/table';
 
 import { FilmStockRowMenu } from '#/features/film-stocks/components/film-stock-row-menu';
-import { FilmStockStatusBadge } from '#/features/film-stocks/components/film-stock-status';
+import {
+  FilmStockStatusBadge,
+  FilmStockStatusButton,
+} from '#/features/film-stocks/components/film-stock-status';
 import {
   FILM_TYPE_LABELS,
   PRODUCTION_STATUS_LABELS,
+  restoreFilmStockId,
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
 import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
@@ -41,6 +45,10 @@ export function FilmStockTable({
   actions: FilmStockStatusActions;
 }) {
   const workspace = useFilmStockWorkspace();
+  // One width for every row, so the columns hold while rows come and go.
+  const restorable =
+    workspace.rules.scope === 'personal' &&
+    stocks.every((stock) => stock.status === 'archived');
   return (
     <Table>
       <TableCaption className="sr-only">Film stocks</TableCaption>
@@ -58,7 +66,14 @@ export function FilmStockTable({
       </TableHeader>
       <TableBody>
         {stocks.map((stock) => (
-          <TableRow key={stock.id} className="even:bg-muted/50">
+          <TableRow
+            key={stock.id}
+            className={
+              actions.isLeaving(stock.id)
+                ? 'opacity-0 transition-opacity duration-200 even:bg-muted/50'
+                : 'even:bg-muted/50'
+            }
+          >
             <TableCell className="whitespace-normal">
               <Link
                 href={workspace.openPath(stock.id)}
@@ -114,9 +129,21 @@ export function FilmStockTable({
             <TableCell>
               {PRODUCTION_STATUS_LABELS[stock.productionStatus]}
             </TableCell>
-            <TableCell className="w-12 text-right">
+            <TableCell className={restorable ? 'w-44' : 'w-12'}>
               {workspace.rules.canEdit(stock) && (
-                <FilmStockRowMenu stock={stock} actions={actions} />
+                <div className="flex items-center justify-end gap-2">
+                  {workspace.rules.scope === 'personal' &&
+                    stock.status === 'archived' && (
+                      <FilmStockStatusButton
+                        id={restoreFilmStockId(stock.id)}
+                        status={stock.status}
+                        aria-label={`Restore ${stock.brand} ${stock.name}`}
+                        isPending={actions.isPending(stock.id)}
+                        onClick={() => actions.changeStatus(stock)}
+                      />
+                    )}
+                  <FilmStockRowMenu stock={stock} actions={actions} />
+                </div>
               )}
             </TableCell>
           </TableRow>

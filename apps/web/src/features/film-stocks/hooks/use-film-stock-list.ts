@@ -49,7 +49,6 @@ export function useFilmStockList() {
       ...DEFAULT_FILM_STOCK_FILTERS,
       source: filters.source,
       status: filters.status,
-      showArchived: filters.showArchived,
     },
     rules
   );

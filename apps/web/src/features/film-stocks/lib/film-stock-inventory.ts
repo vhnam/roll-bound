@@ -15,7 +15,7 @@ import {
   STILL_FILM_FORMAT_LABELS,
 } from '#/shared/constants/film-format-labels';
 
-export type FilmStockSource = 'all' | 'catalog' | 'mine';
+export type FilmStockSource = 'all' | 'catalog' | 'mine' | 'archived';
 export type FilmStockSort = 'title' | 'boxIso' | 'productionStatus';
 
 export type FilmStockFilters = {
@@ -26,7 +26,6 @@ export type FilmStockFilters = {
   format: string;
   boxIso: string;
   process: string;
-  showArchived: boolean;
   sort: FilmStockSort;
   direction: 'asc' | 'desc';
 };
@@ -39,7 +38,6 @@ export const DEFAULT_FILM_STOCK_FILTERS: FilmStockFilters = {
   format: '',
   boxIso: '',
   process: '',
-  showArchived: false,
   sort: 'title',
   direction: 'asc',
 };
@@ -279,14 +277,16 @@ export function readFilmStockFilters(
   const sort = params.get('sort');
   const direction = params.get('direction');
   return {
-    source: source === 'catalog' || source === 'mine' ? source : 'all',
+    source:
+      source === 'catalog' || source === 'mine' || source === 'archived'
+        ? source
+        : 'all',
     status: status === 'active' || status === 'archived' ? status : 'all',
     search: params.get('search') ?? '',
     filmType: params.get('type') ?? '',
     format: params.get('format') ?? '',
     boxIso: params.get('iso') ?? '',
     process: params.get('process') ?? '',
-    showArchived: params.get('archived') === 'true',
     sort: sort === 'boxIso' || sort === 'productionStatus' ? sort : 'title',
     direction: direction === 'desc' ? 'desc' : 'asc',
   };
@@ -301,7 +301,6 @@ export function writeFilmStockFilters(filters: FilmStockFilters) {
   if (filters.format) params.set('format', filters.format);
   if (filters.boxIso) params.set('iso', filters.boxIso);
   if (filters.process) params.set('process', filters.process);
-  if (filters.showArchived) params.set('archived', 'true');
   if (filters.sort !== 'title') params.set('sort', filters.sort);
   if (filters.direction !== 'asc') params.set('direction', filters.direction);
   return params.toString();
