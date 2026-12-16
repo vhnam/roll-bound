@@ -641,6 +641,7 @@ describe('/api/film-rolls', () => {
       id: _labId,
       scope: _scope,
       version: _labVersion,
+      scanners: _scanners,
       ...labFields
     } = lab;
     await http

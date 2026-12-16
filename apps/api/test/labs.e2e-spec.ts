@@ -75,6 +75,60 @@ describe('/api/labs (e2e)', () => {
     await app.close();
   });
 
+  it('enforces scanner scope and preserves archived selections', async () => {
+    const scannerId = randomUUID();
+    const otherId = randomUUID();
+    await write('post', '/api/scanners', owner, {
+      id: scannerId,
+      name: 'Scanner',
+    }).expect(201);
+    await write('post', '/api/scanners', stranger, {
+      id: otherId,
+      name: 'Other',
+    }).expect(201);
+    const denied = await write(
+      'post',
+      '/api/labs',
+      owner,
+      lab({ scannerIds: [otherId] })
+    ).expect(400);
+    expect(denied.body.code).toBe('INVALID_INPUT');
+    const created = (
+      await write(
+        'post',
+        '/api/labs',
+        owner,
+        lab({ scannerIds: [scannerId], defaultScannerId: scannerId })
+      ).expect(201)
+    ).body;
+    expect(created.scannerIds).toEqual([scannerId]);
+    expect(created.defaultScannerId).toBe(scannerId);
+    await write('put', `/api/scanners/${scannerId}`, owner, {
+      name: 'Scanner',
+      status: 'archived',
+      expectedVersion: 1,
+    }).expect(200);
+    const saved = (
+      await write('put', `/api/labs/${created.id}`, owner, {
+        name: 'Valencia Film Lab',
+        scannerIds: [scannerId],
+        defaultScannerId: scannerId,
+        status: 'active',
+        expectedVersion: 1,
+      }).expect(200)
+    ).body;
+    expect(saved.scanners).toEqual([
+      { id: scannerId, name: 'Scanner', status: 'archived' },
+    ]);
+    const refusal = await write(
+      'post',
+      '/api/labs',
+      owner,
+      lab({ scannerIds: [scannerId] })
+    ).expect(400);
+    expect(refusal.body.code).toBe('INVALID_INPUT');
+  });
+
   it('requires a session and a trusted origin for writes', async () => {
     await http().get('/api/labs').expect(401);
     const response = await http()
@@ -148,7 +202,13 @@ describe('/api/labs (e2e)', () => {
   it('updates, archives and restores with a version, and refuses stale writes', async () => {
     const created = (await write('post', '/api/labs', owner, lab()).expect(201))
       .body;
-    const { id, scope: _scope, version: _version, ...fields } = created;
+    const {
+      id,
+      scope: _scope,
+      version: _version,
+      scanners: _scanners,
+      ...fields
+    } = created;
     const update = (body: object) =>
       write('put', `/api/labs/${id}`, owner, body);
 
@@ -279,6 +339,7 @@ describe('/api/labs (e2e)', () => {
       id: _id,
       scope: _scope,
       version: _version,
+      scanners: _scanners,
       ...fields
     } = created.body;
     const archived = await write(
@@ -442,7 +503,13 @@ describe('/api/labs (e2e)', () => {
         favorite: true,
         notes: 'Kept',
       }).expect(200);
-      const { id, scope: _scope, version: _version, ...fields } = personal;
+      const {
+        id,
+        scope: _scope,
+        version: _version,
+        scanners: _scanners,
+        ...fields
+      } = personal;
       await write('put', `/api/labs/${id}`, owner, {
         ...fields,
         status: 'archived',

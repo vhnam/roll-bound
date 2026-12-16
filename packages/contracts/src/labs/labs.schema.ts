@@ -12,6 +12,7 @@ import {
   optionalText,
   requiredText,
 } from '#/common/write.schema';
+import { SCANNER_STATUSES } from '#/scanners/scanners.schema';
 
 import {
   LAB_OPERATING_STATUSES,
@@ -55,20 +56,40 @@ const writableFields = {
   scanning: z.enum(LAB_SERVICE_ANSWERS).default('unknown'),
   additionalServices: optionalText(500).default(null),
   serviceNotes: optionalText(1000).default(null),
+  scannerIds: z.array(z.uuid()).default([]),
+  defaultScannerId: z.uuid().nullable().default(null),
 };
 
 export const labFieldsSchema = z.strictObject(writableFields);
 
-export const createLabSchema = z.strictObject({
-  id: z.uuid(),
-  ...writableFields,
-});
+const validateScanners = (value: {
+  scannerIds: string[];
+  defaultScannerId: string | null;
+}) =>
+  (value.defaultScannerId === null ||
+    value.scannerIds.includes(value.defaultScannerId)) &&
+  new Set(value.scannerIds).size === value.scannerIds.length;
 
-export const updateLabSchema = z.strictObject({
-  ...writableFields,
-  status: z.enum(LAB_STATUSES),
-  expectedVersion: z.int().positive(),
-});
+export const createLabSchema = z
+  .strictObject({
+    id: z.uuid(),
+    ...writableFields,
+  })
+  .refine(validateScanners, {
+    path: ['defaultScannerId'],
+    message: 'Choose a listed scanner.',
+  });
+
+export const updateLabSchema = z
+  .strictObject({
+    ...writableFields,
+    status: z.enum(LAB_STATUSES),
+    expectedVersion: z.int().positive(),
+  })
+  .refine(validateScanners, {
+    path: ['defaultScannerId'],
+    message: 'Choose a listed scanner.',
+  });
 
 export const labSchema = z.strictObject({
   ...writableFields,
@@ -76,6 +97,13 @@ export const labSchema = z.strictObject({
   scope: z.enum(['public', 'personal']),
   status: z.enum(LAB_STATUSES),
   version: z.int().positive(),
+  scanners: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      name: z.string(),
+      status: z.enum(SCANNER_STATUSES),
+    })
+  ),
 });
 
 // The caller's own star and notes on a lab. They are never stored on the lab, so

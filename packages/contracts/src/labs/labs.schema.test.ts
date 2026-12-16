@@ -32,6 +32,8 @@ describe('labFieldsSchema', () => {
       scanning: 'unknown',
       additionalServices: null,
       serviceNotes: null,
+      scannerIds: [],
+      defaultScannerId: null,
     });
     expect(issuePaths({ name: '  ' })).toContain('name');
   });
@@ -163,6 +165,25 @@ describe('lab write and response schemas', () => {
     }
   });
 
+  it('rejects a default scanner outside the listed models', () => {
+    expect(
+      createLabSchema.safeParse({
+        id,
+        name: 'Lab',
+        scannerIds: [],
+        defaultScannerId: id,
+      }).success
+    ).toBe(false);
+    expect(
+      createLabSchema.safeParse({
+        id,
+        name: 'Lab',
+        scannerIds: [id],
+        defaultScannerId: id,
+      }).success
+    ).toBe(true);
+  });
+
   it('updates with a status and the expected version', () => {
     expect(
       updateLabSchema.parse({
@@ -179,6 +200,7 @@ describe('lab write and response schemas', () => {
       labSchema.parse({
         ...labFieldsSchema.parse({ name: 'Lab' }),
         id,
+        scanners: [],
         scope: 'personal',
         status: 'active',
         version: 1,

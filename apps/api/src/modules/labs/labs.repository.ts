@@ -12,8 +12,10 @@ import type {
   Executor,
   Transaction,
 } from '#/core/database/database.constants';
+import { scanners } from '#/modules/scanners/scanners.table';
 
 import { labPreferences } from './lab-preferences.table';
+import { labScanners } from './lab-scanners.table';
 import { labs } from './labs.table';
 
 const {
@@ -132,6 +134,39 @@ export class LabsRepository {
           isNull(labs.deletedAt)
         )
       );
+  }
+
+  async scannerModels(executor: Executor = this.db) {
+    return executor
+      .select({
+        labId: labScanners.labId,
+        id: scanners.id,
+        name: scanners.name,
+        status: scanners.status,
+      })
+      .from(labScanners)
+      .innerJoin(scanners, eq(labScanners.scannerId, scanners.id))
+      .where(and(isNull(labScanners.deletedAt), isNull(scanners.deletedAt)));
+  }
+
+  async setScanners(
+    executor: Transaction,
+    labId: string,
+    scannerIds: string[]
+  ) {
+    await executor
+      .update(labScanners)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(labScanners.labId, labId), isNull(labScanners.deletedAt)));
+    for (const scannerId of scannerIds) {
+      await executor
+        .insert(labScanners)
+        .values({ labId, scannerId })
+        .onConflictDoUpdate({
+          target: [labScanners.labId, labScanners.scannerId],
+          set: { deletedAt: null },
+        });
+    }
   }
 
   findPreferences(ownerId: string) {
