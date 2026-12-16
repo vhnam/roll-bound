@@ -9,6 +9,7 @@ import { FilmStocksModule } from '#/modules/film-stocks/film-stocks.module';
 import { GearModule } from '#/modules/gear/gear.module';
 import { HealthModule } from '#/modules/health/health.module';
 import { LabsModule } from '#/modules/labs/labs.module';
+import { ScannersModule } from '#/modules/scanners/scanners.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { LabsModule } from '#/modules/labs/labs.module';
     FilmStocksModule,
     FilmRollsModule,
     LabsModule,
+    ScannersModule,
   ],
 })
 export class AppModule {}
