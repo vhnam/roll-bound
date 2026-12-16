@@ -28,6 +28,7 @@ function Form({
   controller,
   heading,
   scanner,
+  cancelHref,
 }: {
   controller: ReturnType<typeof useAddScannerForm> & {
     edit?: EditSave;
@@ -40,6 +41,7 @@ function Form({
   };
   heading: string;
   scanner?: Scanner;
+  cancelHref?: string;
 }) {
   const { form, message, onChange, onSubmit } = controller;
   const workspace = useScannerWorkspace();
@@ -79,7 +81,7 @@ function Form({
             </Button>
           )}
           <Link
-            href={workspace.listPath}
+            href={cancelHref ?? workspace.listPath}
             className={buttonVariants({ variant: 'outline' })}
           >
             Cancel
@@ -117,11 +119,12 @@ function Form({
     </FieldNotesContext>
   );
 }
-export function AddScannerForm() {
+export function AddScannerForm({ returnToRoll }: { returnToRoll?: string }) {
   return (
     <Form
-      controller={useAddScannerForm()}
+      controller={useAddScannerForm(returnToRoll)}
       heading={useScannerWorkspace().addLabel}
+      cancelHref={returnToRoll ? `${returnToRoll}?resumeRoll=1` : undefined}
     />
   );
 }

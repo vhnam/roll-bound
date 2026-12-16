@@ -16,6 +16,8 @@ export type SearchSelectOption = {
   label: string;
   /** What the open list shows, when more than the label. */
   content?: ReactNode;
+  /** Optional heading for a consecutive group of choices. */
+  group?: string;
   /** Offered whatever was typed, after the matches. */
   pinned?: boolean;
   /** Render a pinned action as a separate row below the choices. */
@@ -125,7 +127,14 @@ export function SearchSelect({
                   : undefined
               }
             >
-              <span className="flex min-w-0 flex-1 items-center">
+              <span className="flex min-w-0 flex-1 flex-col items-start">
+                {option.group &&
+                  shown.find((item) => item.group === option.group) ===
+                    option && (
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {option.group}
+                    </span>
+                  )}
                 {option.content ?? option.label}
               </span>
             </ComboboxItem>
