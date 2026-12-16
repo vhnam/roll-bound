@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import type { FilmRoll } from '@roll-bound/contracts';
+import { type FilmRoll, SCAN_METHODS } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
@@ -15,6 +15,7 @@ import { ScannerChoiceField } from '#/features/scanners';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
+import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
 import {
   type ActionResult,
   useConfirmedAction,
@@ -22,7 +23,7 @@ import {
 import { apiRequest } from '#/shared/lib/api-client';
 
 const blank = {
-  method: 'scanner',
+  method: 'unknown',
   provider: 'unknown',
   labId: '',
   scannerId: '',
@@ -151,12 +152,10 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
         control={form.control}
         name="method"
         label="Method"
-        options={[
-          { value: 'scanner', label: 'Scanner' },
-          { value: 'camera', label: 'Camera' },
-          { value: 'other', label: 'Other' },
-          { value: 'unknown', label: 'Unknown' },
-        ]}
+        options={SCAN_METHODS.map((value) => ({
+          value,
+          label: SCAN_METHOD_LABELS[value],
+        }))}
       />
       <SelectField
         control={form.control}

@@ -637,6 +637,8 @@ test('scan lab defaults are references and adding a scanner restores the draft',
   });
   await page.goto(`/film/rolls/${ids.roll}`);
   await page.getByRole('button', { name: 'Add scan' }).click();
+  await page.getByLabel('Method').click();
+  await page.getByRole('option', { name: 'Scanner', exact: true }).click();
   await page.getByLabel('Scanned by').click();
   await page.getByRole('option', { name: 'Lab', exact: true }).click();
   await page.getByLabel('Lab', { exact: true }).fill('Scan test lab');
@@ -658,6 +660,8 @@ test('scan lab defaults are references and adding a scanner restores the draft',
     )
     .toMatchObject([{ labId: ids.lab, scannerId: null }]);
   await page.getByRole('button', { name: 'Add scan' }).click();
+  await page.getByLabel('Method').click();
+  await page.getByRole('option', { name: 'Scanner', exact: true }).click();
   await page.getByLabel('Notes', { exact: true }).fill('Keep this draft');
   await page.getByLabel('Scanner model').click();
   await page.getByRole('option', { name: 'Add scanner' }).click();

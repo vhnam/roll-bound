@@ -2,7 +2,7 @@
 
 import { useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 
-import type { FilmRoll } from '@roll-bound/contracts';
+import { type FilmRoll, SCAN_METHODS } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
@@ -14,6 +14,7 @@ import { ScannerChoiceField } from '#/features/scanners';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
+import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
 
 type Props = {
   form: UseFormReturn<RollFormValues>;
@@ -40,12 +41,10 @@ function ScanFields({
         control={form.control}
         name={`scans.${index}.method`}
         label="Method"
-        options={[
-          { value: 'scanner', label: 'Scanner' },
-          { value: 'camera', label: 'Camera' },
-          { value: 'other', label: 'Other' },
-          { value: 'unknown', label: 'Unknown' },
-        ]}
+        options={SCAN_METHODS.map((value) => ({
+          value,
+          label: SCAN_METHOD_LABELS[value],
+        }))}
       />
       <SelectField
         control={form.control}
@@ -145,7 +144,7 @@ export function EditScanFields(props: Props) {
           onClick={() =>
             append({
               id: crypto.randomUUID(),
-              method: 'scanner',
+              method: 'unknown',
               provider: 'unknown',
               labId: '',
               scannerId: '',
