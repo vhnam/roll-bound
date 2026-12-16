@@ -1,0 +1,1 @@
+-- Custom SQL migration file, put your code below! --ALTER TABLE "scanners" ADD CONSTRAINT "scanners_owner_id_user_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "user"("id") ON DELETE CASCADE;
