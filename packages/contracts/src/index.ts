@@ -3,6 +3,7 @@
 export * from './account/account.schema';
 export * from './account/roles';
 export * from './account/session';
+export * from './common/countries';
 export * from './common/film-stocks.constants';
 export * from './common/purchase.schema';
 export * from './common/write.schema';
@@ -14,5 +15,7 @@ export * from './gear/lenses.schema';
 export * from './gear/mounts.schema';
 export * from './gear/optics.schema';
 export * from './gear/owned-gear.schema';
+export * from './labs/labs.constants';
+export * from './labs/labs.schema';
 export * from './film-rolls/film-roll-formats';
 export * from './film-rolls/film-rolls.schema';
