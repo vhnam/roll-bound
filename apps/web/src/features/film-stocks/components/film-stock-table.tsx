@@ -46,9 +46,7 @@ export function FilmStockTable({
 }) {
   const workspace = useFilmStockWorkspace();
   // One width for every row, so the columns hold while rows come and go.
-  const showsRestore =
-    workspace.rules.scope === 'personal' &&
-    stocks.every((stock) => stock.status === 'archived');
+  const showsRestore = stocks.every(workspace.rules.canRestore);
   return (
     <Table>
       <TableCaption className="sr-only">Film stocks</TableCaption>
@@ -132,16 +130,15 @@ export function FilmStockTable({
             <TableCell className={showsRestore ? 'w-44' : 'w-12'}>
               {workspace.rules.canEdit(stock) && (
                 <div className="flex items-center justify-end gap-2">
-                  {workspace.rules.scope === 'personal' &&
-                    stock.status === 'archived' && (
-                      <FilmStockStatusButton
-                        id={restoreButtonId(stock.id)}
-                        status={stock.status}
-                        aria-label={`Restore ${stock.brand} ${stock.name}`}
-                        isPending={actions.isPending(stock.id)}
-                        onClick={() => actions.changeStatus(stock)}
-                      />
-                    )}
+                  {workspace.rules.canRestore(stock) && (
+                    <FilmStockStatusButton
+                      id={restoreButtonId(stock.id)}
+                      status={stock.status}
+                      aria-label={`Restore ${stock.brand} ${stock.name}`}
+                      isPending={actions.isPending(stock.id)}
+                      onClick={() => actions.changeStatus(stock)}
+                    />
+                  )}
                   <FilmStockRowMenu stock={stock} actions={actions} />
                 </div>
               )}

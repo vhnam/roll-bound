@@ -48,6 +48,13 @@ describe('personalRules', () => {
     expect(personalRules.allowsOriginal(stock('public', 'active'))).toBe(true);
   });
 
+  it('offers Restore only for archived personal stocks', () => {
+    expect(personalRules.canRestore(stock('personal', 'archived'))).toBe(true);
+    expect(personalRules.canRestore(stock('personal', 'active'))).toBe(false);
+    expect(personalRules.canRestore(stock('public', 'archived'))).toBe(false);
+    expect(catalogRules.canRestore(stock('public', 'archived'))).toBe(false);
+  });
+
   it('picks a tab by source', () => {
     expect(personalRules.tabs.pick(filters({}), 'mine').source).toBe('mine');
   });

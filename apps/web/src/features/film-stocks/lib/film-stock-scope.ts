@@ -11,6 +11,10 @@ export type FilmStockScopeRules = {
   isInScope: (stock: FilmStock, filters: FilmStockFilters) => boolean;
   /** Whether the stock can be edited here. */
   canEdit: (stock: FilmStock) => boolean;
+  /** Whether the stock's row offers Restore. */
+  canRestore: (stock: FilmStock) => boolean;
+  /** Whether the list is showing the rows that offer Restore. */
+  showsRestorable: (filters: FilmStockFilters) => boolean;
   /** Whether the stock can be chosen as an original. */
   allowsOriginal: (stock: FilmStock) => boolean;
   emptyDescription: string;
@@ -36,6 +40,9 @@ export const personalRules: FilmStockScopeRules = {
     return true;
   },
   canEdit: (stock) => stock.scope === 'personal',
+  canRestore: (stock) =>
+    stock.scope === 'personal' && stock.status === 'archived',
+  showsRestorable: (filters) => filters.source === 'archived',
   allowsOriginal: () => true,
   emptyDescription: 'Add your own to see it here.',
   tabs: {
@@ -61,6 +68,9 @@ export const catalogRules: FilmStockScopeRules = {
     stock.scope === 'public' &&
     (filters.status === 'all' || stock.status === filters.status),
   canEdit: (stock) => stock.scope === 'public',
+  // The catalog restores from the row menu.
+  canRestore: () => false,
+  showsRestorable: () => false,
   allowsOriginal: (stock) => stock.scope === 'public',
   emptyDescription: 'Add a catalog stock to see it here.',
   tabs: {

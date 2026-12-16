@@ -99,8 +99,7 @@ function FilmStockFilter({
 
 export function FilmStockList() {
   const list = useFilmStockList();
-  const showsArchived =
-    list.rules.scope === 'personal' && list.filters.source === 'archived';
+  const showsArchived = list.rules.showsRestorable(list.filters);
   const actions = useFilmStockStatus({ fadeRestored: showsArchived });
   const rowActions = useRestoreFocus({
     enabled: showsArchived,
