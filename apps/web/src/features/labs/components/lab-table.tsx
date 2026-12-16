@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 
-import type { Lab } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -22,22 +21,27 @@ import {
   confirmedListLabel,
   restoreLabButtonId,
 } from '#/features/labs/constants/labs.constants';
+import type { useLabPreference } from '#/features/labs/hooks/use-lab-preference';
 import type { LabStatusActions } from '#/features/labs/hooks/use-lab-status';
 import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
-import { labPlace } from '#/features/labs/lib/lab-inventory';
+import { type ListedLab, labPlace } from '#/features/labs/lib/lab-inventory';
 
 import {
   CatalogStatusBadge,
   CatalogStatusButton,
 } from '#/shared/components/catalog/catalog-status';
+import { FavoriteButton } from '#/shared/components/favorite-button';
 import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 
 export function LabTable({
   labs,
   actions,
+  preference,
 }: {
-  labs: Lab[];
+  labs: ListedLab[];
   actions: LabStatusActions;
+  /** The caller's stars; absent where they never show (the admin catalog). */
+  preference?: ReturnType<typeof useLabPreference>;
 }) {
   const workspace = useLabWorkspace();
   // One width for every row, so the columns hold while rows come and go.
@@ -47,6 +51,7 @@ export function LabTable({
       <TableCaption className="sr-only">Labs</TableCaption>
       <TableHeader className="sr-only">
         <TableRow>
+          {preference && <TableHead scope="col">Favorite</TableHead>}
           <TableHead scope="col">Lab</TableHead>
           <TableHead scope="col">Development</TableHead>
           <TableHead scope="col">Scanning</TableHead>
@@ -64,6 +69,17 @@ export function LabTable({
                 : 'even:bg-muted/50'
             }
           >
+            {preference && (
+              <TableCell className="w-12">
+                <FavoriteButton
+                  name={lab.name}
+                  favorite={preference.favorite(lab)}
+                  isSaving={preference.isStarring(lab.id)}
+                  isDisabled={preference.isStarring(lab.id)}
+                  onToggle={() => void preference.toggleFavorite(lab)}
+                />
+              </TableCell>
+            )}
             <TableCell className="whitespace-normal">
               <div className="flex items-center gap-2">
                 <Link

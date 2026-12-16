@@ -51,6 +51,14 @@ function staleVersion() {
   );
 }
 
+function stalePreference() {
+  return new ApiError(
+    HttpStatus.CONFLICT,
+    ERROR_CODES.STALE_VERSION,
+    'Your favorite or notes changed on another device. Check them, then try again.'
+  );
+}
+
 // The table checks keep stored values inside the contract's lists.
 const toResponse = (lab: object) => lab as Lab;
 
@@ -112,11 +120,11 @@ export class LabsService {
           ownerId,
           labId
         );
-        if (current?.version !== expectedVersion) throw staleVersion();
+        if (current?.version !== expectedVersion) throw stalePreference();
         await this.labs.updatePreference(transaction, ownerId, labId, values);
       });
     } catch (error) {
-      throw isUniqueViolation(error) ? staleVersion() : error;
+      throw isUniqueViolation(error) ? stalePreference() : error;
     }
     const { labId: _labId, ...saved } = (await this.labs.findPreference(
       ownerId,
