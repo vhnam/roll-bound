@@ -59,7 +59,7 @@ function FilmRollSearch({
       <Input
         ref={inputRef}
         aria-label="Search film rolls"
-        placeholder="Stock, manufacturer or short ID"
+        placeholder="Stock, short ID, lab, negative code or camera"
         value={searchText}
         onChange={(event) => setSearchText(event.target.value)}
       />

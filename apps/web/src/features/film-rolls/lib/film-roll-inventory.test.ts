@@ -162,3 +162,20 @@ describe('sorting by status date', () => {
     ]);
   });
 });
+
+describe('searching a roll’s history', () => {
+  it('matches the negative code, any lab it names and the camera', () => {
+    const rolls = [
+      roll({
+        shortId: 'full',
+        negativeCode: 'NEG-42',
+        developmentLabName: 'Dev House',
+        scans: [{ labName: 'Scan Shop' }] as FilmRoll['scans'],
+        loading: { cameraTitle: 'Canon AE-1' } as FilmRoll['loading'],
+      }),
+      roll({ shortId: 'bare' }),
+    ];
+    for (const term of ['neg-42', 'dev house', 'scan shop', 'ae-1'])
+      expect(titles(rolls, `search=${term}`)).toEqual(['full']);
+  });
+});

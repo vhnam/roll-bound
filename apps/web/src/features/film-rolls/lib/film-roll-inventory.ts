@@ -175,6 +175,21 @@ function sortValue(roll: FilmRoll, sort: RollFilters['sort']) {
     : '';
 }
 
+const searchText = (roll: FilmRoll) =>
+  [
+    roll.shortId,
+    `${roll.stock.brand} ${roll.stock.name}`,
+    roll.stock.manufacturer,
+    roll.negativeCode,
+    roll.developmentLabName,
+    ...roll.scans.map((scan) => scan.labName),
+    roll.loading?.cameraTitle,
+  ]
+    .filter(Boolean)
+    // A line break, so a search cannot run from one field into the next.
+    .join('\n')
+    .toLowerCase();
+
 /** Everything the list shows for `all` rolls under `filters`. */
 export function queryRolls(
   all: FilmRoll[],
@@ -195,9 +210,7 @@ export function queryRolls(
         (type === 'all' || roll.stock.filmType === type) &&
         (expiry === 'all' || expiryStatus(roll, today) === expiry) &&
         (!before || expiresBefore(roll, before)) &&
-        `${roll.shortId} ${roll.stock.brand} ${roll.stock.name} ${roll.stock.manufacturer ?? ''}`
-          .toLowerCase()
-          .includes(needle)
+        searchText(roll).includes(needle)
     )
     .sort((first, second) => {
       const firstValue = sortValue(first, filters.sort);
