@@ -48,20 +48,6 @@ const fields = {
   process: z.enum(FILM_PROCESSES).nullable().default(null),
 };
 
-export const createFilmRollsSchema = z
-  .strictObject({
-    ids: z
-      .array(z.uuid())
-      .min(1)
-      .max(100)
-      .refine((ids) => new Set(ids).size === ids.length, 'IDs must be unique.'),
-    ...fields,
-  })
-  .refine((value) => value.expiryMonth === null || value.expiryYear !== null, {
-    path: ['expiryYear'],
-    message: 'Enter an expiry year.',
-  });
-
 export const SCAN_METHODS = ['scanner', 'camera', 'other', 'unknown'] as const;
 
 export const filmRollScanWriteSchema = z
@@ -100,6 +86,114 @@ export const filmRollScanSchema = z.strictObject({
 export type FilmRollScan = z.output<typeof filmRollScanSchema>;
 export type FilmRollScanWrite = z.output<typeof filmRollScanWriteSchema>;
 
+const loadingSchema = z.strictObject({
+  cameraId: z.uuid(),
+  loadedDate: purchaseDateSchema.nullable(),
+  unloadedDate: purchaseDateSchema.nullable(),
+  exposedFrames: z.int().min(0).max(999).nullable(),
+  shootingNotes: optionalText(1000),
+});
+
+/** The rules between roll fields that both writes share. */
+function refineRoll(
+  value: {
+    expiryMonth: number | null;
+    expiryYear: number | null;
+    selfDeveloped: boolean;
+    developmentLabId: string | null;
+    submissionDate: string | null;
+    developedDate: string | null;
+  },
+  context: z.RefinementCtx
+) {
+  const issue = (field: string, message: string) =>
+    context.addIssue({ code: 'custom', path: [field], message });
+  if (value.expiryMonth !== null && value.expiryYear === null)
+    issue('expiryYear', 'Enter an expiry year.');
+  refineDevelopment(value, context);
+}
+
+function refineDevelopment(
+  value: {
+    selfDeveloped: boolean;
+    developmentLabId: string | null;
+    submissionDate: string | null;
+    developedDate: string | null;
+  },
+  context: z.RefinementCtx
+) {
+  if (value.selfDeveloped && value.developmentLabId)
+    context.addIssue({
+      code: 'custom',
+      path: ['developmentLabId'],
+      message: 'Choose a lab or self-development.',
+    });
+  if (
+    value.submissionDate &&
+    value.developedDate &&
+    value.developedDate < value.submissionDate
+  )
+    context.addIssue({
+      code: 'custom',
+      path: ['developedDate'],
+      message: 'Enter a date on or after the submission date.',
+    });
+}
+
+const developmentFields = {
+  developmentLabId: z.uuid().nullable(),
+  selfDeveloped: z.boolean(),
+  submissionDate: purchaseDateSchema.nullable(),
+  process: z.enum(FILM_PROCESSES).nullable(),
+  pushPull: z.int().min(-3).max(3),
+  negativeCode: optionalText(200),
+  processingNotes: optionalText(1000),
+  developedDate: purchaseDateSchema.nullable(),
+  processingCost: purchasePriceSchema.nullable(),
+};
+
+export const createFilmRollsSchema = z
+  .strictObject({
+    ids: z
+      .array(z.uuid())
+      .min(1)
+      .max(100)
+      .refine((ids) => new Set(ids).size === ids.length, 'IDs must be unique.'),
+    ...fields,
+    // A past roll is recorded at the stage it has already reached.
+    status: z.enum(FILM_ROLL_STATUSES).default('inStock'),
+    developmentLabId: developmentFields.developmentLabId.default(null),
+    selfDeveloped: developmentFields.selfDeveloped.default(false),
+    submissionDate: developmentFields.submissionDate.default(null),
+    pushPull: developmentFields.pushPull.default(0),
+    negativeCode: developmentFields.negativeCode.default(null),
+    processingNotes: developmentFields.processingNotes.default(null),
+    developedDate: developmentFields.developedDate.default(null),
+    processingCost: developmentFields.processingCost.default(null),
+    loading: loadingSchema.nullable().default(null),
+    // Each created roll gets its own copy, so the server assigns the ids.
+    scans: z.array(filmRollScanWriteSchema).max(1).default([]),
+  })
+  .superRefine((value, context) => {
+    refineRoll(value, context);
+    if (value.status === 'loaded' && value.ids.length > 1)
+      context.addIssue({
+        code: 'custom',
+        path: ['ids'],
+        message: 'A camera holds one roll, so add one loaded roll at a time.',
+      });
+    if (
+      value.scans.length > 0 &&
+      value.status !== 'developed' &&
+      value.status !== 'discarded'
+    )
+      context.addIssue({
+        code: 'custom',
+        path: ['scans'],
+        message: 'Record a scan once the roll is developed.',
+      });
+  });
+
 export const updateFilmRollSchema = z
   .strictObject({
     filmStockId: fields.filmStockId,
@@ -112,24 +206,13 @@ export const updateFilmRollSchema = z
     expiryYear: fields.expiryYear.removeDefault(),
     expiryMonth: fields.expiryMonth.removeDefault(),
     shootingIso: fields.shootingIso.removeDefault(),
-    process: fields.process.removeDefault(),
+    ...developmentFields,
+    status: z.enum(FILM_ROLL_STATUSES),
     expectedVersion: z.int().positive(),
     scans: z.array(filmRollScanWriteSchema).optional(),
-    loading: z
-      .strictObject({
-        cameraId: z.uuid(),
-        loadedDate: purchaseDateSchema.nullable(),
-        unloadedDate: purchaseDateSchema.nullable(),
-        exposedFrames: z.int().min(0).max(999).nullable(),
-        shootingNotes: optionalText(1000),
-      })
-      .nullable()
-      .optional(),
+    loading: loadingSchema.nullable().optional(),
   })
-  .refine((value) => value.expiryMonth === null || value.expiryYear !== null, {
-    path: ['expiryYear'],
-    message: 'Enter an expiry year.',
-  });
+  .superRefine(refineRoll);
 
 export type CreateFilmRolls = z.output<typeof createFilmRollsSchema>;
 export type UpdateFilmRoll = z.output<typeof updateFilmRollSchema>;
@@ -177,18 +260,6 @@ export type FilmRoll = z.output<typeof filmRollSchema>;
 export type CreateFilmRollsBody = z.input<typeof createFilmRollsSchema>;
 export type UpdateFilmRollBody = z.input<typeof updateFilmRollSchema>;
 
-const developmentFields = {
-  developmentLabId: z.uuid().nullable(),
-  selfDeveloped: z.boolean(),
-  submissionDate: purchaseDateSchema.nullable(),
-  process: z.enum(FILM_PROCESSES).nullable(),
-  pushPull: z.int().min(-3).max(3),
-  negativeCode: optionalText(200),
-  processingNotes: optionalText(1000),
-  developedDate: purchaseDateSchema.nullable(),
-  processingCost: purchasePriceSchema.nullable(),
-};
-
 export const filmRollActionSchema = z
   .discriminatedUnion('action', [
     z.strictObject({
@@ -234,24 +305,8 @@ export const filmRollActionSchema = z
     }),
   ])
   .superRefine((value, context) => {
-    if (value.action !== 'sendToLab' && value.action !== 'markDeveloped')
-      return;
-    if (value.selfDeveloped && value.developmentLabId)
-      context.addIssue({
-        code: 'custom',
-        path: ['developmentLabId'],
-        message: 'Choose a lab or self-development.',
-      });
-    if (
-      value.submissionDate &&
-      value.developedDate &&
-      value.developedDate < value.submissionDate
-    )
-      context.addIssue({
-        code: 'custom',
-        path: ['developedDate'],
-        message: 'Enter a date on or after the submission date.',
-      });
+    if (value.action === 'sendToLab' || value.action === 'markDeveloped')
+      refineDevelopment(value, context);
   });
 
 export type FilmRollAction = z.output<typeof filmRollActionSchema>;

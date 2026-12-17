@@ -689,3 +689,55 @@ test('scan lab defaults are references and adding a scanner restores the draft',
       ])
     );
 });
+
+test('records a developed roll from the past, then corrects its status', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  const stock = await page.request.post('/api/film-stocks', {
+    headers: { Origin: new URL(page.url()).origin },
+    data: {
+      id: randomUUID(),
+      brand: 'Kodak',
+      name: 'Past 400',
+      formats: ['135'],
+    },
+  });
+  const camera = await page.request.post('/api/gear/cameras', {
+    headers: { Origin: new URL(page.url()).origin },
+    data: {
+      id: randomUUID(),
+      brand: 'Canon',
+      model: 'AE-1',
+      nickname: null,
+      format: '35mm',
+      lensType: 'interchangeable',
+      mountId: null,
+      builtInLens: null,
+      ownership: 'previouslyOwned',
+    },
+  });
+  expect(stock.ok() && camera.ok()).toBe(true);
+  await page.goto(`/film/rolls/new?filmStockId=${(await stock.json()).id}`);
+  await page.getByLabel('Status').click();
+  await page.getByRole('option', { name: 'Developed' }).click();
+  await page.getByLabel('Camera').click();
+  await page.getByRole('option', { name: /Canon AE-1/ }).click();
+  await page.getByLabel('Development by').click();
+  await page.getByRole('option', { name: 'Self-developed' }).click();
+  await page.getByLabel('Exposed frames').fill('24');
+  await page.getByRole('button', { name: 'Add scan' }).click();
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await page.getByRole('link', { name: /Kodak Past 400/ }).click();
+  await expect(page.getByText('(Previously owned)')).toBeVisible();
+  await expect(page.getByText('Digitized', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit' }).click();
+  await page.getByLabel('Status (correction)').click();
+  await page.getByRole('option', { name: 'Exposed' }).click();
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page).toHaveURL(/\/film\/rolls\/[0-9a-f-]{36}$/);
+  await expect(page.getByText('Exposed', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Canon AE-1' })).toBeVisible();
+});

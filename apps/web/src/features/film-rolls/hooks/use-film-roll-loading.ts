@@ -2,13 +2,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import {
-  type Camera,
-  cameraAccepts,
-  type FilmRoll,
-} from '@roll-bound/contracts';
+import type { Camera, FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
+
+import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 
 import {
   type ActionResult,
@@ -47,32 +45,11 @@ export function useFilmRollLoading(roll: FilmRoll) {
   useEffect(() => {
     form.setValue('backFormatConfirmed', false);
   }, [cameraId, form]);
-  const options = (cameras.data ?? [])
-    .map((camera) => {
-      const loaded = rolls.data?.find(
-        (item) => item.loading?.cameraId === camera.id && item.loading.open
-      );
-      const compatible = cameraAccepts(camera.format, roll.format);
-      const reason =
-        camera.ownership !== 'owned'
-          ? 'Previously owned'
-          : !compatible
-            ? 'Incompatible format'
-            : loaded
-              ? `Has ${loaded.stock.brand} ${loaded.stock.name} loaded`
-              : '';
-      return {
-        value: camera.id,
-        label: `${camera.nickname ?? `${camera.brand} ${camera.model}`}${reason ? ` — ${reason}` : ''}`,
-        disabled: !!reason,
-        favorite: camera.favorite,
-      };
-    })
-    .sort(
-      (first, second) =>
-        Number(first.disabled) - Number(second.disabled) ||
-        Number(second.favorite) - Number(first.favorite)
-    );
+  const options = cameraOptions(
+    cameras.data ?? [],
+    rolls.data ?? [],
+    roll.format
+  );
   const action = useConfirmedAction({
     version: roll.version,
     read: () => apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`),
@@ -165,6 +142,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
     error,
     form,
     options,
+    cameras: cameras.data ?? [],
     needsBackConfirmation,
     submit,
     pending: action.pending,

@@ -138,3 +138,44 @@ describe('queryRolls', () => {
     ).toMatchObject({ activeCount: 2, isFiltered: true });
   });
 });
+
+describe('sorting by status date', () => {
+  it('uses the latest recorded date, with undated rolls last', () => {
+    const rolls = [
+      roll({ shortId: 'none' }),
+      roll({ shortId: 'received', receivedDate: '2026-03-01' }),
+      roll({
+        shortId: 'developed',
+        receivedDate: '2026-01-01',
+        developedDate: '2026-06-01',
+      }),
+    ];
+    expect(titles(rolls, 'sort=statusDate')).toEqual([
+      'developed',
+      'received',
+      'none',
+    ]);
+    expect(titles(rolls, 'sort=statusDate&direction=asc')).toEqual([
+      'received',
+      'developed',
+      'none',
+    ]);
+  });
+});
+
+describe('searching a roll’s history', () => {
+  it('matches the negative code, any lab it names and the camera', () => {
+    const rolls = [
+      roll({
+        shortId: 'full',
+        negativeCode: 'NEG-42',
+        developmentLabName: 'Dev House',
+        scans: [{ labName: 'Scan Shop' }] as FilmRoll['scans'],
+        loading: { cameraTitle: 'Canon AE-1' } as FilmRoll['loading'],
+      }),
+      roll({ shortId: 'bare' }),
+    ];
+    for (const term of ['neg-42', 'dev house', 'scan shop', 'ae-1'])
+      expect(titles(rolls, `search=${term}`)).toEqual(['full']);
+  });
+});

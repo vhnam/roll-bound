@@ -105,7 +105,7 @@ export type RollFilters = {
   format: string;
   /** A film type, or 'all'. */
   type: string;
-  sort: 'added' | 'title' | 'expiry';
+  sort: 'added' | 'title' | 'expiry' | 'statusDate';
   direction: 'asc' | 'desc';
 };
 
@@ -128,7 +128,10 @@ export function readRollFilters(params: URLSearchParams): RollFilters {
     before: params.get('before') || '',
     format: one('format', FILM_ROLL_FORMATS, 'all'),
     type: one('type', FILM_TYPES, 'all'),
-    sort: sort === 'expiry' || sort === 'title' ? sort : 'added',
+    sort:
+      sort === 'expiry' || sort === 'title' || sort === 'statusDate'
+        ? sort
+        : 'added',
     direction: params.get('direction') === 'asc' ? 'asc' : 'desc',
   };
 }
@@ -145,7 +148,25 @@ function expiresBefore(roll: FilmRoll, before: string) {
   );
 }
 
+/** The latest date recorded for anything that happened to the roll. */
+// shortcut: discard and return to stock save no date of their own, so such a roll
+// sorts by its last dated step; add a status date column if that is not enough.
+function statusDate(roll: FilmRoll) {
+  return [
+    roll.receivedDate,
+    roll.loading?.loadedDate,
+    roll.loading?.unloadedDate,
+    roll.submissionDate,
+    roll.developedDate,
+    ...roll.scans.map((scan) => scan.scanDate),
+  ].reduce<string>(
+    (latest, date) => (date && date > latest ? date : latest),
+    ''
+  );
+}
+
 function sortValue(roll: FilmRoll, sort: RollFilters['sort']) {
+  if (sort === 'statusDate') return statusDate(roll);
   if (sort === 'added') return roll.createdAt;
   if (sort === 'title')
     return `${roll.stock.brand} ${roll.stock.name} ${roll.format}`;
@@ -153,6 +174,21 @@ function sortValue(roll: FilmRoll, sort: RollFilters['sort']) {
     ? `${String(roll.expiryYear).padStart(4, '0')}-${String(roll.expiryMonth ?? 0).padStart(2, '0')}`
     : '';
 }
+
+const searchText = (roll: FilmRoll) =>
+  [
+    roll.shortId,
+    `${roll.stock.brand} ${roll.stock.name}`,
+    roll.stock.manufacturer,
+    roll.negativeCode,
+    roll.developmentLabName,
+    ...roll.scans.map((scan) => scan.labName),
+    roll.loading?.cameraTitle,
+  ]
+    .filter(Boolean)
+    // A line break, so a search cannot run from one field into the next.
+    .join('\n')
+    .toLowerCase();
 
 /** Everything the list shows for `all` rolls under `filters`. */
 export function queryRolls(
@@ -174,15 +210,13 @@ export function queryRolls(
         (type === 'all' || roll.stock.filmType === type) &&
         (expiry === 'all' || expiryStatus(roll, today) === expiry) &&
         (!before || expiresBefore(roll, before)) &&
-        `${roll.shortId} ${roll.stock.brand} ${roll.stock.name} ${roll.stock.manufacturer ?? ''}`
-          .toLowerCase()
-          .includes(needle)
+        searchText(roll).includes(needle)
     )
     .sort((first, second) => {
       const firstValue = sortValue(first, filters.sort);
       const secondValue = sortValue(second, filters.sort);
-      // Rolls with no expiry come last, whichever way the list runs.
-      if (filters.sort === 'expiry' && (!firstValue || !secondValue))
+      // Rolls with no date to sort by come last, whichever way the list runs.
+      if ((!firstValue || !secondValue) && firstValue !== secondValue)
         return firstValue ? -1 : secondValue ? 1 : 0;
       return (
         firstValue.localeCompare(secondValue) *

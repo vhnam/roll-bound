@@ -18,7 +18,7 @@ import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
 
 type Props = {
   form: UseFormReturn<RollFormValues>;
-  roll: FilmRoll;
+  roll?: FilmRoll;
   saveDraft: (index: number) => boolean;
 };
 
@@ -32,9 +32,9 @@ function ScanFields({
   const scan = useWatch({ control: form.control, name: `scans.${index}` });
   const { lab } = useLabChoice(
     scan.labId,
-    roll.scans.find((item) => item.id === scan.id)?.labId
+    roll?.scans.find((item) => item.id === scan.id)?.labId
   );
-  const current = roll.scans.find((item) => item.id === scan.id);
+  const current = roll?.scans.find((item) => item.id === scan.id);
   return (
     <div className="space-y-3 rounded-md border p-4">
       <SelectField
@@ -138,25 +138,28 @@ export function EditScanFields(props: Props) {
             remove={() => remove(index)}
           />
         ))}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() =>
-            append({
-              id: crypto.randomUUID(),
-              method: 'unknown',
-              provider: 'unknown',
-              labId: '',
-              scannerId: '',
-              scanDate: '',
-              amount: '',
-              currency: '',
-              notes: '',
-            })
-          }
-        >
-          Add scan
-        </Button>
+        {/* Add rolls records at most one scan. */}
+        {(props.roll || fields.length === 0) && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              append({
+                id: crypto.randomUUID(),
+                method: 'unknown',
+                provider: 'unknown',
+                labId: '',
+                scannerId: '',
+                scanDate: '',
+                amount: '',
+                currency: '',
+                notes: '',
+              })
+            }
+          >
+            Add scan
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

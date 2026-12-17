@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
@@ -9,6 +9,7 @@ import {
   inArray,
   isNull,
   lt,
+  ne,
   or,
   type SQL,
   sql,
@@ -36,8 +37,10 @@ import { labs } from '#/modules/labs/labs.table';
 import { assertScannerChoice } from '#/modules/scanners/scanner-choice';
 import { scanners } from '#/modules/scanners/scanners.table';
 
-import { planAction, planUpdate } from './film-roll-lifecycle';
+import { planAction, planRecord } from './film-roll-lifecycle';
 import { filmRolls, filmRollSessions, filmRollScans } from './film-rolls.table';
+
+const serverDay = () => new Date().toISOString().slice(0, 10);
 
 @Injectable()
 export class FilmRollsService {
@@ -149,6 +152,28 @@ export class FilmRollsService {
         scanDate: 'Enter a date on or after the developed date.',
       });
   }
+  private async assertScansAfter(
+    transaction: Transaction,
+    ownerId: string,
+    rollId: string,
+    developedDate: string
+  ) {
+    const [earlierScan] = await transaction
+      .select({ id: filmRollScans.id })
+      .from(filmRollScans)
+      .where(
+        and(
+          eq(filmRollScans.ownerId, ownerId),
+          eq(filmRollScans.rollId, rollId),
+          isNull(filmRollScans.deletedAt),
+          lt(filmRollScans.scanDate, developedDate)
+        )
+      );
+    if (earlierScan)
+      throw invalidInput({
+        developedDate: 'Enter a date on or before the scan dates.',
+      });
+  }
   async list(ownerId: string) {
     const rows = await this.db
       .select({
@@ -237,14 +262,103 @@ export class FilmRollsService {
     if (!formats.includes(format))
       throw invalidInput({ format: 'Choose a format offered by this stock.' });
   }
+  /** The open sessions of the owner that match. */
+  private openSessions(
+    transaction: Transaction,
+    ownerId: string,
+    where: SQL | undefined
+  ) {
+    return transaction
+      .select()
+      .from(filmRollSessions)
+      .where(
+        and(
+          eq(filmRollSessions.ownerId, ownerId),
+          eq(filmRollSessions.open, true),
+          isNull(filmRollSessions.deletedAt),
+          where
+        )
+      );
+  }
+  /** Locks the camera of a roll's loading record and says whether another roll is in it. */
+  private async readCamera(
+    transaction: Transaction,
+    ownerId: string,
+    cameraId: string,
+    rollId?: string
+  ) {
+    const camera = await this.cameras.captureForRoll(
+      transaction,
+      ownerId,
+      cameraId
+    );
+    if (!camera) return;
+    const [elsewhere] = await this.openSessions(
+      transaction,
+      ownerId,
+      and(
+        eq(filmRollSessions.cameraId, camera.id),
+        rollId ? ne(filmRollSessions.rollId, rollId) : undefined
+      )
+    );
+    return { ...camera, inUse: !!elsewhere };
+  }
+  private async addSession(
+    transaction: Transaction,
+    ownerId: string,
+    rollId: string,
+    camera: NonNullable<
+      Awaited<ReturnType<CamerasRepository['captureForRoll']>>
+    >,
+    values: Omit<
+      typeof filmRollSessions.$inferInsert,
+      'ownerId' | 'rollId' | 'cameraId' | 'cameraTitle' | 'cameraFormat'
+    >
+  ) {
+    await this.cameras.markUsedOnRoll(transaction, ownerId, camera.id);
+    const inserted = await transaction
+      .insert(filmRollSessions)
+      .values({
+        ...values,
+        ownerId,
+        rollId,
+        cameraId: camera.id,
+        cameraTitle: camera.nickname ?? `${camera.brand} ${camera.model}`,
+        cameraFormat: camera.format,
+      })
+      .onConflictDoNothing()
+      .returning({ id: filmRollSessions.id });
+    if (!inserted.length) throw idInUse('roll');
+  }
   async create(ownerId: string, input: CreateFilmRolls) {
-    const { ids, ...fields } = input;
+    const { ids, loading, scans, ...fields } = input;
     await this.db.transaction(async (transaction) => {
       await this.validateStock(
         transaction,
         ownerId,
         fields.filmStockId,
         fields.format
+      );
+      if (fields.developmentLabId)
+        await assertLabChoice(
+          transaction,
+          ownerId,
+          'developmentLabId',
+          fields.developmentLabId
+        );
+      for (const scan of scans)
+        await this.validateScan(
+          transaction,
+          ownerId,
+          scan,
+          fields.developedDate
+        );
+      const camera =
+        loading &&
+        (await this.readCamera(transaction, ownerId, loading.cameraId));
+      const plan = planRecord(
+        { saved: null, camera: camera ?? undefined, today: serverDay() },
+        { status: fields.status, format: fields.format, loading }
       );
       for (const id of ids) {
         let inserted = false;
@@ -271,6 +385,16 @@ export class FilmRollsService {
         }
         if (!inserted)
           throw new Error('Could not generate a unique roll short ID.');
+        if (camera && plan.session)
+          await this.addSession(transaction, ownerId, id, camera, {
+            ...plan.session,
+            id: randomUUID(),
+          });
+        // Ids are the server's: a retry is matched on the client's roll ids.
+        for (const scan of scans)
+          await transaction
+            .insert(filmRollScans)
+            .values({ ...scan, id: randomUUID(), ownerId, rollId: id });
       }
     });
     return Promise.all(ids.map((id) => this.find(ownerId, id)));
@@ -301,63 +425,57 @@ export class FilmRollsService {
         fields.format,
         roll
       );
-      const [openSession] =
-        roll.status === 'loaded'
-          ? await transaction
-              .select()
-              .from(filmRollSessions)
-              .where(
-                and(
-                  eq(filmRollSessions.ownerId, ownerId),
-                  eq(filmRollSessions.rollId, id),
-                  eq(filmRollSessions.open, true),
-                  isNull(filmRollSessions.deletedAt)
-                )
-              )
-          : [];
-      const [saved] =
-        loading !== undefined
-          ? await transaction
-              .select()
-              .from(filmRollSessions)
-              .where(
-                and(
-                  eq(filmRollSessions.ownerId, ownerId),
-                  eq(filmRollSessions.rollId, id),
-                  isNull(filmRollSessions.deletedAt)
-                )
-              )
-          : [];
-      const plan = planUpdate(
-        {
-          roll,
-          open: openSession
-            ? {
-                camera: await this.cameras.captureForRoll(
-                  transaction,
-                  ownerId,
-                  openSession.cameraId
-                ),
-              }
-            : null,
-          saved: saved ?? null,
-        },
-        { format: fields.format, loading }
+      if (fields.developmentLabId)
+        await assertLabChoice(
+          transaction,
+          ownerId,
+          'developmentLabId',
+          fields.developmentLabId,
+          roll.developmentLabId
+        );
+      const [saved] = await transaction
+        .select()
+        .from(filmRollSessions)
+        .where(
+          and(
+            eq(filmRollSessions.ownerId, ownerId),
+            eq(filmRollSessions.rollId, id),
+            isNull(filmRollSessions.deletedAt)
+          )
+        );
+      const cameraId = saved?.cameraId ?? loading?.cameraId;
+      const camera = cameraId
+        ? await this.readCamera(transaction, ownerId, cameraId, id)
+        : undefined;
+      const plan = planRecord(
+        { saved: saved ?? null, camera, today: serverDay() },
+        { status: fields.status, format: fields.format, loading }
       );
-      if (plan.session) {
-        const { id: sessionId, ...values } = plan.session;
+      if (plan.session && saved)
         await transaction
           .update(filmRollSessions)
-          .set(values)
+          .set(plan.session)
           .where(
             and(
               eq(filmRollSessions.ownerId, ownerId),
-              eq(filmRollSessions.id, sessionId),
+              eq(filmRollSessions.id, saved.id),
               isNull(filmRollSessions.deletedAt)
             )
           );
-      }
+      else if (plan.session && camera)
+        await this.addSession(transaction, ownerId, id, camera, {
+          ...plan.session,
+          id: randomUUID(),
+        });
 
+      // A new developed date must still precede the scans this save leaves alone.
+      if (scans === undefined && fields.developedDate)
+        await this.assertScansAfter(
+          transaction,
+          ownerId,
+          id,
+          fields.developedDate
+        );
       if (scans !== undefined) {
         const existing = await transaction
           .select()
@@ -377,7 +495,7 @@ export class FilmRollsService {
             transaction,
             ownerId,
             scan,
-            roll.developedDate,
+            fields.developedDate,
             old
           );
           if (old)
@@ -449,7 +567,12 @@ export class FilmRollsService {
           isNull(filmRollSessions.deletedAt)
         )
       )
-      .orderBy(desc(filmRollSessions.open), desc(filmRollSessions.createdAt));
+      .orderBy(
+        desc(filmRollSessions.open),
+        // By when the film was in the camera: a past loading can be recorded late.
+        sql`coalesce(${filmRollSessions.loadedDate}, ${filmRollSessions.unloadedDate}) desc nulls last`,
+        desc(filmRollSessions.createdAt)
+      );
     return rows.map(({ session, roll, stock }) => ({
       id: session.id,
       rollId: roll.id,
@@ -477,40 +600,25 @@ export class FilmRollsService {
       if (!roll) throw notFound('roll');
       if (roll.version !== input.expectedVersion) throw staleVersion('roll');
 
-      const openSessions = (where: SQL | undefined) =>
-        transaction
-          .select()
-          .from(filmRollSessions)
-          .where(
-            and(
-              eq(filmRollSessions.ownerId, ownerId),
-              eq(filmRollSessions.open, true),
-              isNull(filmRollSessions.deletedAt),
-              where
-            )
-          );
       const [session] =
         roll.status === 'loaded'
-          ? await openSessions(eq(filmRollSessions.rollId, id))
+          ? await this.openSessions(
+              transaction,
+              ownerId,
+              eq(filmRollSessions.rollId, id)
+            )
           : [];
       const camera =
         input.action === 'load'
-          ? await this.cameras.captureForRoll(
-              transaction,
-              ownerId,
-              input.cameraId
-            )
+          ? await this.readCamera(transaction, ownerId, input.cameraId)
           : undefined;
-      const [elsewhere] = camera
-        ? await openSessions(eq(filmRollSessions.cameraId, camera.id))
-        : [];
 
       const plan = planAction(
         {
           roll,
           session: session ?? null,
-          camera: camera && { ...camera, inUse: !!elsewhere },
-          today: new Date().toISOString().slice(0, 10),
+          camera,
+          today: serverDay(),
         },
         input
       );
@@ -532,24 +640,12 @@ export class FilmRollsService {
             )
           );
       }
-      if (input.action === 'load' && camera) {
-        await this.cameras.markUsedOnRoll(transaction, ownerId, camera.id);
-        const inserted = await transaction
-          .insert(filmRollSessions)
-          .values({
-            ownerId,
-            id: input.sessionId,
-            rollId: id,
-            cameraId: camera.id,
-            cameraTitle: camera.nickname ?? `${camera.brand} ${camera.model}`,
-            cameraFormat: camera.format,
-            loadedDate: input.loadedDate,
-            open: true,
-          })
-          .onConflictDoNothing()
-          .returning({ id: filmRollSessions.id });
-        if (!inserted.length) throw idInUse('roll');
-      }
+      if (input.action === 'load' && camera)
+        await this.addSession(transaction, ownerId, id, camera, {
+          id: input.sessionId,
+          loadedDate: input.loadedDate,
+          open: true,
+        });
       if (input.action === 'addScan') {
         await this.validateScan(
           transaction,
@@ -589,23 +685,13 @@ export class FilmRollsService {
         throw invalidInput({
           developedDate: 'Enter a date on or after the submission date.',
         });
-      if (development?.developedDate) {
-        const [earlierScan] = await transaction
-          .select({ id: filmRollScans.id })
-          .from(filmRollScans)
-          .where(
-            and(
-              eq(filmRollScans.ownerId, ownerId),
-              eq(filmRollScans.rollId, id),
-              isNull(filmRollScans.deletedAt),
-              lt(filmRollScans.scanDate, development.developedDate)
-            )
-          );
-        if (earlierScan)
-          throw invalidInput({
-            developedDate: 'Enter a date on or before the scan dates.',
-          });
-      }
+      if (development?.developedDate)
+        await this.assertScansAfter(
+          transaction,
+          ownerId,
+          id,
+          development.developedDate
+        );
       await transaction
         .update(filmRolls)
         .set({
