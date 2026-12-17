@@ -105,7 +105,7 @@ export type RollFilters = {
   format: string;
   /** A film type, or 'all'. */
   type: string;
-  sort: 'added' | 'title' | 'expiry';
+  sort: 'added' | 'title' | 'expiry' | 'statusDate';
   direction: 'asc' | 'desc';
 };
 
@@ -128,7 +128,10 @@ export function readRollFilters(params: URLSearchParams): RollFilters {
     before: params.get('before') || '',
     format: one('format', FILM_ROLL_FORMATS, 'all'),
     type: one('type', FILM_TYPES, 'all'),
-    sort: sort === 'expiry' || sort === 'title' ? sort : 'added',
+    sort:
+      sort === 'expiry' || sort === 'title' || sort === 'statusDate'
+        ? sort
+        : 'added',
     direction: params.get('direction') === 'asc' ? 'asc' : 'desc',
   };
 }
@@ -145,7 +148,25 @@ function expiresBefore(roll: FilmRoll, before: string) {
   );
 }
 
+/** The latest date recorded for anything that happened to the roll. */
+// shortcut: discard and return to stock save no date of their own, so such a roll
+// sorts by its last dated step; add a status date column if that is not enough.
+function statusDate(roll: FilmRoll) {
+  return [
+    roll.receivedDate,
+    roll.loading?.loadedDate,
+    roll.loading?.unloadedDate,
+    roll.submissionDate,
+    roll.developedDate,
+    ...roll.scans.map((scan) => scan.scanDate),
+  ].reduce<string>(
+    (latest, date) => (date && date > latest ? date : latest),
+    ''
+  );
+}
+
 function sortValue(roll: FilmRoll, sort: RollFilters['sort']) {
+  if (sort === 'statusDate') return statusDate(roll);
   if (sort === 'added') return roll.createdAt;
   if (sort === 'title')
     return `${roll.stock.brand} ${roll.stock.name} ${roll.format}`;
@@ -181,8 +202,8 @@ export function queryRolls(
     .sort((first, second) => {
       const firstValue = sortValue(first, filters.sort);
       const secondValue = sortValue(second, filters.sort);
-      // Rolls with no expiry come last, whichever way the list runs.
-      if (filters.sort === 'expiry' && (!firstValue || !secondValue))
+      // Rolls with no date to sort by come last, whichever way the list runs.
+      if ((!firstValue || !secondValue) && firstValue !== secondValue)
         return firstValue ? -1 : secondValue ? 1 : 0;
       return (
         firstValue.localeCompare(secondValue) *

@@ -138,3 +138,27 @@ describe('queryRolls', () => {
     ).toMatchObject({ activeCount: 2, isFiltered: true });
   });
 });
+
+describe('sorting by status date', () => {
+  it('uses the latest recorded date, with undated rolls last', () => {
+    const rolls = [
+      roll({ shortId: 'none' }),
+      roll({ shortId: 'received', receivedDate: '2026-03-01' }),
+      roll({
+        shortId: 'developed',
+        receivedDate: '2026-01-01',
+        developedDate: '2026-06-01',
+      }),
+    ];
+    expect(titles(rolls, 'sort=statusDate')).toEqual([
+      'developed',
+      'received',
+      'none',
+    ]);
+    expect(titles(rolls, 'sort=statusDate&direction=asc')).toEqual([
+      'received',
+      'developed',
+      'none',
+    ]);
+  });
+});

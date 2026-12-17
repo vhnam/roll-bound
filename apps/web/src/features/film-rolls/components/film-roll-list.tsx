@@ -392,6 +392,7 @@ export function FilmRollList() {
                           { value: 'added', label: 'Added date' },
                           { value: 'title', label: 'Title' },
                           { value: 'expiry', label: 'Expiry' },
+                          { value: 'statusDate', label: 'Status date' },
                         ]}
                         onValueChange={(value) =>
                           apply({ sort: value === 'added' ? null : value })
