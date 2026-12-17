@@ -23,6 +23,15 @@ const updateFields = (filmStockId: string) => ({
   expiryMonth: null,
   shootingIso: null,
   process: null,
+  status: 'inStock',
+  developmentLabId: null,
+  selfDeveloped: false,
+  submissionDate: null,
+  pushPull: 0,
+  negativeCode: null,
+  processingNotes: null,
+  developedDate: null,
+  processingCost: null,
 });
 
 describe('/api/film-rolls', () => {
@@ -426,6 +435,7 @@ describe('/api/film-rolls', () => {
       .set('Cookie', owner)
       .send({
         ...updateFields(stock.body.id),
+        status: 'loaded',
         format: '120',
         expectedVersion: 2,
       })
@@ -436,6 +446,7 @@ describe('/api/film-rolls', () => {
       .set('Cookie', owner)
       .send({
         ...updateFields(stock.body.id),
+        status: 'loaded',
         expectedVersion: 2,
         loading: {
           cameraId,
@@ -968,5 +979,90 @@ describe('/api/film-rolls', () => {
     expect(results.find((result) => result.status === 409)?.body.code).toBe(
       'CAMERA_IN_USE'
     );
+  });
+
+  it('records a past roll and corrects it without losing its loading record', async () => {
+    const http = request(app.getHttpServer());
+    const post = (path: string, body: object) =>
+      http.post(path).set('Origin', origin).set('Cookie', owner).send(body);
+    const stock = await post('/api/film-stocks', {
+      id: randomUUID(),
+      brand: 'Fuji',
+      name: 'C200',
+      formats: ['135'],
+    }).expect(201);
+    const cameraId = randomUUID();
+    await post('/api/gear/cameras', {
+      id: cameraId,
+      brand: 'Canon',
+      model: 'AE-1',
+      nickname: null,
+      format: '35mm',
+      lensType: 'interchangeable',
+      mountId: null,
+      builtInLens: null,
+      ownership: 'previouslyOwned',
+    }).expect(201);
+    const loading = {
+      cameraId,
+      loadedDate: '2026-01-02',
+      unloadedDate: '2026-01-20',
+      exposedFrames: 36,
+      shootingNotes: null,
+    };
+    const base = { filmStockId: stock.body.id, format: '135' };
+    // A previously owned camera cannot hold a roll now.
+    await post('/api/film-rolls', {
+      ...base,
+      ids: [randomUUID()],
+      status: 'loaded',
+      loading: { ...loading, unloadedDate: null },
+    }).expect(400);
+    const ids = [randomUUID(), randomUUID()];
+    const created = await post('/api/film-rolls', {
+      ...base,
+      ids,
+      status: 'developed',
+      selfDeveloped: true,
+      developedDate: '2026-02-01',
+      loading,
+      scans: [
+        {
+          id: randomUUID(),
+          method: 'camera',
+          labId: null,
+          selfScanned: true,
+          scannerId: null,
+          scanDate: '2026-02-02',
+          cost: null,
+          notes: null,
+        },
+      ],
+    }).expect(201);
+    for (const roll of created.body) {
+      expect(roll.status).toBe('developed');
+      expect(roll.loading).toMatchObject({ cameraId, open: false });
+      expect(roll.scans).toHaveLength(1);
+    }
+    const put = (body: object) =>
+      http
+        .put(`/api/film-rolls/${ids[0]}`)
+        .set('Origin', origin)
+        .set('Cookie', owner)
+        .send({
+          ...updateFields(stock.body.id),
+          status: 'exposed',
+          expectedVersion: 1,
+          ...body,
+        });
+    await put({ loading: null }).expect(400);
+    // The saved scan predates this developed date.
+    await put({ developedDate: '2026-03-01' }).expect(400);
+    const corrected = await put({}).expect(200);
+    expect(corrected.body.status).toBe('exposed');
+    expect(corrected.body.loading).toMatchObject({
+      unloadedDate: '2026-01-20',
+      open: false,
+    });
   });
 });

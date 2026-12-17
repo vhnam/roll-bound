@@ -1,11 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type ComponentType } from 'react';
-import type { UseFormReturn } from 'react-hook-form';
+import { useState } from 'react';
 import { useWatch } from 'react-hook-form';
 
-import { FILM_PROCESSES, type FilmRoll } from '@roll-bound/contracts';
+import {
+  FILM_PROCESSES,
+  FILM_ROLL_STATUSES,
+  type FilmRoll,
+} from '@roll-bound/contracts';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldDescription, FieldGroup } from '@roll-bound/ui/components/field';
@@ -14,9 +17,15 @@ import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
 import {
+  ProcessingFields,
+  ShootingFields,
+} from '#/features/film-rolls/components/film-roll-history-fields';
+import {
+  type RollFormSlots,
+  sectionsFor,
   useRollForm,
-  type RollFormValues,
 } from '#/features/film-rolls/hooks/use-film-rolls';
+import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
@@ -25,28 +34,31 @@ import { LeaveGuard } from '#/shared/components/form/leave-guard';
 import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SaveConflictNotice } from '#/shared/components/form/save-conflict';
 import { SearchSelectField } from '#/shared/components/form/search-select-field';
-import { SelectField } from '#/shared/components/form/select-field';
+import {
+  SelectField,
+  selectOptions,
+} from '#/shared/components/form/select-field';
 import { SubmitButton } from '#/shared/components/form/submit-button';
+import { ROLL_STATUS_LABELS } from '#/shared/constants/roll-status-labels';
 
 export function FilmRollForm({
   existing,
   filmStockId,
   resumeRoll,
   Scans,
+  LabField,
 }: {
   existing?: FilmRoll;
   filmStockId?: string;
   resumeRoll?: boolean;
-  Scans?: ComponentType<{
-    form: UseFormReturn<RollFormValues>;
-    roll: FilmRoll;
-    saveDraft: (index: number) => boolean;
-  }>;
-}) {
+} & RollFormSlots) {
   const {
     form,
     addFilmStock,
     saveScanDraft,
+    saveLabDraft,
+    cameras,
+    rolls,
     stocks,
     selected,
     formats,
@@ -63,6 +75,7 @@ export function FilmRollForm({
   } = useRollForm(existing, filmStockId, resumeRoll);
   const [today] = useState(todayIsoDate);
   const format = useWatch({ control: form.control, name: 'format' });
+  const status = useWatch({ control: form.control, name: 'status' });
   const exposureCapacity = useWatch({
     control: form.control,
     name: 'exposureCapacity',
@@ -121,6 +134,28 @@ export function FilmRollForm({
               </h2>
               <CardContent>
                 <FieldGroup>
+                  <SelectField
+                    control={form.control}
+                    name="status"
+                    label={existing ? 'Status (correction)' : 'Status'}
+                    description={
+                      existing
+                        ? 'Corrects this record. It does not perform an action or fill in its details, apart from the loading record. Use the roll’s actions to record an unload, lab submission or development.'
+                        : undefined
+                    }
+                    options={selectOptions(
+                      FILM_ROLL_STATUSES,
+                      ROLL_STATUS_LABELS
+                    )}
+                    onValueChange={() => {
+                      if (
+                        form.getValues('status') === 'loaded' &&
+                        !existing?.loading &&
+                        !form.getValues('loadedDate')
+                      )
+                        form.setValue('loadedDate', todayIsoDate());
+                    }}
+                  />
                   <div className="grid grid-cols-2 items-start gap-4">
                     <SearchSelectField
                       control={form.control}
@@ -253,7 +288,7 @@ export function FilmRollForm({
                         </div>
                       )}
                     </InputField>
-                    {!existing && (
+                    {!existing && status !== 'loaded' && (
                       <InputField
                         control={form.control}
                         name="quantity"
@@ -363,48 +398,25 @@ export function FilmRollForm({
                 </FieldGroup>
               </CardContent>
             </Card>
-            {existing?.loading && (
-              <Card className="pt-0">
-                <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
-                  Shooting
-                </h2>
-                <CardContent>
-                  <FieldGroup>
-                    <p>Camera: {existing.loading.cameraTitle}</p>
-                    <DatePickerField
-                      control={form.control}
-                      name="loadedDate"
-                      label="Loaded date"
-                      maxDate={today}
-                    />
-                    {!existing.loading.open && (
-                      <>
-                        <DatePickerField
-                          control={form.control}
-                          name="unloadedDate"
-                          label="Unloaded date"
-                          maxDate={today}
-                        />
-                        <InputField
-                          control={form.control}
-                          name="exposedFrames"
-                          label="Exposed frames"
-                          placeholder="e.g. 36"
-                          type="number"
-                        />
-                        <InputField
-                          control={form.control}
-                          name="shootingNotes"
-                          label="Shooting notes"
-                          placeholder="e.g. Shot in low light"
-                        />
-                      </>
-                    )}
-                  </FieldGroup>
-                </CardContent>
-              </Card>
+            {(existing?.loading || sectionsFor(status).shooting) && (
+              <ShootingFields
+                form={form}
+                roll={existing}
+                cameraOptions={cameraOptions(cameras, rolls, format, {
+                  closed: status !== 'loaded',
+                  rollId: existing?.id,
+                })}
+              />
             )}
-            {existing && Scans && (
+            {(existing || sectionsFor(status).processing) && (
+              <ProcessingFields
+                form={form}
+                roll={existing}
+                saveDraft={saveLabDraft}
+                LabField={LabField}
+              />
+            )}
+            {(existing || sectionsFor(status).scan) && (
               <Scans form={form} roll={existing} saveDraft={saveScanDraft} />
             )}
           </fieldset>

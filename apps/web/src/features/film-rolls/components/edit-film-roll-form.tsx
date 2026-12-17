@@ -1,10 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ComponentType } from 'react';
-import type { UseFormReturn } from 'react-hook-form';
 
-import type { FilmRoll } from '@roll-bound/contracts';
 import {
   Alert,
   AlertAction,
@@ -14,36 +11,24 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { FilmRollForm } from '#/features/film-rolls/components/film-roll-form';
-import type { RollFormValues } from '#/features/film-rolls/hooks/use-film-rolls';
-import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
+import {
+  type RollFormSlots,
+  useRoll,
+} from '#/features/film-rolls/hooks/use-film-rolls';
 
 import { isNotFound } from '#/shared/lib/api-client';
 
 export function EditFilmRollForm({
   id,
-  filmStockId,
-  resumeRoll,
-  Scans,
+  ...props
 }: {
   id: string;
   filmStockId?: string;
   resumeRoll?: boolean;
-  Scans?: ComponentType<{
-    form: UseFormReturn<RollFormValues>;
-    roll: FilmRoll;
-    saveDraft: (index: number) => boolean;
-  }>;
-}) {
+} & RollFormSlots) {
   const query = useRoll(id);
   if (query.data) {
-    return (
-      <FilmRollForm
-        existing={query.data}
-        filmStockId={filmStockId}
-        resumeRoll={resumeRoll}
-        Scans={Scans}
-      />
-    );
+    return <FilmRollForm existing={query.data} {...props} />;
   }
   if (query.isPending) {
     return (

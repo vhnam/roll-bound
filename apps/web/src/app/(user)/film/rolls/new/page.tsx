@@ -1,4 +1,4 @@
-import { AddFilmRollForm } from '#/features/film-rolls';
+import { AddRollForm } from '#/app/(user)/film/rolls/roll-form-fields';
 export default async function AddFilmRollPage({
   searchParams,
 }: {
@@ -6,9 +6,6 @@ export default async function AddFilmRollPage({
 }) {
   const { filmStockId, resumeRoll } = await searchParams;
   return (
-    <AddFilmRollForm
-      filmStockId={filmStockId}
-      resumeRoll={resumeRoll === '1'}
-    />
+    <AddRollForm filmStockId={filmStockId} resumeRoll={resumeRoll === '1'} />
   );
 }

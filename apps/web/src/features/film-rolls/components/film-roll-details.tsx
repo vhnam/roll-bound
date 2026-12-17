@@ -126,6 +126,9 @@ function LoadedFilmRoll({
   const loading = useFilmRollLoading(roll);
   const discard = useFilmRollDiscard(roll);
   const expiry = expiryStatus(roll);
+  const camera = loading.cameras.find(
+    (item) => item.id === roll.loading?.cameraId
+  );
   return (
     <div className="flex flex-col">
       <div className="flex items-center justify-between gap-4 border-b px-8 py-3">
@@ -281,6 +284,8 @@ function LoadedFilmRoll({
                     href={`/gear/cameras/${roll.loading.cameraId}`}
                   >
                     {roll.loading.cameraTitle}
+                    {camera?.ownership === 'previouslyOwned' &&
+                      ' (Previously owned)'}
                   </Link>,
                 ],
                 [
