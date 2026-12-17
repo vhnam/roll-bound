@@ -567,7 +567,12 @@ export class FilmRollsService {
           isNull(filmRollSessions.deletedAt)
         )
       )
-      .orderBy(desc(filmRollSessions.open), desc(filmRollSessions.createdAt));
+      .orderBy(
+        desc(filmRollSessions.open),
+        // By when the film was in the camera: a past loading can be recorded late.
+        sql`coalesce(${filmRollSessions.loadedDate}, ${filmRollSessions.unloadedDate}) desc nulls last`,
+        desc(filmRollSessions.createdAt)
+      );
     return rows.map(({ session, roll, stock }) => ({
       id: session.id,
       rollId: roll.id,

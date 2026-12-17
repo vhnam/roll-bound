@@ -1044,6 +1044,24 @@ describe('/api/film-rolls', () => {
       expect(roll.loading).toMatchObject({ cameraId, open: false });
       expect(roll.scans).toHaveLength(1);
     }
+    // An older loading recorded later still lists after the newer one.
+    await post('/api/film-rolls', {
+      ...base,
+      ids: [randomUUID()],
+      status: 'exposed',
+      loading: {
+        ...loading,
+        loadedDate: '2025-05-01',
+        unloadedDate: '2025-05-09',
+      },
+    }).expect(201);
+    const history = await http
+      .get(`/api/gear/cameras/${cameraId}/sessions`)
+      .set('Cookie', owner)
+      .expect(200);
+    expect(
+      history.body.map((item: { loadedDate: string }) => item.loadedDate)
+    ).toEqual(['2026-01-02', '2026-01-02', '2025-05-01']);
     const put = (body: object) =>
       http
         .put(`/api/film-rolls/${ids[0]}`)
