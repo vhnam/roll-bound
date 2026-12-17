@@ -109,7 +109,9 @@ export function FilmRollForm({
                     : 'Add rolls'
               }
               isSaving={saving}
-              disabled={idConflict || (!!existing && edit.isBlocked)}
+              disabled={
+                stocks.isPending || idConflict || (!!existing && edit.isBlocked)
+              }
             />
           </div>
         </div>
