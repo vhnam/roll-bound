@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useWatch } from 'react-hook-form';
 
 import type { FilmProcess } from '@roll-bound/contracts';
@@ -14,6 +15,7 @@ const DevelopmentLabField: RollFormSlots['LabField'] = ({
   roll,
   saveDraft,
 }) => {
+  const translate = useTranslations('filmRolls.form');
   const labId = useWatch({ control: form.control, name: 'developmentLabId' });
   const process = useWatch({ control: form.control, name: 'process' });
   return (
@@ -21,7 +23,7 @@ const DevelopmentLabField: RollFormSlots['LabField'] = ({
       <LabChoiceField
         control={form.control}
         name="developmentLabId"
-        label="Lab"
+        label={translate('lab')}
         currentLabId={roll?.developmentLabId}
         onAddLab={saveDraft}
       />

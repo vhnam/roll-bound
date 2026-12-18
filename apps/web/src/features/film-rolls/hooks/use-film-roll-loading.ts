@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -6,6 +7,7 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { useOptionText } from '#/features/film-rolls/hooks/use-option-text';
 import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 import { lensOptions } from '#/features/film-rolls/lib/lens-options';
 import { camerasQuery } from '#/features/gear/cameras/queries';
@@ -15,9 +17,15 @@ import {
   type ActionResult,
   useConfirmedAction,
 } from '#/shared/hooks/use-confirmed-action';
+import { useSaveMessages } from '#/shared/hooks/use-edit-save';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { apiRequest } from '#/shared/lib/api-client';
 
 export function useFilmRollLoading(roll: FilmRoll) {
+  const translate = useTranslations('filmRolls.loading');
+  const errorMessage = useErrorMessage();
+  const saveMessages = useSaveMessages();
+  const optionText = useOptionText();
   const sessionId = useRef<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
@@ -66,13 +74,15 @@ export function useFilmRollLoading(roll: FilmRoll) {
           lenses.data ?? [],
           selectedCamera,
           showOtherMounts,
+          optionText.lens,
           kept.cameraId === cameraId ? kept.lensId : ''
         )
       : null;
   const options = cameraOptions(
     cameras.data ?? [],
     rolls.data ?? [],
-    roll.format
+    roll.format,
+    optionText.camera
   );
   const action = useConfirmedAction({
     version: roll.version,
@@ -90,7 +100,8 @@ export function useFilmRollLoading(roll: FilmRoll) {
   }
   function saved() {
     toast.add({
-      title: roll.status === 'inStock' ? 'Roll loaded.' : 'Roll unloaded.',
+      title:
+        roll.status === 'inStock' ? translate('loaded') : translate('unloaded'),
       type: 'success',
     });
   }
@@ -100,7 +111,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
       saved();
     } else if (result.outcome === 'changed') {
       await finish();
-      setError('This roll changed elsewhere. Review it before trying again.');
+      setError(translate('changed'));
     } else if (result.outcome === 'refused') {
       const fields = Object.entries(result.error.fields ?? {});
       // The refused lens may be gone, so the next list must not keep it chosen.
@@ -108,17 +119,16 @@ export function useFilmRollLoading(roll: FilmRoll) {
         form.setValue('lensId', '');
         await refreshGear();
       }
-      for (const [name, message] of fields)
+      for (const [name] of fields)
         form.setError(name as Parameters<typeof form.setError>[0], {
-          message,
+          message: 'validation.invalidField',
         });
       setError(
         fields.length
-          ? 'Not saved. Check the marked fields.'
-          : result.error.message
+          ? saveMessages.checkFields.text
+          : saveMessages.refused(errorMessage(result.error)).text
       );
-    } else
-      setError('The save could not be confirmed. Check again before retrying.');
+    } else setError(translate('unconfirmed'));
   }
   async function check() {
     await conclude(await action.check());
@@ -132,7 +142,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
         needsBackConfirmation &&
         !values.backFormatConfirmed
       ) {
-        setError('Confirm that the camera back matches the roll format.');
+        setError(translate('confirmBack'));
         return;
       }
       const body =

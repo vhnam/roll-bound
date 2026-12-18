@@ -1,6 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -16,11 +17,12 @@ import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
 import { SubmitButton } from '#/shared/components/form/submit-button';
-import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
 import {
   type ActionResult,
   useConfirmedAction,
 } from '#/shared/hooks/use-confirmed-action';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
+import { useLabels } from '#/shared/hooks/use-labels';
 import { apiRequest } from '#/shared/lib/api-client';
 
 const blank = {
@@ -35,6 +37,10 @@ const blank = {
 };
 
 export function FilmRollScan({ roll }: { roll: FilmRoll }) {
+  const translate = useTranslations('filmRolls.scans');
+  const errorMessage = useErrorMessage();
+  const labels = useLabels();
+  const validation = useTranslations('filmRolls.validation');
   const params = useSearchParams();
   const [editing, setEditing] = useState(() => params.has('addScan'));
   const [error, setError] = useState('');
@@ -71,15 +77,15 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
       setEditing(true);
     } catch {
       // oxlint-disable-next-line react/set-state-in-effect
-      setError('Could not restore the scan draft.');
+      setError(translate('restoreFailed'));
     }
-  }, [draftKey, form, params]);
+  }, [draftKey, form, params, translate]);
   function saveDraft() {
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(form.getValues()));
       return true;
     } catch {
-      setError('Could not save the scan draft.');
+      setError(translate('saveDraftFailed'));
       return false;
     }
   }
@@ -89,24 +95,22 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
       form.reset(blank);
       scanId.current = null;
       await client.invalidateQueries({ queryKey: ['film-rolls'] });
-    } else if (result.outcome === 'refused') setError(result.error.message);
+    } else if (result.outcome === 'refused')
+      setError(errorMessage(result.error));
     else if (result.outcome === 'changed') {
       await client.invalidateQueries({ queryKey: ['film-rolls'] });
-      setError('This roll changed elsewhere. Review it before trying again.');
-    } else
-      setError(
-        'The save could not be confirmed. Check it before trying again.'
-      );
+      setError(translate('changed'));
+    } else setError(translate('unconfirmed'));
   }
   const submit = (event?: BaseSyntheticEvent) =>
     form.handleSubmit(async (values) => {
       setError('');
       if (values.provider === 'lab' && !values.labId) {
-        setError('Choose a lab.');
+        setError(validation('labRequired'));
         return;
       }
       if (!!values.amount !== !!values.currency) {
-        setError('Enter both cost and currency, or leave both empty.');
+        setError(validation('costBoth'));
         return;
       }
       const scan = {
@@ -137,7 +141,7 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
   if (!editing)
     return (
       <Button variant="outline" onClick={() => setEditing(true)}>
-        Add scan
+        {translate('add')}
       </Button>
     );
   return (
@@ -145,34 +149,32 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
       onSubmit={submit}
       className="w-full max-w-xl space-y-3 rounded-md border p-4"
     >
-      <h2 className="font-heading text-lg">Add scan</h2>
-      {roll.status === 'sentToLab' && (
-        <p>Adding a scan does not mark this roll developed.</p>
-      )}
+      <h2 className="font-heading text-lg">{translate('add')}</h2>
+      {roll.status === 'sentToLab' && <p>{translate('notDeveloped')}</p>}
       <SelectField
         control={form.control}
         name="method"
-        label="Method"
+        label={translate('method')}
         options={SCAN_METHODS.map((value) => ({
           value,
-          label: SCAN_METHOD_LABELS[value],
+          label: labels.scanMethod(value),
         }))}
       />
       <SelectField
         control={form.control}
         name="provider"
-        label="Scanned by"
+        label={translate('scannedBy')}
         options={[
-          { value: 'unknown', label: 'Unknown' },
-          { value: 'lab', label: 'Lab' },
-          { value: 'self', label: 'Self' },
+          { value: 'unknown', label: translate('providerUnknown') },
+          { value: 'lab', label: translate('providerLab') },
+          { value: 'self', label: translate('providerSelf') },
         ]}
       />
       {provider === 'lab' && (
         <LabChoiceField
           control={form.control}
           name="labId"
-          label="Lab"
+          label={translate('lab')}
           onAddLab={saveDraft}
         />
       )}
@@ -180,7 +182,7 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
         <ScannerChoiceField
           control={form.control}
           name="scannerId"
-          label="Scanner model"
+          label={translate('scannerModel')}
           atLabIds={provider === 'lab' ? lab?.scannerIds : undefined}
           defaultScannerId={
             provider === 'lab' ? lab?.defaultScannerId : undefined
@@ -188,38 +190,45 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
           onAddScanner={saveDraft}
         />
       ) : (
-        !!scannerId && (
-          <p>
-            The selected scanner model stays in this draft but will not be saved
-            with this method.
-          </p>
-        )
+        !!scannerId && <p>{translate('scannerKept')}</p>
       )}
       <DatePickerField
         control={form.control}
         name="scanDate"
-        label="Scan date"
+        label={translate('scanDate')}
         maxDate={todayIsoDate()}
       />
-      <InputField control={form.control} name="amount" label="Cost" />
-      <InputField control={form.control} name="currency" label="Currency" />
-      <InputField control={form.control} name="notes" label="Notes" />
+      <InputField
+        control={form.control}
+        name="amount"
+        label={translate('cost')}
+      />
+      <InputField
+        control={form.control}
+        name="currency"
+        label={translate('currency')}
+      />
+      <InputField
+        control={form.control}
+        name="notes"
+        label={translate('notes')}
+      />
       {error && <p role="alert">{error}</p>}
       {action.uncertain && (
         <Button
           type="button"
           onClick={() => void action.check().then(conclude)}
         >
-          Check save
+          {translate('checkSave')}
         </Button>
       )}
       <SubmitButton
-        label="Save scan"
+        label={translate('save')}
         isSaving={action.pending}
         disabled={action.uncertain}
       />
       <Button type="button" variant="outline" onClick={() => setEditing(false)}>
-        Cancel
+        {translate('cancel')}
       </Button>
     </form>
   );

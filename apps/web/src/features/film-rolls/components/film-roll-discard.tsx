@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { Button } from '@roll-bound/ui/components/button';
 
 import { type FilmRollDiscardState } from '#/features/film-rolls/hooks/use-film-roll-discard';
@@ -11,6 +13,7 @@ export function FilmRollDiscardButton({
 }: {
   discard: FilmRollDiscardState;
 }) {
+  const translate = useTranslations('filmRolls.discard');
   return (
     <Button
       variant="outline"
@@ -19,7 +22,7 @@ export function FilmRollDiscardButton({
         discard.canDiscard ? discard.setEditing(true) : void discard.save()
       }
     >
-      {discard.canDiscard ? 'Discard roll' : 'Return to stock'}
+      {discard.canDiscard ? translate('discard') : translate('returnToStock')}
     </Button>
   );
 }
@@ -30,6 +33,7 @@ export function FilmRollDiscardPanel({
 }: {
   discard: FilmRollDiscardState;
 }) {
+  const translate = useTranslations('filmRolls.discard');
   const { form, editing, pending, uncertain, error } = discard;
   if (!editing && !error && !uncertain) return null;
   return (
@@ -39,15 +43,15 @@ export function FilmRollDiscardPanel({
           onSubmit={form.handleSubmit(({ reason }) => discard.save(reason))}
           className="w-full max-w-xl space-y-3 rounded-md border p-4"
         >
-          <h2 className="font-heading text-lg">Discard roll</h2>
+          <h2 className="font-heading text-lg">{translate('discard')}</h2>
           <InputField
             control={form.control}
             name="reason"
-            label="Reason"
+            label={translate('reason')}
             maxLength={2000}
           />
           <Button type="submit" disabled={pending || uncertain}>
-            {pending ? 'Saving…' : 'Save discard'}
+            {pending ? translate('saving') : translate('save')}
           </Button>{' '}
           <Button
             type="button"
@@ -55,13 +59,15 @@ export function FilmRollDiscardPanel({
             disabled={pending || uncertain}
             onClick={() => discard.setEditing(false)}
           >
-            Cancel
+            {translate('cancel')}
           </Button>
         </form>
       )}
       {error && <p role="alert">{error}</p>}
       {uncertain && (
-        <Button onClick={() => void discard.check()}>Check save</Button>
+        <Button onClick={() => void discard.check()}>
+          {translate('checkSave')}
+        </Button>
       )}
     </div>
   );

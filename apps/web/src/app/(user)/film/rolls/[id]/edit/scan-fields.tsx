@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useFieldArray, useWatch, type UseFormReturn } from 'react-hook-form';
 
 import { type FilmRoll, SCAN_METHODS } from '@roll-bound/contracts';
@@ -14,7 +15,7 @@ import { ScannerChoiceField } from '#/features/scanners';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
-import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
+import { useLabels } from '#/shared/hooks/use-labels';
 
 type Props = {
   form: UseFormReturn<RollFormValues>;
@@ -29,6 +30,8 @@ function ScanFields({
   index,
   remove,
 }: Props & { index: number; remove: () => void }) {
+  const translate = useTranslations('filmRolls.scans');
+  const labels = useLabels();
   const scan = useWatch({ control: form.control, name: `scans.${index}` });
   const { lab } = useLabChoice(
     scan.labId,
@@ -40,27 +43,27 @@ function ScanFields({
       <SelectField
         control={form.control}
         name={`scans.${index}.method`}
-        label="Method"
+        label={translate('method')}
         options={SCAN_METHODS.map((value) => ({
           value,
-          label: SCAN_METHOD_LABELS[value],
+          label: labels.scanMethod(value),
         }))}
       />
       <SelectField
         control={form.control}
         name={`scans.${index}.provider`}
-        label="Scanned by"
+        label={translate('scannedBy')}
         options={[
-          { value: 'unknown', label: 'Unknown' },
-          { value: 'lab', label: 'Lab' },
-          { value: 'self', label: 'Self' },
+          { value: 'unknown', label: translate('providerUnknown') },
+          { value: 'lab', label: translate('providerLab') },
+          { value: 'self', label: translate('providerSelf') },
         ]}
       />
       {scan.provider === 'lab' && (
         <LabChoiceField
           control={form.control}
           name={`scans.${index}.labId`}
-          label="Lab"
+          label={translate('lab')}
           currentLabId={current?.labId}
           onAddLab={() => saveDraft(index)}
         />
@@ -69,55 +72,51 @@ function ScanFields({
         <ScannerChoiceField
           control={form.control}
           name={`scans.${index}.scannerId`}
-          label="Scanner model"
+          label={translate('scannerModel')}
           currentScannerId={current?.scannerId}
           atLabIds={scan.provider === 'lab' ? lab?.scannerIds : undefined}
           defaultScannerId={lab?.defaultScannerId}
           onAddScanner={() => saveDraft(index)}
         />
       ) : (
-        !!scan.scannerId && (
-          <p>
-            The selected scanner model stays in this draft but will not be saved
-            with this method.
-          </p>
-        )
+        !!scan.scannerId && <p>{translate('scannerKept')}</p>
       )}
       <DatePickerField
         control={form.control}
         name={`scans.${index}.scanDate`}
-        label="Scan date"
+        label={translate('scanDate')}
         maxDate={todayIsoDate()}
       />
       <InputField
         control={form.control}
         name={`scans.${index}.amount`}
-        label="Cost"
+        label={translate('cost')}
       />
       <InputField
         control={form.control}
         name={`scans.${index}.currency`}
-        label="Currency"
+        label={translate('currency')}
       />
       <InputField
         control={form.control}
         name={`scans.${index}.notes`}
-        label="Notes"
+        label={translate('notes')}
       />
       <Button
         type="button"
         variant="outline"
         onClick={() => {
-          if (window.confirm('Remove this scan from the roll?')) remove();
+          if (window.confirm(translate('removeConfirm'))) remove();
         }}
       >
-        Remove scan
+        {translate('remove')}
       </Button>
     </div>
   );
 }
 
 export function EditScanFields(props: Props) {
+  const translate = useTranslations('filmRolls.scans');
   const { fields, append, remove } = useFieldArray({
     control: props.form.control,
     name: 'scans',
@@ -125,11 +124,11 @@ export function EditScanFields(props: Props) {
   return (
     <Card className="pt-0">
       <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
-        Scans
+        {translate('title')}
       </h2>
       <CardContent className="space-y-4">
-        <p>Record scan history here. Image files are not stored.</p>
-        {fields.length === 0 && <p>No scans have been recorded.</p>}
+        <p>{translate('note')}</p>
+        {fields.length === 0 && <p>{translate('none')}</p>}
         {fields.map((field, index) => (
           <ScanFields
             key={field.id}
@@ -157,7 +156,7 @@ export function EditScanFields(props: Props) {
               })
             }
           >
-            Add scan
+            {translate('add')}
           </Button>
         )}
       </CardContent>

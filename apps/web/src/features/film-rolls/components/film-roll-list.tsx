@@ -6,6 +6,7 @@ import {
   IconPhoto,
   IconSearch,
 } from '@tabler/icons-react';
+import { useFormatter, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState, type RefObject } from 'react';
 
@@ -19,7 +20,6 @@ import {
 } from '@roll-bound/ui/components/collapsible';
 import { Input } from '@roll-bound/ui/components/input';
 import { FilterCombobox } from '@roll-bound/ui/composed/filter-combobox';
-import { formatIsoMonth } from '@roll-bound/ui/lib/date';
 
 import { FilmRollStockTable } from '#/features/film-rolls/components/film-roll-stock-table';
 import { FilmRollTable } from '#/features/film-rolls/components/film-roll-table';
@@ -36,6 +36,8 @@ import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
+import { useLabels } from '#/shared/hooks/use-labels';
+import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 
 function FilmRollSearch({
   applied,
@@ -46,6 +48,7 @@ function FilmRollSearch({
   inputRef: RefObject<HTMLInputElement | null>;
   onApply: (value: string) => void;
 }) {
+  const translate = useTranslations('filmRolls.list');
   const [searchText, setSearchText] = useState(applied);
   return (
     <form
@@ -58,20 +61,31 @@ function FilmRollSearch({
     >
       <Input
         ref={inputRef}
-        aria-label="Search film rolls"
-        placeholder="Stock, short ID, lab, negative code or camera"
+        aria-label={translate('searchLabel')}
+        placeholder={translate('searchPlaceholder')}
         value={searchText}
         onChange={(event) => setSearchText(event.target.value)}
       />
       <Button type="submit" variant="outline" className="px-4">
         <IconSearch aria-hidden data-icon="inline-start" />
-        Search
+        {translate('search')}
       </Button>
     </form>
   );
 }
 
 export function FilmRollList() {
+  const translate = useTranslations('filmRolls.list');
+  const labels = useLabels();
+  const statusLabels = useRollStatusLabels();
+  const formatter = useFormatter();
+  const formatIsoMonth = (isoMonth: string) => {
+    const [year, month] = isoMonth.split('-').map(Number);
+    return formatter.dateTime(new Date(year!, month! - 1, 1), {
+      month: 'short',
+      year: 'numeric',
+    });
+  };
   const { isPending, isError, isRefetching, refetch, data } = useRollList();
   const router = useRouter();
   const pathname = usePathname();
@@ -89,13 +103,6 @@ export function FilmRollList() {
     digitized,
   } = filters;
   const { sort, direction } = filters;
-  const typeLabels: Record<(typeof FILM_TYPES)[number], string> = {
-    colorNegative: 'Color negative',
-    blackAndWhiteNegative: 'Black-and-white negative',
-    colorReversal: 'Color reversal',
-    blackAndWhiteReversal: 'Black-and-white reversal',
-    other: 'Other',
-  };
   const searchRef = useRef<HTMLInputElement>(null);
   const added = new Set((params.get('added') ?? '').split(','));
   function apply(changes: Record<string, string | null>) {
@@ -109,13 +116,13 @@ export function FilmRollList() {
   }
   const allRolls = data ?? [];
   const tabs = [
-    { value: 'inStock', label: 'Available' },
-    { value: 'loaded', label: 'Loaded' },
-    { value: 'exposed', label: 'Exposed' },
-    { value: 'sentToLab', label: 'Sent to lab' },
-    { value: 'developed', label: 'Developed' },
-    { value: 'discarded', label: 'Discarded' },
-    { value: 'all', label: 'All' },
+    { value: 'inStock', label: translate('available') },
+    { value: 'loaded', label: statusLabels.loaded },
+    { value: 'exposed', label: statusLabels.exposed },
+    { value: 'sentToLab', label: statusLabels.sentToLab },
+    { value: 'developed', label: statusLabels.developed },
+    { value: 'discarded', label: statusLabels.discarded },
+    { value: 'all', label: translate('all') },
   ];
   const {
     rows: rolls,
@@ -143,14 +150,14 @@ export function FilmRollList() {
   };
   return (
     <div className="flex flex-col">
-      <ListHeader title="Film rolls">
-        <AddLinkButton href="/film/rolls/new" label="Add rolls" />
+      <ListHeader title={translate('title')}>
+        <AddLinkButton href="/film/rolls/new" label={translate('add')} />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
-        {isPending && <ListSkeleton label="Loading film rolls" />}
+        {isPending && <ListSkeleton label={translate('loading')} />}
         {isError && (
           <ListLoadError
-            message="Couldn't load film rolls."
+            message={translate('loadFailed')}
             isRetrying={isRefetching}
             onRetry={() => void refetch()}
           />
@@ -169,17 +176,21 @@ export function FilmRollList() {
                 className="truncate text-sm text-muted-foreground"
               >
                 {search
-                  ? `${rolls.length} of ${data?.length ?? 0} film rolls match “${search}”`
-                  : `${rolls.length} ${rolls.length === 1 ? 'film roll' : 'film rolls'}`}
+                  ? translate('matches', {
+                      shown: rolls.length,
+                      total: data?.length ?? 0,
+                      search,
+                    })
+                  : translate('count', { count: rolls.length })}
               </p>
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label="Clear filters"
+                aria-label={translate('clearFilters')}
                 className={isFiltered ? undefined : 'invisible'}
                 onClick={clear}
               >
-                Clear
+                {translate('clear')}
               </Button>
             </div>
             <ListFrame
@@ -192,7 +203,7 @@ export function FilmRollList() {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div
                       role="group"
-                      aria-label="Status"
+                      aria-label={translate('status')}
                       className="flex flex-wrap gap-1"
                     >
                       {tabs.map((tab) => (
@@ -224,7 +235,7 @@ export function FilmRollList() {
                       className="group/filters"
                     >
                       <IconFilter aria-hidden data-icon="inline-start" />
-                      Filters
+                      {translate('filters')}
                       {activeFilters > 0 && (
                         <Badge variant="default">{activeFilters}</Badge>
                       )}
@@ -239,13 +250,17 @@ export function FilmRollList() {
                     {status === 'inStock' && (
                       <FilterCombobox
                         className="w-full justify-start"
-                        label="View"
-                        triggerLabel={view === 'stock' ? 'By stock' : 'By roll'}
-                        title="View available film"
-                        searchLabel="Search views"
+                        label={translate('view')}
+                        triggerLabel={
+                          view === 'stock'
+                            ? translate('byStock')
+                            : translate('byRoll')
+                        }
+                        title={translate('viewTitle')}
+                        searchLabel={translate('viewSearch')}
                         options={[
-                          { value: 'roll', label: 'By roll' },
-                          { value: 'stock', label: 'By stock' },
+                          { value: 'roll', label: translate('byRoll') },
+                          { value: 'stock', label: translate('byStock') },
                         ]}
                         value={view}
                         onValueChange={(value) =>
@@ -255,20 +270,20 @@ export function FilmRollList() {
                     )}
                     <FilterCombobox
                       className="w-full justify-start"
-                      label="Digitized"
+                      label={translate('digitized')}
                       triggerLabel={
                         digitized === 'yes'
-                          ? 'Yes'
+                          ? translate('yes')
                           : digitized === 'no'
-                            ? 'No'
-                            : 'All'
+                            ? translate('no')
+                            : translate('all')
                       }
-                      title="Filter by digitized status"
-                      searchLabel="Search digitized status"
+                      title={translate('digitizedTitle')}
+                      searchLabel={translate('digitizedSearch')}
                       options={[
-                        { value: 'all', label: 'All' },
-                        { value: 'yes', label: 'Yes' },
-                        { value: 'no', label: 'No' },
+                        { value: 'all', label: translate('all') },
+                        { value: 'yes', label: translate('yes') },
+                        { value: 'no', label: translate('no') },
                       ]}
                       value={digitized}
                       onValueChange={(value) =>
@@ -277,17 +292,17 @@ export function FilmRollList() {
                     />
                     <FilterCombobox
                       className="w-full justify-start"
-                      label="Stock"
+                      label={translate('stock')}
                       triggerLabel={
                         stockId === 'all'
-                          ? 'All'
+                          ? translate('all')
                           : (stocks.find(([id]) => id === stockId)?.[1] ??
-                            'All')
+                            translate('all'))
                       }
-                      title="Filter by film stock"
-                      searchLabel="Search film stocks"
+                      title={translate('stockTitle')}
+                      searchLabel={translate('stockSearch')}
                       options={[
-                        { value: 'all', label: 'All' },
+                        { value: 'all', label: translate('all') },
                         ...stocks.map(([value, label]) => ({
                           value,
                           label,
@@ -300,12 +315,14 @@ export function FilmRollList() {
                     />
                     <FilterCombobox
                       className="w-full justify-start"
-                      label="Format"
-                      triggerLabel={format === 'all' ? 'All' : format}
-                      title="Filter by format"
-                      searchLabel="Search formats"
+                      label={translate('format')}
+                      triggerLabel={
+                        format === 'all' ? translate('all') : format
+                      }
+                      title={translate('formatTitle')}
+                      searchLabel={translate('formatSearch')}
                       options={[
-                        { value: 'all', label: 'All' },
+                        { value: 'all', label: translate('all') },
                         ...formats.map((value) => ({
                           value,
                           label: value,
@@ -318,19 +335,19 @@ export function FilmRollList() {
                     />
                     <FilterCombobox
                       className="w-full justify-start"
-                      label="Type"
+                      label={translate('type')}
                       triggerLabel={
                         type === 'all'
-                          ? 'All'
-                          : typeLabels[type as (typeof FILM_TYPES)[number]]
+                          ? translate('all')
+                          : labels.filmType(type as (typeof FILM_TYPES)[number])
                       }
-                      title="Filter by film type"
-                      searchLabel="Search film types"
+                      title={translate('typeTitle')}
+                      searchLabel={translate('typeSearch')}
                       options={[
-                        { value: 'all', label: 'All' },
+                        { value: 'all', label: translate('all') },
                         ...FILM_TYPES.map((value) => ({
                           value,
-                          label: typeLabels[value],
+                          label: labels.filmType(value),
                         })),
                       ]}
                       value={type}
@@ -340,25 +357,34 @@ export function FilmRollList() {
                     />
                     <FilterCombobox
                       className="w-full justify-start"
-                      label="Expiry"
+                      label={translate('expiry')}
                       triggerLabel={
-                        (
-                          {
-                            expired: 'Expired',
-                            expiresSoon: 'Expires soon',
-                            notExpired: 'Not expired',
-                            unknown: 'Unknown',
-                          } as Record<string, string>
-                        )[expiry] ?? 'All'
+                        expiry === 'all'
+                          ? translate('all')
+                          : translate(
+                              `expiryStatus.${expiry}` as 'expiryStatus.expired'
+                            )
                       }
-                      title="Filter by expiry status"
-                      searchLabel="Search expiry status"
+                      title={translate('expiryTitle')}
+                      searchLabel={translate('expirySearch')}
                       options={[
-                        { value: 'all', label: 'All' },
-                        { value: 'expired', label: 'Expired' },
-                        { value: 'expiresSoon', label: 'Expires soon' },
-                        { value: 'notExpired', label: 'Not expired' },
-                        { value: 'unknown', label: 'Unknown' },
+                        { value: 'all', label: translate('all') },
+                        {
+                          value: 'expired',
+                          label: translate('expiryStatus.expired'),
+                        },
+                        {
+                          value: 'expiresSoon',
+                          label: translate('expiryStatus.expiresSoon'),
+                        },
+                        {
+                          value: 'notExpired',
+                          label: translate('expiryStatus.notExpired'),
+                        },
+                        {
+                          value: 'unknown',
+                          label: translate('expiryStatus.unknown'),
+                        },
                       ]}
                       value={expiry}
                       onValueChange={(value) =>
@@ -367,12 +393,14 @@ export function FilmRollList() {
                     />
                     <FilterCombobox
                       className="w-full justify-start"
-                      label="Expiry before"
-                      triggerLabel={before ? formatIsoMonth(before) : 'Any'}
-                      title="Filter by expiry before"
-                      searchLabel="Search expiry months"
+                      label={translate('expiryBefore')}
+                      triggerLabel={
+                        before ? formatIsoMonth(before) : translate('any')
+                      }
+                      title={translate('expiryBeforeTitle')}
+                      searchLabel={translate('expiryBeforeSearch')}
                       options={[
-                        { value: '', label: 'Any' },
+                        { value: '', label: translate('any') },
                         ...expiryMonths.map((value) => ({
                           value,
                           label: formatIsoMonth(value),
@@ -389,10 +417,13 @@ export function FilmRollList() {
                         value={sort}
                         direction={direction}
                         options={[
-                          { value: 'added', label: 'Added date' },
-                          { value: 'title', label: 'Title' },
-                          { value: 'expiry', label: 'Expiry' },
-                          { value: 'statusDate', label: 'Status date' },
+                          { value: 'added', label: translate('sortAdded') },
+                          { value: 'title', label: translate('sortTitle') },
+                          { value: 'expiry', label: translate('expiry') },
+                          {
+                            value: 'statusDate',
+                            label: translate('sortStatusDate'),
+                          },
                         ]}
                         onValueChange={(value) =>
                           apply({ sort: value === 'added' ? null : value })
@@ -411,17 +442,17 @@ export function FilmRollList() {
                   icon={<IconPhoto aria-hidden />}
                   title={
                     isFiltered
-                      ? 'No rolls found'
+                      ? translate('noneFound')
                       : status === 'inStock'
-                        ? 'No film in stock'
-                        : 'No rolls found'
+                        ? translate('noStock')
+                        : translate('noneFound')
                   }
                   description={
                     isFiltered
-                      ? 'Try a different search.'
+                      ? translate('tryDifferent')
                       : status === 'inStock'
-                        ? 'Add rolls to see them here.'
-                        : 'No rolls have this status.'
+                        ? translate('addToSee')
+                        : translate('noneWithStatus')
                   }
                 />
               ) : status === 'inStock' && view === 'stock' ? (

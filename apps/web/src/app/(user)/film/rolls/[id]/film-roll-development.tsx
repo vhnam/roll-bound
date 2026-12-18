@@ -1,6 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -19,14 +20,19 @@ import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
 import { SubmitButton } from '#/shared/components/form/submit-button';
-import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 import {
   type ActionResult,
   useConfirmedAction,
 } from '#/shared/hooks/use-confirmed-action';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
+import { useLabels } from '#/shared/hooks/use-labels';
 import { apiRequest } from '#/shared/lib/api-client';
 
 export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
+  const translate = useTranslations('filmRolls.development');
+  const formText = useTranslations('filmRolls.form');
+  const errorMessage = useErrorMessage();
+  const labels = useLabels();
   const [mode, setMode] = useState<'sendToLab' | 'markDeveloped' | null>(null);
   const [error, setError] = useState('');
   const queryClient = useQueryClient();
@@ -80,9 +86,9 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
       setMode(draft.mode);
     } catch {
       // oxlint-disable-next-line react/set-state-in-effect
-      setError('Could not restore the development draft.');
+      setError(translate('restoreFailed'));
     }
-  }, [draftKey, form, params]);
+  }, [draftKey, form, params, translate]);
   function saveDraft() {
     try {
       sessionStorage.setItem(
@@ -91,7 +97,7 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
       );
       return true;
     } catch {
-      setError('Could not save the development draft.');
+      setError(translate('saveDraftFailed'));
       return false;
     }
   }
@@ -104,21 +110,19 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
     if (result.outcome === 'saved') {
       setMode(null);
       await queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
-    } else if (result.outcome === 'refused') setError(result.error.message);
+    } else if (result.outcome === 'refused')
+      setError(errorMessage(result.error));
     else if (result.outcome === 'changed') {
       setMode(null);
       await queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
-      setError('This roll changed elsewhere. Review it before trying again.');
-    } else
-      setError(
-        'The save could not be confirmed. Check it before trying again.'
-      );
+      setError(translate('changed'));
+    } else setError(translate('unconfirmed'));
   }
   const submit = form.handleSubmit(async (values) => {
     if (!mode) return;
     setError('');
     if (values.provider === 'lab' && !values.developmentLabId) {
-      setError('Choose a lab.');
+      setError(translate('labRequired'));
       return;
     }
     const body = {
@@ -164,11 +168,11 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
       <div className="flex gap-2">
         {roll.status === 'exposed' && (
           <Button variant="outline" onClick={() => setMode('sendToLab')}>
-            Send to lab
+            {translate('sendToLab')}
           </Button>
         )}
         <Button variant="outline" onClick={() => setMode('markDeveloped')}>
-          Mark developed
+          {translate('markDeveloped')}
         </Button>
       </div>
     );
@@ -178,23 +182,25 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
       className="w-full max-w-xl space-y-3 rounded-md border p-4"
     >
       <h2 className="font-heading text-lg">
-        {mode === 'sendToLab' ? 'Send to lab' : 'Mark developed'}
+        {mode === 'sendToLab'
+          ? translate('sendToLab')
+          : translate('markDeveloped')}
       </h2>
       <SelectField
         control={form.control}
         name="provider"
-        label="Development by"
+        label={formText('developmentBy')}
         options={[
-          { value: 'unknown', label: 'Not recorded' },
-          { value: 'lab', label: 'Lab' },
-          { value: 'self', label: 'Self-developed' },
+          { value: 'unknown', label: formText('notRecorded') },
+          { value: 'lab', label: formText('providerLab') },
+          { value: 'self', label: formText('providerSelf') },
         ]}
       />
       {provider === 'lab' && (
         <LabChoiceField
           control={form.control}
           name="developmentLabId"
-          label="Lab"
+          label={formText('lab')}
           currentLabId={roll.developmentLabId}
           onAddLab={saveDraft}
         />
@@ -203,19 +209,19 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
         <DatePickerField
           control={form.control}
           name="submissionDate"
-          label="Submission date"
+          label={formText('submissionDate')}
           maxDate={todayIsoDate()}
         />
       )}
       <SelectField
         control={form.control}
         name="process"
-        label="Development process"
+        label={formText('process')}
         options={[
-          { value: null, label: 'Not recorded' },
+          { value: null, label: formText('notRecorded') },
           ...FILM_PROCESSES.map((value) => ({
             value,
-            label: FILM_PROCESS_LABELS[value],
+            label: labels.process(value),
           })),
         ]}
       />
@@ -228,35 +234,39 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
       <InputField
         control={form.control}
         name="pushPull"
-        label="Push/pull stops"
+        label={formText('pushPull')}
         type="number"
       />
       {(provider !== 'self' || !!negativeCode) && (
         <InputField
           control={form.control}
           name="negativeCode"
-          label="Lab negative code"
+          label={formText('negativeCode')}
         />
       )}
       <InputField
         control={form.control}
         name="processingNotes"
-        label="Processing notes"
+        label={formText('processingNotes')}
       />
       {mode === 'markDeveloped' && (
         <>
           <DatePickerField
             control={form.control}
             name="developedDate"
-            label="Developed date"
+            label={formText('developedDate')}
             maxDate={todayIsoDate()}
           />
           <InputField
             control={form.control}
             name="amount"
-            label="Processing cost"
+            label={formText('processingCost')}
           />
-          <InputField control={form.control} name="currency" label="Currency" />
+          <InputField
+            control={form.control}
+            name="currency"
+            label={translate('currency')}
+          />
         </>
       )}
       {error && <p role="alert">{error}</p>}
@@ -265,16 +275,20 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
           type="button"
           onClick={() => void action.check().then(conclude)}
         >
-          Check save
+          {translate('checkSave')}
         </Button>
       )}
       <SubmitButton
-        label={mode === 'sendToLab' ? 'Save as sent' : 'Save as developed'}
+        label={
+          mode === 'sendToLab'
+            ? translate('saveAsSent')
+            : translate('saveAsDeveloped')
+        }
         isSaving={action.pending}
         disabled={action.uncertain}
       />
       <Button type="button" variant="outline" onClick={() => setMode(null)}>
-        Cancel
+        {translate('cancel')}
       </Button>
     </form>
   );

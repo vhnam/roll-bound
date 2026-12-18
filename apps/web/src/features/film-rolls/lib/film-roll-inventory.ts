@@ -35,11 +35,12 @@ export function expiryStatus(
 }
 
 export function expiryLabel(
-  roll: Pick<FilmRoll, 'expiryYear' | 'expiryMonth'>
+  roll: Pick<FilmRoll, 'expiryYear' | 'expiryMonth'>,
+  notRecorded: string
 ) {
   return roll.expiryYear
     ? `${roll.expiryMonth ? `${String(roll.expiryMonth).padStart(2, '0')}/` : ''}${roll.expiryYear}`
-    : 'Not recorded';
+    : notRecorded;
 }
 
 export function groupRolls(

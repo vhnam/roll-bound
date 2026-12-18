@@ -1,4 +1,4 @@
-import { apertureTooWideReason, FIELD_REASONS } from '@roll-bound/contracts';
+import { FIELD_REASONS } from '@roll-bound/contracts';
 
 // The api words a field's refusal in English, from the contracts (no error code
 // exists per field). The screen shows its own translation, found by that text; a

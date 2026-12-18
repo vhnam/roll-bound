@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -22,6 +23,7 @@ export function FilmRollLoadingButton({
   roll: FilmRoll;
   loading: LoadingState;
 }) {
+  const translate = useTranslations('filmRolls.loading');
   if (roll.status !== 'inStock' && roll.status !== 'loaded') return null;
   return (
     <Button
@@ -29,7 +31,7 @@ export function FilmRollLoadingButton({
       disabled={loading.editing}
       onClick={loading.begin}
     >
-      {roll.status === 'inStock' ? 'Load roll' : 'Unload roll'}
+      {roll.status === 'inStock' ? translate('load') : translate('unload')}
     </Button>
   );
 }
@@ -41,6 +43,7 @@ export function FilmRollLoadingForm({
   roll: FilmRoll;
   loading: LoadingState;
 }) {
+  const translate = useTranslations('filmRolls.loading');
   const [today] = useState(todayIsoDate);
   if (roll.status !== 'inStock' && roll.status !== 'loaded') return null;
   if (!loading.editing) return null;
@@ -51,14 +54,14 @@ export function FilmRollLoadingForm({
       className="w-full max-w-xl space-y-3 rounded-md border p-4"
     >
       <h2 className="font-heading text-lg">
-        {isLoad ? 'Load roll' : 'Unload roll'}
+        {isLoad ? translate('load') : translate('unload')}
       </h2>
       {isLoad ? (
         <>
           <SelectField
             control={loading.form.control}
             name="cameraId"
-            label="Camera"
+            label={translate('camera')}
             options={loading.options}
           />
           {loading.lensChoice && (
@@ -66,23 +69,24 @@ export function FilmRollLoadingForm({
               <SelectField
                 control={loading.form.control}
                 name="lensId"
-                label="Lens (optional)"
+                label={translate('lens')}
                 options={[
-                  { value: null, label: 'No lens' },
+                  { value: null, label: translate('noLens') },
                   ...loading.lensChoice.options,
                 ]}
                 placeholder={
-                  loading.lenses.isPending ? 'Loading lenses…' : 'No lens'
+                  loading.lenses.isPending
+                    ? translate('loadingLenses')
+                    : translate('noLens')
                 }
                 disabled={!loading.lenses.data}
                 description={
-                  loading.lensChoice.matches > 0 &&
-                  'The same mount usually fits, but autofocus, metering, aperture control and rangefinder coupling can still differ.'
+                  loading.lensChoice.matches > 0 && translate('mountHelp')
                 }
               />
               {loading.lenses.isError && !loading.lenses.data && (
                 <div role="alert" className="flex items-center gap-2 text-xs">
-                  Could not load your lenses.
+                  {translate('lensesFailed')}
                   <Button
                     type="button"
                     variant="outline"
@@ -90,7 +94,7 @@ export function FilmRollLoadingForm({
                     disabled={loading.lenses.isFetching}
                     onClick={() => void loading.lenses.refetch()}
                   >
-                    Retry
+                    {translate('retry')}
                   </Button>
                 </div>
               )}
@@ -98,7 +102,7 @@ export function FilmRollLoadingForm({
                 loading.selectedCamera?.mountId &&
                 loading.lensChoice.matches === 0 && (
                   <p className="text-xs text-muted-foreground">
-                    No lens with this mount.
+                    {translate('noLensForMount')}
                   </p>
                 )}
               {loading.selectedCamera?.mountId &&
@@ -106,7 +110,7 @@ export function FilmRollLoadingForm({
                   <CheckboxField
                     control={loading.form.control}
                     name="showOtherMounts"
-                    label="Show lenses with other mounts"
+                    label={translate('showOtherMounts')}
                     onValueChange={loading.keepChosenLens}
                   />
                 )}
@@ -116,19 +120,19 @@ export function FilmRollLoadingForm({
             <CheckboxField
               control={loading.form.control}
               name="backFormatConfirmed"
-              label={`I confirmed the camera back accepts ${roll.format} film`}
+              label={translate('backConfirmed', { format: roll.format })}
             />
           )}
           <DatePickerField
             control={loading.form.control}
             name="loadedDate"
-            label="Loaded date"
+            label={translate('loadedDate')}
             maxDate={today}
           />
           <InputField
             control={loading.form.control}
             name="shootingIso"
-            label="Shooting ISO"
+            label={translate('shootingIso')}
             type="number"
           />
         </>
@@ -137,41 +141,41 @@ export function FilmRollLoadingForm({
           <DatePickerField
             control={loading.form.control}
             name="unloadedDate"
-            label="Unloaded date"
+            label={translate('unloadedDate')}
             maxDate={today}
           />
           <InputField
             control={loading.form.control}
             name="exposedFrames"
-            label="Exposed frames"
+            label={translate('exposedFrames')}
             type="number"
           />
           <InputField
             control={loading.form.control}
             name="shootingNotes"
-            label="Shooting notes"
+            label={translate('shootingNotes')}
           />
         </>
       )}
       {loading.error && <p role="alert">{loading.error}</p>}
       {loading.uncertain && (
         <Button type="button" onClick={loading.check}>
-          Check save
+          {translate('checkSave')}
         </Button>
       )}
       <Button type="submit" disabled={loading.pending || loading.uncertain}>
         {loading.pending
-          ? 'Saving…'
+          ? translate('saving')
           : isLoad
-            ? 'Save loading'
-            : 'Save unloading'}
+            ? translate('saveLoading')
+            : translate('saveUnloading')}
       </Button>
       <Button
         type="button"
         variant="outline"
         onClick={() => loading.setEditing(false)}
       >
-        Cancel
+        {translate('cancel')}
       </Button>
     </form>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ComponentType } from 'react';
 
@@ -34,14 +35,14 @@ import {
 import {
   DetailsCard,
   DetailsList,
-  formatDate,
   formatPrice,
+  useFormatDate,
 } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
-import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
-import { ROLL_STATUS_LABELS } from '#/shared/constants/roll-status-labels';
-import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
+import { useFilmFormatLabels } from '#/shared/hooks/use-film-format-labels';
+import { useLabels } from '#/shared/hooks/use-labels';
+import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 import { isNotFound } from '#/shared/lib/api-client';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
@@ -61,6 +62,7 @@ export function FilmRollDetails({
   id: string;
   Development?: ComponentType<{ roll: FilmRoll }>;
 }) {
+  const translate = useTranslations('filmRolls.details');
   const query = useRoll(id);
   const roll = query.data;
   useDocumentTitle(roll ? filmRollTitle(roll) : null);
@@ -71,7 +73,7 @@ export function FilmRollDetails({
         <div
           role="status"
           aria-busy="true"
-          aria-label="Loading the film roll"
+          aria-label={translate('loading')}
           className="flex flex-col gap-4 p-8"
         >
           <Skeleton className="h-8 w-80" />
@@ -84,9 +86,7 @@ export function FilmRollDetails({
       <div className="p-8">
         <Alert variant="destructive">
           <AlertDescription>
-            {isMissing
-              ? 'This film roll was not found. It may have been deleted.'
-              : "Couldn't load this film roll."}
+            {isMissing ? translate('notFound') : translate('loadFailed')}
           </AlertDescription>
           <AlertAction>
             {!isMissing && (
@@ -96,14 +96,16 @@ export function FilmRollDetails({
                 disabled={query.isRefetching}
                 onClick={() => void query.refetch()}
               >
-                {query.isRefetching ? 'Retrying…' : 'Retry'}
+                {query.isRefetching
+                  ? translate('retrying')
+                  : translate('retry')}
               </Button>
             )}
             <Link
               href="/film/rolls"
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
-              Back to film rolls
+              {translate('back')}
             </Link>
           </AlertAction>
         </Alert>
@@ -123,9 +125,16 @@ function LoadedFilmRoll({
   roll: FilmRoll;
   Development?: ComponentType<{ roll: FilmRoll }>;
 }) {
+  const translate = useTranslations('filmRolls.details');
+  const labels = useLabels();
+  const statusLabels = useRollStatusLabels();
+  const formatLabels = useFilmFormatLabels();
+  const formatDate = useFormatDate();
   const loading = useFilmRollLoading(roll);
   const discard = useFilmRollDiscard(roll);
   const expiry = expiryStatus(roll);
+  const withArchived = (name: string, status: string | null) =>
+    status === 'archived' ? `${name} (${translate('archived')})` : name;
   const camera = loading.cameras.find(
     (item) => item.id === roll.loading?.cameraId
   );
@@ -138,11 +147,11 @@ function LoadedFilmRoll({
               {filmRollTitle(roll)}
             </h1>
             <Badge variant={STATUS_VARIANTS[roll.status]}>
-              {ROLL_STATUS_LABELS[roll.status]}
+              {statusLabels[roll.status]}
             </Badge>
             <ArchivedStockBadge stock={roll.stock} />
             {roll.scans.length > 0 && (
-              <Badge variant="outline">Digitized</Badge>
+              <Badge variant="outline">{translate('digitized')}</Badge>
             )}
           </div>
           <p className="font-mono text-muted-foreground">{roll.shortId}</p>
@@ -155,7 +164,7 @@ function LoadedFilmRoll({
             nativeButton={false}
             render={<Link href={`/film/rolls/${id}/edit`} />}
           >
-            Edit
+            {translate('edit')}
           </Button>
         </div>
       </div>
@@ -165,11 +174,11 @@ function LoadedFilmRoll({
         <FilmRollDiscardPanel discard={discard} />
         {Development && <Development roll={roll} />}
 
-        <DetailsCard title="Roll">
+        <DetailsCard title={translate('roll')}>
           <DetailsList
             rows={[
               [
-                'Film stock',
+                translate('filmStock'),
                 <Link
                   key="stock"
                   className="underline"
@@ -178,76 +187,81 @@ function LoadedFilmRoll({
                   {roll.stock.brand} {roll.stock.name}
                 </Link>,
               ],
-              ['Exposure capacity', roll.exposureCapacity],
-              ['Shooting ISO', roll.shootingIso],
-              ['Development process', roll.process],
+              [translate('exposureCapacity'), roll.exposureCapacity],
+              [translate('shootingIso'), roll.shootingIso],
+              [
+                translate('process'),
+                roll.process && labels.process(roll.process),
+              ],
             ]}
           />
         </DetailsCard>
 
-        <DetailsCard title="Development">
+        <DetailsCard title={translate('development')}>
           <DetailsList
             rows={[
               [
-                'Development by',
-                roll.selfDeveloped ? 'Self-developed' : roll.developmentLabName,
+                translate('developmentBy'),
+                roll.selfDeveloped
+                  ? translate('selfDeveloped')
+                  : roll.developmentLabName,
               ],
               [
-                'Submission date',
+                translate('submissionDate'),
                 roll.submissionDate && formatDate(roll.submissionDate),
               ],
-              ['Push/pull', roll.pushPull],
-              ['Lab negative code', roll.negativeCode],
-              ['Processing notes', roll.processingNotes],
+              [translate('pushPull'), roll.pushPull],
+              [translate('negativeCode'), roll.negativeCode],
+              [translate('processingNotes'), roll.processingNotes],
               [
-                'Developed date',
+                translate('developedDate'),
                 roll.developedDate && formatDate(roll.developedDate),
               ],
               [
-                'Processing cost',
+                translate('processingCost'),
                 roll.processingCost && formatPrice(roll.processingCost),
               ],
             ]}
           />
         </DetailsCard>
-        <DetailsCard title="Scans">
-          <p>Scan history is recorded here; image files are not stored.</p>
-          {roll.scans.length === 0 && <p>No scans have been recorded.</p>}
+        <DetailsCard title={translate('scans')}>
+          <p>{translate('scansNote')}</p>
+          {roll.scans.length === 0 && <p>{translate('noScans')}</p>}
         </DetailsCard>
         {roll.scans.map((scan) => (
-          <DetailsCard key={scan.id} title="Scan">
+          <DetailsCard key={scan.id} title={translate('scan')}>
             <DetailsList
               rows={[
-                ['Method', SCAN_METHOD_LABELS[scan.method]],
+                [translate('method'), labels.scanMethod(scan.method)],
                 [
-                  'Provider',
+                  translate('provider'),
                   scan.selfScanned
-                    ? 'Self'
+                    ? translate('self')
                     : scan.labName &&
-                      `${scan.labName}${scan.labStatus === 'archived' ? ' (Archived)' : ''}`,
+                      withArchived(scan.labName, scan.labStatus),
                 ],
                 [
-                  'Scanner',
+                  translate('scanner'),
                   scan.scannerName &&
-                    `${scan.scannerName}${scan.scannerStatus === 'archived' ? ' (Archived)' : ''}`,
+                    withArchived(scan.scannerName, scan.scannerStatus),
                 ],
-                ['Date', scan.scanDate && formatDate(scan.scanDate)],
-                ['Cost', scan.cost && formatPrice(scan.cost)],
-                ['Notes', scan.notes],
+                [translate('date'), scan.scanDate && formatDate(scan.scanDate)],
+                [translate('cost'), scan.cost && formatPrice(scan.cost)],
+                [translate('notes'), scan.notes],
               ]}
             />
           </DetailsCard>
         ))}
-        <DetailsCard title="Purchase, expiry and notes">
+        <DetailsCard title={translate('purchase')}>
           <DetailsList
             rows={[
               [
-                'Date received',
+                translate('dateReceived'),
                 roll.receivedDate && formatDate(roll.receivedDate),
               ],
-              ['Where you got it', roll.source],
+              [translate('source'), roll.source],
               [
-                'Price per roll',
+                translate('price'),
                 roll.purchasePrice && (
                   <span className="font-mono">
                     {formatPrice(roll.purchasePrice)}
@@ -255,15 +269,18 @@ function LoadedFilmRoll({
                 ),
               ],
               [
-                'Expiry',
-                <>
-                  {expiryLabel(roll)}
-                  {expiry === 'expired' && ' · Expired'}
-                  {expiry === 'expiresSoon' && ' · Expires soon'}
-                </>,
+                translate('expiry'),
+                roll.expiryYear ? (
+                  <>
+                    {expiryLabel(roll, '')}
+                    {expiry === 'expired' && ` · ${translate('expired')}`}
+                    {expiry === 'expiresSoon' &&
+                      ` · ${translate('expiresSoon')}`}
+                  </>
+                ) : null,
               ],
               [
-                'Notes',
+                translate('notes'),
                 roll.notes && (
                   <LazyRichTextView value={roll.notes} variant="notes" />
                 ),
@@ -273,11 +290,11 @@ function LoadedFilmRoll({
         </DetailsCard>
 
         {roll.loading && (
-          <DetailsCard title="Loading">
+          <DetailsCard title={translate('loadingCard')}>
             <DetailsList
               rows={[
                 [
-                  'Camera',
+                  translate('camera'),
                   <Link
                     key="camera"
                     className="underline"
@@ -285,12 +302,12 @@ function LoadedFilmRoll({
                   >
                     {roll.loading.cameraTitle}
                     {camera?.ownership === 'previouslyOwned' &&
-                      ' (Previously owned)'}
+                      ` (${translate('previouslyOwned')})`}
                   </Link>,
                 ],
-                ['Recorded camera mount', roll.loading.cameraMountName],
+                [translate('cameraMount'), roll.loading.cameraMountName],
                 [
-                  'Lens',
+                  translate('lens'),
                   roll.loading.lensId && (
                     <Link
                       key="lens"
@@ -301,31 +318,34 @@ function LoadedFilmRoll({
                     </Link>
                   ),
                 ],
-                ['Recorded lens mount', roll.loading.lensMountName],
+                [translate('lensMount'), roll.loading.lensMountName],
                 [
-                  'Recorded camera format',
-                  FILM_FORMAT_LABELS[roll.loading.cameraFormat as FilmFormat] ??
+                  translate('cameraFormat'),
+                  formatLabels[roll.loading.cameraFormat as FilmFormat] ??
                     roll.loading.cameraFormat,
                 ],
                 [
-                  'Loaded date',
+                  translate('loadedDate'),
                   roll.loading.loadedDate &&
                     formatDate(roll.loading.loadedDate),
                 ],
                 [
-                  'Unloaded date',
+                  translate('unloadedDate'),
                   roll.loading.unloadedDate &&
                     formatDate(roll.loading.unloadedDate),
                 ],
                 [
-                  'Exposed frames',
+                  translate('exposedFrames'),
                   roll.loading.exposedFrames == null
                     ? null
                     : roll.exposureCapacity == null
                       ? roll.loading.exposedFrames
-                      : `${roll.loading.exposedFrames} of ${roll.exposureCapacity}`,
+                      : translate('framesOf', {
+                          frames: roll.loading.exposedFrames,
+                          capacity: roll.exposureCapacity,
+                        }),
                 ],
-                ['Shooting notes', roll.loading.shootingNotes],
+                [translate('shootingNotes'), roll.loading.shootingNotes],
               ]}
             />
           </DetailsCard>
