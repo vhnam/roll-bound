@@ -110,7 +110,7 @@ Translated text lives in `src/i18n/messages/en.json` and `vi.json`, which must h
 - **A value inside a schema message:** put it after a colon, `'gear.validation.apertureTooWide:1.4'`; the message reads it as `{value}`.
 - **Save and refusal messages** come from `useSaveMessages()` (session ended, check the fields, not confirmed). An api field error is shown through `reasonKey(reason)`, never as the api's English text.
 - **Dates and numbers:** format with `useFormatter()` (or `getFormatter()`), not a hard-coded locale. `useFormatDate()` writes a `yyyy-mm-dd` day.
-- **Gear shared by cameras and lenses** (`gear.*` messages): `useGearLabels()` (ownership, condition, stop spacing), `useGearText()`, `useDescribeValue()`. A sentence that names the gear type takes `type` (`camera` or `lens`) and chooses its words with ICU `select`. Camera text is under `cameras.*`.
+- **Gear shared by cameras and lenses** (`gear.*` messages): `useGearLabels()` (ownership, condition, stop spacing), `useGearText()`, `useDescribeValue()`. A sentence that names the gear type takes `type` (`camera` or `lens`) and chooses its words with ICU `select`. Camera text is under `cameras.*` and lens text under `lenses.*`.
 - **Shared UI components** (`@roll-bound/ui`) keep their built-in text in `UiMessagesProvider` (`DEFAULT_UI_MESSAGES`, English). The root layout passes the `ui` messages, so a new built-in string is added to the defaults and to `ui` in both files. Text a caller can pass as a prop is a prop.
 - **Adding a screen:** add its keys to both files in the same change. People's own data and catalog data are not translated.
 

@@ -72,7 +72,7 @@ describe('mountChoices', () => {
       lens({ id: 'c', mountId: 'mount-m', mountName: 'M' }),
       lens({ id: 'd' }),
     ];
-    expect(mountChoices(items, mounts, 'unknown')).toEqual([
+    expect(mountChoices(items, mounts, 'unknown', 'Unknown mount')).toEqual([
       { value: 'mount-m', label: 'M' },
       { value: 'mount-f', label: 'Nikon F' },
       { value: 'unknown', label: 'Unknown mount' },

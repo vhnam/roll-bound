@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
   GEAR_NOUNS,
+  reasonKey,
   type SaveMessage,
   useGearAdd,
   useSaveMessages,
@@ -29,18 +31,21 @@ import {
 } from '#/features/gear/lenses/schema/lens-form.schema';
 import { useMounts } from '#/features/gear/mounts';
 
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
 import { type ApiError, isSessionEnded } from '#/shared/lib/api-client';
 
 export type { SaveMessage };
 
 export type LensForm = ReturnType<typeof useAddLensForm>['form'];
 
-const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
-
 /** The Add lens screen (spec: Add a lens, AC22, AC24). */
 export function useAddLensForm() {
   const [message, setMessage] = useState<SaveMessage | null>(null);
+  const translate = useTranslations('lenses.form');
   const saveMessages = useSaveMessages();
+  const errorMessage = useErrorMessage();
+  const fieldMessage = useFieldMessage();
   const { mutateAsync: create } = useCreateLensMutation();
   const queryClient = useQueryClient();
   const mounts = useMounts();
@@ -62,12 +67,17 @@ export function useAddLensForm() {
     // A removed mount must drop out of the choices before the next save.
     if (error.fields?.mountId) void mounts.refetch();
     fields.forEach(({ field, reason }, index) =>
-      form.setError(field, { message: reason }, { shouldFocus: index === 0 })
+      form.setError(
+        field,
+        { message: fieldMessage(reasonKey(reason)) },
+        { shouldFocus: index === 0 }
+      )
     );
-    setMessage({
-      text: fields.length > 0 ? INVALID_MESSAGE : `Not saved. ${error.message}`,
-      isError: true,
-    });
+    setMessage(
+      fields.length > 0
+        ? saveMessages.checkFields
+        : saveMessages.refused(errorMessage(error))
+    );
   }
 
   const add = useGearAdd<
@@ -96,7 +106,7 @@ export function useAddLensForm() {
       setMessage(null);
       await add.addGear(values);
     },
-    () => setMessage({ text: INVALID_MESSAGE, isError: true })
+    () => setMessage(saveMessages.checkFields)
   );
 
   // A message describes the last save: the next change replaces it.
@@ -106,7 +116,7 @@ export function useAddLensForm() {
   const hasUnsavedChanges = isDirty || add.isUnconfirmed;
   const status: SaveMessage | null =
     message ??
-    (hasUnsavedChanges ? { text: 'Unsaved changes', isError: false } : null);
+    (hasUnsavedChanges ? { text: translate('unsaved'), isError: false } : null);
 
   return {
     form,

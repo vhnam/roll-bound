@@ -1,6 +1,7 @@
 'use client';
 
 import { IconAperture } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import {
@@ -24,6 +25,7 @@ import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { rememberReturn } from '#/shared/lib/list/list-return';
 
 export function LensList() {
+  const translate = useTranslations('lenses.list');
   const list = useLensList();
   const searchRef = useRef<HTMLInputElement>(null);
   const clear = () => {
@@ -33,11 +35,11 @@ export function LensList() {
 
   return (
     <div className="flex flex-col">
-      <ListHeader title="Lenses">
+      <ListHeader title={translate('title')}>
         <AddLinkButton
           id={ADD_LENS_ID}
           href={NEW_LENS_PATH}
-          label="Add lens"
+          label={translate('add')}
           onClick={(event) => {
             if (
               event.button === 0 &&
@@ -57,11 +59,13 @@ export function LensList() {
         />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
-        {list.status === 'loading' && <ListSkeleton label="Loading lenses" />}
+        {list.status === 'loading' && (
+          <ListSkeleton label={translate('loading')} />
+        )}
 
         {list.status === 'error' && (
           <ListLoadError
-            message="Couldn't load your lenses."
+            message={translate('loadFailed')}
             isRetrying={list.isRetrying}
             onRetry={list.retry}
           />
@@ -77,8 +81,8 @@ export function LensList() {
             {!list.hasGear ? (
               <EmptyList
                 icon={<IconAperture aria-hidden />}
-                title="No lenses yet"
-                description="Add the lenses you shoot with to track them alongside your cameras."
+                title={translate('emptyTitle')}
+                description={translate('emptyDescription')}
               />
             ) : list.rows.length > 0 ? (
               <LensTable list={list} />

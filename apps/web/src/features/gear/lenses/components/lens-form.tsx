@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { Badge } from '@roll-bound/ui/components/badge';
@@ -58,6 +59,8 @@ export function LensForm({
   controller,
   cancelHref,
 }: LensFormProps) {
+  const translate = useTranslations('lenses.form');
+  const translateCommon = useTranslations('common');
   const { ownershipHint } = useGearText();
   const {
     form,
@@ -74,7 +77,10 @@ export function LensForm({
     saved,
   } = controller;
   const { control } = form;
-  const options = mountOptions(mounts.data ?? [], UNKNOWN_MOUNT);
+  const options = mountOptions(mounts.data ?? [], UNKNOWN_MOUNT, {
+    unknown: translate('unknownMount'),
+    notListed: translate('notListed'),
+  });
 
   return (
     <FieldNotesContext value={edit?.notes ?? NO_NOTES}>
@@ -105,7 +111,7 @@ export function LensForm({
                 href={cancelHref}
                 className={buttonVariants({ variant: 'outline' })}
               >
-                Cancel
+                {translateCommon('cancel')}
               </Link>
             )}
             <SubmitButton
@@ -126,7 +132,7 @@ export function LensForm({
           {edit && <SaveConflictNotice edit={edit} />}
           <Card className="pt-0">
             <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
-              Specifications
+              {translate('specifications')}
             </h2>
             <CardContent>
               <FieldGroup>
@@ -134,38 +140,38 @@ export function LensForm({
                   <InputField
                     control={control}
                     name="brand"
-                    label="Brand"
-                    placeholder="e.g. Nikon"
+                    label={translate('brand')}
+                    placeholder={translate('brandPlaceholder')}
                     aria-required
                   />
                   <InputField
                     control={control}
                     name="model"
-                    label="Model"
-                    placeholder="e.g. Nikkor 50mm f/1.8"
-                    description="Type it as written on the lens."
+                    label={translate('model')}
+                    placeholder={translate('modelPlaceholder')}
+                    description={translate('modelHint')}
                     aria-required
                   />
                 </div>
                 <InputField
                   control={control}
                   name="nickname"
-                  label="Your name for this lens (optional)"
-                  placeholder="e.g. Dad's fifty"
-                  description="Used as the lens title in lists."
+                  label={translate('nickname')}
+                  placeholder={translate('nicknamePlaceholder')}
+                  description={translate('nicknameHint')}
                 />
                 <OpticsInputs form={form} />
 
                 <SearchSelectField
                   control={control}
                   name="mountId"
-                  label="Mount"
+                  label={translate('mount')}
                   options={options}
-                  noMatchText="No matching mount. Choose Unknown mount."
+                  noMatchText={translate('noMatchingMount')}
                   placeholder={
                     mounts.isPending
-                      ? 'Loading mounts…'
-                      : 'Search mounts, e.g. M, LTM, Nikon F…'
+                      ? translate('loadingMounts')
+                      : translate('searchMounts')
                   }
                   disabled={!mounts.data}
                   required
@@ -176,17 +182,17 @@ export function LensForm({
                   description={
                     mounts.isError ? (
                       <>
-                        Couldn't load the mounts.{' '}
+                        {translate('loadMountsFailed')}{' '}
                         <button
                           type="button"
                           className="underline"
                           onClick={() => void mounts.refetch()}
                         >
-                          Retry
+                          {translateCommon('retry')}
                         </button>
                       </>
                     ) : (
-                      'Not listed? Choose Unknown mount. Your administrator can add it.'
+                      translate('mountHint')
                     )
                   }
                 />
@@ -194,9 +200,9 @@ export function LensForm({
                 <InputField
                   control={control}
                   name="serialNumber"
-                  label="Serial number (optional)"
-                  placeholder="e.g. 008412"
-                  description="Saved as typed, leading zeros included, to tell copies apart."
+                  label={translate('serial')}
+                  placeholder={translate('serialPlaceholder')}
+                  description={translate('serialHint')}
                   className="font-mono"
                 />
 
@@ -206,7 +212,7 @@ export function LensForm({
                 <SwitchField
                   control={control}
                   name="previouslyOwned"
-                  label="I no longer own this"
+                  label={translate('previouslyOwned')}
                   description={ownershipHint(saved)}
                   className="items-center justify-between border-t pt-4"
                   onValueChange={onChange}

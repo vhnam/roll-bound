@@ -24,13 +24,13 @@ import type { CreateLensBody, Lens } from '#/features/gear/lenses/queries';
 // The api applies the same rules again (createLensSchema).
 export const lensFormSchema = z
   .object({
-    brand: requiredText('Enter the brand.'),
-    model: requiredText('Enter the model.'),
+    brand: requiredText('lenses.validation.brandRequired'),
+    model: requiredText('lenses.validation.modelRequired'),
     nickname: optionalText,
     focalLength: focalLengthText,
     maxAperture: maxApertureText,
     // A mount ID or UNKNOWN_MOUNT; empty until one is chosen.
-    mountId: z.string().min(1, 'Choose a mount, or Unknown mount.'),
+    mountId: z.string().min(1, 'lenses.validation.mountRequired'),
     // The smallest aperture as typed by the select ('' until chosen), the spacing and
     // the recorded markings: the preset plus any the photographer added.
     smallestAperture: z.string(),

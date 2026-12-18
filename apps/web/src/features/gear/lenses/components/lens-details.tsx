@@ -1,6 +1,7 @@
 'use client';
 
 import { IconAperture, IconDots, IconPencil } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import {
@@ -47,15 +48,18 @@ import type { Lens } from '#/features/gear/lenses/queries';
 import {
   DetailsCard,
   DetailsList,
-  formatDate,
   formatPrice,
+  useFormatDate,
 } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
 /** The Lens details screen. */
 export function LensDetails({ id }: { id: string }) {
+  const translate = useTranslations('lenses.details');
+  const translateCommon = useTranslations('common');
   const labels = useGearLabels();
+  const formatDate = useFormatDate();
   const details = useLensDetails(id);
   const { lens } = details;
   useDocumentTitle(lens ? gearTitle(lens) : null);
@@ -65,7 +69,7 @@ export function LensDetails({ id }: { id: string }) {
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading the lens"
+        aria-label={translate('loading')}
         className="flex flex-col gap-4 p-8"
       >
         <Skeleton className="h-8 w-80" />
@@ -83,9 +87,9 @@ export function LensDetails({ id }: { id: string }) {
             <EmptyMedia variant="icon">
               <IconAperture aria-hidden />
             </EmptyMedia>
-            <EmptyTitle>Lens not found</EmptyTitle>
+            <EmptyTitle>{translate('notFoundTitle')}</EmptyTitle>
             <EmptyDescription>
-              It may have been deleted, or the link is wrong.
+              {translate('notFoundDescription')}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -93,7 +97,7 @@ export function LensDetails({ id }: { id: string }) {
               href={LENSES_PATH}
               className={buttonVariants({ variant: 'outline' })}
             >
-              Back to lenses
+              {translate('back')}
             </Link>
           </EmptyContent>
         </Empty>
@@ -105,7 +109,7 @@ export function LensDetails({ id }: { id: string }) {
     return (
       <div className="p-8">
         <Alert variant="destructive">
-          <AlertDescription>Couldn't load this lens.</AlertDescription>
+          <AlertDescription>{translate('loadFailed')}</AlertDescription>
           <AlertAction>
             <Button
               variant="outline"
@@ -113,7 +117,9 @@ export function LensDetails({ id }: { id: string }) {
               disabled={details.isRetrying}
               onClick={details.retry}
             >
-              {details.isRetrying ? 'Retrying…' : 'Retry'}
+              {details.isRetrying
+                ? translateCommon('retrying')
+                : translateCommon('retry')}
             </Button>
           </AlertAction>
         </Alert>
@@ -130,7 +136,9 @@ export function LensDetails({ id }: { id: string }) {
               {gearTitle(lens)}
             </h1>
             {lens.ownership === 'previouslyOwned' && (
-              <Badge variant="secondary">Previously owned</Badge>
+              <Badge variant="secondary">
+                {labels.ownership.previouslyOwned}
+              </Badge>
             )}
           </div>
           {lens.nickname && (
@@ -143,43 +151,46 @@ export function LensDetails({ id }: { id: string }) {
       </div>
 
       <div className="flex flex-col gap-6 p-8">
-        <DetailsCard title="Specifications">
+        <DetailsCard title={translate('specifications')}>
           <DetailsList
             rows={[
-              ['Brand', lens.brand],
-              ['Model', lens.model],
-              ['Your name for this lens', lens.nickname],
-              ['Focal length', formatFocalLength(lens)],
-              ['Maximum aperture', formatMaxAperture(lens)],
-              ['Mount', mountLabel(lens)],
+              [translate('brand'), lens.brand],
+              [translate('model'), lens.model],
+              [translate('nickname'), lens.nickname],
+              [translate('focalLength'), formatFocalLength(lens)],
+              [translate('maxAperture'), formatMaxAperture(lens)],
+              [translate('mount'), mountLabel(lens, translate('unknownMount'))],
             ]}
           />
         </DetailsCard>
 
-        <DetailsCard title="Aperture markings">
+        <DetailsCard title={translate('markings')}>
           <DetailsChips
-            label="Aperture markings"
+            label={translate('markings')}
             values={lens.apertures.map((value) => `f/${value}`)}
           />
         </DetailsCard>
 
-        <DetailsCard title="Ownership & condition">
+        <DetailsCard title={translate('ownership')}>
           <DetailsList
             rows={[
-              ['Ownership', labels.ownership[lens.ownership]],
+              [translate('ownershipRow'), labels.ownership[lens.ownership]],
               [
-                'Serial number',
+                translate('serial'),
                 lens.serialNumber && (
                   <span className="font-mono">{lens.serialNumber}</span>
                 ),
               ],
-              ['Condition', lens.condition && labels.condition[lens.condition]],
               [
-                'Purchase date',
+                translate('condition'),
+                lens.condition && labels.condition[lens.condition],
+              ],
+              [
+                translate('purchaseDate'),
                 lens.purchaseDate && formatDate(lens.purchaseDate),
               ],
               [
-                'Purchase price',
+                translate('purchasePrice'),
                 lens.purchasePrice && (
                   <span className="font-mono">
                     {formatPrice(lens.purchasePrice)}
@@ -187,7 +198,7 @@ export function LensDetails({ id }: { id: string }) {
                 ),
               ],
               [
-                'Notes',
+                translate('notes'),
                 lens.notes && (
                   <LazyRichTextView value={lens.notes} variant="notes" />
                 ),
@@ -212,6 +223,8 @@ type LensActionsProps = {
 };
 
 function LensActions({ lens, details }: LensActionsProps) {
+  const translate = useTranslations('lenses.details');
+  const translateRow = useTranslations('gear.rowMenu');
   const { pending } = details;
   return (
     <div className="flex shrink-0 items-center gap-2">
@@ -225,7 +238,7 @@ function LensActions({ lens, details }: LensActionsProps) {
         className={buttonVariants({ variant: 'outline' })}
       >
         <IconPencil aria-hidden data-icon="inline-start" />
-        Edit
+        {translateRow('edit')}
       </Link>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -233,7 +246,9 @@ function LensActions({ lens, details }: LensActionsProps) {
             <Button
               variant="outline"
               size="icon"
-              aria-label={`More actions for ${gearTitle(lens)}`}
+              aria-label={translate('moreActions', {
+                title: gearTitle(lens),
+              })}
             />
           }
         >
@@ -244,7 +259,9 @@ function LensActions({ lens, details }: LensActionsProps) {
             disabled={pending !== undefined}
             onClick={() => details.changeOwnership(lens)}
           >
-            {lens.ownership === 'owned' ? 'Mark as no longer owned' : 'Restore'}
+            {lens.ownership === 'owned'
+              ? translateRow('markNoLongerOwned')
+              : translateRow('restore')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -252,7 +269,7 @@ function LensActions({ lens, details }: LensActionsProps) {
             disabled={pending !== undefined}
             onClick={() => details.deletion.open(lens)}
           >
-            Delete
+            {translateRow('delete')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

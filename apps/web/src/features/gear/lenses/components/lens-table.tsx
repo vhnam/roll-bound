@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { TableCell, TableRow } from '@roll-bound/ui/components/table';
@@ -34,6 +35,8 @@ export function LensTable({ list }: LensTableProps) {
 }
 
 function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
+  const translate = useTranslations('lenses.table');
+  const translateGear = useTranslations('gear');
   const title = gearTitle(lens);
   const pending = list.pending.get(lens.id);
   const note = list.rowNote(lens);
@@ -72,22 +75,24 @@ function LensRow({ lens, list }: { lens: Lens; list: LensList }) {
           )}
           {shortId && (
             <span className="font-normal text-muted-foreground">
-              ID {shortId}
+              {translate('shortId', { id: shortId })}
             </span>
           )}
         </Link>
         <RowNote note={note} />
         {/* The Ownership column shows it in its badge. */}
         {pending === 'ownership' && !list.ownership.showColumn && (
-          <span className="text-muted-foreground">Moving…</span>
+          <span className="text-muted-foreground">
+            {translateGear('moving')}
+          </span>
         )}
       </TableCell>
       <TableCell>{formatFocalLength(lens)}</TableCell>
       <TableCell>{formatMaxAperture(lens)}</TableCell>
-      <TableCell>{mountLabel(lens)}</TableCell>
+      <TableCell>{mountLabel(lens, translate('unknownMount'))}</TableCell>
       <TableCell>
         {lens.serialNumber ? (
-          `S/N ${lens.serialNumber}`
+          translate('serial', { serial: lens.serialNumber })
         ) : (
           <span className="text-muted-foreground">—</span>
         )}

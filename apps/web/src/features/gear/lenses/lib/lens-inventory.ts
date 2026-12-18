@@ -6,7 +6,7 @@ import { type Mount } from '#/features/gear/mounts';
 type Mounted = Pick<Lens, 'mountId' | 'mountName'>;
 
 /** `unknown` is the translated "Unknown mount". */
-export const mountLabel = (lens: Mounted, unknown = 'Unknown mount') =>
+export const mountLabel = (lens: Mounted, unknown: string) =>
   lens.mountId === null ? unknown : (lens.mountName ?? unknown);
 
 // Ascending comparators; the table reverses them for descending order.
@@ -23,7 +23,7 @@ export const compareMaxAperture = (left: Lens, right: Lens) =>
 
 export const compareMount = (left: Lens, right: Lens) =>
   Number(left.mountId === null) - Number(right.mountId === null) ||
-  compareText(mountLabel(left), mountLabel(right)) ||
+  compareText(mountLabel(left, ''), mountLabel(right, '')) ||
   compareBrandModel(left, right);
 
 /**
@@ -34,7 +34,7 @@ export function mountChoices(
   items: Mounted[],
   mounts: Mount[] | undefined,
   otherValue: string,
-  unknownLabel = 'Unknown mount'
+  unknownLabel: string
 ) {
   const position = new Map(mounts?.map((mount, index) => [mount.id, index]));
   const choices = new Map<string, Mounted>();

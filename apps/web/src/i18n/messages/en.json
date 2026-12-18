@@ -614,6 +614,98 @@
       "notRecorded": "Not recorded"
     }
   },
+  "lenses": {
+    "meta": {
+      "list": "Lenses",
+      "add": "Add lens",
+      "lens": "Lens",
+      "edit": "Edit lens"
+    },
+    "columns": {
+      "favorite": "Favorite",
+      "lens": "Lens",
+      "focalLength": "Focal length",
+      "maxAperture": "Max aperture",
+      "mount": "Mount",
+      "serialNumber": "Serial number",
+      "ownership": "Ownership",
+      "actions": "Actions"
+    },
+    "filters": {
+      "mount": "Mount",
+      "unknownMount": "Unknown mount"
+    },
+    "table": {
+      "serial": "S/N {serial}",
+      "shortId": "ID {id}",
+      "unknownMount": "Unknown mount"
+    },
+    "list": {
+      "title": "Lenses",
+      "add": "Add lens",
+      "loading": "Loading lenses",
+      "loadFailed": "Couldn't load your lenses.",
+      "emptyTitle": "No lenses yet",
+      "emptyDescription": "Add the lenses you shoot with to track them alongside your cameras."
+    },
+    "details": {
+      "deleted": "{title} was deleted.",
+      "loading": "Loading the lens",
+      "notFoundTitle": "Lens not found",
+      "notFoundDescription": "It may have been deleted, or the link is wrong.",
+      "back": "Back to lenses",
+      "loadFailed": "Couldn't load this lens.",
+      "specifications": "Specifications",
+      "brand": "Brand",
+      "model": "Model",
+      "nickname": "Your name for this lens",
+      "focalLength": "Focal length",
+      "maxAperture": "Maximum aperture",
+      "mount": "Mount",
+      "unknownMount": "Unknown mount",
+      "markings": "Aperture markings",
+      "ownership": "Ownership & condition",
+      "ownershipRow": "Ownership",
+      "serial": "Serial number",
+      "condition": "Condition",
+      "purchaseDate": "Purchase date",
+      "purchasePrice": "Purchase price",
+      "notes": "Notes",
+      "moreActions": "More actions for {title}"
+    },
+    "form": {
+      "addTitle": "Add lens",
+      "editTitle": "Edit {title}",
+      "save": "Save changes",
+      "unsaved": "Unsaved changes",
+      "specifications": "Specifications",
+      "brand": "Brand",
+      "brandPlaceholder": "e.g. Nikon",
+      "model": "Model",
+      "modelPlaceholder": "e.g. Nikkor 50mm f/1.8",
+      "modelHint": "Type it as written on the lens.",
+      "nickname": "Your name for this lens (optional)",
+      "nicknamePlaceholder": "e.g. Dad's fifty",
+      "nicknameHint": "Used as the lens title in lists.",
+      "mount": "Mount",
+      "unknownMount": "Unknown mount",
+      "notListed": "Not listed",
+      "noMatchingMount": "No matching mount. Choose Unknown mount.",
+      "loadingMounts": "Loading mounts…",
+      "searchMounts": "Search mounts, e.g. M, LTM, Nikon F…",
+      "loadMountsFailed": "Couldn't load the mounts.",
+      "mountHint": "Not listed? Choose Unknown mount. Your administrator can add it.",
+      "serial": "Serial number (optional)",
+      "serialPlaceholder": "e.g. 008412",
+      "serialHint": "Saved as typed, leading zeros included, to tell copies apart.",
+      "previouslyOwned": "I no longer own this"
+    },
+    "validation": {
+      "brandRequired": "Enter the brand.",
+      "modelRequired": "Enter the model.",
+      "mountRequired": "Choose a mount, or Unknown mount."
+    }
+  },
   "ui": {
     "loading": "Loading",
     "close": "Close",

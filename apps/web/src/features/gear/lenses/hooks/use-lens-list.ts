@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import {
   GEAR_NOUNS,
@@ -32,50 +33,73 @@ import { mountsQuery } from '#/features/gear/mounts';
 const column = gearColumnHelper<Lens>();
 
 // The rows render their own cells; the columns give the headings and the order.
-const columns = column.columns([
-  column.display({ id: 'favorite', header: 'Favorite' }),
-  column.accessor(gearTitle, {
-    id: 'lens',
-    header: 'Lens',
-    sortFn: (left, right) => compareBrandModel(left.original, right.original),
-  }),
-  column.accessor('focalMinMm', {
-    id: 'focalLength',
-    header: 'Focal length',
-    sortFn: (left, right) => compareFocalLength(left.original, right.original),
-  }),
-  column.accessor('maxApertureWide', {
-    id: 'maxAperture',
-    header: 'Max aperture',
-    sortFn: (left, right) => compareMaxAperture(left.original, right.original),
-  }),
-  column.accessor('mountName', {
-    id: 'mount',
-    header: 'Mount',
-    sortFn: (left, right) => compareMount(left.original, right.original),
-  }),
-  column.display({ id: 'serialNumber', header: 'Serial number' }),
-  column.accessor('ownership', {
-    id: 'ownership',
-    header: 'Ownership',
-    sortFn: (left, right) =>
-      left.original.ownership.localeCompare(right.original.ownership),
-  }),
-  column.display({ id: 'actions', header: 'Actions' }),
-]);
+const columnsOf = (
+  translate: (
+    key:
+      | 'favorite'
+      | 'lens'
+      | 'focalLength'
+      | 'maxAperture'
+      | 'mount'
+      | 'serialNumber'
+      | 'ownership'
+      | 'actions'
+  ) => string
+) =>
+  column.columns([
+    column.display({ id: 'favorite', header: translate('favorite') }),
+    column.accessor(gearTitle, {
+      id: 'lens',
+      header: translate('lens'),
+      sortFn: (left, right) => compareBrandModel(left.original, right.original),
+    }),
+    column.accessor('focalMinMm', {
+      id: 'focalLength',
+      header: translate('focalLength'),
+      sortFn: (left, right) =>
+        compareFocalLength(left.original, right.original),
+    }),
+    column.accessor('maxApertureWide', {
+      id: 'maxAperture',
+      header: translate('maxAperture'),
+      sortFn: (left, right) =>
+        compareMaxAperture(left.original, right.original),
+    }),
+    column.accessor('mountName', {
+      id: 'mount',
+      header: translate('mount'),
+      sortFn: (left, right) => compareMount(left.original, right.original),
+    }),
+    column.display({ id: 'serialNumber', header: translate('serialNumber') }),
+    column.accessor('ownership', {
+      id: 'ownership',
+      header: translate('ownership'),
+      sortFn: (left, right) =>
+        left.original.ownership.localeCompare(right.original.ownership),
+    }),
+    column.display({ id: 'actions', header: translate('actions') }),
+  ]);
 
 export function useLensList() {
   const queryClient = useQueryClient();
   const mounts = useQuery(mountsQuery);
+  const translate = useTranslations('lenses.columns');
+  const translateFilter = useTranslations('lenses.filters');
   return useGearList({
     result: useQuery(lensesQuery),
-    columns,
+    columns: columnsOf(translate),
     filters: [
       {
-        label: 'Mount',
+        label: translateFilter('mount'),
         param: 'mount',
         valueOf: (lens) => lens.mountId ?? UNKNOWN_MOUNT,
-        options: (lenses) => mountChoices(lenses, mounts.data, UNKNOWN_MOUNT),
+        options: (lenses) =>
+          mountChoices(
+            lenses,
+            mounts.data,
+            UNKNOWN_MOUNT,
+            translateFilter('unknownMount')
+          ),
       },
     ],
     noun: GEAR_NOUNS.lens,

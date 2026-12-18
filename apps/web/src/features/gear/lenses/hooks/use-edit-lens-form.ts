@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
@@ -6,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from '@roll-bound/ui/components/toast';
 
 import {
+  reasonKey,
   useDescribeValue,
   useGearText,
   useSaveMessages,
@@ -22,9 +24,9 @@ import {
 } from '#/features/gear/lenses/schema/lens-form.schema';
 import { useMounts } from '#/features/gear/mounts';
 
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
 import { type ApiError, isSessionEnded } from '#/shared/lib/api-client';
-
-const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
 
 // The fields that count as one when changes from two devices are merged.
 const GROUPS = [
@@ -35,7 +37,10 @@ const GROUPS = [
 /** The Edit lens screen: the Add lens form, filled in, saved against the loaded version. */
 export function useEditLensForm(lens: Lens) {
   const router = useRouter();
+  const translate = useTranslations('lenses.form');
   const saveMessages = useSaveMessages();
+  const errorMessage = useErrorMessage();
+  const fieldMessage = useFieldMessage();
   const describeValue = useDescribeValue();
   const { savedMessage } = useGearText();
   // Busy until the lens page renders, not only until the api answers.
@@ -61,12 +66,17 @@ export function useEditLensForm(lens: Lens) {
     // A removed mount must drop out of the choices before the next save.
     if (error.fields?.mountId) void mounts.refetch();
     fields.forEach(({ field, reason }, index) =>
-      form.setError(field, { message: reason }, { shouldFocus: index === 0 })
+      form.setError(
+        field,
+        { message: fieldMessage(reasonKey(reason)) },
+        { shouldFocus: index === 0 }
+      )
     );
-    setMessage({
-      text: fields.length > 0 ? INVALID_MESSAGE : `Not saved. ${error.message}`,
-      isError: true,
-    });
+    setMessage(
+      fields.length > 0
+        ? saveMessages.checkFields
+        : saveMessages.refused(errorMessage(error))
+    );
   }
 
   const edit = useGearEditSave({
@@ -100,7 +110,7 @@ export function useEditLensForm(lens: Lens) {
       setMessage(null);
       await edit.save(values);
     },
-    () => setMessage({ text: INVALID_MESSAGE, isError: true })
+    () => setMessage(saveMessages.checkFields)
   );
 
   // A message describes the last save: the next change replaces it.
@@ -110,7 +120,7 @@ export function useEditLensForm(lens: Lens) {
   const hasUnsavedChanges = !edit.isDeleted && (isDirty || edit.isUnconfirmed);
   const status: SaveMessage | null =
     message ??
-    (hasUnsavedChanges ? { text: 'Unsaved changes', isError: false } : null);
+    (hasUnsavedChanges ? { text: translate('unsaved'), isError: false } : null);
 
   return {
     form,

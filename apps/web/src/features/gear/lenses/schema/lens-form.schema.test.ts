@@ -107,3 +107,19 @@ describe('fieldErrorsOf', () => {
     ]);
   });
 });
+
+describe('required fields', () => {
+  it('name the translation of each message, not English text', () => {
+    const result = lensFormSchema.safeParse(
+      form({ brand: '', model: '', mountId: '' })
+    );
+    const messages = Object.fromEntries(
+      result.error?.issues.map((issue) => [issue.path[0], issue.message]) ?? []
+    );
+    expect(messages).toEqual({
+      brand: 'lenses.validation.brandRequired',
+      model: 'lenses.validation.modelRequired',
+      mountId: 'lenses.validation.mountRequired',
+    });
+  });
+});

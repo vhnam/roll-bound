@@ -614,6 +614,98 @@
       "notRecorded": "Chưa ghi"
     }
   },
+  "lenses": {
+    "meta": {
+      "list": "Ống kính",
+      "add": "Thêm ống kính",
+      "lens": "Ống kính",
+      "edit": "Sửa ống kính"
+    },
+    "columns": {
+      "favorite": "Yêu thích",
+      "lens": "Ống kính",
+      "focalLength": "Tiêu cự",
+      "maxAperture": "Khẩu độ tối đa",
+      "mount": "Ngàm",
+      "serialNumber": "Số sê-ri",
+      "ownership": "Quyền sở hữu",
+      "actions": "Thao tác"
+    },
+    "filters": {
+      "mount": "Ngàm",
+      "unknownMount": "Ngàm không rõ"
+    },
+    "table": {
+      "serial": "S/N {serial}",
+      "shortId": "Mã {id}",
+      "unknownMount": "Ngàm không rõ"
+    },
+    "list": {
+      "title": "Ống kính",
+      "add": "Thêm ống kính",
+      "loading": "Đang tải ống kính",
+      "loadFailed": "Không tải được ống kính của bạn.",
+      "emptyTitle": "Chưa có ống kính",
+      "emptyDescription": "Hãy thêm các ống kính bạn chụp để theo dõi chúng cùng với máy ảnh."
+    },
+    "details": {
+      "deleted": "Đã xóa {title}.",
+      "loading": "Đang tải ống kính",
+      "notFoundTitle": "Không tìm thấy ống kính",
+      "notFoundDescription": "Có thể nó đã bị xóa, hoặc đường dẫn sai.",
+      "back": "Quay lại ống kính",
+      "loadFailed": "Không tải được ống kính này.",
+      "specifications": "Thông số",
+      "brand": "Hãng",
+      "model": "Mẫu",
+      "nickname": "Tên bạn đặt cho ống kính này",
+      "focalLength": "Tiêu cự",
+      "maxAperture": "Khẩu độ tối đa",
+      "mount": "Ngàm",
+      "unknownMount": "Ngàm không rõ",
+      "markings": "Vạch khẩu độ",
+      "ownership": "Sở hữu và tình trạng",
+      "ownershipRow": "Quyền sở hữu",
+      "serial": "Số sê-ri",
+      "condition": "Tình trạng",
+      "purchaseDate": "Ngày mua",
+      "purchasePrice": "Giá mua",
+      "notes": "Ghi chú",
+      "moreActions": "Thêm thao tác cho {title}"
+    },
+    "form": {
+      "addTitle": "Thêm ống kính",
+      "editTitle": "Sửa {title}",
+      "save": "Lưu thay đổi",
+      "unsaved": "Có thay đổi chưa lưu",
+      "specifications": "Thông số",
+      "brand": "Hãng",
+      "brandPlaceholder": "ví dụ Nikon",
+      "model": "Mẫu",
+      "modelPlaceholder": "ví dụ Nikkor 50mm f/1.8",
+      "modelHint": "Nhập đúng như ghi trên ống kính.",
+      "nickname": "Tên bạn đặt cho ống kính này (không bắt buộc)",
+      "nicknamePlaceholder": "ví dụ Chiếc 50 của bố",
+      "nicknameHint": "Dùng làm tên ống kính trong danh sách.",
+      "mount": "Ngàm",
+      "unknownMount": "Ngàm không rõ",
+      "notListed": "Không có trong danh sách",
+      "noMatchingMount": "Không có ngàm khớp. Hãy chọn Ngàm không rõ.",
+      "loadingMounts": "Đang tải ngàm…",
+      "searchMounts": "Tìm ngàm, ví dụ M, LTM, Nikon F…",
+      "loadMountsFailed": "Không tải được các ngàm.",
+      "mountHint": "Không có trong danh sách? Hãy chọn Ngàm không rõ. Quản trị viên có thể thêm ngàm đó.",
+      "serial": "Số sê-ri (không bắt buộc)",
+      "serialPlaceholder": "ví dụ 008412",
+      "serialHint": "Lưu đúng như bạn nhập, kể cả các số 0 ở đầu, để phân biệt các chiếc với nhau.",
+      "previouslyOwned": "Tôi không còn sở hữu ống kính này"
+    },
+    "validation": {
+      "brandRequired": "Nhập hãng.",
+      "modelRequired": "Nhập mẫu.",
+      "mountRequired": "Hãy chọn một ngàm, hoặc Ngàm không rõ."
+    }
+  },
   "ui": {
     "loading": "Đang tải",
     "close": "Đóng",
