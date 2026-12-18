@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { type UseFormReturn } from 'react-hook-form';
 
 import type { OpticsFields } from '#/features/gear/common/schema/gear-form';
@@ -14,6 +15,7 @@ export function OpticsInputs<Values extends OpticsFields, Context, Output>({
   form,
   inputClassName = '',
 }: OpticsInputsProps<Values, Context, Output>) {
+  const translate = useTranslations('gear.optics');
   // shortcut: one cast, as in OwnershipSection; RHF's types can't express the constraint.
   const { control } = form as unknown as UseFormReturn<OpticsFields>;
 
@@ -22,18 +24,18 @@ export function OpticsInputs<Values extends OpticsFields, Context, Output>({
       <InputField
         control={control}
         name="focalLength"
-        label="Focal length (mm)"
-        placeholder="50 or 35-70"
-        description="Prime: 50. Zoom: 35-70."
+        label={translate('focalLength')}
+        placeholder={translate('focalPlaceholder')}
+        description={translate('focalHint')}
         className={`font-mono ${inputClassName}`}
         aria-required
       />
       <InputField
         control={control}
         name="maxAperture"
-        label="Maximum aperture"
-        placeholder="1.8 or 3.5-4.5"
-        description="One value: 2.8. Variable: 3.5-4.5."
+        label={translate('maxAperture')}
+        placeholder={translate('aperturePlaceholder')}
+        description={translate('apertureHint')}
         className={`font-mono ${inputClassName}`}
         aria-required
       />

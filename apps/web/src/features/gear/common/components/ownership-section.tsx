@@ -1,19 +1,18 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { type UseFormReturn } from 'react-hook-form';
 
 import { FieldDescription } from '@roll-bound/ui/components/field';
 import { toIsoDate } from '@roll-bound/ui/lib/date';
 
-import {
-  CONDITION_LABELS,
-  CONDITIONS,
-} from '#/features/gear/common/constants/gear.constants';
+import { CONDITIONS } from '#/features/gear/common/constants/gear.constants';
+import { useGearLabels } from '#/features/gear/common/hooks/use-gear-labels';
 import {
   type DetailsFields,
   NOTES_MAX_LENGTH,
 } from '#/features/gear/common/schema/gear-form';
 
-import { formatDate } from '#/shared/components/details-card';
+import { useFormatDate } from '#/shared/components/details-card';
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { useFieldNotes } from '#/shared/components/form/field-note';
@@ -46,6 +45,9 @@ export function OwnershipSection<
   Context,
   Output,
 >({ form: anyForm, onEdit }: OwnershipSectionProps<Values, Context, Output>) {
+  const translate = useTranslations('gear.purchase');
+  const labels = useGearLabels();
+  const formatDate = useFormatDate();
   // shortcut: one cast; the constraint guarantees these fields, RHF's types can't express it.
   const form = anyForm as unknown as UseFormReturn<DetailsFields>;
   const {
@@ -64,31 +66,27 @@ export function OwnershipSection<
   // The date and the condition; without both, only that a price or notes are set.
   const known = [
     date && formatDate(date),
-    condition && CONDITION_LABELS[condition],
+    condition && labels.condition[condition],
   ].filter(Boolean);
-  const hidden = [
-    (amount.trim() || currency) && 'price',
-    notes.trim() && 'notes',
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const hidden = (amount.trim() || currency ? 1 : 0) + (notes.trim() ? 2 : 0);
   const summary =
     known.join(', ') ||
-    (hidden && hidden[0]!.toUpperCase() + hidden.slice(1)) ||
+    // 1: a price, 2: notes, 3: both.
+    (hidden > 0 && translate('hidden', { which: hidden })) ||
     null;
 
   return (
     <FormSection
-      title="Purchase, condition and notes"
+      title={translate('title')}
       summary={summary}
       hasError={hasError}
     >
-      <FieldDescription>All optional</FieldDescription>
+      <FieldDescription>{translate('allOptional')}</FieldDescription>
 
       <DatePickerField
         control={control}
         name="purchaseDate"
-        label="Purchase date"
+        label={translate('date')}
         maxDate={today}
         onValueChange={onEdit}
       />
@@ -97,9 +95,9 @@ export function OwnershipSection<
         <InputField
           control={control}
           name="purchaseAmount"
-          label="Price"
+          label={translate('price')}
           inputMode="decimal"
-          placeholder="e.g. 420.00"
+          placeholder={translate('pricePlaceholder')}
           className="font-mono"
         />
         <CurrencyField
@@ -113,21 +111,21 @@ export function OwnershipSection<
       <SelectField
         control={control}
         name="condition"
-        label="Condition"
+        label={translate('condition')}
         options={[
-          { value: null, label: 'Not set' },
-          ...selectOptions(CONDITIONS, CONDITION_LABELS),
+          { value: null, label: translate('notSet') },
+          ...selectOptions(CONDITIONS, labels.condition),
         ]}
-        placeholder="Not set"
+        placeholder={translate('notSet')}
         onValueChange={onEdit}
       />
 
       <RichTextField
         control={control}
         name="notes"
-        label="Notes"
-        placeholder="e.g. Clean glass, no haze or fungus. Comes with the original hood."
-        description="Kept private to your inventory."
+        label={translate('notes')}
+        placeholder={translate('notesPlaceholder')}
+        description={translate('notesHint')}
         maxLength={NOTES_MAX_LENGTH}
         variant="notes"
         onValueChange={onEdit}

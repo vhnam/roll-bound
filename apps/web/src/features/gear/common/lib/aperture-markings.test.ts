@@ -7,7 +7,7 @@ import {
   presetMarkings,
   rebuildMarkings,
   smallestApertureChoices,
-  summarizeMarkings,
+  markingRange,
 } from './aperture-markings';
 
 describe('presetMarkings', () => {
@@ -75,11 +75,15 @@ describe('smallestApertureChoices', () => {
   });
 });
 
-describe('summarizeMarkings', () => {
-  it('names the range and the count', () => {
-    expect(summarizeMarkings([1.8, 2, 16])).toBe('f/1.8 to f/16, 3 markings');
-    expect(summarizeMarkings([8])).toBe('f/8, 1 marking');
-    expect(summarizeMarkings([])).toBeNull();
+describe('markingRange', () => {
+  it('gives the first and last marking and the count', () => {
+    expect(markingRange([1.8, 2, 16])).toEqual({
+      first: 'f/1.8',
+      last: 'f/16',
+      count: 3,
+    });
+    expect(markingRange([8])).toEqual({ first: 'f/8', last: 'f/8', count: 1 });
+    expect(markingRange([])).toBeNull();
   });
 });
 

@@ -39,7 +39,7 @@ describe('purchaseDate', () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     expect(purchaseDateErrors(toIsoDate(tomorrow))).toEqual([
-      "The purchase date can't be in the future.",
+      'gear.validation.purchaseDateFuture',
     ]);
   });
 });

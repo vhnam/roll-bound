@@ -6,9 +6,9 @@ import { useForm } from 'react-hook-form';
 import { toast } from '@roll-bound/ui/components/toast';
 
 import {
-  describeValue,
-  savedMessage,
-  SESSION_ENDED_MESSAGE,
+  useDescribeValue,
+  useGearText,
+  useSaveMessages,
   useGearEditSave,
 } from '#/features/gear/common';
 import { lensDetailsPath } from '#/features/gear/lenses/constants/lenses.constants';
@@ -35,6 +35,9 @@ const GROUPS = [
 /** The Edit lens screen: the Add lens form, filled in, saved against the loaded version. */
 export function useEditLensForm(lens: Lens) {
   const router = useRouter();
+  const saveMessages = useSaveMessages();
+  const describeValue = useDescribeValue();
+  const { savedMessage } = useGearText();
   // Busy until the lens page renders, not only until the api answers.
   const [navigating, startTransition] = useTransition();
   const [message, setMessage] = useState<SaveMessage | null>(null);
@@ -51,7 +54,7 @@ export function useEditLensForm(lens: Lens) {
 
   function refused(error: ApiError) {
     if (isSessionEnded(error)) {
-      setMessage(SESSION_ENDED_MESSAGE);
+      setMessage(saveMessages.sessionEnded);
       return;
     }
     const fields = fieldErrorsOf(error.fields);

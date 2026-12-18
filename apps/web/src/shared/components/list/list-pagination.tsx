@@ -71,7 +71,7 @@ export function ListPagination({ paging }: { paging: Paging }) {
             aria-live="polite"
             className="px-3 text-sm text-muted-foreground tabular-nums"
           >
-            {translate('pageOf', { page, pageCount })}
+            {translate('page', { page, pageCount })}
           </p>
         </PaginationItem>
         <PaginationItem>

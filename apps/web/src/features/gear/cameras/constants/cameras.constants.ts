@@ -12,8 +12,3 @@ export const NEW_CAMERA_PATH = `${CAMERAS_PATH}/new`;
 export const cameraDetailsPath = (id: string) =>
   `${CAMERAS_PATH}/${encodeURIComponent(id)}`;
 export const cameraEditPath = (id: string) => `${cameraDetailsPath(id)}/edit`;
-
-export const LENS_TYPE_LABELS = {
-  interchangeable: 'Interchangeable lens',
-  fixed: 'Built-in lens',
-} as const;

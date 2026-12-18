@@ -33,9 +33,11 @@ import {
   useUiMessages,
 } from '@roll-bound/ui/providers/ui-messages';
 
+type MessageKey = keyof UiMessages;
+
 type ToolbarItem = {
   /** A key of the UI messages. */
-  label: keyof UiMessages;
+  label: MessageKey;
   Icon: typeof IconBold;
   command: (chain: ChainedCommands) => ChainedCommands;
   /** Arguments of `editor.isActive`. Absent for actions that are not toggles. */
@@ -43,7 +45,7 @@ type ToolbarItem = {
 };
 
 const headingItem = (level: 1 | 2 | 3, Icon: ToolbarItem['Icon']) => ({
-  label: `richTextHeading${level}` as const,
+  label: `heading${level}` as const,
   Icon,
   command: (chain: ChainedCommands) => chain.toggleHeading({ level }),
   active: ['heading', { level }] as ToolbarItem['active'],
@@ -53,12 +55,12 @@ const headingItem = (level: 1 | 2 | 3, Icon: ToolbarItem['Icon']) => ({
 const toolbarGroups: ToolbarItem[][] = [
   [
     {
-      label: 'richTextUndo',
+      label: 'undo',
       Icon: IconArrowBackUp,
       command: (chain) => chain.undo(),
     },
     {
-      label: 'richTextRedo',
+      label: 'redo',
       Icon: IconArrowForwardUp,
       command: (chain) => chain.redo(),
     },
@@ -66,25 +68,25 @@ const toolbarGroups: ToolbarItem[][] = [
   [headingItem(1, IconH1), headingItem(2, IconH2), headingItem(3, IconH3)],
   [
     {
-      label: 'richTextBold',
+      label: 'bold',
       Icon: IconBold,
       command: (chain) => chain.toggleBold(),
       active: ['bold'],
     },
     {
-      label: 'richTextItalic',
+      label: 'italic',
       Icon: IconItalic,
       command: (chain) => chain.toggleItalic(),
       active: ['italic'],
     },
     {
-      label: 'richTextStrikethrough',
+      label: 'strikethrough',
       Icon: IconStrikethrough,
       command: (chain) => chain.toggleStrike(),
       active: ['strike'],
     },
     {
-      label: 'richTextInlineCode',
+      label: 'inlineCode',
       Icon: IconCode,
       command: (chain) => chain.toggleCode(),
       active: ['code'],
@@ -92,31 +94,31 @@ const toolbarGroups: ToolbarItem[][] = [
   ],
   [
     {
-      label: 'richTextBulletList',
+      label: 'bulletList',
       Icon: IconList,
       command: (chain) => chain.toggleBulletList(),
       active: ['bulletList'],
     },
     {
-      label: 'richTextNumberedList',
+      label: 'numberedList',
       Icon: IconListNumbers,
       command: (chain) => chain.toggleOrderedList(),
       active: ['orderedList'],
     },
     {
-      label: 'richTextQuote',
+      label: 'quote',
       Icon: IconBlockquote,
       command: (chain) => chain.toggleBlockquote(),
       active: ['blockquote'],
     },
     {
-      label: 'richTextCodeBlock',
+      label: 'codeBlock',
       Icon: IconSourceCode,
       command: (chain) => chain.toggleCodeBlock(),
       active: ['codeBlock'],
     },
     {
-      label: 'richTextDivider',
+      label: 'divider',
       Icon: IconSeparator,
       command: (chain) => chain.setHorizontalRule(),
     },
@@ -298,7 +300,7 @@ function RichTextEditor({
     >
       <div
         role="group"
-        aria-label={messages.richTextFormatting}
+        aria-label={messages.formatting}
         className="flex flex-wrap gap-0.5 border-b border-input p-1"
       >
         {(isNotes ? notesToolbar : toolbarGroups).map((group, groupIndex) => (
@@ -333,8 +335,8 @@ function RichTextEditor({
             variant="ghost"
             size="icon-sm"
             className="aria-pressed:bg-muted"
-            aria-label={messages.richTextLink}
-            title={messages.richTextLink}
+            aria-label={messages.link}
+            title={messages.link}
             aria-pressed={state?.link ?? false}
             aria-expanded={linkUrl !== null}
             disabled={disabled || !editor}
@@ -354,7 +356,7 @@ function RichTextEditor({
         <div className="flex gap-1 border-b border-input p-1">
           <Input
             autoFocus
-            aria-label={messages.richTextLinkUrl}
+            aria-label={messages.linkUrl}
             placeholder="https://example.com"
             value={linkUrl}
             onChange={(event) => setLinkUrl(event.target.value)}
@@ -372,7 +374,7 @@ function RichTextEditor({
             }}
           />
           <Button type="button" variant="outline" onClick={submitLink}>
-            {messages.richTextApply}
+            {messages.apply}
           </Button>
         </div>
       )}

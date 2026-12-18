@@ -12,7 +12,9 @@ import {
  */
 export function mountOptions(
   mounts: Mount[],
-  unknownValue: string
+  unknownValue: string,
+  // The translated words of the last choice.
+  text = { unknown: 'Unknown mount', notListed: 'Not listed' }
 ): SearchOption[] {
   return [
     ...mounts.map((mount) => {
@@ -36,12 +38,14 @@ export function mountOptions(
     }),
     {
       value: unknownValue,
-      label: 'Unknown mount',
+      label: text.unknown,
       pinned: true,
       content: (
         <>
-          Unknown mount
-          <span className="ml-auto pl-4 text-muted-foreground">Not listed</span>
+          {text.unknown}
+          <span className="ml-auto pl-4 text-muted-foreground">
+            {text.notListed}
+          </span>
         </>
       ),
     },

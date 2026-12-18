@@ -6,8 +6,9 @@ import {
   parseSpeed,
   presetSpeeds,
   rebuildSpeeds,
+  speedDuration,
   speedSettingsOf,
-  summarizeSpeeds,
+  speedRange,
   suggestSpeeds,
 } from './shutter-speeds';
 
@@ -62,7 +63,8 @@ describe('parseSpeed', () => {
 
   it('asks for "s" after a decimal, and refuses other text', () => {
     expect(parseSpeed('0.7')).toEqual({
-      error: 'Add "s" for seconds, such as 0.7s.',
+      error: 'needsSeconds',
+      example: '0.7s',
     });
     expect('error' in parseSpeed('fast')).toBe(true);
     expect('error' in parseSpeed('0')).toBe(true);
@@ -93,14 +95,23 @@ describe('speedSettingsOf', () => {
   });
 });
 
-describe('summarizeSpeeds', () => {
-  it('describes the list and the B and T options', () => {
+describe('speedRange', () => {
+  it('gives the first and last speed and the count', () => {
     const speeds = buildSpeeds('full', '1/1', '1/1000')!;
-    expect(summarizeSpeeds(speeds, true, true)).toBe(
-      '1s to 1/1000, 11 speeds, B, T'
-    );
-    expect(summarizeSpeeds([], true, false)).toBe('B');
-    expect(summarizeSpeeds([], false, false)).toBeNull();
+    expect(speedRange(speeds)).toEqual({
+      first: '1s',
+      last: '1/1000',
+      count: 11,
+    });
+    expect(speedRange([])).toBeNull();
+  });
+});
+
+describe('speedDuration', () => {
+  it('reads a fraction of a second, and whole seconds', () => {
+    expect(speedDuration('1/125')).toEqual({ value: '1/125', count: 1 });
+    expect(speedDuration('2/1')).toEqual({ value: '2', count: 2 });
+    expect(speedDuration('1/1')).toEqual({ value: '1', count: 1 });
   });
 });
 

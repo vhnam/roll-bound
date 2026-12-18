@@ -68,7 +68,7 @@ describe('lab form', () => {
   it('shows an api refusal of one social link on the social links field, in the app words', () => {
     expect(
       labFieldErrors({ 'socialLinks.2': 'Enter an https address.', bogus: 'x' })
-    ).toEqual([{ field: 'socialLinks', reason: 'saveMessages.fieldRefused' }]);
+    ).toEqual([{ field: 'socialLinks', reason: 'form.save.fieldRefused' }]);
   });
 });
 

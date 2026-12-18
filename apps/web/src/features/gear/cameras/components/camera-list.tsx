@@ -1,6 +1,7 @@
 'use client';
 
 import { IconCamera } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { CameraTable } from '#/features/gear/cameras/components/camera-table';
@@ -24,6 +25,7 @@ import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { rememberReturn } from '#/shared/lib/list/list-return';
 
 export function CameraList() {
+  const translate = useTranslations('cameras.list');
   const list = useCameraList();
   const searchRef = useRef<HTMLInputElement>(null);
   const clear = () => {
@@ -33,11 +35,11 @@ export function CameraList() {
 
   return (
     <div className="flex flex-col">
-      <ListHeader title="Cameras">
+      <ListHeader title={translate('title')}>
         <AddLinkButton
           id={ADD_CAMERA_ID}
           href={NEW_CAMERA_PATH}
-          label="Add camera"
+          label={translate('add')}
           onClick={(event) => {
             if (
               event.button === 0 &&
@@ -57,11 +59,13 @@ export function CameraList() {
         />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
-        {list.status === 'loading' && <ListSkeleton label="Loading cameras" />}
+        {list.status === 'loading' && (
+          <ListSkeleton label={translate('loading')} />
+        )}
 
         {list.status === 'error' && (
           <ListLoadError
-            message="Couldn't load your cameras."
+            message={translate('loadFailed')}
             isRetrying={list.isRetrying}
             onRetry={list.retry}
           />
@@ -70,22 +74,22 @@ export function CameraList() {
         {list.status === 'ready' && (
           <GearListControls
             list={list}
-            plural="cameras"
+            noun="camera"
             searchRef={searchRef}
             onClear={clear}
           >
             {!list.hasGear ? (
               <EmptyList
                 icon={<IconCamera aria-hidden />}
-                title="No cameras yet"
-                description="Add your first camera to see it here."
+                title={translate('emptyTitle')}
+                description={translate('emptyDescription')}
               />
             ) : list.rows.length > 0 ? (
               <CameraTable list={list} />
             ) : (
               <EmptyResult
                 list={list}
-                plural="cameras"
+                noun="camera"
                 icon={<IconCamera aria-hidden />}
                 onClear={clear}
               />

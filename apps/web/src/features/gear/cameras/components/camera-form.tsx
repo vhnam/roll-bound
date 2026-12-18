@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { FILM_FORMATS } from '@roll-bound/contracts';
@@ -12,10 +13,10 @@ import { LensTypeFields } from '#/features/gear/cameras/components/lens-type-fie
 import { ShutterSpeedsSection } from '#/features/gear/cameras/components/shutter-speeds-section';
 import type { useAddCameraForm } from '#/features/gear/cameras/hooks/use-add-camera-form';
 import {
-  ownershipHint,
   OwnershipSection,
   type GearEditSave,
   SaveConflictNotice,
+  useGearText,
 } from '#/features/gear/common';
 
 import { SignInLink } from '#/shared/components/auth/sign-in-link';
@@ -28,7 +29,7 @@ import {
 } from '#/shared/components/form/select-field';
 import { SubmitButton } from '#/shared/components/form/submit-button';
 import { SwitchField } from '#/shared/components/form/switch-field';
-import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
+import { useFilmFormatLabels } from '#/shared/hooks/use-film-format-labels';
 
 /** What useAddCameraForm and useEditCameraForm both return. */
 export type CameraFormController = ReturnType<typeof useAddCameraForm> & {
@@ -58,6 +59,10 @@ export function CameraForm({
   controller,
   cancelHref,
 }: CameraFormProps) {
+  const translate = useTranslations('cameras.form');
+  const translateCommon = useTranslations('common');
+  const { ownershipHint } = useGearText();
+  const formats = useFilmFormatLabels();
   const {
     form,
     mounts,
@@ -104,7 +109,7 @@ export function CameraForm({
                 href={cancelHref}
                 className={buttonVariants({ variant: 'outline' })}
               >
-                Cancel
+                {translateCommon('cancel')}
               </Link>
             )}
             <SubmitButton
@@ -125,7 +130,7 @@ export function CameraForm({
           {edit && <SaveConflictNotice edit={edit} />}
           <Card className="pt-0">
             <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
-              Body specifications
+              {translate('specifications')}
             </h2>
             <CardContent>
               <FieldGroup>
@@ -133,15 +138,15 @@ export function CameraForm({
                   <InputField
                     control={control}
                     name="brand"
-                    label="Brand"
-                    placeholder="e.g. Nikon"
+                    label={translate('brand')}
+                    placeholder={translate('brandPlaceholder')}
                     aria-required
                   />
                   <InputField
                     control={control}
                     name="model"
-                    label="Model"
-                    placeholder="e.g. S2"
+                    label={translate('model')}
+                    placeholder={translate('modelPlaceholder')}
                     aria-required
                   />
                 </div>
@@ -149,16 +154,16 @@ export function CameraForm({
                   <InputField
                     control={control}
                     name="nickname"
-                    label="Your name for this camera (optional)"
-                    placeholder="e.g. Brass Top"
-                    description="Distinguishes copies of the same model."
+                    label={translate('nickname')}
+                    placeholder={translate('nicknamePlaceholder')}
+                    description={translate('nicknameHint')}
                   />
                   <SelectField
                     control={control}
                     name="format"
-                    label="Film format"
-                    options={selectOptions(FILM_FORMATS, FILM_FORMAT_LABELS)}
-                    placeholder="Choose format…"
+                    label={translate('format')}
+                    options={selectOptions(FILM_FORMATS, formats)}
+                    placeholder={translate('formatPlaceholder')}
                     required
                     onValueChange={onChange}
                   />
@@ -174,9 +179,13 @@ export function CameraForm({
                 <InputField
                   control={control}
                   name="serialNumber"
-                  label={`${lensType === 'fixed' ? 'Camera serial number' : 'Serial number'} (optional)`}
-                  placeholder="e.g. 6148204"
-                  description="Saved as typed, leading zeros included, to tell copies apart."
+                  label={
+                    lensType === 'fixed'
+                      ? translate('cameraSerial')
+                      : translate('serial')
+                  }
+                  placeholder={translate('serialPlaceholder')}
+                  description={translate('serialHint')}
                   className="font-mono"
                 />
                 <ShutterSpeedsSection form={form} onEdit={onChange} />
@@ -185,7 +194,7 @@ export function CameraForm({
                 <SwitchField
                   control={control}
                   name="previouslyOwned"
-                  label="I no longer own this"
+                  label={translate('previouslyOwned')}
                   description={ownershipHint(savedCamera)}
                   className="items-center justify-between border-t pt-4"
                   onValueChange={onChange}

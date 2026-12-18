@@ -211,7 +211,7 @@ export function toFilmStockFields(values: FilmStockFormValues) {
 }
 
 // The api's reason is English: the field shows this translated message instead.
-const REFUSED = 'saveMessages.fieldRefused';
+const REFUSED = 'form.save.fieldRefused';
 
 export function filmStockFieldErrors(
   fields: Record<string, string> | undefined

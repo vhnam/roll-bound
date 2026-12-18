@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 
 import { toast } from '@roll-bound/ui/components/toast';
@@ -24,6 +25,7 @@ import { isNotFound } from '#/shared/lib/api-client';
 /** The Camera details screen: one camera, its star, and its ownership and delete actions. */
 export function useCameraDetails(id: string) {
   const router = useRouter();
+  const translate = useTranslations('cameras.details');
   const query = useQuery(cameraQuery(id));
   const messages = useListMessage();
   const writes = useCameraWrites();
@@ -42,7 +44,7 @@ export function useCameraDetails(id: string) {
     onDeleted: (camera) => {
       // In the app's toast, not this screen's messages: it outlives the screen.
       toast.add({
-        title: `${gearTitle(camera)} was deleted.`,
+        title: translate('deleted', { title: gearTitle(camera) }),
         type: 'success',
       });
       router.replace(CAMERAS_PATH);

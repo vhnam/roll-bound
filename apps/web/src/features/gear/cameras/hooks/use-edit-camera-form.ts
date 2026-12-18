@@ -1,19 +1,17 @@
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
 import { toast } from '@roll-bound/ui/components/toast';
 
-import {
-  cameraDetailsPath,
-  LENS_TYPE_LABELS,
-} from '#/features/gear/cameras/constants/cameras.constants';
+import { cameraDetailsPath } from '#/features/gear/cameras/constants/cameras.constants';
 import {
   type SaveMessage,
   useCameraFormSave,
 } from '#/features/gear/cameras/hooks/use-camera-form-save';
+import { useCameraLabels } from '#/features/gear/cameras/hooks/use-camera-labels';
 import {
   formatSpeed,
-  SPEED_STEPS_LABELS,
   type SpeedStepsValue,
 } from '#/features/gear/cameras/lib/shutter-speeds';
 import { type Camera, useCameraWrites } from '#/features/gear/cameras/queries';
@@ -23,12 +21,12 @@ import {
   toCreateCameraBody,
 } from '#/features/gear/cameras/schema/camera-form.schema';
 import {
-  describeValue,
-  savedMessage,
+  useDescribeValue,
   useGearEditSave,
+  useGearText,
 } from '#/features/gear/common';
 
-import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
+import { useFilmFormatLabels } from '#/shared/hooks/use-film-format-labels';
 
 // The fields that count as one when changes from two devices are merged.
 const GROUPS = [
@@ -52,6 +50,11 @@ const LENS_TYPE_GROUP = [
 /** The Edit camera screen: the Add camera form, filled in, saved against the loaded version. */
 export function useEditCameraForm(camera: Camera) {
   const router = useRouter();
+  const translate = useTranslations('cameras.form');
+  const cameraLabels = useCameraLabels();
+  const formats = useFilmFormatLabels();
+  const describeValue = useDescribeValue();
+  const { savedMessage } = useGearText();
   // Busy until the camera page renders, not only until the api answers.
   const [navigating, startTransition] = useTransition();
   const writes = useCameraWrites();
@@ -86,9 +89,10 @@ export function useEditCameraForm(camera: Camera) {
         : GROUPS,
     describe: (field, value) => {
       const labels: Record<string, (value: string) => string> = {
-        format: (format) => FILM_FORMAT_LABELS[format as Camera['format']],
-        lensType: (type) => LENS_TYPE_LABELS[type as Camera['lensType']],
-        speedSteps: (steps) => SPEED_STEPS_LABELS[steps as SpeedStepsValue],
+        format: (format) => formats[format as Camera['format']],
+        lensType: (type) => cameraLabels.lensType[type as Camera['lensType']],
+        speedSteps: (steps) =>
+          cameraLabels.speedSteps[steps as SpeedStepsValue],
         slowestSpeed: formatSpeed,
         fastestSpeed: formatSpeed,
       };
@@ -117,7 +121,7 @@ export function useEditCameraForm(camera: Camera) {
 
   const status: SaveMessage | null =
     message ??
-    (hasUnsavedChanges ? { text: 'Unsaved changes', isError: false } : null);
+    (hasUnsavedChanges ? { text: translate('unsaved'), isError: false } : null);
 
   return {
     form,

@@ -7,17 +7,15 @@ import {
   cameraFormSchema,
   fieldErrorsOf,
 } from '#/features/gear/cameras/schema/camera-form.schema';
-import {
-  SESSION_ENDED_MESSAGE,
-  type SaveMessage,
-} from '#/features/gear/common';
+import { reasonKey, type SaveMessage } from '#/features/gear/common';
 import { useMounts } from '#/features/gear/mounts';
 
+import { useSaveMessages } from '#/shared/hooks/use-edit-save';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
 import { type ApiError, isSessionEnded } from '#/shared/lib/api-client';
 
 export type { SaveMessage };
-
-const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
 
 /**
  * What Add camera and Edit camera share: the form, the mounts, the header message,
@@ -28,6 +26,9 @@ export function useCameraFormSave(
   save: SubmitHandler<CameraFormValues>
 ) {
   const [message, setMessage] = useState<SaveMessage | null>(null);
+  const saveMessages = useSaveMessages();
+  const errorMessage = useErrorMessage();
+  const fieldMessage = useFieldMessage();
   const mounts = useMounts();
   const form = useForm({
     resolver: zodResolver(cameraFormSchema),
@@ -41,25 +42,30 @@ export function useCameraFormSave(
       setMessage(null);
       await save(values);
     },
-    () => setMessage({ text: INVALID_MESSAGE, isError: true })
+    () => setMessage(saveMessages.checkFields)
   );
 
   /** Shows the api's refusal: its field errors inline, or its reason. */
   function showRefusal(error: ApiError) {
     if (isSessionEnded(error)) {
-      setMessage(SESSION_ENDED_MESSAGE);
+      setMessage(saveMessages.sessionEnded);
       return;
     }
     const fields = fieldErrorsOf(error.fields);
     // A removed mount must drop out of the choices before the next save.
     if (error.fields?.mountId) void mounts.refetch();
     fields.forEach(({ field, reason }, index) =>
-      form.setError(field, { message: reason }, { shouldFocus: index === 0 })
+      form.setError(
+        field,
+        { message: fieldMessage(reasonKey(reason)) },
+        { shouldFocus: index === 0 }
+      )
     );
-    setMessage({
-      text: fields.length > 0 ? INVALID_MESSAGE : `Not saved. ${error.message}`,
-      isError: true,
-    });
+    setMessage(
+      fields.length > 0
+        ? saveMessages.checkFields
+        : saveMessages.refused(errorMessage(error))
+    );
   }
 
   return {

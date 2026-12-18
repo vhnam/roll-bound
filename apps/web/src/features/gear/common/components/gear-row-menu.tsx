@@ -1,4 +1,5 @@
 import { IconDots } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -25,6 +26,7 @@ export function GearRowMenu<Item extends GearItem>({
   item,
   list,
 }: GearRowMenuProps<Item>) {
+  const translate = useTranslations('gear.rowMenu');
   const isOff = list.pending.has(item.id) || !!list.rowNote(item)?.isBlocked;
   const isUnreadable = !!list.rowNote(item)?.isBlocked;
   return (
@@ -38,7 +40,7 @@ export function GearRowMenu<Item extends GearItem>({
             size="icon"
             disabled={isUnreadable}
             className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
-            aria-label={`Actions for ${gearTitle(item)}`}
+            aria-label={translate('actionsFor', { title: gearTitle(item) })}
           />
         }
       >
@@ -46,13 +48,15 @@ export function GearRowMenu<Item extends GearItem>({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-30">
         <DropdownMenuItem onClick={() => list.editItem(item.id)}>
-          Edit
+          {translate('edit')}
         </DropdownMenuItem>
         <DropdownMenuItem
           disabled={isOff}
           onClick={() => list.changeOwnership(item)}
         >
-          {item.ownership === 'owned' ? 'Mark as no longer owned' : 'Restore'}
+          {item.ownership === 'owned'
+            ? translate('markNoLongerOwned')
+            : translate('restore')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -60,7 +64,7 @@ export function GearRowMenu<Item extends GearItem>({
           disabled={isOff}
           onClick={() => list.deletion.open(item)}
         >
-          Delete
+          {translate('delete')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

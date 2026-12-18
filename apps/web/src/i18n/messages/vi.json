@@ -2,7 +2,11 @@
   "meta": {
     "description": "Theo dõi nhiếp ảnh phim analog: cuộn phim, máy ảnh, ống kính, loại phim, phòng lab và các lần xử lý phim.",
     "account": "Tài khoản",
-    "adminAccount": "Tài khoản · Quản trị"
+    "adminAccount": "Tài khoản · Quản trị",
+    "cameras": "Máy ảnh",
+    "addCamera": "Thêm máy ảnh",
+    "camera": "Máy ảnh",
+    "editCamera": "Sửa máy ảnh"
   },
   "notFound": {
     "title": "Không tìm thấy trang",
@@ -18,7 +22,21 @@
     "showPassword": "Hiện mật khẩu",
     "capsLock": "Caps Lock đang bật.",
     "signOut": "Đăng xuất",
-    "signingOut": "Đang đăng xuất…"
+    "signingOut": "Đang đăng xuất…",
+    "notSet": "Chưa đặt",
+    "undo": "Hoàn tác",
+    "checkAgain": "Kiểm tra lại",
+    "signIn": "Đăng nhập",
+    "favoriteOf": "Yêu thích, {name}",
+    "filmFormat": {
+      "35mm": "135 (35 mm)",
+      "120": "120",
+      "110": "110",
+      "127": "127",
+      "sheet": "Phim tấm",
+      "perBack": "Tùy theo hộp phim gắn sau máy",
+      "other": "Khác"
+    }
   },
   "errors": {
     "unknown": "Đã xảy ra lỗi. Hãy thử lại.",
@@ -35,11 +53,18 @@
     "PASSWORD_TOO_SHORT": "Dùng ít nhất 8 ký tự.",
     "PASSWORD_TOO_LONG": "Dùng tối đa 128 ký tự.",
     "INVALID_EMAIL": "Nhập địa chỉ email hợp lệ.",
-    "INVALID_INPUT": "Kiểm tra lại thông tin đã nhập rồi thử lại.",
-    "FORBIDDEN": "Bạn không có quyền truy cập mục này.",
-    "NOT_FOUND": "Không tìm thấy mục này. Có thể nó đã bị xóa.",
-    "INTERNAL_ERROR": "Máy chủ gặp sự cố. Hãy thử lại.",
-    "STALE_VERSION": "Mục này đã được thay đổi trên thiết bị khác.",
+    "INVALID_INPUT": "Hãy kiểm tra các trường được đánh dấu.",
+    "FORBIDDEN": "Bạn không có quyền thực hiện việc này.",
+    "NOT_FOUND": "Không tìm thấy mục này.",
+    "INTERNAL_ERROR": "Đã xảy ra lỗi. Hãy thử lại.",
+    "ID_IN_USE": "Đã có một mục với mã này.",
+    "ITEM_DELETED": "Mục này đã được lưu rồi bị xóa.",
+    "STALE_VERSION": "Mục này đã thay đổi kể từ khi bạn mở nó.",
+    "GEAR_HAS_HISTORY": "Mục này đã được dùng cho một cuộn phim nên không thể xóa.",
+    "CAMERA_LOADED": "Máy ảnh này đang lắp phim.",
+    "CAMERA_IN_USE": "Máy ảnh này đang được sử dụng.",
+    "INVALID_STATUS": "Không thể thay đổi này ở trạng thái hiện tại.",
+    "GEAR_UNAVAILABLE": "Không truy cập được thiết bị của bạn. Hãy thử lại.",
     "MOUNT_NAME_IN_USE": "Đã có ngàm với tên này.",
     "MOUNT_IN_USE": "Ngàm này đang được thiết bị sử dụng nên không thể xóa."
   },
@@ -47,7 +72,10 @@
     "passwordMin": "Dùng ít nhất 8 ký tự.",
     "passwordMax": "Dùng tối đa 128 ký tự.",
     "passwordsDiffer": "Mật khẩu không khớp.",
-    "currentPasswordRequired": "Hãy nhập mật khẩu hiện tại."
+    "currentPasswordRequired": "Hãy nhập mật khẩu hiện tại.",
+    "textMax": "Dùng tối đa 200 ký tự.",
+    "notesMax": "Dùng tối đa 2.000 ký tự.",
+    "invalidField": "Hãy kiểm tra trường này."
   },
   "shell": {
     "nav": {
@@ -152,6 +180,443 @@
       "wrongPassword": "Mật khẩu không đúng."
     }
   },
+  "list": {
+    "search": "Tìm",
+    "sortBy": "Sắp xếp theo",
+    "sortByLabel": "Sắp xếp theo: {label}",
+    "sortLabel": "Sắp xếp: {label}",
+    "ascending": "Tăng dần",
+    "descending": "Giảm dần",
+    "rowsPerPage": "Số dòng mỗi trang",
+    "previous": "Trước",
+    "next": "Sau",
+    "page": "Trang {page} / {pageCount}"
+  },
+  "form": {
+    "leave": {
+      "title": "Rời đi mà không lưu?",
+      "description": "Các thay đổi của bạn trên trang này sẽ bị mất.",
+      "unconfirmed": "Lần lưu gần nhất chưa được xác nhận và vẫn có thể có hiệu lực.",
+      "stay": "Ở lại",
+      "leave": "Rời đi"
+    },
+    "currency": {
+      "label": "Tiền tệ",
+      "search": "Tìm tiền tệ",
+      "notSet": "Chưa đặt"
+    },
+    "conflict": {
+      "loadFailed": "Không tải được phiên bản mới nhất.",
+      "sessionEnded": "Phiên đăng nhập đã hết. Hãy đăng nhập rồi chọn lại.",
+      "checkConnection": "Hãy kiểm tra kết nối rồi chọn lại.",
+      "useLatest": "Dùng phiên bản mới nhất",
+      "keepMine": "Giữ thay đổi của tôi"
+    },
+    "save": {
+      "sessionEnded": "Chưa lưu. Phiên đăng nhập đã hết. Hãy đăng nhập rồi lưu lại.",
+      "checkFields": "Chưa lưu. Hãy kiểm tra các trường được đánh dấu.",
+      "refused": "Chưa lưu. {reason}",
+      "unconfirmed": "Không xác nhận được {title} đã được lưu hay chưa. Có thể nó vẫn được lưu. {next}",
+      "sessionEndedSave": "Phiên đăng nhập đã hết. Hãy đăng nhập rồi lưu lại.",
+      "note": "{prefix}: {value}",
+      "youEntered": "Bạn đã nhập",
+      "otherDevice": "Thiết bị khác",
+      "retrySave": "Hãy nhấn Lưu thay đổi lần nữa.",
+      "earlierSaved": "Các thay đổi trước đó của bạn đã được lưu. Bạn vẫn còn thay đổi chưa lưu.",
+      "notSaved": "Chưa lưu",
+      "noChanges": "Không có thay đổi để lưu",
+      "changedElsewhere": "{Noun} này đã được thay đổi trên một thiết bị khác.",
+      "deletedElsewhere": "{Noun} này đã bị xóa trên một thiết bị khác.",
+      "addedThenChanged": "{Noun} này đã được thêm, rồi thay đổi trên một thiết bị khác.",
+      "fieldRefused": "Giá trị này không được chấp nhận."
+    }
+  },
+  "gear": {
+    "ownership": {
+      "owned": "Đang sở hữu",
+      "previouslyOwned": "Từng sở hữu"
+    },
+    "condition": {
+      "mint": "Như mới",
+      "excellent": "Rất tốt",
+      "good": "Tốt",
+      "fair": "Khá",
+      "poor": "Kém"
+    },
+    "stopSpacing": {
+      "full": "Nấc nguyên",
+      "half": "Nấc nửa",
+      "third": "Nấc một phần ba",
+      "custom": "Tùy chỉnh"
+    },
+    "moving": "Đang chuyển…",
+    "noun": {
+      "camera": "máy ảnh",
+      "lens": "ống kính"
+    },
+    "delete": {
+      "serialNumber": "Số sê-ri {serial}",
+      "blockedTitle": "Không thể xóa {title}",
+      "title": "Xóa {title}?",
+      "blockedLoaded": "Máy ảnh này đang lắp phim nên không thể xóa.",
+      "blockedUsed": "Không thể xóa {type, select, camera {máy ảnh} lens {ống kính} other {mục}} này vì đã được dùng cho một cuộn phim.",
+      "description": "Thao tác này xóa vĩnh viễn {type, select, camera {máy ảnh} lens {ống kính} other {mục}} và các chi tiết của nó.",
+      "markHint": "Nếu bạn không còn giữ nó, hãy đánh dấu là không còn sở hữu.",
+      "close": "Đóng",
+      "checkAgain": "Kiểm tra lại",
+      "markNoLongerOwned": "Đánh dấu là không còn sở hữu",
+      "cancel": "Hủy",
+      "deleting": "Đang xóa…",
+      "delete": "Xóa"
+    },
+    "deleteFlow": {
+      "notConfirmed": "Chưa xác nhận việc xóa",
+      "unconfirmed": "Không xác nhận được {title} đã bị xóa hay chưa. Có thể nó vẫn còn.",
+      "changedElsewhere": "{type, select, camera {máy ảnh} lens {ống kính} other {mục}} này đã được thay đổi trên một thiết bị khác. Hãy xem lại, rồi nhấn Xóa lần nữa.",
+      "sessionEndedCheck": "Phiên đăng nhập đã hết. Hãy đăng nhập rồi kiểm tra lại.",
+      "sessionEndedTry": "Phiên đăng nhập đã hết. Hãy đăng nhập rồi thử lại.",
+      "refused": "Không xóa được {title}. {next}",
+      "tryAgain": "Hãy thử lại."
+    },
+    "editState": {
+      "title": "Sửa {type, select, camera {máy ảnh} lens {ống kính} other {mục}}",
+      "save": "Lưu thay đổi",
+      "loading": "Đang tải {type, select, camera {máy ảnh} lens {ống kính} other {mục}}",
+      "notFound": "Không tìm thấy {type, select, camera {máy ảnh} lens {ống kính} other {mục}} này. Có thể nó đã bị xóa.",
+      "loadFailed": "Không tải được {type, select, camera {máy ảnh} lens {ống kính} other {mục}} này."
+    },
+    "empty": {
+      "noOwned": "Chưa có {type, select, camera {máy ảnh} lens {ống kính} other {mục}} nào đang sở hữu",
+      "showPreviouslyOwned": "Xem {type, select, camera {máy ảnh} lens {ống kính} other {mục}} từng sở hữu",
+      "noPreviouslyOwned": "Chưa có {type, select, camera {máy ảnh} lens {ống kính} other {mục}} nào từng sở hữu",
+      "previouslyOwnedHint": "{type, select, camera {Máy ảnh} lens {Ống kính} other {Mục}} bạn không còn sở hữu sẽ hiện ở đây.",
+      "noMatches": "Không có kết quả khớp",
+      "otherMatches": "{count, plural, other {# kết quả khớp}} trong {list}.",
+      "showThem": "{count, plural, other {Xem}}",
+      "clear": "Xóa tìm kiếm và bộ lọc"
+    },
+    "rowMenu": {
+      "actionsFor": "Thao tác cho {title}",
+      "edit": "Sửa",
+      "markNoLongerOwned": "Đánh dấu là không còn sở hữu",
+      "restore": "Khôi phục",
+      "delete": "Xóa"
+    },
+    "optics": {
+      "focalLength": "Tiêu cự (mm)",
+      "focalPlaceholder": "50 hoặc 35-70",
+      "focalHint": "Ống kính tiêu cự cố định: 50. Ống kính zoom: 35-70.",
+      "maxAperture": "Khẩu độ tối đa",
+      "aperturePlaceholder": "1.8 hoặc 3.5-4.5",
+      "apertureHint": "Một giá trị: 2.8. Khẩu độ thay đổi: 3.5-4.5."
+    },
+    "purchase": {
+      "title": "Mua, tình trạng và ghi chú",
+      "hidden": "{which, select, 1 {Giá} 2 {Ghi chú} other {Giá, ghi chú}}",
+      "allOptional": "Tất cả đều không bắt buộc",
+      "date": "Ngày mua",
+      "price": "Giá",
+      "pricePlaceholder": "ví dụ 420.00",
+      "condition": "Tình trạng",
+      "notSet": "Chưa đặt",
+      "notes": "Ghi chú",
+      "notesPlaceholder": "ví dụ: Kính sạch, không mờ hay nấm. Kèm loa che nắng gốc.",
+      "notesHint": "Chỉ riêng bạn thấy trong kho thiết bị của mình."
+    },
+    "markings": {
+      "title": "Vạch khẩu độ (không bắt buộc)",
+      "summary": "{count, plural, other {{first} đến {last}, # vạch}}",
+      "rebuilt": "Đã dựng lại danh sách.",
+      "reset": "Đã đặt lại danh sách.",
+      "cleared": "Đã xóa {count, plural, other {# vạch}}.",
+      "rangeCleared": "Đã xóa dải khẩu độ.",
+      "removed": "Đã bỏ {stop}.",
+      "added": "Đã thêm {stop}.",
+      "invalid": "Nhập một số f như f/2.4.",
+      "tooWide": "{stop} rộng hơn khẩu độ tối đa, {widest}.",
+      "duplicate": "{stop} đã được ghi.",
+      "locked": "Hãy nhập tiêu cự và khẩu độ tối đa trước",
+      "widest": "Khẩu độ rộng nhất",
+      "widestPlaceholder": "Hãy nhập khẩu độ tối đa trước",
+      "widestHint": "Lấy từ khẩu độ tối đa.",
+      "smallest": "Khẩu độ nhỏ nhất",
+      "smallestPlaceholder": "ví dụ f/16",
+      "smallestHint": "Số f lớn nhất trên vòng khẩu.",
+      "spacing": "Khoảng cách nấc",
+      "spacingCustomHint": "Danh sách này không khớp mẫu nào. Hãy chọn một khoảng cách để dựng lại; các nấc f bạn đã thêm vẫn được giữ.",
+      "spacingHint": "Các nấc bấm của vòng khẩu.",
+      "recorded": "Các vạch đã ghi",
+      "none": "Chưa có vạch nào. Hãy chọn khẩu độ nhỏ nhất, hoặc thêm một nấc f.",
+      "remove": "Bỏ {stop}",
+      "rebuildHint": "Đổi dải hoặc khoảng cách sẽ dựng lại danh sách và giữ các nấc f bạn đã thêm. Đặt lại chỉ đưa về mẫu ban đầu.",
+      "addLabel": "Thêm một nấc f",
+      "addPlaceholder": "Thêm nấc f (ví dụ f/2.4)",
+      "add": "Thêm",
+      "resetButton": "Đặt lại",
+      "clear": "Xóa"
+    },
+    "controls": {
+      "searchLabel": "Tìm {type, select, camera {máy ảnh} lens {ống kính} other {mục}}",
+      "searchPlaceholder": "Tên, hãng, mẫu hoặc số sê-ri",
+      "search": "Tìm",
+      "clearAll": "Xóa tìm kiếm và bộ lọc",
+      "clear": "Xóa",
+      "ownership": "Quyền sở hữu",
+      "all": "Tất cả",
+      "filterTrigger": "{label}: {value}",
+      "filterTitle": "Lọc theo {label}",
+      "filterSearch": "Lọc {label}",
+      "favoritesOnly": "Chỉ mục yêu thích"
+    },
+    "form": {
+      "hintNew": "Bật để lưu vào mục Từng sở hữu.",
+      "hintOwned": "Sẽ chuyển sang Từng sở hữu khi bạn lưu.",
+      "hintPreviouslyOwned": "Tắt rồi lưu để chuyển về Đang sở hữu.",
+      "saved": "Đã lưu {title}.",
+      "savedMoved": "Đã lưu {title}. Hiện nó nằm trong {list}."
+    },
+    "describe": {
+      "notSet": "Chưa đặt",
+      "on": "Bật",
+      "off": "Tắt",
+      "unknownMount": "Ngàm không rõ"
+    },
+    "rowActions": {
+      "notConfirmed": "Chưa xác nhận thay đổi",
+      "deleted": "Đã xóa {title}.",
+      "deletedElsewhere": "{title} đã bị xóa trên một thiết bị khác.",
+      "sessionEndedCheck": "Phiên đăng nhập đã hết. Hãy đăng nhập rồi kiểm tra lại.",
+      "checkConnection": "Hãy kiểm tra kết nối.",
+      "unconfirmedChange": "Không xác nhận được thay đổi với {title}. {next}",
+      "changedElsewhere": "{title} đã được thay đổi trên một thiết bị khác. Hãy chọn lại thao tác.",
+      "mayStillApply": "Không xác nhận được thay đổi với {title}. Có thể nó vẫn có hiệu lực.",
+      "sessionEndedTry": "Phiên đăng nhập đã hết. Hãy đăng nhập rồi thử lại.",
+      "refused": "Không thay đổi được {title}. {reason}",
+      "favoriteAdded": "Đã thêm {title} vào mục yêu thích.",
+      "favoriteRemoved": "Đã bỏ {title} khỏi mục yêu thích.",
+      "moved": "Đã chuyển {title} sang {list}."
+    },
+    "list": {
+      "deleteSessionEnded": "Không xác nhận được {title} đã bị xóa hay chưa. Phiên đăng nhập đã hết. Hãy đăng nhập rồi kiểm tra lại.",
+      "deleted": "Đã xóa {title}.",
+      "filterReset": "Bộ lọc {label} giờ hiện tất cả {type, select, camera {máy ảnh} lens {ống kính} other {mục}}.",
+      "nowUnder": "{title} hiện nằm trong {list}.",
+      "noLongerMatches": "{title} không khớp với tìm kiếm hoặc bộ lọc hiện tại.",
+      "nouns": {
+        "camera": "{count, plural, other {máy ảnh}}",
+        "lens": "{count, plural, other {ống kính}}"
+      },
+      "countOf": "{ownership, select, owned {{noun} đang sở hữu} previouslyOwned {{noun} từng sở hữu} other {{noun}}}",
+      "results": "{total} {noun}",
+      "resultsFiltered": "{shown} trên {total} {noun}",
+      "resultsFor": " cho “{search}”"
+    },
+    "add": {
+      "added": "Đã thêm {title} vào {type, select, camera {máy ảnh} lens {ống kính} other {mục}} của bạn.",
+      "retry": "Hãy nhấn Thêm {type, select, camera {máy ảnh} lens {ống kính} other {mục}} để thử lại.",
+      "deletedElsewhere": "{title} đã được lưu rồi bị xóa trên một thiết bị khác. Nhấn Thêm {type, select, camera {máy ảnh} lens {ống kính} other {mục}} để thêm lại."
+    },
+    "validation": {
+      "purchaseDateFuture": "Ngày mua không thể ở tương lai.",
+      "amountFormat": "Nhập một số tiền như 120 hoặc 120.50.",
+      "priceNeeded": "Hãy nhập giá, hoặc xóa đơn vị tiền tệ.",
+      "currencyFormat": "Nhập mã gồm ba chữ cái như USD.",
+      "currencyNeeded": "Hãy chọn đơn vị tiền tệ.",
+      "focalRequired": "Nhập tiêu cự, ví dụ 50 hoặc 35-70.",
+      "focalInvalid": "Nhập tiêu cự như 50, hoặc 35-70 cho ống kính zoom.",
+      "apertureRequired": "Nhập khẩu độ tối đa, ví dụ 2 hoặc 3.5-4.5.",
+      "apertureInvalid": "Nhập khẩu độ như 2.8, hoặc 3.5-4.5 cho ống kính zoom.",
+      "focalOrder": "Đặt đầu ngắn trước, ví dụ 35-70.",
+      "apertureNeedsZoom": "Dải khẩu độ cần có dải tiêu cự, ví dụ 35-70.",
+      "apertureTooWide": "f/{value} rộng hơn khẩu độ tối đa. Hãy bỏ nó, hoặc nhấn Đặt lại.",
+      "markingsOrder": "Mỗi vạch chỉ ghi một lần, từ số f nhỏ nhất trở lên."
+    }
+  },
+  "cameras": {
+    "lensType": {
+      "interchangeable": "Ống kính rời",
+      "fixed": "Ống kính liền"
+    },
+    "speedSteps": {
+      "full": "Nấc nguyên",
+      "half": "Nấc nửa",
+      "third": "Nấc một phần ba",
+      "oldDial": "Vòng số kiểu cũ",
+      "custom": "Tùy chỉnh"
+    },
+    "lens": {
+      "builtIn": "Ống kính liền {focal} {aperture}",
+      "unknownMount": "Ngàm không rõ",
+      "mount": "Ngàm {name}",
+      "unknown": "Không rõ"
+    },
+    "columns": {
+      "favorite": "Yêu thích",
+      "camera": "Máy ảnh",
+      "format": "Khổ phim",
+      "lens": "Ống kính",
+      "serialNumber": "Số sê-ri",
+      "ownership": "Quyền sở hữu",
+      "actions": "Thao tác"
+    },
+    "filters": {
+      "format": "Khổ phim",
+      "mount": "Ngàm",
+      "unknownMount": "Ngàm không rõ"
+    },
+    "table": {
+      "serial": "S/N {serial}",
+      "cameraSerial": "Thân máy {serial}",
+      "lensSerial": "Ống kính {serial}",
+      "loaded": "Đang lắp phim",
+      "shortId": "Mã {id}"
+    },
+    "list": {
+      "title": "Máy ảnh",
+      "add": "Thêm máy ảnh",
+      "loading": "Đang tải máy ảnh",
+      "loadFailed": "Không tải được máy ảnh của bạn.",
+      "emptyTitle": "Chưa có máy ảnh",
+      "emptyDescription": "Hãy thêm máy ảnh đầu tiên để thấy nó ở đây."
+    },
+    "details": {
+      "deleted": "Đã xóa {title}.",
+      "loading": "Đang tải máy ảnh",
+      "notFoundTitle": "Không tìm thấy máy ảnh",
+      "notFoundDescription": "Có thể nó đã bị xóa, hoặc đường dẫn sai.",
+      "back": "Quay lại máy ảnh",
+      "loadFailed": "Không tải được máy ảnh này.",
+      "specifications": "Thông số thân máy",
+      "brand": "Hãng",
+      "model": "Mẫu",
+      "nickname": "Tên bạn đặt cho máy ảnh này",
+      "format": "Khổ phim",
+      "cameraSerial": "Số sê-ri thân máy",
+      "serial": "Số sê-ri",
+      "lensType": "Loại ống kính",
+      "builtInLens": "Ống kính liền",
+      "focalLength": "Tiêu cự",
+      "maxAperture": "Khẩu độ tối đa",
+      "mount": "Ngàm",
+      "markings": "Vạch khẩu độ",
+      "speeds": "Tốc độ cửa trập",
+      "ownership": "Sở hữu, mua và ghi chú",
+      "ownershipRow": "Quyền sở hữu",
+      "lensSerial": "Số sê-ri ống kính",
+      "condition": "Tình trạng",
+      "purchaseDate": "Ngày mua",
+      "purchasePrice": "Giá mua",
+      "notes": "Ghi chú",
+      "moreActions": "Thêm thao tác cho {title}"
+    },
+    "form": {
+      "addTitle": "Thêm máy ảnh",
+      "editTitle": "Sửa {title}",
+      "save": "Lưu thay đổi",
+      "unsaved": "Có thay đổi chưa lưu",
+      "specifications": "Thông số thân máy",
+      "brand": "Hãng",
+      "brandPlaceholder": "ví dụ Nikon",
+      "model": "Mẫu",
+      "modelPlaceholder": "ví dụ S2",
+      "nickname": "Tên bạn đặt cho máy ảnh này (không bắt buộc)",
+      "nicknamePlaceholder": "ví dụ Nắp đồng",
+      "nicknameHint": "Giúp phân biệt các chiếc cùng một mẫu.",
+      "format": "Khổ phim",
+      "formatPlaceholder": "Chọn khổ phim…",
+      "cameraSerial": "Số sê-ri thân máy (không bắt buộc)",
+      "serial": "Số sê-ri (không bắt buộc)",
+      "serialPlaceholder": "ví dụ 6148204",
+      "serialHint": "Lưu đúng như bạn nhập, kể cả các số 0 ở đầu, để phân biệt các chiếc với nhau.",
+      "previouslyOwned": "Tôi không còn sở hữu máy này"
+    },
+    "lensFields": {
+      "lensType": "Loại ống kính",
+      "hint": {
+        "interchangeable": "Ghi lại ngàm của thân máy; ống kính được chọn khi ghi cuộn phim.",
+        "fixed": "Ống kính là một phần của máy ảnh và được lưu cùng nó."
+      },
+      "removeBuiltIn": "Lưu sẽ xóa chi tiết ống kính liền.",
+      "removeMount": "Lưu sẽ xóa {mount}.",
+      "mount": "Ngàm",
+      "unknownMount": "Ngàm không rõ",
+      "notListed": "Không có trong danh sách",
+      "noMatchingMount": "Không có ngàm khớp. Hãy chọn Ngàm không rõ.",
+      "loadingMounts": "Đang tải ngàm…",
+      "searchMounts": "Tìm ngàm, ví dụ M, LTM, Nikon F…",
+      "loadMountsFailed": "Không tải được danh sách ngàm.",
+      "retry": "Thử lại",
+      "mountHint": "Không có trong danh sách? Hãy chọn Ngàm không rõ. Quản trị viên của bạn có thể thêm nó.",
+      "builtInTitle": "Ống kính liền",
+      "builtInHint": "Lưu trên máy ảnh; nó không bao giờ hiện trong danh sách ống kính của bạn.",
+      "builtInName": "Tên ống kính liền",
+      "builtInNamePlaceholder": "ví dụ Canon Lens 40mm f/1.7",
+      "lensSerial": "Số sê-ri ống kính (không bắt buộc)",
+      "lensSerialPlaceholder": "ví dụ 209481",
+      "lensSerialHint": "Tách biệt với số sê-ri thân máy."
+    },
+    "speeds": {
+      "title": "Tốc độ cửa trập (không bắt buộc)",
+      "summary": "{count, plural, other {{first} đến {last}, # tốc độ}}",
+      "bulbShort": "B",
+      "timeShort": "T",
+      "bulb": "Bulb (B)",
+      "time": "Time (T)",
+      "includeBulb": "Có Bulb (B)",
+      "includeTime": "Có Time (T)",
+      "reversed": "Hãy chọn tốc độ nhanh nhất ngắn hơn tốc độ chậm nhất.",
+      "rebuilt": "Đã dựng lại danh sách.",
+      "reset": "Đã đặt lại danh sách.",
+      "cleared": "Đã xóa {count, plural, other {# tốc độ}}.",
+      "allCleared": "Đã xóa các tốc độ.",
+      "removed": "Đã bỏ {speed}.",
+      "added": "Đã thêm {speed}.",
+      "included": "Đã bật {label}.",
+      "alreadyIncluded": "{label} đã được bật.",
+      "duplicate": "{speed} đã được ghi.",
+      "needsSeconds": "Thêm \"s\" cho giây, ví dụ {example}.",
+      "invalid": "Nhập tốc độ như 1/160, 160 hoặc 0.7s.",
+      "choose": "Chọn một tốc độ",
+      "steps": "Nấc vòng số",
+      "stepsCustomHint": "Danh sách này không khớp mẫu nào. Hãy chọn nấc để dựng lại; các tốc độ bạn đã thêm vẫn được giữ.",
+      "stepsHint": "Khoảng cách giữa các nấc bấm của vòng số.",
+      "slowest": "Tốc độ chậm nhất",
+      "slowestHint": "Thời gian phơi sáng dài nhất.",
+      "fastest": "Tốc độ nhanh nhất",
+      "fastestHint": "Tốc độ cao nhất của cơ hoặc điện tử.",
+      "recorded": "Các tốc độ đã ghi",
+      "none": "Chưa có tốc độ nào. Hãy chọn tốc độ chậm nhất và nhanh nhất, hoặc thêm một tốc độ.",
+      "remove": "Bỏ {speed}",
+      "rebuildHint": "Đổi dải hoặc nấc sẽ dựng lại danh sách và giữ các tốc độ bạn đã thêm. Đặt lại chỉ đưa về mẫu ban đầu.",
+      "add": "Thêm",
+      "resetButton": "Đặt lại",
+      "clear": "Xóa",
+      "adds": "Sẽ thêm {value} giây.",
+      "typeBT": "Gõ B hoặc T để thêm Bulb hoặc Time.",
+      "addLabel": "Thêm một tốc độ",
+      "addPlaceholder": "Thêm tốc độ (ví dụ 1/160 hoặc 0.7s)"
+    },
+    "validation": {
+      "brandRequired": "Nhập hãng.",
+      "modelRequired": "Nhập mẫu.",
+      "formatRequired": "Hãy chọn khổ phim.",
+      "lensTypeRequired": "Hãy chọn loại ống kính.",
+      "mountRequired": "Hãy chọn một ngàm, hoặc Ngàm không rõ.",
+      "lensNameRequired": "Nhập tên ống kính.",
+      "speedOrder": "Hãy chọn tốc độ nhanh nhất ngắn hơn tốc độ chậm nhất.",
+      "speedFormat": "Nhập một phân số của giây, ví dụ 1/125 hoặc 2/1.",
+      "speedReduce": "Hãy rút gọn phân số, ví dụ 1/2 thay cho 2/4."
+    },
+    "history": {
+      "title": "Lịch sử phim",
+      "loaded": "Đang lắp",
+      "unloaded": "Đã tháo",
+      "loadedOn": "Lắp: {date}",
+      "unloadedOn": "Tháo: {date}",
+      "shootingIso": "ISO chụp: {iso}",
+      "notRecorded": "Chưa ghi"
+    }
+  },
   "ui": {
     "loading": "Đang tải",
     "close": "Đóng",
@@ -168,24 +633,28 @@
     "next": "Sau",
     "morePages": "Thêm trang",
     "noMatches": "Không có kết quả",
-    "richTextFormatting": "Định dạng",
-    "richTextUndo": "Hoàn tác",
-    "richTextRedo": "Làm lại",
-    "richTextHeading1": "Tiêu đề 1",
-    "richTextHeading2": "Tiêu đề 2",
-    "richTextHeading3": "Tiêu đề 3",
-    "richTextBold": "In đậm",
-    "richTextItalic": "In nghiêng",
-    "richTextStrikethrough": "Gạch ngang",
-    "richTextInlineCode": "Mã trong dòng",
-    "richTextBulletList": "Danh sách dấu đầu dòng",
-    "richTextNumberedList": "Danh sách đánh số",
-    "richTextQuote": "Trích dẫn",
-    "richTextCodeBlock": "Khối mã",
-    "richTextDivider": "Đường phân cách",
-    "richTextLink": "Liên kết",
-    "richTextLinkUrl": "Địa chỉ liên kết",
-    "richTextApply": "Áp dụng"
+    "pickDate": "Chọn ngày",
+    "clearDate": "Xóa ngày",
+    "today": "Hôm nay",
+    "dateLocale": "vi",
+    "formatting": "Định dạng",
+    "undo": "Hoàn tác",
+    "redo": "Làm lại",
+    "heading1": "Tiêu đề 1",
+    "heading2": "Tiêu đề 2",
+    "heading3": "Tiêu đề 3",
+    "bold": "In đậm",
+    "italic": "In nghiêng",
+    "strikethrough": "Gạch ngang",
+    "inlineCode": "Mã trong dòng",
+    "bulletList": "Danh sách dấu đầu dòng",
+    "numberedList": "Danh sách đánh số",
+    "quote": "Trích dẫn",
+    "codeBlock": "Khối mã",
+    "divider": "Đường phân cách",
+    "link": "Liên kết",
+    "linkUrl": "Địa chỉ liên kết",
+    "apply": "Áp dụng"
   },
   "auth": {
     "brand": {
@@ -325,32 +794,6 @@
     "nameRefused": "Tên này không được chấp nhận.",
     "descriptionRefused": "Mô tả này không được chấp nhận."
   },
-  "list": {
-    "rowsPerPage": "Số dòng mỗi trang",
-    "previous": "Trước",
-    "next": "Sau",
-    "pageOf": "Trang {page} / {pageCount}",
-    "search": "Tìm",
-    "sortLabel": "Sắp xếp: {label}",
-    "sortByLabel": "Sắp xếp theo: {label}",
-    "sortBy": "Sắp xếp theo",
-    "ascending": "Tăng dần",
-    "descending": "Giảm dần"
-  },
-  "leaveGuard": {
-    "title": "Rời đi mà không lưu?",
-    "body": "Các thay đổi của bạn trên trang này sẽ bị mất.",
-    "unconfirmed": "Lần lưu gần nhất chưa được xác nhận và vẫn có thể có hiệu lực.",
-    "stay": "Ở lại",
-    "leave": "Rời đi"
-  },
-  "saveConflict": {
-    "loadFailed": "Không tải được phiên bản mới nhất.",
-    "signInAgain": "Phiên đăng nhập đã hết. Hãy đăng nhập, rồi chọn lại.",
-    "checkConnection": "Kiểm tra kết nối, rồi chọn lại.",
-    "useLatest": "Dùng phiên bản mới nhất",
-    "keepMine": "Giữ thay đổi của tôi"
-  },
   "adminMeta": {
     "admin": "Quản trị",
     "labs": "Danh mục lab · Quản trị",
@@ -399,24 +842,6 @@
     "notConfirmed": "Chưa xác nhận được thay đổi. Có thể nó vẫn có hiệu lực.",
     "checkAgain": "Kiểm tra lại",
     "couldNotChange": "Không thay đổi được {noun} này. {reason}"
-  },
-  "saveMessages": {
-    "sessionEnded": "Chưa lưu. Phiên đăng nhập đã hết. Hãy đăng nhập, rồi lưu lại.",
-    "checkFields": "Chưa lưu. Kiểm tra các trường được đánh dấu.",
-    "refused": "Chưa lưu. {reason}",
-    "fieldRefused": "Giá trị này không được chấp nhận.",
-    "unconfirmed": "Không xác nhận được {title} đã được lưu hay chưa. Có thể nó vẫn đã được lưu. {next}",
-    "signInThenSave": "Phiên đăng nhập đã hết. Hãy đăng nhập, rồi lưu lại.",
-    "saveAgain": "Nhấn Lưu thay đổi lần nữa.",
-    "addAgain": "Nhấn Thêm lần nữa.",
-    "youEntered": "Bạn đã nhập",
-    "otherDevice": "Thiết bị khác",
-    "earlierSaved": "Các thay đổi trước đó của bạn đã được lưu. Bạn vẫn còn thay đổi chưa lưu.",
-    "notSaved": "Chưa lưu",
-    "noChanges": "Không có thay đổi để lưu",
-    "changedElsewhere": "{noun} này đã được thay đổi trên thiết bị khác.",
-    "deletedElsewhere": "{noun} này đã bị xóa trên thiết bị khác.",
-    "addedThenChanged": "{noun} này đã được thêm, rồi thay đổi trên thiết bị khác."
   },
   "labels": {
     "notSet": "Chưa đặt",

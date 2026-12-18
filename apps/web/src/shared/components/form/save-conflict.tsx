@@ -9,7 +9,7 @@ import type { EditSave } from '#/shared/hooks/use-edit-save';
 
 /** Above the form: the item changed or went away on another device (spec: AC25). */
 export function SaveConflictNotice({ edit }: { edit: EditSave }) {
-  const translate = useTranslations('saveConflict');
+  const translate = useTranslations('form.conflict');
   const { conflict, notice, takeLatest, keepMine } = edit;
   const ref = useRef<HTMLDivElement>(null);
   const kind = conflict?.kind;
@@ -29,9 +29,9 @@ export function SaveConflictNotice({ edit }: { edit: EditSave }) {
             {conflict.hasLoadFailed && (
               <p className="text-destructive">
                 {translate('loadFailed')}{' '}
-                {translate(
-                  conflict.needsSignIn ? 'signInAgain' : 'checkConnection'
-                )}
+                {conflict.needsSignIn
+                  ? translate('sessionEnded')
+                  : translate('checkConnection')}
                 {conflict.needsSignIn && <SignInLink />}
               </p>
             )}

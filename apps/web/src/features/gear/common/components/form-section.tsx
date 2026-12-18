@@ -1,4 +1,5 @@
 import { IconChevronDown } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { type PropsWithChildren, useState } from 'react';
 
 import {
@@ -28,6 +29,7 @@ export function FormSection({
   onLockedClick,
   children,
 }: FormSectionProps) {
+  const translate = useTranslations('common');
   const [isOpen, setIsOpen] = useState(false);
   const isLocked = lockedHint !== null;
 
@@ -56,7 +58,7 @@ export function FormSection({
           {title}
         </span>
         <span className="truncate font-mono text-xs text-foreground/70 group-aria-disabled/trigger:text-muted-foreground">
-          {lockedHint ?? summary ?? 'Not set'}
+          {lockedHint ?? summary ?? translate('notSet')}
         </span>
       </CollapsibleTrigger>
       {/* Kept mounted: closing the section keeps its fields' values and their state. */}

@@ -1,10 +1,10 @@
+import { useTranslations } from 'next-intl';
+
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Spinner } from '@roll-bound/ui/components/spinner';
 
-import {
-  type Ownership,
-  OWNERSHIP_LABELS,
-} from '#/features/gear/common/constants/gear.constants';
+import type { Ownership } from '#/features/gear/common/constants/gear.constants';
+import { useGearLabels } from '#/features/gear/common/hooks/use-gear-labels';
 
 /** A row's ownership: owned stands out, previously owned recedes. */
 export function OwnershipBadge({
@@ -15,21 +15,23 @@ export function OwnershipBadge({
   /** True while a change of ownership is being saved. */
   isMoving?: boolean;
 }) {
+  const translate = useTranslations('gear');
+  const labels = useGearLabels();
   if (isMoving) {
     return (
       <Badge variant="outline">
         <Spinner aria-hidden data-icon="inline-start" />
-        Moving…
+        {translate('moving')}
       </Badge>
     );
   }
   return ownership === 'owned' ? (
     <Badge variant="outline" className="border-primary/50 bg-primary/10">
-      {OWNERSHIP_LABELS[ownership]}
+      {labels.ownership[ownership]}
     </Badge>
   ) : (
     <Badge variant="secondary" className="border-border">
-      {OWNERSHIP_LABELS[ownership]}
+      {labels.ownership[ownership]}
     </Badge>
   );
 }

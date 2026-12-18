@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 export const TEXT_MAX_LENGTH = 200;
-export const TOO_LONG = `Use ${TEXT_MAX_LENGTH} characters or fewer.`;
+// The message is the key of its translation (`validation.textMax`), whose number is TEXT_MAX_LENGTH.
+export const TOO_LONG = 'validation.textMax';
 
 // The contract's limit for brand, model, nickname and serial numbers.
 export const NOTES_MAX_LENGTH = 2000;

@@ -1,4 +1,5 @@
 import { IconX } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { type UseFormReturn } from 'react-hook-form';
 
@@ -11,17 +12,17 @@ import {
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
 
+import { useGearLabels } from '#/features/gear/common/hooks/use-gear-labels';
 import {
   isOpticsComplete,
+  markingRange,
   parseFStop,
   presetMarkings,
   rebuildMarkings,
   smallestApertureChoices,
   sortMarkings,
-  STOP_SPACING_LABELS,
   type StopSpacingValue,
   STOP_SPACINGS,
-  summarizeMarkings,
 } from '#/features/gear/common/lib/aperture-markings';
 import {
   parseFocalLength,
@@ -33,6 +34,7 @@ import {
   SelectField,
   selectOptions,
 } from '#/shared/components/form/select-field';
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
 
 import { FormSection } from './form-section';
 import { ListUndo, useListUndo } from './list-undo';
@@ -94,6 +96,9 @@ export function ApertureMarkingsSection<
   form: anyForm,
   onEdit,
 }: ApertureMarkingsSectionProps<Values, Context, Output>) {
+  const translate = useTranslations('gear.markings');
+  const labels = useGearLabels();
+  const fieldMessage = useFieldMessage();
   // shortcut: one cast; the constraint guarantees these fields, RHF's types can't express it.
   const form = anyForm as unknown as UseFormReturn<MarkingsFields>;
   const {
@@ -182,7 +187,7 @@ export function ApertureMarkingsSection<
     applyPreset(true);
     // Several changes in a row: the list from before the first.
     const saved = undo.offer?.saved ?? (isByHand ? before : null);
-    if (saved) undo.show('List rebuilt.', saved);
+    if (saved) undo.show(translate('rebuilt'), saved);
     previous.current = { ...valuesNow(), preset: lastPreset.current };
   }
   const changeRangeRef = useRef(changeRange);
@@ -216,25 +221,25 @@ export function ApertureMarkingsSection<
   function remove(index: number) {
     setMarkings(apertures.filter((_, position) => position !== index));
     focusIndex.current = index;
-    setAnnouncement(`f/${apertures[index]} removed.`);
+    setAnnouncement(translate('removed', { stop: `f/${apertures[index]}` }));
     onEdit();
   }
 
   function add() {
     const value = parseFStop(addText);
     if (value === null) {
-      setAddError('Enter an f-number such as f/2.4.');
+      setAddError(translate('invalid'));
     } else if (widest !== null && value < widest) {
       setAddError(
-        `f/${value} is wider than the maximum aperture, f/${widest}.`
+        translate('tooWide', { stop: `f/${value}`, widest: `f/${widest}` })
       );
     } else if (apertures.includes(value)) {
-      setAddError(`f/${value} is already recorded.`);
+      setAddError(translate('duplicate', { stop: `f/${value}` }));
     } else {
       setMarkings(sortMarkings([...apertures, value]));
       setAddText('');
       setAddError(null);
-      setAnnouncement(`f/${value} added.`);
+      setAnnouncement(translate('added', { stop: `f/${value}` }));
       onEdit();
     }
   }
@@ -255,7 +260,7 @@ export function ApertureMarkingsSection<
     const before = { ...valuesNow(), preset: lastPreset.current };
     applyPreset(false);
     if (String(before.apertures) !== String(getValues('apertures'))) {
-      undo.show('List reset.', before);
+      undo.show(translate('reset'), before);
     }
     onEdit();
   }
@@ -271,9 +276,7 @@ export function ApertureMarkingsSection<
     });
     const count = before.apertures.length;
     undo.show(
-      count > 0
-        ? `${count} ${count === 1 ? 'marking' : 'markings'} cleared.`
-        : 'Range cleared.',
+      count > 0 ? translate('cleared', { count }) : translate('rangeCleared'),
       before
     );
     onEdit();
@@ -281,16 +284,16 @@ export function ApertureMarkingsSection<
 
   const markingsError =
     errors.apertures?.message ?? errors.apertures?.root?.message;
+  const range = markingRange(apertures);
+  const summary = range && translate('summary', range);
 
   return (
     <FormSection
-      title="Aperture markings (optional)"
-      summary={summarizeMarkings(apertures)}
+      title={translate('title')}
+      summary={summary}
       hasError={!!markingsError || !!notes.apertures}
       lockedHint={
-        isOpticsComplete(focalLength, maxAperture)
-          ? null
-          : 'Enter the focal length and maximum aperture first'
+        isOpticsComplete(focalLength, maxAperture) ? null : translate('locked')
       }
       onLockedClick={() => {
         // The first field that still stops the section.
@@ -300,55 +303,55 @@ export function ApertureMarkingsSection<
       }}
     >
       <Field>
-        <FieldLabel htmlFor="widestAperture">Widest aperture</FieldLabel>
+        <FieldLabel htmlFor="widestAperture">{translate('widest')}</FieldLabel>
         <Input
           id="widestAperture"
           readOnly
           className="bg-muted/50 font-mono"
           value={widest === null ? '' : `f/${widest}`}
-          placeholder="Enter the maximum aperture first"
+          placeholder={translate('widestPlaceholder')}
         />
-        <FieldDescription>From the maximum aperture.</FieldDescription>
+        <FieldDescription>{translate('widestHint')}</FieldDescription>
       </Field>
 
       <SelectField
         control={control}
         name="smallestAperture"
-        label="Smallest aperture"
+        label={translate('smallest')}
         options={smallestOptions}
-        placeholder="e.g. f/16"
+        placeholder={translate('smallestPlaceholder')}
         className="w-full font-mono"
         itemClassName="font-mono"
-        description="The largest f-number on the ring."
+        description={translate('smallestHint')}
         onValueChange={onEdit}
       />
 
       <SelectField
         control={control}
         name="stopSpacing"
-        label="Stop spacing"
+        label={translate('spacing')}
         options={[
-          ...selectOptions(STOP_SPACINGS, STOP_SPACING_LABELS),
+          ...selectOptions(STOP_SPACINGS, labels.stopSpacing),
           {
             value: 'custom',
-            label: STOP_SPACING_LABELS.custom,
+            label: labels.stopSpacing.custom,
             hidden: true,
           },
         ]}
         description={
           spacing === 'custom'
-            ? 'This list matches no preset. Choose a spacing to rebuild it; f-stops you added stay.'
-            : "The ring's click stops."
+            ? translate('spacingCustomHint')
+            : translate('spacingHint')
         }
         onValueChange={onEdit}
       />
 
       <Field data-invalid={!!markingsError}>
-        <FieldLabel id="recordedMarkings">Recorded markings</FieldLabel>
+        <FieldLabel id="recordedMarkings">{translate('recorded')}</FieldLabel>
         <div className="min-h-12 border bg-muted/50 p-2">
           {apertures.length === 0 ? (
             <p className="p-1 text-xs text-muted-foreground">
-              None yet. Choose the smallest aperture, or add an f-stop.
+              {translate('none')}
             </p>
           ) : (
             <ul
@@ -360,7 +363,7 @@ export function ApertureMarkingsSection<
                 <li key={value}>
                   <button
                     type="button"
-                    aria-label={`Remove f/${value}`}
+                    aria-label={translate('remove', { stop: `f/${value}` })}
                     className="group/chip flex h-8 items-center gap-1.5 border border-primary/50 bg-primary/10 px-2.5 font-mono text-xs transition-colors hover:border-destructive/50 hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     onClick={() => remove(index)}
                   >
@@ -375,10 +378,7 @@ export function ApertureMarkingsSection<
             </ul>
           )}
         </div>
-        <FieldDescription>
-          Changing the range or spacing rebuilds the list and keeps f-stops you
-          added. Reset brings back the preset alone.
-        </FieldDescription>
+        <FieldDescription>{translate('rebuildHint')}</FieldDescription>
         <p role="status" className="sr-only">
           {announcement}
         </p>
@@ -391,17 +391,19 @@ export function ApertureMarkingsSection<
           }}
         />
         <FieldNote name="apertures" />
-        {markingsError && <FieldError>{markingsError}</FieldError>}
+        {markingsError && (
+          <FieldError>{fieldMessage(markingsError)}</FieldError>
+        )}
       </Field>
 
       <div className="flex flex-col gap-2 border-t pt-4">
         <div className="flex items-center gap-2">
           <Input
             id={ADD_INPUT_ID}
-            aria-label="Add an f-stop"
+            aria-label={translate('addLabel')}
             aria-invalid={!!addError}
             aria-describedby={addError ? `${ADD_INPUT_ID}-error` : undefined}
-            placeholder="Add f-stop (e.g. f/2.4)"
+            placeholder={translate('addPlaceholder')}
             className="w-56 font-mono"
             value={addText}
             onChange={(event) => {
@@ -416,7 +418,7 @@ export function ApertureMarkingsSection<
             }}
           />
           <Button type="button" variant="outline" onClick={add}>
-            Add
+            {translate('add')}
           </Button>
           <div className="ml-auto flex items-center gap-1">
             <Button
@@ -427,7 +429,7 @@ export function ApertureMarkingsSection<
               }
               onClick={reset}
             >
-              Reset
+              {translate('resetButton')}
             </Button>
             <Button
               type="button"
@@ -436,7 +438,7 @@ export function ApertureMarkingsSection<
               disabled={apertures.length === 0 && smallest === ''}
               onClick={clear}
             >
-              Clear
+              {translate('clear')}
             </Button>
           </div>
         </div>

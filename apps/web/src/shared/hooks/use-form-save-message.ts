@@ -1,10 +1,11 @@
-import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 
-import type { SaveMessage } from '#/shared/hooks/use-edit-save';
+import {
+  type SaveMessage,
+  useSaveMessages,
+} from '#/shared/hooks/use-edit-save';
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
-import { useSaveMessages } from '#/shared/hooks/use-save-messages';
 import { type ApiError, isSessionEnded } from '#/shared/lib/api-client';
 
 /**
@@ -17,10 +18,9 @@ export function useFormSaveMessage<Values extends FieldValues, Context, Output>(
     fields: Record<string, string> | undefined
   ) => { field: Path<Values>; reason: string }[]
 ) {
+  const [message, setMessage] = useState<SaveMessage | null>(null);
   const saveMessages = useSaveMessages();
   const errorMessage = useErrorMessage();
-  const translate = useTranslations('saveMessages');
-  const [message, setMessage] = useState<SaveMessage | null>(null);
 
   function showRefusal(error: ApiError) {
     if (isSessionEnded(error)) {
@@ -34,10 +34,7 @@ export function useFormSaveMessage<Values extends FieldValues, Context, Output>(
     setMessage(
       fields.length
         ? saveMessages.checkFields
-        : {
-            text: translate('refused', { reason: errorMessage(error) }),
-            isError: true,
-          }
+        : saveMessages.refused(errorMessage(error))
     );
   }
 

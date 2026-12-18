@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { Camera } from '#/features/gear/cameras/queries';
 
+import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
+
 import {
   cameraInventoryFields,
   compareLens,
   formatChoices,
-  lensLabel,
+  lensOf,
 } from './camera-inventory';
 
 const base = {
@@ -61,12 +63,16 @@ const fixed = (fields: Partial<Camera> = {}): Camera =>
   }) as Camera;
 
 describe('camera list rules', () => {
-  it('labels the mount, Unknown mount and a built-in lens', () => {
-    expect(lensLabel(interchangeable())).toBe('S mount');
-    expect(lensLabel(interchangeable({ mountId: null, mountName: null }))).toBe(
-      'Unknown mount'
+  it('names the mount, Unknown mount and a built-in lens', () => {
+    expect(lensOf(interchangeable())).toEqual({ kind: 'mount', name: 'S' });
+    expect(lensOf(interchangeable({ mountId: null, mountName: null }))).toEqual(
+      { kind: 'unknownMount' }
     );
-    expect(lensLabel(fixed())).toBe('Built-in 40 mm f/1.7');
+    expect(lensOf(fixed())).toEqual({
+      kind: 'builtIn',
+      focal: '40 mm',
+      aperture: 'f/1.7',
+    });
   });
 
   it('orders mounts, then Unknown mount, then built-in lenses', () => {
@@ -88,11 +94,14 @@ describe('camera list rules', () => {
 
   it('lists only formats in use, in the format list order', () => {
     expect(
-      formatChoices([
-        interchangeable({ format: '120' }),
-        fixed(),
-        interchangeable({ format: '120' }),
-      ])
+      formatChoices(
+        [
+          interchangeable({ format: '120' }),
+          fixed(),
+          interchangeable({ format: '120' }),
+        ],
+        FILM_FORMAT_LABELS
+      )
     ).toEqual([
       { value: '35mm', label: '135 (35 mm)' },
       { value: '120', label: '120' },

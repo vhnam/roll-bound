@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { Badge } from '@roll-bound/ui/components/badge';
@@ -7,8 +8,8 @@ import {
   cameraDetailsPath,
   cameraNameId,
 } from '#/features/gear/cameras/constants/cameras.constants';
+import { useCameraLabels } from '#/features/gear/cameras/hooks/use-camera-labels';
 import type { CameraList } from '#/features/gear/cameras/hooks/use-camera-list';
-import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
 import type { Camera } from '#/features/gear/cameras/queries';
 import {
   FavoriteButton,
@@ -19,7 +20,7 @@ import {
   RowNote,
 } from '#/features/gear/common';
 
-import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
+import { useFilmFormatLabels } from '#/shared/hooks/use-film-format-labels';
 
 type CameraTableProps = {
   list: CameraList;
@@ -36,10 +37,11 @@ export function CameraTable({ list }: CameraTableProps) {
 
 /** A fixed-lens camera labels both numbers (AC18); a dash when there is none. */
 function SerialNumbers({ camera }: { camera: Camera }) {
+  const translate = useTranslations('cameras.table');
   const lensSerial = camera.builtInLens?.serialNumber ?? null;
   if (!camera.builtInLens) {
     return camera.serialNumber ? (
-      `S/N ${camera.serialNumber}`
+      translate('serial', { serial: camera.serialNumber })
     ) : (
       <span className="text-muted-foreground">—</span>
     );
@@ -49,13 +51,23 @@ function SerialNumbers({ camera }: { camera: Camera }) {
   }
   return (
     <span className="flex flex-col">
-      {camera.serialNumber && <span>Camera {camera.serialNumber}</span>}
-      {lensSerial && <span>Lens {lensSerial}</span>}
+      {camera.serialNumber && (
+        <span>
+          {translate('cameraSerial', { serial: camera.serialNumber })}
+        </span>
+      )}
+      {lensSerial && (
+        <span>{translate('lensSerial', { serial: lensSerial })}</span>
+      )}
     </span>
   );
 }
 
 function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
+  const translate = useTranslations('cameras.table');
+  const translateGear = useTranslations('gear');
+  const labels = useCameraLabels();
+  const formats = useFilmFormatLabels();
   const title = gearTitle(camera);
   const pending = list.pending.get(camera.id);
   const note = list.rowNote(camera);
@@ -87,7 +99,9 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
           className="flex min-h-11 flex-col justify-center py-1 font-medium hover:underline focus-visible:underline focus-visible:outline-none"
         >
           {title}
-          {camera.loaded && <Badge variant="secondary">Loaded</Badge>}
+          {camera.loaded && (
+            <Badge variant="secondary">{translate('loaded')}</Badge>
+          )}
           {camera.nickname && (
             <span className="font-normal text-muted-foreground">
               {camera.brand} {camera.model}
@@ -95,20 +109,20 @@ function CameraRow({ camera, list }: { camera: Camera; list: CameraList }) {
           )}
           {shortId && (
             <span className="font-normal text-muted-foreground">
-              ID {shortId}
+              {translate('shortId', { id: shortId })}
             </span>
           )}
         </Link>
         <RowNote note={note} />
         {/* The Ownership column shows it in its badge. */}
         {pending === 'ownership' && !list.ownership.showColumn && (
-          <span className="text-muted-foreground">Moving…</span>
+          <span className="text-muted-foreground">
+            {translateGear('moving')}
+          </span>
         )}
       </TableCell>
-      <TableCell className="font-mono">
-        {FILM_FORMAT_LABELS[camera.format]}
-      </TableCell>
-      <TableCell className="whitespace-normal">{lensLabel(camera)}</TableCell>
+      <TableCell className="font-mono">{formats[camera.format]}</TableCell>
+      <TableCell className="whitespace-normal">{labels.lens(camera)}</TableCell>
       <TableCell className="font-mono">
         <SerialNumbers camera={camera} />
       </TableCell>

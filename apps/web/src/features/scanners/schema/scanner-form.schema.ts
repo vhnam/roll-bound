@@ -28,7 +28,7 @@ export function scannerFieldErrors(fields: Record<string, string> | undefined) {
           {
             field: field as keyof ScannerFormValues,
             // The api's reason is English: the field shows this translated message instead.
-            reason: 'saveMessages.fieldRefused',
+            reason: 'form.save.fieldRefused',
           },
         ]
       : []

@@ -55,7 +55,7 @@ export function LeaveGuard({
   /** A sent save with no answer yet. */
   isUnconfirmed?: boolean;
 }) {
-  const translate = useTranslations('leaveGuard');
+  const translate = useTranslations('form.leave');
   const router = useRouter();
   // What to do on Leave; null while nothing is being asked.
   const [leave, setLeave] = useState<(() => void) | null>(null);
@@ -118,7 +118,7 @@ export function LeaveGuard({
         <AlertDialogHeader>
           <AlertDialogTitle>{translate('title')}</AlertDialogTitle>
           <AlertDialogDescription>
-            {translate('body')}
+            {translate('description')}
             {isUnconfirmed && ` ${translate('unconfirmed')}`}
           </AlertDialogDescription>
         </AlertDialogHeader>

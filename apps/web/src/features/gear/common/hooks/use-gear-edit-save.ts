@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { FieldValues } from 'react-hook-form';
 
 import type { GearNoun } from '#/features/gear/common/constants/gear.constants';
@@ -19,8 +20,7 @@ export {
   type SaveMessage,
   type SaveConflict,
   type EditSave as GearEditSave,
-  SESSION_ENDED_MESSAGE,
-  unconfirmedMessage,
+  useSaveMessages,
 } from '#/shared/hooks/use-edit-save';
 
 export function useGearEditSave<
@@ -34,8 +34,10 @@ export function useGearEditSave<
     'title' | 'readHandoff' | 'dropHandoff' | 'noun'
   > & { noun: GearNoun['one'] }
 ) {
+  const translate = useTranslations('gear.noun');
   return useEditSave({
     ...options,
+    noun: translate(options.noun),
     title: gearTitle,
     readHandoff: peekAddHandoff,
     dropHandoff: dropAddHandoff,

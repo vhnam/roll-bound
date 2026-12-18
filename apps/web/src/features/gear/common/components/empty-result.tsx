@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -10,23 +11,22 @@ import {
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 
-import {
-  type GearNoun,
-  OWNERSHIP_LABELS,
-} from '#/features/gear/common/constants/gear.constants';
+import type { GearNoun } from '#/features/gear/common/constants/gear.constants';
+import { useGearLabels } from '#/features/gear/common/hooks/use-gear-labels';
 import type { GearList } from '#/features/gear/common/hooks/use-gear-list';
 
 type EmptyResultProps = {
   list: Pick<GearList, 'ownership' | 'isFiltered' | 'totalInOwnership'>;
-  plural: GearNoun['many'];
+  noun: GearNoun['one'];
   /** The gear type's icon, as in its first empty state. */
   icon: ReactNode;
   onClear: () => void;
 };
 
 /** No rows: an empty ownership list, or nothing matches the search and filters. */
-export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
-  const capitalized = plural[0]!.toUpperCase() + plural.slice(1);
+export function EmptyResult({ list, noun, icon, onClear }: EmptyResultProps) {
+  const translate = useTranslations('gear.empty');
+  const labels = useGearLabels();
   const { ownership } = list;
   const media = <EmptyMedia variant="icon">{icon}</EmptyMedia>;
 
@@ -35,7 +35,7 @@ export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
       <Empty>
         <EmptyHeader>
           {media}
-          <EmptyTitle>No owned {plural}</EmptyTitle>
+          <EmptyTitle>{translate('noOwned', { type: noun })}</EmptyTitle>
         </EmptyHeader>
         <EmptyContent>
           <Button
@@ -43,7 +43,7 @@ export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
             size="sm"
             onClick={() => ownership.show('previouslyOwned')}
           >
-            Show previously owned {plural}
+            {translate('showPreviouslyOwned', { type: noun })}
           </Button>
         </EmptyContent>
       </Empty>
@@ -51,9 +51,11 @@ export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
       <Empty>
         <EmptyHeader>
           {media}
-          <EmptyTitle>No previously owned {plural}</EmptyTitle>
+          <EmptyTitle>
+            {translate('noPreviouslyOwned', { type: noun })}
+          </EmptyTitle>
           <EmptyDescription>
-            {capitalized} you no longer own appear here.
+            {translate('previouslyOwnedHint', { type: noun })}
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -67,24 +69,26 @@ export function EmptyResult({ list, plural, icon, onClear }: EmptyResultProps) {
     <Empty>
       <EmptyHeader>
         {media}
-        <EmptyTitle>No matches</EmptyTitle>
+        <EmptyTitle>{translate('noMatches')}</EmptyTitle>
         {other && otherMatches > 0 && (
           <EmptyDescription>
-            {otherMatches} {otherMatches === 1 ? 'match' : 'matches'} in{' '}
-            {OWNERSHIP_LABELS[other]}.{' '}
+            {translate('otherMatches', {
+              count: otherMatches,
+              list: labels.ownership[other],
+            })}{' '}
             <Button
               variant="link"
               className="h-auto p-0 text-xs/relaxed"
               onClick={() => ownership.show(other)}
             >
-              {otherMatches === 1 ? 'Show it' : 'Show them'}
+              {translate('showThem', { count: otherMatches })}
             </Button>
           </EmptyDescription>
         )}
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" size="sm" onClick={onClear}>
-          Clear search and filters
+          {translate('clear')}
         </Button>
       </EmptyContent>
     </Empty>

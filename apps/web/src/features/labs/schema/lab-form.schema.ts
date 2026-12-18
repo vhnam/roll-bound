@@ -141,7 +141,7 @@ export function labFieldErrors(fields: Record<string, string> | undefined) {
           {
             field: formField as keyof LabFormValues,
             // The api's reason is English: the field shows this translated message instead.
-            reason: 'saveMessages.fieldRefused',
+            reason: 'form.save.fieldRefused',
           },
         ]
       : [];
