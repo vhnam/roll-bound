@@ -57,51 +57,31 @@ export const cameraFormSchema = z
     previouslyOwned: z.boolean(),
   })
   .superRefine((values, context) => {
-    const requireField = (
-      path: string,
-      isMissing: boolean,
-      message: string
-    ) => {
+    const require = (path: string, isMissing: boolean, message: string) => {
       if (isMissing)
         context.addIssue({ code: 'custom', path: [path], message });
     };
-    requireField(
-      'format',
-      values.format === '',
-      'cameras.validation.formatRequired'
-    );
-    requireField(
-      'lensType',
-      values.lensType === '',
-      'cameras.validation.lensTypeRequired'
-    );
+    require('format', values.format ===
+      '', 'cameras.validation.formatRequired');
+    require('lensType', values.lensType ===
+      '', 'cameras.validation.lensTypeRequired');
 
     if (values.lensType === 'interchangeable') {
-      requireField(
-        'mountId',
-        values.mountId === '',
-        'cameras.validation.mountRequired'
-      );
+      require('mountId', values.mountId ===
+        '', 'cameras.validation.mountRequired');
     }
     if (values.lensType === 'fixed') {
       const name = requiredText(
         'cameras.validation.lensNameRequired'
       ).safeParse(values.builtInLensName);
-      requireField(
-        'builtInLensName',
-        !name.success,
-        name.error?.issues[0]?.message ?? ''
-      );
+      require('builtInLensName', !name.success, name.error?.issues[0]
+        ?.message ?? '');
       for (const [path, schema] of [
         ['focalLength', focalLengthText],
         ['maxAperture', maxApertureText],
       ] as const) {
         const result = schema.safeParse(values[path]);
-        requireField(
-          path,
-          !result.success,
-          result.error?.issues[0]?.message ?? ''
-        );
+        require(path, !result.success, result.error?.issues[0]?.message ?? '');
       }
       checkOpticsText(values, context);
     }

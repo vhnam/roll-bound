@@ -71,6 +71,23 @@ new RuleTester().run('server-imports', serverImports as never, {
       'src/features/gear/a.ts',
       `import type { X } from '#/server/auth/session';`
     ),
+    web_(
+      'src/features/gear/a.ts',
+      `import { type X, type Y } from '#/server/auth/session';`
+    ),
+    web_(
+      'src/features/gear/a.ts',
+      `export { type X } from '#/server/auth/session';`
+    ),
+    // A local binding named require is not the CommonJS loader.
+    web_(
+      'src/features/gear/a.ts',
+      `const require = (name) => name;\nrequire('#/server/auth/session');`
+    ),
+    web_(
+      'src/features/gear/a.ts',
+      `function f(require) {\n  return require(name);\n}`
+    ),
     // Authorized dynamic, require and computed forms pass.
     web_(
       'src/app/admin/page.tsx',
@@ -112,6 +129,21 @@ new RuleTester().run('server-imports', serverImports as never, {
     { ...web_('pages/a.tsx', session), ...fail },
     {
       ...web_('src/app/a.ts', `export { x } from '#/server/auth/session';`),
+      ...fail,
+    },
+    // One value specifier among type specifiers still emits code.
+    {
+      ...web_(
+        'src/features/a.ts',
+        `import { type X, y } from '#/server/auth/session';`
+      ),
+      ...fail,
+    },
+    {
+      ...web_(
+        'src/features/a.ts',
+        `export { type X, y } from '#/server/auth/session';`
+      ),
       ...fail,
     },
     // Source-root and same-directory spellings reach the same module.

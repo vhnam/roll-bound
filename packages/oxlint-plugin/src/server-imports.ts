@@ -17,6 +17,7 @@ export interface ImportNode {
   source?: { value: unknown } | null;
   importKind?: string;
   exportKind?: string;
+  specifiers?: { importKind?: string; exportKind?: string }[];
 }
 
 export interface Expression {
@@ -82,11 +83,19 @@ function possibleStrings(node: Expression | undefined): string[] | null {
   }
 }
 
+interface Scope {
+  set: Map<string, unknown>;
+  upper: Scope | null;
+}
+
 export interface Context {
   filename: string;
   cwd: string;
   options: unknown[];
-  sourceCode: { ast: { body: { type: string; directive?: string }[] } };
+  sourceCode: {
+    ast: { body: { type: string; directive?: string }[] };
+    getScope(node: unknown): Scope;
+  };
   report(descriptor: { node: unknown; message: string }): void;
 }
 
@@ -167,6 +176,15 @@ export const serverImports = {
       // Type-only imports emit no browser code.
       if (typeof specifier !== 'string') return;
       if (node.importKind === 'type' || node.exportKind === 'type') return;
+      // `import { type X }` emits no code when every specifier is a type.
+      const { specifiers = [] } = node;
+      if (
+        specifiers.length > 0 &&
+        specifiers.every(
+          (item) => item.importKind === 'type' || item.exportKind === 'type'
+        )
+      )
+        return;
       const rule = denyingRule(specifier);
       if (rule) report(node, specifier, rule);
     }
@@ -188,6 +206,17 @@ export const serverImports = {
       }
     }
 
+    // A local `require` (variable or parameter) is not the CommonJS loader.
+    function isDeclared(name: string, node: unknown) {
+      for (
+        let scope: Scope | null = context.sourceCode.getScope(node);
+        scope;
+        scope = scope.upper
+      )
+        if (scope.set.has(name)) return true;
+      return false;
+    }
+
     return {
       ImportDeclaration: check,
       ExportNamedDeclaration: check,
@@ -196,7 +225,8 @@ export const serverImports = {
       CallExpression: (node: Expression) => {
         if (
           node.callee?.type === 'Identifier' &&
-          node.callee.name === 'require'
+          node.callee.name === 'require' &&
+          !isDeclared('require', node)
         )
           checkComputed(node, node.arguments?.[0]);
       },
