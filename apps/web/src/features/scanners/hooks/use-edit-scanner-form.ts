@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
@@ -19,6 +20,7 @@ import {
 import { useEditSave } from '#/shared/hooks/use-edit-save';
 
 export function useEditScannerForm(scanner: Scanner) {
+  const translate = useTranslations('scanners');
   const router = useRouter();
   const queryClient = useQueryClient();
   const workspace = useScannerWorkspace();
@@ -35,7 +37,7 @@ export function useEditScannerForm(scanner: Scanner) {
   const { isDirty, isSubmitting } = form.formState;
   const edit = useEditSave({
     item: scanner,
-    noun: 'scanner',
+    noun: translate('noun'),
     title: (item) => item.name,
     form,
     toValues: toScannerFormValues,
@@ -52,10 +54,10 @@ export function useEditScannerForm(scanner: Scanner) {
     groupsOf: () => [],
     describe: (_field, value) =>
       typeof value === 'string'
-        ? value || 'Not recorded'
+        ? value || translate('notRecorded')
         : JSON.stringify(value),
     onSaved: () => {
-      toast.add({ title: 'Scanner changes saved.', type: 'success' });
+      toast.add({ title: translate('saved'), type: 'success' });
       startTransition(() => router.replace(workspace.listPath));
     },
     onRefused: state.showRefusal,

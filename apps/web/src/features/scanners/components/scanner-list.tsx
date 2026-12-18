@@ -1,6 +1,7 @@
 'use client';
 import { IconCamera, IconDots } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef } from 'react';
@@ -25,7 +26,10 @@ import {
 
 import { ScannerArchiveDialog } from '#/features/scanners/components/scanner-archive-dialog';
 import { useScannerStatus } from '#/features/scanners/hooks/use-scanner-status';
-import { useScannerWorkspace } from '#/features/scanners/hooks/use-scanner-workspace';
+import {
+  useScannerText,
+  useScannerWorkspace,
+} from '#/features/scanners/hooks/use-scanner-workspace';
 
 import { CatalogStatusButton } from '#/shared/components/catalog/catalog-status';
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
@@ -50,8 +54,10 @@ import {
 import { catalogTabs } from '#/shared/lib/catalog/catalog-scope';
 import { markdownExcerpt } from '#/shared/lib/markdown-excerpt';
 
-const noun = { one: 'scanner', many: 'scanners' };
 export function ScannerList() {
+  const translate = useTranslations('scanners');
+  const text = useScannerText();
+  const noun = { one: translate('nounOne'), many: translate('nounMany') };
   const workspace = useScannerWorkspace();
   const { rules } = workspace;
   const admin = workspace.scope === 'public';
@@ -109,17 +115,17 @@ export function ScannerList() {
   return (
     <div className="flex flex-col">
       <ScannerArchiveDialog actions={actions} />
-      <ListHeader title={workspace.listTitle}>
+      <ListHeader title={text.listTitle}>
         <AddLinkButton
           href={`${workspace.listPath}/new`}
-          label={workspace.addLabel}
+          label={text.addLabel}
         />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
-        {query.isPending && <ListSkeleton label="Loading scanners" />}
+        {query.isPending && <ListSkeleton label={translate('loading')} />}
         {query.isError && (
           <ListLoadError
-            message="Couldn't load scanners."
+            message={translate('loadFailed')}
             isRetrying={query.isRefetching}
             onRetry={() => void query.refetch()}
           />
@@ -128,8 +134,8 @@ export function ScannerList() {
           <div className="flex flex-col gap-3">
             <ListSearch
               key={filters.search}
-              label="Search scanners"
-              placeholder="Name or description"
+              label={translate('searchLabel')}
+              placeholder={translate('searchPlaceholder')}
               applied={filters.search}
               inputRef={searchRef}
               onApply={(search) => apply({ ...filters, search })}
@@ -158,7 +164,7 @@ export function ScannerList() {
                   <ListSortMenu
                     value="name"
                     direction={filters.direction}
-                    options={[{ value: 'name', label: 'Name' }]}
+                    options={[{ value: 'name', label: translate('name') }]}
                     onValueChange={() => {}}
                     onDirectionChange={(direction) =>
                       apply({ ...filters, direction })
@@ -174,17 +180,17 @@ export function ScannerList() {
                   archived &&
                   !scanners.some((scanner) => rules.isInScope(scanner, filters))
                 }
-                archivedDescription="Scanners you archive show up here."
+                archivedDescription={translate('archivedDescription')}
                 isEmpty={scanners.length === 0}
-                emptyDescription="Add your own to see it here."
+                emptyDescription={translate('emptyDescription')}
                 hasRows={rows.length > 0}
                 onClear={clear}
               >
                 <Table>
                   <TableHeader className="sr-only">
                     <TableRow>
-                      <TableHead>Scanner</TableHead>
-                      <TableHead>Actions</TableHead>
+                      <TableHead>{translate('columnScanner')}</TableHead>
+                      <TableHead>{translate('columnActions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -201,10 +207,14 @@ export function ScannerList() {
                           <div className="flex items-center gap-2">
                             <span className="font-medium">{scanner.name}</span>
                             {scanner.scope === 'personal' && (
-                              <Badge variant="secondary">Mine</Badge>
+                              <Badge variant="secondary">
+                                {translate('mine')}
+                              </Badge>
                             )}
                             {scanner.status === 'archived' && (
-                              <Badge variant="outline">Archived</Badge>
+                              <Badge variant="outline">
+                                {translate('archived')}
+                              </Badge>
                             )}
                             {actions.isUnconfirmed(scanner.id) && (
                               <Button
@@ -212,7 +222,7 @@ export function ScannerList() {
                                 size="sm"
                                 onClick={() => actions.checkAgain(scanner.id)}
                               >
-                                Check again
+                                {translate('checkAgain')}
                               </Button>
                             )}
                           </div>
@@ -229,7 +239,9 @@ export function ScannerList() {
                                 <CatalogStatusButton
                                   id={restoreButtonId(scanner.id)}
                                   status={scanner.status}
-                                  aria-label={`Restore ${scanner.name}`}
+                                  aria-label={translate('restoreName', {
+                                    name: scanner.name,
+                                  })}
                                   isPending={actions.isPending(scanner.id)}
                                   onClick={() => actions.changeStatus(scanner)}
                                 />
@@ -240,7 +252,9 @@ export function ScannerList() {
                                     <Button
                                       variant="ghost"
                                       size="icon"
-                                      aria-label={`Actions for ${scanner.name}`}
+                                      aria-label={translate('actionsFor', {
+                                        name: scanner.name,
+                                      })}
                                     />
                                   }
                                 >
@@ -259,7 +273,7 @@ export function ScannerList() {
                                       />
                                     }
                                   >
-                                    Edit
+                                    {translate('editAction')}
                                   </DropdownMenuItem>
                                   <DropdownMenuItem
                                     disabled={actions.isPending(scanner.id)}
@@ -267,9 +281,11 @@ export function ScannerList() {
                                       actions.changeStatus(scanner)
                                     }
                                   >
-                                    {scanner.status === 'active'
-                                      ? 'Archive'
-                                      : 'Restore'}
+                                    {translate(
+                                      scanner.status === 'active'
+                                        ? 'archive'
+                                        : 'restore'
+                                    )}
                                   </DropdownMenuItem>
                                 </DropdownMenuContent>
                               </DropdownMenu>
