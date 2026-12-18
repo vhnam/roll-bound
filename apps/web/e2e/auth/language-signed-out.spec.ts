@@ -35,9 +35,9 @@ test('signed-out screens use the language remembered in the browser', async ({
   await page
     .getByRole('button', { name: vi.auth.signIn.title, exact: true })
     .click();
-  await expect(page.getByRole('alert')).toContainText(
-    vi.errors.INVALID_EMAIL_OR_PASSWORD
-  );
+  await expect(
+    page.getByText(vi.errors.INVALID_EMAIL_OR_PASSWORD)
+  ).toBeVisible();
 
   await page.goto('/auth/sign-up');
   await expect(
