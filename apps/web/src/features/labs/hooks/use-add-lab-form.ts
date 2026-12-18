@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
@@ -7,6 +8,7 @@ import { toast } from '@roll-bound/ui/components/toast';
 
 import { useLabFormState } from '#/features/labs/hooks/use-lab-form-state';
 import {
+  useLabText,
   useLabWorkspace,
   workspaceLabQuery,
 } from '#/features/labs/hooks/use-lab-workspace';
@@ -19,6 +21,8 @@ import {
 import { ApiError } from '#/shared/lib/api-client';
 
 export function useAddLabForm(returnToRoll?: string) {
+  const translate = useTranslations('labs');
+  const { addLabel } = useLabText();
   const router = useRouter();
   const workspace = useLabWorkspace();
   const queryClient = useQueryClient();
@@ -35,7 +39,10 @@ export function useAddLabForm(returnToRoll?: string) {
   const { isDirty, isSubmitting } = form.formState;
 
   function added(lab: Lab) {
-    toast.add({ title: `${lab.name} was added.`, type: 'success' });
+    toast.add({
+      title: translate('added', { name: lab.name }),
+      type: 'success',
+    });
     startTransition(() =>
       router.replace(
         returnToRoll
@@ -61,13 +68,13 @@ export function useAddLabForm(returnToRoll?: string) {
       }
       setIsUnconfirmed(false);
       setMessage({
-        text: 'That ID belongs to another lab. Reload and try again.',
+        text: translate('idTaken'),
         isError: true,
       });
     } catch {
       setIsUnconfirmed(true);
       setMessage({
-        text: `Could not confirm whether this lab was saved. It may still be saved. Press ${workspace.addLabel} to try again.`,
+        text: translate('addUnconfirmed', { action: addLabel }),
         isError: true,
       });
     }

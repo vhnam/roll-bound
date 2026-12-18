@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
 import { Badge } from '@roll-bound/ui/components/badge';
@@ -13,12 +14,13 @@ export function CatalogStatusBadge({
   status: CatalogItem['status'];
   className?: string;
 }) {
+  const translate = useTranslations('catalog');
   return (
     <Badge
       variant={status === 'active' ? 'default' : 'secondary'}
       className={className}
     >
-      {status === 'active' ? 'Active' : 'Archived'}
+      {translate(status === 'active' ? 'active' : 'archived')}
     </Badge>
   );
 }
@@ -32,6 +34,7 @@ export function CatalogStatusButton({
   status: CatalogItem['status'];
   isPending?: boolean;
 } & Omit<ComponentProps<typeof Button>, 'variant' | 'children' | 'className'>) {
+  const translate = useTranslations('catalog');
   return (
     <Button
       type="button"
@@ -45,7 +48,7 @@ export function CatalogStatusButton({
       disabled={disabled || isPending}
     >
       {isPending && <Spinner aria-hidden />}
-      {status === 'active' ? 'Archive' : 'Restore'}
+      {translate(status === 'active' ? 'archive' : 'restore')}
     </Button>
   );
 }

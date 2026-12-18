@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
@@ -19,6 +20,7 @@ import {
 import { useEditSave } from '#/shared/hooks/use-edit-save';
 
 export function useEditLabForm(lab: Lab) {
+  const translate = useTranslations('labs');
   const router = useRouter();
   const queryClient = useQueryClient();
   const workspace = useLabWorkspace();
@@ -35,7 +37,7 @@ export function useEditLabForm(lab: Lab) {
   const { isDirty, isSubmitting } = form.formState;
   const edit = useEditSave({
     item: lab,
-    noun: 'lab',
+    noun: translate('noun'),
     title: (item) => item.name,
     form,
     toValues: toLabFormValues,
@@ -52,10 +54,10 @@ export function useEditLabForm(lab: Lab) {
     groupsOf: () => [],
     describe: (_field, value) =>
       typeof value === 'string'
-        ? value || 'Not recorded'
+        ? value || translate('notRecorded')
         : JSON.stringify(value),
     onSaved: (saved) => {
-      toast.add({ title: 'Lab changes saved.', type: 'success' });
+      toast.add({ title: translate('saved'), type: 'success' });
       startTransition(() => router.replace(workspace.savedPath(saved.id)));
     },
     onRefused: state.showRefusal,

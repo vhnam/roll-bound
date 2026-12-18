@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { useSignInAction } from '#/shared/components/auth/sign-in-link';
 import { settle } from '#/shared/hooks/use-confirmed-action';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { isRefusal, isSessionEnded } from '#/shared/lib/api-client';
 import type { CatalogItem } from '#/shared/lib/catalog/catalog-scope';
@@ -24,7 +26,7 @@ export function useCatalogStatus<Entry extends Item>({
   confirmArchive = false,
   fadeRestored = false,
 }: {
-  /** The item's name in messages, in lower case: "film stock". */
+  /** The item's translated name in messages, in lower case: "film stock". */
   noun: string;
   /** The cached data that a status change makes stale. */
   queryKey: readonly unknown[];
@@ -37,6 +39,8 @@ export function useCatalogStatus<Entry extends Item>({
   /** Restoring takes the row out of the list, so it fades first. */
   fadeRestored?: boolean;
 }) {
+  const translate = useTranslations('catalog');
+  const errorMessage = useErrorMessage();
   const capitalNoun = noun.charAt(0).toUpperCase() + noun.slice(1);
   const queryClient = useQueryClient();
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
@@ -94,13 +98,16 @@ export function useCatalogStatus<Entry extends Item>({
       return next;
     });
     messages.show({
-      title:
-        item.status === 'archived'
-          ? `${capitalNoun} archived.`
-          : `${capitalNoun} restored.`,
+      title: translate(
+        item.status === 'archived' ? 'itemArchived' : 'itemRestored',
+        { noun: capitalNoun }
+      ),
       type: 'success',
       action: offerUndo
-        ? { label: 'Undo', onClick: () => void save(item, previous, false) }
+        ? {
+            label: translate('undo'),
+            onClick: () => void save(item, previous, false),
+          }
         : undefined,
     });
   }
@@ -129,21 +136,21 @@ export function useCatalogStatus<Entry extends Item>({
         return next;
       });
       messages.show({
-        title: `This ${noun} changed on another device. Choose the action again.`,
+        title: translate('changedElsewhere', { noun }),
         type: 'error',
       });
     } else if (isSessionEnded(result.error)) {
       messages.show({
-        title: 'Change not confirmed. Sign in, then check again.',
+        title: translate('notConfirmedSignIn'),
         type: 'error',
         action: signInAction,
       });
     } else {
       messages.show({
-        title: 'Change not confirmed. It may still take effect.',
+        title: translate('notConfirmed'),
         type: 'error',
         action: {
-          label: 'Check again',
+          label: translate('checkAgain'),
           onClick: () => void check(before, target, offerUndo),
         },
       });
@@ -168,7 +175,10 @@ export function useCatalogStatus<Entry extends Item>({
         rejected.current.add(before.id);
         block(before.id, false);
         messages.show({
-          title: `Could not change this ${noun}. ${error.message}`,
+          title: translate('couldNotChange', {
+            noun,
+            reason: errorMessage(error),
+          }),
           type: 'error',
           action: isSessionEnded(error) ? signInAction : undefined,
         });

@@ -10,17 +10,14 @@ import {
 export type FilmStockScopeRules = CatalogScopeRules & {
   /** Whether the stock can be chosen as an original. */
   allowsOriginal: (stock: FilmStock) => boolean;
-  emptyDescription: string;
 };
 
 export const personalRules: FilmStockScopeRules = {
   ...personalScopeRules,
   allowsOriginal: () => true,
-  emptyDescription: 'Add your own to see it here.',
 };
 
 export const catalogRules: FilmStockScopeRules = {
   ...catalogScopeRules,
   allowsOriginal: (stock) => stock.scope === 'public',
-  emptyDescription: 'Add a catalog stock to see it here.',
 };

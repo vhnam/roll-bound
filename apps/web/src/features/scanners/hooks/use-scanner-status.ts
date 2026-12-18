@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import type { Scanner } from '@roll-bound/contracts';
 
@@ -12,10 +13,11 @@ import { useCatalogStatus } from '#/shared/hooks/use-catalog-status';
 export function useScannerStatus({
   fadeRestored = false,
 }: { fadeRestored?: boolean } = {}) {
+  const translate = useTranslations('scanners');
   const queryClient = useQueryClient();
   const workspace = useScannerWorkspace();
   return useCatalogStatus<Scanner>({
-    noun: 'scanner',
+    noun: translate('noun'),
     queryKey: workspace.queryKey,
     confirmArchive: !!workspace.fetchReferenceCounts,
     fadeRestored,

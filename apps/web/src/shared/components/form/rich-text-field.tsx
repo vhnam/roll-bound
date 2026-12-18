@@ -11,6 +11,8 @@ import {
 } from '@roll-bound/ui/components/field';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
+
 import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
@@ -51,6 +53,8 @@ export function RichTextField<Values extends FieldValues, Output>({
   const { field, fieldState } = useController({ control, name });
   const { length } = field.value;
   const format = useFormatter();
+  const fieldMessage = useFieldMessage();
+  const message = fieldMessage(fieldState.error?.message);
 
   return (
     <Field data-invalid={!!fieldState.error}>
@@ -88,7 +92,7 @@ export function RichTextField<Values extends FieldValues, Output>({
       />
       <FieldDescription id={`${name}Hint`}>{description}</FieldDescription>
       <FieldNote name={name} />
-      <FieldError id={`${name}-error`} errors={[fieldState.error]} />
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

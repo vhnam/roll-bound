@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -31,21 +32,25 @@ export function CatalogResultsLine({
   canClear: boolean;
   onClear: () => void;
 }) {
+  const translate = useTranslations('catalog');
   return (
     <div className="flex items-center gap-3">
       <p aria-live="polite" className="text-sm text-muted-foreground">
         {search
-          ? `${shown} of ${total} ${noun.many} match “${search}”`
-          : `${shown} ${shown === 1 ? noun.one : noun.many}`}
+          ? translate('matches', { shown, total, noun: noun.many, search })
+          : translate('count', {
+              shown,
+              noun: shown === 1 ? noun.one : noun.many,
+            })}
       </p>
       <Button
         variant="ghost"
         size="sm"
-        aria-label="Clear filters"
+        aria-label={translate('clearFilters')}
         className={canClear ? undefined : 'invisible'}
         onClick={onClear}
       >
-        Clear
+        {translate('clear')}
       </Button>
     </div>
   );
@@ -76,11 +81,12 @@ export function CatalogListContent({
   /** The table. */
   children: ReactNode;
 }) {
+  const translate = useTranslations('catalog');
   if (isArchivedEmpty) {
     return (
       <EmptyList
         icon={icon}
-        title={`No archived ${noun.many}`}
+        title={translate('noArchived', { noun: noun.many })}
         description={archivedDescription}
       />
     );
@@ -89,7 +95,7 @@ export function CatalogListContent({
     return (
       <EmptyList
         icon={icon}
-        title={`No ${noun.many} yet`}
+        title={translate('noneYet', { noun: noun.many })}
         description={emptyDescription}
       />
     );
@@ -99,11 +105,11 @@ export function CatalogListContent({
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">{icon}</EmptyMedia>
-        <EmptyTitle>No matches</EmptyTitle>
+        <EmptyTitle>{translate('noMatches')}</EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" size="sm" onClick={onClear}>
-          Clear filters
+          {translate('clearFilters')}
         </Button>
       </EmptyContent>
     </Empty>

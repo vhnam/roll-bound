@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { EditCatalogLabForm } from '#/features/labs/admin';
 
@@ -6,7 +7,9 @@ import { requireAdmin } from '#/server/auth/session';
 
 import { LabScanners } from '#/app/components/lab-scanner-provider';
 
-export const metadata: Metadata = { title: 'Edit catalog lab · Admin' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('adminMeta'))('editLab') };
+}
 
 export default async function Page({
   params,

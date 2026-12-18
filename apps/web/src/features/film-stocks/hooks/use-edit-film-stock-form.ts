@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
@@ -24,6 +25,7 @@ import { useEditSave } from '#/shared/hooks/use-edit-save';
 const FORMAT_GROUPS = [['formatFamily', 'formats', 'motionPictureFormats']];
 
 export function useEditFilmStockForm(stock: FilmStock) {
+  const translate = useTranslations('filmStocks');
   const router = useRouter();
   const queryClient = useQueryClient();
   const workspace = useFilmStockWorkspace();
@@ -38,7 +40,7 @@ export function useEditFilmStockForm(stock: FilmStock) {
   const { isDirty, isSubmitting } = form.formState;
   const edit = useEditSave({
     item: stock,
-    noun: 'film stock',
+    noun: translate('noun'),
     title: (item) => `${item.brand} ${item.name}`,
     form,
     toValues: toFilmStockFormValues,
@@ -54,9 +56,11 @@ export function useEditFilmStockForm(stock: FilmStock) {
       queryClient.fetchQuery(workspaceStockQuery(workspace, id)),
     groupsOf: () => FORMAT_GROUPS,
     describe: (_field, value) =>
-      typeof value === 'string' ? value || 'Not set' : JSON.stringify(value),
+      typeof value === 'string'
+        ? value || translate('notSet')
+        : JSON.stringify(value),
     onSaved: (saved) => {
-      toast.add({ title: 'Film stock changes saved.', type: 'success' });
+      toast.add({ title: translate('saved'), type: 'success' });
       startTransition(() => router.replace(workspace.afterEditPath(saved.id)));
     },
     onRefused: state.showRefusal,

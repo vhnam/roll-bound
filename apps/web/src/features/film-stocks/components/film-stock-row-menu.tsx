@@ -1,6 +1,7 @@
 'use client';
 
 import { IconDots } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -24,6 +25,7 @@ export function FilmStockRowMenu({
   stock: FilmStock;
   actions: FilmStockStatusActions;
 }) {
+  const translate = useTranslations('filmStocks');
   const workspace = useFilmStockWorkspace();
   const isPending = actions.isPending(stock.id);
 
@@ -35,7 +37,9 @@ export function FilmStockRowMenu({
             variant="ghost"
             size="icon"
             className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
-            aria-label={`Actions for ${stock.brand} ${stock.name}`}
+            aria-label={translate('actionsFor', {
+              title: `${stock.brand} ${stock.name}`,
+            })}
           />
         }
       >
@@ -46,7 +50,7 @@ export function FilmStockRowMenu({
           disabled={isPending}
           render={<Link href={workspace.editPath(stock.id)} />}
         >
-          Edit
+          {translate('editAction')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -55,7 +59,7 @@ export function FilmStockRowMenu({
           onClick={() => actions.changeStatus(stock)}
         >
           {isPending && <Spinner aria-hidden />}
-          {stock.status === 'active' ? 'Archive' : 'Restore'}
+          {translate(stock.status === 'active' ? 'archive' : 'restore')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

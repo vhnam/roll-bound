@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { MOUNT_DESCRIPTION_MAX_LENGTH } from '@roll-bound/contracts';
@@ -35,6 +36,7 @@ export function MountForm({
   controller,
   onDelete,
 }: MountFormProps) {
+  const translate = useTranslations('mounts');
   const { form, status, hasUnsavedChanges, isSaving, onSubmit, onChange } =
     controller;
   const { control } = form;
@@ -66,7 +68,7 @@ export function MountForm({
               href={ADMIN_MOUNTS_PATH}
               className={buttonVariants({ variant: 'outline' })}
             >
-              Cancel
+              {translate('cancel')}
             </Link>
             <SubmitButton label={submitLabel} isSaving={isSaving} />
           </div>
@@ -75,24 +77,24 @@ export function MountForm({
         <div className="p-8">
           <Card className="pt-0">
             <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
-              Mount
+              {translate('card')}
             </h2>
             <CardContent>
               <FieldGroup>
                 <InputField
                   control={control}
                   name="name"
-                  label="Name"
-                  placeholder="e.g. Leica M"
-                  description="Every photographer sees this name."
+                  label={translate('name')}
+                  placeholder={translate('namePlaceholder')}
+                  description={translate('nameHelp')}
                   aria-required
                 />
                 <RichTextField
                   control={control}
                   name="description"
-                  label="Description (optional)"
-                  placeholder="e.g. Leica rangefinder bayonet, 1954 to today."
-                  description="Shown beside the name when a photographer chooses a mount."
+                  label={translate('description')}
+                  placeholder={translate('descriptionPlaceholder')}
+                  description={translate('descriptionHelp')}
                   maxLength={MOUNT_DESCRIPTION_MAX_LENGTH}
                   onValueChange={onChange}
                 />
@@ -107,11 +109,10 @@ export function MountForm({
           <Card>
             <CardContent className="flex items-center justify-between gap-4">
               <p className="text-sm text-muted-foreground">
-                Deleting removes the mount from every list. A mount that gear
-                uses cannot be deleted.
+                {translate('deleteHint')}
               </p>
               <Button variant="destructive" onClick={onDelete}>
-                Delete mount
+                {translate('deleteMount')}
               </Button>
             </CardContent>
           </Card>

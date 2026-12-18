@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 
@@ -15,15 +17,21 @@ export function CatalogTabs({
   tabId,
   onSelect,
 }: {
+  /** The rules' tab group name, "Source" or "Status": the key of its translation. */
   label: string;
   tabs: CatalogTab[];
   /** The element id of a tab, where focus can move after a restore. */
   tabId: (tab: string) => string;
   onSelect: (tab: string) => void;
 }) {
+  const translate = useTranslations('catalog.tabs');
   return (
-    <div role="group" aria-label={label} className="flex gap-1">
-      {tabs.map(({ value, label: tabLabel, selected, count }) => (
+    <div
+      role="group"
+      aria-label={translate(label.toLowerCase() as 'source')}
+      className="flex gap-1"
+    >
+      {tabs.map(({ value, selected, count }) => (
         <Button
           key={value}
           id={tabId(value)}
@@ -32,7 +40,7 @@ export function CatalogTabs({
           className="text-foreground/70 aria-pressed:bg-background aria-pressed:font-semibold aria-pressed:text-foreground"
           onClick={() => onSelect(value)}
         >
-          {tabLabel}{' '}
+          {translate(value as 'all')}{' '}
           <Badge variant={selected ? 'default' : 'secondary'}>{count}</Badge>
         </Button>
       ))}

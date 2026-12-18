@@ -1,6 +1,7 @@
 'use client';
 
 import { IconDots } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import type { Lab } from '@roll-bound/contracts';
@@ -24,6 +25,7 @@ export function LabRowMenu({
   lab: Lab;
   actions: LabStatusActions;
 }) {
+  const translate = useTranslations('labs');
   const workspace = useLabWorkspace();
   const isPending = actions.isPending(lab.id);
 
@@ -35,7 +37,7 @@ export function LabRowMenu({
             variant="ghost"
             size="icon"
             className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
-            aria-label={`Actions for ${lab.name}`}
+            aria-label={translate('actionsFor', { name: lab.name })}
           />
         }
       >
@@ -46,7 +48,7 @@ export function LabRowMenu({
           disabled={isPending}
           render={<Link href={workspace.editPath(lab.id)} />}
         >
-          Edit
+          {translate('editAction')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
@@ -55,7 +57,7 @@ export function LabRowMenu({
           onClick={() => actions.changeStatus(lab)}
         >
           {isPending && <Spinner aria-hidden />}
-          {lab.status === 'active' ? 'Archive' : 'Restore'}
+          {translate(lab.status === 'active' ? 'archive' : 'restore')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,17 +1,14 @@
+import type { useTranslations } from 'next-intl';
+
 import type { FilmProcess, FilmType } from '@roll-bound/contracts';
 
-import { FILM_TYPE_LABELS } from '#/features/film-stocks/constants/film-stocks.constants';
 import {
   type FilmStockScopeRules,
   personalRules,
 } from '#/features/film-stocks/lib/film-stock-scope';
 import type { FilmStock } from '#/features/film-stocks/queries';
 
-import {
-  MOTION_PICTURE_FILM_FORMAT_LABELS,
-  STILL_FILM_FORMAT_LABELS,
-} from '#/shared/constants/film-format-labels';
-import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
+import type { Labels } from '#/shared/hooks/use-labels';
 import {
   compareText,
   normalizeSearch,
@@ -52,19 +49,18 @@ export const DEFAULT_FILM_STOCK_FILTERS: FilmStockFilters = {
 
 export const boxIsoKey = (stock: FilmStock) => stock.boxIso?.label ?? '';
 
-export const boxIsoLabel = (stock: FilmStock) => {
-  if (!stock.boxIso) return 'Not set';
-  return stock.boxIso.label;
-};
+export const boxIsoLabel = (stock: FilmStock, labels: Labels) =>
+  stock.boxIso ? stock.boxIso.label : labels.notSet;
 
 export function filmStockProcessRecommendationsLabel(
-  recommendations: FilmStock['processRecommendations']
+  recommendations: FilmStock['processRecommendations'],
+  labels: Labels
 ) {
-  if (recommendations.length === 0) return 'Not set';
+  if (recommendations.length === 0) return labels.notSet;
   const showIso = recommendations.length > 2;
   return recommendations
     .map(({ process, recommendedShootingIso }) => {
-      const processLabel = FILM_PROCESS_LABELS[process];
+      const processLabel = labels.process(process);
       return showIso && recommendedShootingIso !== null
         ? `${processLabel} · ISO ${recommendedShootingIso}`
         : processLabel;
@@ -72,18 +68,18 @@ export function filmStockProcessRecommendationsLabel(
     .join(', ');
 }
 
-export function filmStockFormatOptions(stocks: FilmStock[]) {
+export function filmStockFormatOptions(stocks: FilmStock[], labels: Labels) {
   const stillFormats = availableValues(
     stocks.flatMap((stock) => stock.formats)
   ).map((format) => ({
     value: `still:${format}`,
-    label: `Still: ${STILL_FILM_FORMAT_LABELS[format]}`,
+    label: labels.stillFormatTagged(format),
   }));
   const motionPictureFormats = availableValues(
     stocks.flatMap((stock) => stock.motionPictureFormats)
   ).map((format) => ({
     value: `cine:${format}`,
-    label: `Cine: ${MOTION_PICTURE_FILM_FORMAT_LABELS[format]}`,
+    label: labels.motionFormatTagged(format),
   }));
   return [...stillFormats, ...motionPictureFormats];
 }
@@ -94,6 +90,8 @@ export type FilmStockFilterSpec = {
   key: FilmStockFilterKey;
   /** The filter's title, such as "Filter by film type". */
   label: string;
+  /** The name of the filter's search box. */
+  searchLabel: string;
   /** Starts with the "All" option. */
   options: { value: string; label: string }[];
 };
@@ -103,58 +101,65 @@ export type FilmStockFilterSpec = {
  * choose from would not narrow anything, so it is left out.
  */
 export function filmStockFilterOptions(
-  stocks: FilmStock[]
+  stocks: FilmStock[],
+  labels: Labels,
+  translate: ReturnType<typeof useTranslations<'filmStocks'>>
 ): FilmStockFilterSpec[] {
   const specs = [
     {
       key: 'filmType' as const,
-      label: 'Filter by film type',
-      prefix: 'Type',
+      label: translate('filterType'),
+      searchLabel: translate('searchType'),
+      prefix: translate('prefixType'),
       values: availableValues(
         stocks.flatMap((stock) => (stock.filmType ? [stock.filmType] : []))
       ).map((value) => ({
         value,
-        label: FILM_TYPE_LABELS[value as FilmType],
+        label: labels.filmType(value as FilmType),
       })),
     },
     {
       key: 'format' as const,
-      label: 'Filter by format',
-      prefix: 'Format',
-      values: filmStockFormatOptions(stocks),
+      label: translate('filterFormat'),
+      searchLabel: translate('searchFormat'),
+      prefix: translate('prefixFormat'),
+      values: filmStockFormatOptions(stocks, labels),
     },
     {
       key: 'boxIso' as const,
-      label: 'Filter by Box ISO',
-      prefix: 'ISO',
+      label: translate('filterIso'),
+      searchLabel: translate('searchIso'),
+      prefix: translate('prefixIso'),
       values: availableValues(
         stocks.flatMap((stock) => (stock.boxIso ? [boxIsoKey(stock)] : []))
       ).map((value) => ({ value, label: value })),
     },
     {
       key: 'process' as const,
-      label: 'Filter by process',
-      prefix: 'Process',
+      label: translate('filterProcess'),
+      searchLabel: translate('searchProcess'),
+      prefix: translate('prefixProcess'),
       values: availableValues(
         stocks.flatMap((stock) =>
           stock.processRecommendations.map(({ process }) => process)
         )
       ).map((value) => ({
         value,
-        label: FILM_PROCESS_LABELS[value as FilmProcess],
+        label: labels.process(value as FilmProcess),
       })),
     },
   ];
   return specs
     .filter(({ values }) => values.length > 1)
-    .map(({ key, label, prefix, values }) => ({
+    .map(({ key, label, searchLabel, prefix, values }) => ({
       key,
       label,
+      searchLabel,
       options: [
-        { value: 'all', label: `${prefix}: All` },
+        { value: 'all', label: translate('prefixAll', { prefix }) },
         ...values.map((option) => ({
           value: option.value,
-          label: `${prefix}: ${option.label}`,
+          label: translate('prefixed', { prefix, value: option.label }),
         })),
       ],
     }));

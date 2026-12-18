@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -15,10 +17,10 @@ type DeleteMountDialogProps = { deletion: MountDeletion };
 
 /** Delete confirmation for a mount, and its "can't be deleted" version while gear uses it. */
 export function DeleteMountDialog({ deletion }: DeleteMountDialogProps) {
+  const translate = useTranslations('mounts');
   const { target: mount, isDeleting, notice } = deletion;
   const gearCount = mount?.gearCount ?? 0;
   const isInUse = gearCount > 0;
-  const noun = gearCount === 1 ? 'camera or lens' : 'cameras and lenses';
 
   return (
     <AlertDialog
@@ -30,14 +32,14 @@ export function DeleteMountDialog({ deletion }: DeleteMountDialogProps) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {isInUse
-              ? `${mount?.name} can't be deleted`
-              : `Delete ${mount?.name}?`}
+            {translate(isInUse ? 'cantDeleteTitle' : 'deleteTitle', {
+              name: mount?.name ?? '',
+            })}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {isInUse
-              ? `Used by ${gearCount} ${noun}, so it cannot be deleted.`
-              : 'This deletes the mount from every list. It cannot be undone.'}
+              ? translate('inUse', { count: gearCount })
+              : translate('deleteDescription')}
           </AlertDialogDescription>
           {notice && (
             <p role="status" className="text-xs">
@@ -47,18 +49,18 @@ export function DeleteMountDialog({ deletion }: DeleteMountDialogProps) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           {isInUse ? (
-            <AlertDialogCancel>Close</AlertDialogCancel>
+            <AlertDialogCancel>{translate('close')}</AlertDialogCancel>
           ) : (
             <>
               <AlertDialogCancel disabled={isDeleting}>
-                Cancel
+                {translate('cancel')}
               </AlertDialogCancel>
               {/* Not disabled while deleting, so focus stays; repeated presses are ignored. */}
               <Button
                 variant="destructive"
                 onClick={() => void deletion.confirm()}
               >
-                {isDeleting ? 'Deleting…' : 'Delete'}
+                {translate(isDeleting ? 'deleting' : 'delete')}
               </Button>
             </>
           )}

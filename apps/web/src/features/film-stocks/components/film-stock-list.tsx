@@ -1,6 +1,7 @@
 'use client';
 
 import { IconCamera } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { ArchiveStockDialog } from '#/features/film-stocks/components/archive-stock-dialog';
@@ -11,6 +12,7 @@ import {
 } from '#/features/film-stocks/constants/film-stocks.constants';
 import { useFilmStockList } from '#/features/film-stocks/hooks/use-film-stock-list';
 import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
+import { useFilmStockText } from '#/features/film-stocks/hooks/use-film-stock-workspace';
 import {
   DEFAULT_FILM_STOCK_FILTERS,
   filmStockFilterOptions,
@@ -30,11 +32,14 @@ import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSearch } from '#/shared/components/list/list-search';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
+import { useLabels } from '#/shared/hooks/use-labels';
 import { useRestoreFocus } from '#/shared/hooks/use-restore-focus';
 
-const FILM_STOCK_NOUN = { one: 'film stock', many: 'film stocks' };
-
 export function FilmStockList() {
+  const translate = useTranslations('filmStocks');
+  const labels = useLabels();
+  const text = useFilmStockText();
+  const noun = { one: translate('nounOne'), many: translate('nounMany') };
   const list = useFilmStockList();
   const showsArchived = list.rules.showsRestorable(list.filters);
   const actions = useFilmStockStatus({ fadeRestored: showsArchived });
@@ -47,7 +52,11 @@ export function FilmStockList() {
     restoreButtonId,
   });
   const searchRef = useRef<HTMLInputElement>(null);
-  const filterOptions = filmStockFilterOptions(list.sourceStocks);
+  const filterOptions = filmStockFilterOptions(
+    list.sourceStocks,
+    labels,
+    translate
+  );
   const clear = () => {
     list.apply(DEFAULT_FILM_STOCK_FILTERS);
     searchRef.current?.focus();
@@ -56,17 +65,17 @@ export function FilmStockList() {
   return (
     <div className="flex flex-col">
       <ArchiveStockDialog actions={actions} />
-      <ListHeader title={list.workspace.listTitle}>
+      <ListHeader title={text.listTitle}>
         <AddLinkButton
           href={`${list.workspace.listPath}/new`}
-          label={list.workspace.addLabel}
+          label={text.addLabel}
         />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
-        {list.query.isPending && <ListSkeleton label="Loading film stocks" />}
+        {list.query.isPending && <ListSkeleton label={translate('loading')} />}
         {list.query.isError && (
           <ListLoadError
-            message="Couldn't load film stocks."
+            message={translate('loadFailed')}
             isRetrying={list.query.isRefetching}
             onRetry={() => void list.query.refetch()}
           />
@@ -75,15 +84,15 @@ export function FilmStockList() {
           <div className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none">
             <ListSearch
               key={list.filters.search}
-              label="Search film stocks"
-              placeholder="Brand, name or manufacturer"
+              label={translate('searchLabel')}
+              placeholder={translate('searchPlaceholder')}
               applied={list.filters.search}
               inputRef={searchRef}
               onApply={(search) => list.apply({ ...list.filters, search })}
             />
 
             <CatalogResultsLine
-              noun={FILM_STOCK_NOUN}
+              noun={noun}
               shown={list.rows.length}
               total={list.stocks.length}
               search={list.filters.search}
@@ -101,29 +110,32 @@ export function FilmStockList() {
                     onSelect={list.selectTab}
                   />
                   <div className="flex flex-wrap items-center gap-1">
-                    {filterOptions.map(({ key, label, options }) => (
-                      <ListFilter
-                        key={key}
-                        label={label}
-                        value={list.filters[key] || 'all'}
-                        options={options}
-                        onChange={(value) =>
-                          list.apply({
-                            ...list.filters,
-                            [key]: value === 'all' ? '' : value,
-                          })
-                        }
-                      />
-                    ))}
+                    {filterOptions.map(
+                      ({ key, label, searchLabel, options }) => (
+                        <ListFilter
+                          key={key}
+                          label={label}
+                          searchLabel={searchLabel}
+                          value={list.filters[key] || 'all'}
+                          options={options}
+                          onChange={(value) =>
+                            list.apply({
+                              ...list.filters,
+                              [key]: value === 'all' ? '' : value,
+                            })
+                          }
+                        />
+                      )
+                    )}
                     <ListSortMenu
                       value={list.filters.sort}
                       direction={list.filters.direction}
                       options={[
-                        { value: 'title', label: 'Title' },
-                        { value: 'boxIso', label: 'ISO' },
+                        { value: 'title', label: translate('sortTitle') },
+                        { value: 'boxIso', label: translate('sortIso') },
                         {
                           value: 'productionStatus',
-                          label: 'Production status',
+                          label: translate('sortProduction'),
                         },
                       ]}
                       onValueChange={(sort) =>
@@ -145,13 +157,13 @@ export function FilmStockList() {
             >
               <CatalogListContent
                 icon={<IconCamera aria-hidden />}
-                noun={FILM_STOCK_NOUN}
+                noun={noun}
                 isArchivedEmpty={
                   showsArchived && list.sourceStocks.length === 0
                 }
-                archivedDescription="Stocks you archive show up here."
+                archivedDescription={translate('archivedDescription')}
                 isEmpty={list.stocks.length === 0}
-                emptyDescription={list.rules.emptyDescription}
+                emptyDescription={text.emptyDescription}
                 hasRows={list.rows.length > 0}
                 onClear={clear}
               >
