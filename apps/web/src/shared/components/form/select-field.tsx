@@ -15,6 +15,8 @@ import {
   SelectValue,
 } from '@roll-bound/ui/components/select';
 
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
+
 import { FieldNote, useFieldNotes } from './field-note';
 import type { FieldControlProps } from './field-props';
 
@@ -67,7 +69,8 @@ export function SelectField<Values extends FieldValues, Output>({
   onValueChange,
 }: SelectFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
-  const message = error ?? fieldState.error?.message;
+  const fieldMessage = useFieldMessage();
+  const message = error ?? fieldMessage(fieldState.error?.message);
   const fieldNotes = useFieldNotes();
   // The trigger's labels by value; a null value shows the placeholder.
   const items = Object.fromEntries(

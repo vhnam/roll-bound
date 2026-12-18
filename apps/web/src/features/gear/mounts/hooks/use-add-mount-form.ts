@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
@@ -24,6 +25,7 @@ import { ApiError } from '#/shared/lib/api-client';
 
 /** The Add mount screen: a client-made ID, so a retry after a lost response is safe. */
 export function useAddMountForm() {
+  const translate = useTranslations('mounts');
   const router = useRouter();
   const queryClient = useQueryClient();
   // Busy until the Edit screen renders, not only until the api answers.
@@ -36,7 +38,10 @@ export function useAddMountForm() {
   const { isDirty, isSubmitting } = form.formState;
 
   function added(mount: AdminMount) {
-    toast.add({ title: `Added ${mount.name}.`, type: 'success' });
+    toast.add({
+      title: translate('added', { name: mount.name }),
+      type: 'success',
+    });
     startTransition(() => router.replace(editMountPath(mount.id)));
   }
 
@@ -48,7 +53,7 @@ export function useAddMountForm() {
     } catch {
       setIsUnconfirmed(true);
       setMessage({
-        text: `Couldn't confirm whether ${name} was saved. It may still be saved. Press Add mount to try again.`,
+        text: translate('addUnconfirmed', { name }),
         isError: true,
       });
     }
@@ -75,7 +80,7 @@ export function useAddMountForm() {
     status:
       message ??
       (hasUnsavedChanges
-        ? ({ text: 'Unsaved changes', isError: false } as SaveMessage)
+        ? ({ text: translate('unsaved'), isError: false } as SaveMessage)
         : null),
     hasUnsavedChanges,
     isSaving: isSubmitting || navigating,

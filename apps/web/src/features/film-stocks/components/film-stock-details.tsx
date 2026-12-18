@@ -1,6 +1,7 @@
 'use client';
 
 import { IconCamera } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -14,10 +15,7 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import {
-  COLOR_BALANCE_LABELS,
   FILM_STOCKS_PATH,
-  FILM_TYPE_LABELS,
-  PRODUCTION_STATUS_LABELS,
   filmStockEditPath,
   filmStockPath,
 } from '#/features/film-stocks/constants/film-stocks.constants';
@@ -35,13 +33,11 @@ import {
 } from '#/shared/components/catalog/catalog-status';
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
-import {
-  MOTION_PICTURE_FILM_FORMAT_LABELS,
-  STILL_FILM_FORMAT_LABELS,
-} from '#/shared/constants/film-format-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
+import { useLabels } from '#/shared/hooks/use-labels';
 
 export function FilmStockDetails({ id }: { id: string }) {
+  const translate = useTranslations('filmStocks');
   const details = useFilmStockDetails(id);
   const stock = details.status === 'ready' ? details.stock : null;
   useDocumentTitle(stock ? `${stock.brand} ${stock.name}` : null);
@@ -51,7 +47,7 @@ export function FilmStockDetails({ id }: { id: string }) {
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading the film stock"
+        aria-label={translate('loadingOne')}
         className="flex flex-col gap-4 p-8"
       >
         <Skeleton className="h-8 w-80" />
@@ -62,8 +58,8 @@ export function FilmStockDetails({ id }: { id: string }) {
   if (details.status === 'notFound') {
     return (
       <EmptyStock
-        title="Film stock not found"
-        description="This film stock is unavailable or the link is wrong."
+        title={translate('detailsNotFoundTitle')}
+        description={translate('detailsNotFoundDescription')}
       />
     );
   }
@@ -71,7 +67,7 @@ export function FilmStockDetails({ id }: { id: string }) {
     return (
       <div className="p-8">
         <Alert variant="destructive">
-          <AlertDescription>Couldn't load this film stock.</AlertDescription>
+          <AlertDescription>{translate('loadOneFailed')}</AlertDescription>
           <AlertAction>
             <Button
               variant="outline"
@@ -79,7 +75,7 @@ export function FilmStockDetails({ id }: { id: string }) {
               disabled={details.isRetrying}
               onClick={details.retry}
             >
-              {details.isRetrying ? 'Retrying…' : 'Retry'}
+              {translate(details.isRetrying ? 'retrying' : 'retry')}
             </Button>
           </AlertAction>
         </Alert>
@@ -91,6 +87,8 @@ export function FilmStockDetails({ id }: { id: string }) {
 }
 
 function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
+  const translate = useTranslations('filmStocks');
+  const labels = useLabels();
   const actions = useFilmStockStatus();
   const isPending = actions.isPending(stock.id);
   const isPersonal = stock.scope === 'personal';
@@ -104,7 +102,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
             {stock.brand} {stock.name}
           </h1>
           <Badge variant={isPersonal ? 'secondary' : 'outline'}>
-            {isPersonal ? 'Mine' : 'Catalog'}
+            {translate(isPersonal ? 'mine' : 'catalog')}
           </Badge>
           <CatalogStatusBadge status={stock.status} />
         </div>
@@ -113,14 +111,14 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
             href={FILM_STOCKS_PATH}
             className={buttonVariants({ variant: 'outline' })}
           >
-            Back to stocks
+            {translate('backToStocks')}
           </Link>
           {actions.isUnconfirmed(stock.id) && (
             <Button
               variant="outline"
               onClick={() => actions.checkAgain(stock.id)}
             >
-              Check again
+              {translate('checkAgain')}
             </Button>
           )}
           {stock.status === 'active' && (
@@ -128,7 +126,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
               href={`/film/rolls/new?filmStockId=${stock.id}`}
               className={buttonVariants()}
             >
-              Add rolls
+              {translate('addRolls')}
             </Link>
           )}
           {isPersonal && stock.status === 'active' && (
@@ -142,7 +140,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
                 href={filmStockEditPath(stock.id)}
                 className={buttonVariants()}
               >
-                Edit
+                {translate('editAction')}
               </Link>
             </>
           )}
@@ -157,22 +155,22 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
       </div>
       {stock.scope === 'public' && stock.status === 'archived' && (
         <p className="border-b px-8 py-3 text-sm text-muted-foreground">
-          This film stock was archived.
+          {translate('archivedNote')}
         </p>
       )}
       {isPersonal && stock.status === 'archived' && (
         <p className="border-b px-8 py-3 text-sm text-muted-foreground">
-          You archived this film stock.
+          {translate('youArchivedNote')}
         </p>
       )}
       <div className="flex flex-col gap-6 p-8">
-        <DetailsCard title="Film stock">
+        <DetailsCard title={translate('card')}>
           <DetailsList
             rows={[
-              ['Brand', stock.brand],
-              ['Name', stock.name],
+              [translate('brand'), stock.brand],
+              [translate('name'), stock.name],
               ...(stock.manufacturer
-                ? ([['Manufacturer', stock.manufacturer]] as [
+                ? ([[translate('manufacturerRow'), stock.manufacturer]] as [
                     string,
                     ReactNode,
                   ][])
@@ -180,7 +178,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
               ...(stock.originalStock
                 ? ([
                     [
-                      'Original film stock',
+                      translate('originalRow'),
                       <Link
                         key="original-stock"
                         href={filmStockPath(stock.originalStock.id)}
@@ -192,52 +190,49 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
                   ] as [string, ReactNode][])
                 : []),
               [
-                'Film type',
-                stock.filmType ? FILM_TYPE_LABELS[stock.filmType] : 'Not set',
+                translate('filmTypeRow'),
+                stock.filmType
+                  ? labels.filmType(stock.filmType)
+                  : labels.notSet,
               ],
-              [
-                'Box ISO',
-                boxIsoLabel(stock) === 'Not set'
-                  ? 'Not set'
-                  : boxIsoLabel(stock),
-              ],
+              [translate('boxIsoRow'), boxIsoLabel(stock, labels)],
               ...(stock.formats.length
                 ? ([
                     [
-                      'Still formats',
-                      stock.formats
-                        .map((format) => STILL_FILM_FORMAT_LABELS[format])
-                        .join(', '),
+                      translate('stillFormatsRow'),
+                      stock.formats.map(labels.stillFormat).join(', '),
                     ],
                   ] as [string, ReactNode][])
                 : []),
               ...(stock.motionPictureFormats.length
                 ? ([
                     [
-                      'Motion-picture formats',
+                      translate('motionFormatsRow'),
                       stock.motionPictureFormats
-                        .map(
-                          (format) => MOTION_PICTURE_FILM_FORMAT_LABELS[format]
-                        )
+                        .map(labels.motionFormat)
                         .join(', '),
                     ],
                   ] as [string, ReactNode][])
                 : []),
               [
-                'Process recommendations',
+                translate('processesRow'),
                 filmStockProcessRecommendationsLabel(
-                  stock.processRecommendations
+                  stock.processRecommendations,
+                  labels
                 ),
               ],
-              ['Color balance', COLOR_BALANCE_LABELS[stock.colorBalance]],
               [
-                'Production status',
-                PRODUCTION_STATUS_LABELS[stock.productionStatus],
+                translate('colorBalanceRow'),
+                labels.colorBalance(stock.colorBalance),
+              ],
+              [
+                translate('productionStatusRow'),
+                labels.productionStatus(stock.productionStatus),
               ],
               ...(stock.description
                 ? ([
                     [
-                      'Description',
+                      translate('descriptionRow'),
                       <LazyRichTextView
                         key="description-content"
                         value={stock.description}
@@ -248,7 +243,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
               ...(stock.productWebsite
                 ? ([
                     [
-                      'Product website',
+                      translate('websiteRow'),
                       <a
                         key="product-website"
                         href={stock.productWebsite}
@@ -261,7 +256,10 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
                     ],
                   ] as [string, ReactNode][])
                 : []),
-              ['Source', isPersonal ? 'Mine' : 'Catalog'],
+              [
+                translate('columnSource'),
+                translate(isPersonal ? 'mine' : 'catalog'),
+              ],
             ]}
           />
         </DetailsCard>
@@ -277,6 +275,7 @@ function EmptyStock({
   title: string;
   description: string;
 }) {
+  const translate = useTranslations('filmStocks');
   return (
     <div className="p-8">
       <Alert>
@@ -289,7 +288,7 @@ function EmptyStock({
             href={FILM_STOCKS_PATH}
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
-            Back to film stocks
+            {translate('back')}
           </Link>
         </AlertAction>
       </Alert>

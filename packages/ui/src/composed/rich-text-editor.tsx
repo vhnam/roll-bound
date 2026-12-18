@@ -28,9 +28,16 @@ import { Fragment, useEffect, useState } from 'react';
 import { Button } from '@roll-bound/ui/components/button';
 import { Input } from '@roll-bound/ui/components/input';
 import { Separator } from '@roll-bound/ui/components/separator';
+import {
+  type UiMessages,
+  useUiMessages,
+} from '@roll-bound/ui/providers/ui-messages';
+
+type MessageKey = keyof UiMessages;
 
 type ToolbarItem = {
-  label: string;
+  /** A key of the UI messages. */
+  label: MessageKey;
   Icon: typeof IconBold;
   command: (chain: ChainedCommands) => ChainedCommands;
   /** Arguments of `editor.isActive`. Absent for actions that are not toggles. */
@@ -38,7 +45,7 @@ type ToolbarItem = {
 };
 
 const headingItem = (level: 1 | 2 | 3, Icon: ToolbarItem['Icon']) => ({
-  label: `Heading ${level}`,
+  label: `heading${level}` as const,
   Icon,
   command: (chain: ChainedCommands) => chain.toggleHeading({ level }),
   active: ['heading', { level }] as ToolbarItem['active'],
@@ -48,12 +55,12 @@ const headingItem = (level: 1 | 2 | 3, Icon: ToolbarItem['Icon']) => ({
 const toolbarGroups: ToolbarItem[][] = [
   [
     {
-      label: 'Undo',
+      label: 'undo',
       Icon: IconArrowBackUp,
       command: (chain) => chain.undo(),
     },
     {
-      label: 'Redo',
+      label: 'redo',
       Icon: IconArrowForwardUp,
       command: (chain) => chain.redo(),
     },
@@ -61,25 +68,25 @@ const toolbarGroups: ToolbarItem[][] = [
   [headingItem(1, IconH1), headingItem(2, IconH2), headingItem(3, IconH3)],
   [
     {
-      label: 'Bold',
+      label: 'bold',
       Icon: IconBold,
       command: (chain) => chain.toggleBold(),
       active: ['bold'],
     },
     {
-      label: 'Italic',
+      label: 'italic',
       Icon: IconItalic,
       command: (chain) => chain.toggleItalic(),
       active: ['italic'],
     },
     {
-      label: 'Strikethrough',
+      label: 'strikethrough',
       Icon: IconStrikethrough,
       command: (chain) => chain.toggleStrike(),
       active: ['strike'],
     },
     {
-      label: 'Inline code',
+      label: 'inlineCode',
       Icon: IconCode,
       command: (chain) => chain.toggleCode(),
       active: ['code'],
@@ -87,31 +94,31 @@ const toolbarGroups: ToolbarItem[][] = [
   ],
   [
     {
-      label: 'Bullet list',
+      label: 'bulletList',
       Icon: IconList,
       command: (chain) => chain.toggleBulletList(),
       active: ['bulletList'],
     },
     {
-      label: 'Numbered list',
+      label: 'numberedList',
       Icon: IconListNumbers,
       command: (chain) => chain.toggleOrderedList(),
       active: ['orderedList'],
     },
     {
-      label: 'Quote',
+      label: 'quote',
       Icon: IconBlockquote,
       command: (chain) => chain.toggleBlockquote(),
       active: ['blockquote'],
     },
     {
-      label: 'Code block',
+      label: 'codeBlock',
       Icon: IconSourceCode,
       command: (chain) => chain.toggleCodeBlock(),
       active: ['codeBlock'],
     },
     {
-      label: 'Divider',
+      label: 'divider',
       Icon: IconSeparator,
       command: (chain) => chain.setHorizontalRule(),
     },
@@ -181,6 +188,7 @@ function RichTextEditor({
   variant = 'full',
   ...attributes
 }: RichTextEditorProps) {
+  const messages = useUiMessages();
   const isNotes = variant === 'notes';
   const editor = useEditor({
     extensions: [
@@ -292,7 +300,7 @@ function RichTextEditor({
     >
       <div
         role="group"
-        aria-label="Formatting"
+        aria-label={messages.formatting}
         className="flex flex-wrap gap-0.5 border-b border-input p-1"
       >
         {(isNotes ? notesToolbar : toolbarGroups).map((group, groupIndex) => (
@@ -306,8 +314,8 @@ function RichTextEditor({
                   variant="ghost"
                   size="icon-sm"
                   className="aria-pressed:bg-muted"
-                  aria-label={label}
-                  title={label}
+                  aria-label={messages[label]}
+                  title={messages[label]}
                   aria-pressed={active ? (item?.pressed ?? false) : undefined}
                   disabled={disabled || !item?.enabled}
                   onClick={() =>
@@ -327,8 +335,8 @@ function RichTextEditor({
             variant="ghost"
             size="icon-sm"
             className="aria-pressed:bg-muted"
-            aria-label="Link"
-            title="Link"
+            aria-label={messages.link}
+            title={messages.link}
             aria-pressed={state?.link ?? false}
             aria-expanded={linkUrl !== null}
             disabled={disabled || !editor}
@@ -348,7 +356,7 @@ function RichTextEditor({
         <div className="flex gap-1 border-b border-input p-1">
           <Input
             autoFocus
-            aria-label="Link URL"
+            aria-label={messages.linkUrl}
             placeholder="https://example.com"
             value={linkUrl}
             onChange={(event) => setLinkUrl(event.target.value)}
@@ -366,7 +374,7 @@ function RichTextEditor({
             }}
           />
           <Button type="button" variant="outline" onClick={submitLink}>
-            Apply
+            {messages.apply}
           </Button>
         </div>
       )}

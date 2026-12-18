@@ -138,6 +138,23 @@ describe('Account management (e2e)', () => {
     await signIn(email).expect(200);
   });
 
+  it('LG1: saves the caller language and rejects an unknown one', async () => {
+    const { cookie } = await newAccount();
+    const put = (body: object, headers: string[] = cookie) =>
+      request(app.getHttpServer())
+        .put('/api/account/language')
+        .set('Origin', origin)
+        .set('Cookie', headers)
+        .send(body);
+
+    await put({ language: 'vi' }).expect(204);
+    expect((await session(cookie)).user.language).toBe('vi');
+
+    await put({ language: 'fr' }).expect(400);
+    await put({}, []).expect(401);
+    expect((await session(cookie)).user.language).toBe('vi');
+  });
+
   it('AC12: deletes the account and what it owns', async () => {
     const { email, cookie, id } = await newAccount();
     await pool.query(

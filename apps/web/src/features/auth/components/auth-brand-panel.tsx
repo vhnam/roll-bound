@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 
 import { APP_NAME } from '#/shared/constants/app.constants';
@@ -7,6 +8,7 @@ const SPROCKETS_PER_FRAME = 6;
 
 /** The left half of the auth pages on wide screens: what Rollbound is, with a film strip. */
 export function AuthBrandPanel() {
+  const translate = useTranslations('auth.brand');
   return (
     // Fixed palette steps, not theme tokens: the panel is dark in both themes.
     <aside className="hidden flex-col justify-between border-r border-stone-800 bg-stone-950 p-10 text-stone-50 lg:flex">
@@ -19,11 +21,10 @@ export function AuthBrandPanel() {
 
       <div className="flex flex-col gap-6">
         <h2 className="max-w-md font-heading text-4xl/tight font-semibold text-balance">
-          Every roll, from loading to the lab.
+          {translate('title')}
         </h2>
         <p className="max-w-md text-sm/relaxed text-stone-400">
-          Log your rolls, cameras, lenses and film stocks, and follow each
-          processing job until the scans are back.
+          {translate('description')}
         </p>
         <FilmStrip />
       </div>

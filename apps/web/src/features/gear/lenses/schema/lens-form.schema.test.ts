@@ -39,7 +39,7 @@ describe('purchaseDate', () => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     expect(purchaseDateErrors(toIsoDate(tomorrow))).toEqual([
-      "The purchase date can't be in the future.",
+      'gear.validation.purchaseDateFuture',
     ]);
   });
 });
@@ -105,5 +105,21 @@ describe('fieldErrorsOf', () => {
       { field: 'focalLength', reason: 'Too long.' },
       { field: 'purchaseCurrency', reason: 'Unknown code.' },
     ]);
+  });
+});
+
+describe('required fields', () => {
+  it('name the translation of each message, not English text', () => {
+    const result = lensFormSchema.safeParse(
+      form({ brand: '', model: '', mountId: '' })
+    );
+    const messages = Object.fromEntries(
+      result.error?.issues.map((issue) => [issue.path[0], issue.message]) ?? []
+    );
+    expect(messages).toEqual({
+      brand: 'lenses.validation.brandRequired',
+      model: 'lenses.validation.modelRequired',
+      mountId: 'lenses.validation.mountRequired',
+    });
   });
 });

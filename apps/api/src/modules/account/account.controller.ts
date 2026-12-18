@@ -6,6 +6,8 @@ import {
   type CreatePassword,
   createPasswordSchema,
   ERROR_CODES,
+  type SetLanguage,
+  setLanguageSchema,
 } from '@roll-bound/contracts';
 
 import { PrivateApi } from '#/core/http/private-api.decorator';
@@ -25,6 +27,15 @@ export class AccountController {
     @Req() request: Request
   ) {
     return this.account.createPassword(body.newPassword, request.headers);
+  }
+
+  @Put('language')
+  @HttpCode(204)
+  setLanguage(
+    @Body({ schema: setLanguageSchema }) body: SetLanguage,
+    @Session() session: UserSession
+  ) {
+    return this.account.setLanguage(session.user.id, body.language);
   }
 
   @Post('archive')

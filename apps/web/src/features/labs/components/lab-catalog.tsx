@@ -21,9 +21,6 @@ const catalogEditPath = (id: string) =>
 const workspace: LabWorkspace = {
   rules: catalogLabRules,
   listPath: catalogPath,
-  listTitle: 'Lab catalog',
-  addLabel: 'Add catalog lab',
-  visibilityNote: 'Visible to every account.',
   confirmArchive: true,
   fetchRollCounts: fetchCatalogLabs,
   queryKey: ['labs', 'admin'],

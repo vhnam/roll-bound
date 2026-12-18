@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 // Validates the environment when dev or build starts, not on first use.
 import './src/server/env';
@@ -11,4 +12,5 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 };
 
-export default nextConfig;
+// Reads the language from src/i18n/request.ts, with no language in the address.
+export default createNextIntlPlugin()(nextConfig);

@@ -103,7 +103,9 @@ test('AC12: deletes the account with its password', async ({
   await expect(page.getByText('Your account is deleted.')).toBeVisible();
 
   await signIn(page, user.email, user.password);
-  await expect(page.getByText(/invalid email or password/i)).toBeVisible();
+  await expect(
+    page.getByText('Your email or password is wrong.')
+  ).toBeVisible();
 });
 
 test('AC14: an administrator is offered no Delete', async ({
@@ -120,4 +122,41 @@ test('AC14: an administrator is offered no Delete', async ({
   await expect(
     page.getByRole('button', { name: 'Delete account' })
   ).toHaveCount(0);
+});
+
+test('LG1, LG3: the chosen language applies at once, survives a reload and follows the account', async ({
+  page,
+  browser,
+  registeredUser: user,
+}) => {
+  await signIn(page, user.email, user.password);
+  await expect(page).toHaveURL('/');
+  await page.goto('/account');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  await page.getByRole('button', { name: 'Tiếng Việt' }).click();
+  await expect(page.getByRole('heading', { name: 'Tài khoản' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Tài khoản' })).toBeVisible();
+  expect(await sessionEmail(page)).toBe(user.email);
+
+  // Another device, set to English: the account's language wins once signed in.
+  const other = await browser.newContext({ locale: 'en-US' });
+  const device = await other.newPage();
+  await signIn(device, user.email, user.password);
+  await expect(device).toHaveURL('/');
+  await device.goto('/account');
+  await expect(device.locator('html')).toHaveAttribute('lang', 'vi');
+  await other.close();
+});
+
+test('follows the browser language until a choice is made', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ locale: 'vi-VN' });
+  const page = await context.newPage();
+  await page.goto('/auth/sign-in');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await context.close();
 });

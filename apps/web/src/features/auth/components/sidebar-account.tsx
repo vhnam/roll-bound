@@ -1,6 +1,7 @@
 'use client';
 
 import { IconLogout, IconSelector, IconUser } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -42,6 +43,7 @@ function UserSummary({ user }: { user: SessionUser }) {
 }
 
 export function SidebarAccount({ user }: { user: SessionUser }) {
+  const translate = useTranslations();
   useSessionSync(user.id);
   useRestoredNotice();
   const { pending, error, signOut } = useSignOut();
@@ -77,7 +79,7 @@ export function SidebarAccount({ user }: { user: SessionUser }) {
             <DropdownMenuSeparator />
             <DropdownMenuItem render={<Link href={accountPath} />}>
               <IconUser />
-              Account
+              {translate('shell.account')}
             </DropdownMenuItem>
             {/* Stays open so "Signing out…" and a failure stay visible. */}
             <DropdownMenuItem
@@ -86,7 +88,9 @@ export function SidebarAccount({ user }: { user: SessionUser }) {
               onClick={signOut}
             >
               <IconLogout />
-              {pending ? 'Signing out…' : 'Sign out'}
+              {pending
+                ? translate('common.signingOut')
+                : translate('common.signOut')}
             </DropdownMenuItem>
             <FieldError
               className="px-2 pb-2"

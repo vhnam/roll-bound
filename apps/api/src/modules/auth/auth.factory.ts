@@ -5,10 +5,14 @@ import {
   createAuthMiddleware,
   getSessionFromCtx,
 } from 'better-auth/api';
+import { parseCookies } from 'better-auth/cookies';
 import type { Pool } from 'pg';
 
 import {
   ERROR_CODES,
+  LANGUAGE_COOKIE,
+  type Language,
+  resolveLanguage,
   RESTORED_COOKIE,
   type Role,
   type SessionUser,
@@ -27,10 +31,20 @@ export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {
     emailAndPassword: {
       enabled: true,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => {
+      sendResetPassword: async ({ user, url }, request) => {
+        // No chosen language: the cookie, then Accept-Language, of the reset request.
+        const cookie = parseCookies(request?.headers.get('cookie') ?? '').get(
+          LANGUAGE_COOKIE
+        );
+        const language = resolveLanguage({
+          // The callback's user type lacks additional fields, and Better Auth offers no typed way to add them.
+          account: (user as { language?: string | null }).language,
+          cookie,
+          acceptLanguage: request?.headers.get('accept-language'),
+        });
         await mailer.send(ResetPasswordMail, {
           to: user.email,
-          data: { url },
+          data: { url, language },
         });
       },
     },
@@ -45,6 +59,13 @@ export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {
         role: {
           type: 'string',
           defaultValue: 'user' satisfies Role,
+          input: false,
+        },
+        // Set by PUT /api/account/language. No default: until chosen, the web app
+        // follows the browser's language.
+        language: {
+          type: 'string',
+          required: false,
           input: false,
         },
         // Set by POST /api/account/archive, cleared by the next sign-in.
@@ -120,9 +141,11 @@ type AuthUser = ReturnType<typeof createAuth>['$Infer']['Session']['user'];
 type Assert<Shape extends SessionUser> = Shape;
 
 // type-check fails here when the auth config stops returning the user the web app expects.
-// Better Auth types `role` as a plain string; only `user:set-role` writes it, from ROLES.
+// Better Auth types `role` and `language` as plain strings; only `user:set-role` and
+// PUT /api/account/language write them, from ROLES and LANGUAGES.
 export type SessionUserCheck = Assert<
-  Omit<AuthUser, 'role'> & {
+  Omit<AuthUser, 'role' | 'language'> & {
     role: NonNullable<AuthUser['role']> extends string ? Role : never;
+    language?: Language | null;
   }
 >;

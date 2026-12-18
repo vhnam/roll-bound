@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -16,6 +17,7 @@ type Failure = {
 
 /** Archive or delete the signed-in account, then leave for the sign-in page. */
 export function useCloseAccount() {
+  const translate = useTranslations('account.close');
   const [action, setAction] = useState<CloseAction>();
   const {
     control,
@@ -34,8 +36,8 @@ export function useCloseAccount() {
     handleSubmit(async ({ deletePassword }) => {
       const failure =
         action === 'archive'
-          ? await archive()
-          : await remove(deletePassword, needsPassword);
+          ? await archive(translate)
+          : await remove(translate, deletePassword, needsPassword);
       if (failure) {
         setError(
           failure.field,
@@ -64,18 +66,18 @@ export function useCloseAccount() {
   };
 }
 
-async function archive(): Promise<Failure | undefined> {
+type Translate = ReturnType<typeof useTranslations<'account.close'>>;
+
+async function archive(translate: Translate): Promise<Failure | undefined> {
   try {
     await apiRequest('/api/account/archive', { method: 'POST' });
   } catch {
-    return {
-      field: 'root',
-      message: 'Could not archive the account. Try again.',
-    };
+    return { field: 'root', message: translate('archiveFailed') };
   }
 }
 
 async function remove(
+  translate: Translate,
   password: string,
   needsPassword: boolean
 ): Promise<Failure | undefined> {
@@ -83,14 +85,14 @@ async function remove(
     field: 'deletePassword',
     message,
   });
-  if (needsPassword && !password) return wrongField('Enter your password.');
+  if (needsPassword && !password) return wrongField(translate('enterPassword'));
 
   const { error } = await authClient.deleteUser({
     password: needsPassword ? password : undefined,
   });
   if (!error) return;
   if (error.code === 'INVALID_PASSWORD') {
-    return wrongField('Your password is wrong.');
+    return wrongField(translate('wrongPassword'));
   }
   // Without a password, only a recent sign-in may delete.
   const stale =
@@ -98,8 +100,6 @@ async function remove(
   return {
     field: 'root',
     stale,
-    message: stale
-      ? 'Sign out, sign in again, then delete the account.'
-      : (error.message ?? 'Could not delete the account.'),
+    message: stale ? translate('signInAgain') : translate('deleteFailed'),
   };
 }

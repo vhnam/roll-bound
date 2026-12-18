@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -54,6 +55,7 @@ export function LeaveGuard({
   /** A sent save with no answer yet. */
   isUnconfirmed?: boolean;
 }) {
+  const translate = useTranslations('form.leave');
   const router = useRouter();
   // What to do on Leave; null while nothing is being asked.
   const [leave, setLeave] = useState<(() => void) | null>(null);
@@ -114,15 +116,14 @@ export function LeaveGuard({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Leave without saving?</AlertDialogTitle>
+          <AlertDialogTitle>{translate('title')}</AlertDialogTitle>
           <AlertDialogDescription>
-            Your changes on this page will be lost.
-            {isUnconfirmed &&
-              ' Your last save isn’t confirmed and may still take effect.'}
+            {translate('description')}
+            {isUnconfirmed && ` ${translate('unconfirmed')}`}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Stay</AlertDialogCancel>
+          <AlertDialogCancel>{translate('stay')}</AlertDialogCancel>
           <Button
             type="button"
             variant="destructive"
@@ -131,7 +132,7 @@ export function LeaveGuard({
               setLeave(null);
             }}
           >
-            Leave
+            {translate('leave')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

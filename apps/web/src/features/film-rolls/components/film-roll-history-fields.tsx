@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { useWatch, type UseFormReturn } from 'react-hook-form';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -18,13 +20,7 @@ import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
 
-function Section({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
+function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card className="pt-0">
       <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
@@ -46,21 +42,22 @@ export function ShootingFields({
   roll?: FilmRoll;
   cameraOptions: { value: string; label: string; disabled: boolean }[];
 }) {
+  const translate = useTranslations('filmRolls.form');
   const status = useWatch({ control: form.control, name: 'status' });
   const cameraId = useWatch({ control: form.control, name: 'cameraId' });
   const open = status === 'loaded';
   const saved = roll?.loading;
   return (
-    <Section title="Shooting">
+    <Section title={translate('shooting')}>
       {saved ? (
-        <p>Camera: {saved.cameraTitle}</p>
+        <p>{translate('cameraSaved', { title: saved.cameraTitle })}</p>
       ) : (
         <div className="flex items-end gap-2">
           <SelectField
             control={form.control}
             name="cameraId"
-            label="Camera"
-            placeholder="Not recorded"
+            label={translate('camera')}
+            placeholder={translate('notRecorded')}
             required={open}
             options={cameraOptions}
           />
@@ -79,7 +76,7 @@ export function ShootingFields({
                   form.setValue(name, '', { shouldDirty: true });
               }}
             >
-              Remove loading record
+              {translate('removeLoading')}
             </Button>
           )}
         </div>
@@ -87,7 +84,7 @@ export function ShootingFields({
       <DatePickerField
         control={form.control}
         name="loadedDate"
-        label="Loaded date"
+        label={translate('loadedDate')}
         maxDate={todayIsoDate()}
       />
       {!open && (
@@ -95,21 +92,21 @@ export function ShootingFields({
           <DatePickerField
             control={form.control}
             name="unloadedDate"
-            label="Unloaded date"
+            label={translate('unloadedDate')}
             maxDate={todayIsoDate()}
           />
           <InputField
             control={form.control}
             name="exposedFrames"
-            label="Exposed frames"
-            placeholder="e.g. 36"
+            label={translate('exposedFrames')}
+            placeholder={translate('framesPlaceholder')}
             type="number"
           />
           <InputField
             control={form.control}
             name="shootingNotes"
-            label="Shooting notes"
-            placeholder="e.g. Shot in low light"
+            label={translate('shootingNotes')}
+            placeholder={translate('shootingNotesPlaceholder')}
           />
         </>
       )}
@@ -128,6 +125,7 @@ export function ProcessingFields({
   saveDraft: () => boolean;
   LabField: RollFormSlots['LabField'];
 }) {
+  const translate = useTranslations('filmRolls.form');
   const provider = useWatch({ control: form.control, name: 'provider' });
   const submissionDate = useWatch({
     control: form.control,
@@ -139,15 +137,15 @@ export function ProcessingFields({
   });
   const currency = useWatch({ control: form.control, name: 'costCurrency' });
   return (
-    <Section title="Processing">
+    <Section title={translate('processing')}>
       <SelectField
         control={form.control}
         name="provider"
-        label="Development by"
+        label={translate('developmentBy')}
         options={[
-          { value: 'unknown', label: 'Not recorded' },
-          { value: 'lab', label: 'Lab' },
-          { value: 'self', label: 'Self-developed' },
+          { value: 'unknown', label: translate('notRecorded') },
+          { value: 'lab', label: translate('providerLab') },
+          { value: 'self', label: translate('providerSelf') },
         ]}
       />
       {provider === 'lab' && (
@@ -157,14 +155,14 @@ export function ProcessingFields({
         <DatePickerField
           control={form.control}
           name="submissionDate"
-          label="Submission date"
+          label={translate('submissionDate')}
           maxDate={todayIsoDate()}
         />
       )}
       <InputField
         control={form.control}
         name="pushPull"
-        label="Push/pull stops"
+        label={translate('pushPull')}
         type="number"
         min="-3"
         max="3"
@@ -173,30 +171,30 @@ export function ProcessingFields({
         <InputField
           control={form.control}
           name="negativeCode"
-          label="Lab negative code"
+          label={translate('negativeCode')}
         />
       )}
       <InputField
         control={form.control}
         name="processingNotes"
-        label="Processing notes"
+        label={translate('processingNotes')}
       />
       <DatePickerField
         control={form.control}
         name="developedDate"
-        label="Developed date"
+        label={translate('developedDate')}
         maxDate={todayIsoDate()}
       />
       <div className="grid grid-cols-2 items-start gap-4">
         <InputField
           control={form.control}
           name="costAmount"
-          label="Processing cost"
+          label={translate('processingCost')}
         />
         <CurrencyField
           control={form.control}
           name="costCurrency"
-          placeholder="e.g. USD or US Dollar"
+          placeholder={translate('currencyPlaceholder')}
           value={currency}
         />
       </div>

@@ -1,39 +1,53 @@
-import { formatIsoDate } from '@roll-bound/ui/lib/date';
+import { fromIsoDate } from '@roll-bound/ui/lib/date';
 
-import {
-  CONDITION_LABELS,
-  type Condition,
+import type {
+  Condition,
+  Ownership,
 } from '#/features/gear/common/constants/gear.constants';
 
-import {
-  STOP_SPACING_LABELS,
-  type StopSpacingValue,
-} from './aperture-markings';
+import type { StopSpacingValue } from './aperture-markings';
+
+/** The translated words `describeValue` needs. */
+export type DescribeText = {
+  notSet: string;
+  ownership: Record<Ownership, string>;
+  on: string;
+  off: string;
+  unknownMount: string;
+  condition: Record<Condition, string>;
+  stopSpacing: Record<StopSpacingValue, string>;
+  date: (isoDate: string) => string;
+};
 
 /** How a field's saved value reads under the field, such as “Other device: 0012345”. */
 export function describeValue(
+  text: DescribeText,
   field: string,
   value: unknown,
   mounts: readonly { id: string; name: string }[] = []
 ) {
   if (value === '' || (Array.isArray(value) && value.length === 0)) {
-    return 'Not set';
+    return text.notSet;
   }
-  if (field === 'previouslyOwned') return value ? 'Previously owned' : 'Owned';
-  if (typeof value === 'boolean') return value ? 'On' : 'Off';
+  if (field === 'previouslyOwned') {
+    return text.ownership[value ? 'previouslyOwned' : 'owned'];
+  }
+  if (typeof value === 'boolean') return value ? text.on : text.off;
   if (field === 'mountId') {
-    return mounts.find((mount) => mount.id === value)?.name ?? 'Unknown mount';
+    return (
+      mounts.find((mount) => mount.id === value)?.name ?? text.unknownMount
+    );
   }
-  if (field === 'condition') return CONDITION_LABELS[value as Condition];
+  if (field === 'condition') return text.condition[value as Condition];
   if (field === 'apertures') {
     return (value as number[]).map((stop) => `f/${stop}`).join(', ');
   }
   if (field === 'smallestAperture') return `f/${String(value)}`;
   if (field === 'stopSpacing') {
-    return STOP_SPACING_LABELS[value as StopSpacingValue];
+    return text.stopSpacing[value as StopSpacingValue];
   }
   if (field === 'purchaseDate') {
-    return formatIsoDate(String(value));
+    return fromIsoDate(String(value)) ? text.date(String(value)) : '';
   }
   // Notes are Markdown: drop the marks of the formats it can hold.
   if (field === 'notes') {

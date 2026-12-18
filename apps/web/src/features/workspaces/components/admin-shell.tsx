@@ -6,6 +6,7 @@ import {
   IconHome,
   IconPlugConnected,
 } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 import {
@@ -14,76 +15,94 @@ import {
   type NavGroup,
 } from '#/shared/components/layout/app-shell';
 
-const navGroups: NavGroup[] = [
+type Translate = ReturnType<typeof useTranslations<'shell'>>;
+
+const navGroups = (translate: Translate): NavGroup[] => [
   {
     items: [
-      { title: 'Admin home', href: '/admin', icon: IconHome, exact: true },
-      { title: 'Mounts', href: '/admin/mounts', icon: IconPlugConnected },
-      { title: 'Film stocks', href: '/admin/film-stocks', icon: IconCamera },
-      { title: 'Labs', href: '/admin/labs', icon: IconBuildingStore },
-      { title: 'Scanners', href: '/admin/scanners', icon: IconCamera },
+      {
+        title: translate('nav.adminHome'),
+        href: '/admin',
+        icon: IconHome,
+        exact: true,
+      },
+      {
+        title: translate('nav.mounts'),
+        href: '/admin/mounts',
+        icon: IconPlugConnected,
+      },
+      {
+        title: translate('nav.filmStocks'),
+        href: '/admin/film-stocks',
+        icon: IconCamera,
+      },
+      {
+        title: translate('nav.labs'),
+        href: '/admin/labs',
+        icon: IconBuildingStore,
+      },
+      {
+        title: translate('nav.scanners'),
+        href: '/admin/scanners',
+        icon: IconCamera,
+      },
     ],
   },
 ];
-
-// Every trail starts at Admin, so an administrator can tell which workspace this is.
-const breadcrumbs: Record<string, Crumb[]> = {
-  '/admin': [{ title: 'Admin' }],
-  '/admin/account': [{ title: 'Admin', href: '/admin' }, { title: 'Account' }],
-  '/admin/film-stocks': [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Film stocks' },
-  ],
-  '/admin/film-stocks/new': [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Film stocks', href: '/admin/film-stocks' },
-    { title: 'Add catalog stock' },
-  ],
-  '/admin/scanners': [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Scanners' },
-  ],
-  '/admin/labs': [{ title: 'Admin', href: '/admin' }, { title: 'Labs' }],
-  '/admin/labs/new': [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Labs', href: '/admin/labs' },
-    { title: 'Add catalog lab' },
-  ],
-  '/admin/mounts': [{ title: 'Admin', href: '/admin' }, { title: 'Mounts' }],
-  '/admin/mounts/new': [
-    { title: 'Admin', href: '/admin' },
-    { title: 'Mounts', href: '/admin/mounts' },
-    { title: 'Add mount' },
-  ],
-};
 
 const CATALOG_EDIT_PATH = /^\/admin\/film-stocks\/[^/]+\/edit$/;
 const LAB_EDIT_PATH = /^\/admin\/labs\/[^/]+\/edit$/;
 const EDIT_PATH = /^\/admin\/mounts\/[^/]+\/edit$/;
 
-const crumbsFor = (pathname: string): Crumb[] | undefined =>
-  breadcrumbs[pathname] ??
-  (CATALOG_EDIT_PATH.test(pathname)
-    ? [
-        { title: 'Admin', href: '/admin' },
-        { title: 'Film stocks', href: '/admin/film-stocks' },
-        { title: 'Edit catalog stock' },
-      ]
-    : undefined) ??
-  (LAB_EDIT_PATH.test(pathname)
-    ? [
-        { title: 'Admin', href: '/admin' },
-        { title: 'Labs', href: '/admin/labs' },
-        { title: 'Edit catalog lab' },
-      ]
-    : undefined) ??
-  (EDIT_PATH.test(pathname)
-    ? [
-        { title: 'Admin', href: '/admin' },
-        { title: 'Mounts', href: '/admin/mounts' },
-        { title: 'Edit' },
-      ]
-    : undefined);
+// Every trail starts at Admin, so an administrator can tell which workspace this is.
+function crumbsFor(
+  translate: Translate,
+  pathname: string
+): Crumb[] | undefined {
+  const admin: Crumb = { title: translate('workspace.admin'), href: '/admin' };
+  const filmStocks: Crumb = {
+    title: translate('nav.filmStocks'),
+    href: '/admin/film-stocks',
+  };
+  const labs: Crumb = { title: translate('nav.labs'), href: '/admin/labs' };
+  const mounts: Crumb = {
+    title: translate('nav.mounts'),
+    href: '/admin/mounts',
+  };
+  const page = (crumb: Crumb): Crumb => ({ title: crumb.title });
+
+  const trails: Record<string, Crumb[]> = {
+    '/admin': [{ title: translate('workspace.admin') }],
+    '/admin/account': [admin, { title: translate('account') }],
+    '/admin/film-stocks': [admin, page(filmStocks)],
+    '/admin/film-stocks/new': [
+      admin,
+      filmStocks,
+      { title: translate('crumbs.addCatalogStock') },
+    ],
+    '/admin/scanners': [admin, { title: translate('nav.scanners') }],
+    '/admin/labs': [admin, page(labs)],
+    '/admin/labs/new': [
+      admin,
+      labs,
+      { title: translate('crumbs.addCatalogLab') },
+    ],
+    '/admin/mounts': [admin, page(mounts)],
+    '/admin/mounts/new': [
+      admin,
+      mounts,
+      { title: translate('crumbs.addMount') },
+    ],
+  };
+  if (trails[pathname]) return trails[pathname];
+  if (CATALOG_EDIT_PATH.test(pathname))
+    return [admin, filmStocks, { title: translate('crumbs.editCatalogStock') }];
+  if (LAB_EDIT_PATH.test(pathname))
+    return [admin, labs, { title: translate('crumbs.editCatalogLab') }];
+  if (EDIT_PATH.test(pathname))
+    return [admin, mounts, { title: translate('crumbs.edit') }];
+  return undefined;
+}
 
 type AdminShellProps = PropsWithChildren<{
   defaultOpen: boolean;
@@ -93,5 +112,12 @@ type AdminShellProps = PropsWithChildren<{
 
 /** The navigation and breadcrumbs of the Admin Workspace. New admin features add their links here. */
 export function AdminShell(props: AdminShellProps) {
-  return <AppShell navGroups={navGroups} crumbsFor={crumbsFor} {...props} />;
+  const translate = useTranslations('shell');
+  return (
+    <AppShell
+      navGroups={navGroups(translate)}
+      crumbsFor={(pathname) => crumbsFor(translate, pathname)}
+      {...props}
+    />
+  );
 }

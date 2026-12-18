@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   type BaseSyntheticEvent,
@@ -30,7 +31,8 @@ import {
   type ActionResult,
   useConfirmedAction,
 } from '#/shared/hooks/use-confirmed-action';
-import { useEditSave } from '#/shared/hooks/use-edit-save';
+import { useEditSave, useSaveMessages } from '#/shared/hooks/use-edit-save';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import {
   apiRequest,
   ApiError,
@@ -217,13 +219,13 @@ const fieldNames = new Set<keyof Values>(
   Object.keys(blank) as (keyof Values)[]
 );
 const validationMessages: Partial<Record<keyof Values, string>> = {
-  filmStockId: 'Choose a film stock.',
-  format: 'Choose a valid format.',
-  exposureCapacity: 'Enter a whole number from 1 to 999.',
-  expiryYear: 'Enter an expiry year from 1 to 9999.',
-  expiryMonth: 'Choose a valid month.',
-  shootingIso: 'Enter a whole number from 1 to 25,600.',
-  exposedFrames: 'Enter a whole number from 0 to 999.',
+  filmStockId: 'filmRolls.validation.stockRequired',
+  format: 'filmRolls.validation.formatInvalid',
+  exposureCapacity: 'filmRolls.validation.capacityRange',
+  expiryYear: 'filmRolls.validation.expiryYearRange',
+  expiryMonth: 'filmRolls.validation.monthInvalid',
+  shootingIso: 'filmRolls.validation.isoRange',
+  exposedFrames: 'filmRolls.validation.framesRange',
 };
 
 function rollFormSchema(existing?: FilmRoll) {
@@ -269,22 +271,22 @@ function rollFormSchema(existing?: FilmRoll) {
           Number(values.quantity) < 1 ||
           Number(values.quantity) > 100)
       ) {
-        issue('quantity', 'Enter a quantity from 1 to 100.');
+        issue('quantity', 'filmRolls.validation.quantityRange');
       }
       if (values.amount && !/^\d+(\.\d+)?$/.test(values.amount))
-        issue('amount', 'Enter an amount such as 120 or 120.50.');
+        issue('amount', 'gear.validation.amountFormat');
       if (values.amount && !values.currency)
-        issue('currency', 'Choose the currency.');
+        issue('currency', 'filmRolls.validation.currencyRequired');
       if (values.currency && !values.amount)
-        issue('amount', 'Enter the price, or clear the currency.');
+        issue('amount', 'filmRolls.validation.priceRequired');
       const shown = sectionsFor(values.status);
       if (existing || shown.processing) {
         if (values.provider === 'lab' && !values.developmentLabId)
-          issue('developmentLabId', 'Choose a lab.');
+          issue('developmentLabId', 'filmRolls.validation.labRequired');
         if (!!values.costAmount !== !!values.costCurrency)
           issue(
             values.costAmount ? 'costCurrency' : 'costAmount',
-            'Enter both cost and currency, or leave both empty.'
+            'filmRolls.validation.costBoth'
           );
       }
       const hasDetails =
@@ -298,7 +300,7 @@ function rollFormSchema(existing?: FilmRoll) {
         shown.shooting &&
         (values.status === 'loaded' || hasDetails)
       )
-        issue('cameraId', 'Choose a camera.');
+        issue('cameraId', 'filmRolls.validation.cameraRequired');
       const result = existing
         ? updateFilmRollSchema.safeParse({
             ...fields(values),
@@ -328,8 +330,8 @@ function rollFormSchema(existing?: FilmRoll) {
             issue(
               field,
               problem.message === 'Enter an expiry year.'
-                ? problem.message
-                : (validationMessages[field] ?? problem.message)
+                ? 'filmRolls.validation.expiryYearRequired'
+                : (validationMessages[field] ?? 'validation.invalidField')
             );
         }
       }
@@ -342,7 +344,7 @@ function rollFormSchema(existing?: FilmRoll) {
         'developedDate',
       ] as const) {
         if (values[field] && values[field] > today) {
-          issue(field, 'Enter a date that is not in the future.');
+          issue(field, 'filmRolls.validation.dateFuture');
         }
       }
       if (
@@ -352,7 +354,7 @@ function rollFormSchema(existing?: FilmRoll) {
         values.unloadedDate &&
         values.unloadedDate < values.loadedDate
       ) {
-        issue('unloadedDate', 'Enter a date on or after the loaded date.');
+        issue('unloadedDate', 'filmRolls.validation.unloadedBeforeLoaded');
       }
     });
 }
@@ -418,6 +420,9 @@ export function useRollForm(
   filmStockId?: string,
   resumeRoll = false
 ) {
+  const translate = useTranslations('filmRolls');
+  const saveMessages = useSaveMessages();
+  const errorMessage = useErrorMessage();
   const router = useRouter();
   const params = useSearchParams();
   const queryClient = useQueryClient();
@@ -490,11 +495,9 @@ export function useRollForm(
     } catch {
       // The effect syncs with sessionStorage, an external system.
       // oxlint-disable-next-line react/set-state-in-effect
-      setError(
-        'Could not restore the roll draft. Check your entries before saving.'
-      );
+      setError(translate('draftRestoreFailed'));
     }
-  }, [draftKey, filmStockId, form, params, resumeRoll]);
+  }, [draftKey, filmStockId, form, params, resumeRoll, translate]);
 
   function saveScanDraft(scanIndex: number) {
     try {
@@ -508,7 +511,7 @@ export function useRollForm(
       );
       return true;
     } catch {
-      setError('Could not save this draft.');
+      setError(translate('draftSaveFailed'));
       return false;
     }
   }
@@ -524,7 +527,7 @@ export function useRollForm(
       );
       return true;
     } catch {
-      setError('Could not save this draft.');
+      setError(translate('draftSaveFailed'));
       return false;
     }
   }
@@ -541,9 +544,7 @@ export function useRollForm(
         `/film/stocks/new?returnToRoll=${encodeURIComponent(rollPath)}`
       );
     } catch {
-      setError(
-        'Could not save this draft. Check your browser storage before adding a film stock.'
-      );
+      setError(translate('draftStorageFailed'));
     }
   }
   const stockId = useWatch({ control: form.control, name: 'filmStockId' });
@@ -585,7 +586,7 @@ export function useRollForm(
   const mutation = useMutation({
     mutationFn: async (values: Values) => {
       if (!!values.amount !== !!values.currency)
-        throw new Error('Enter both price and currency, or leave both empty.');
+        throw new Error('price and currency');
       if (existing)
         return [
           await apiRequest<FilmRoll>(`${path}/${existing.id}`, {
@@ -595,17 +596,14 @@ export function useRollForm(
         ];
       const count = values.status === 'loaded' ? 1 : Number(values.quantity);
       if (!Number.isInteger(count) || count < 1 || count > 100)
-        throw new Error('Quantity must be between 1 and 100.');
+        throw new Error('quantity');
       if (ids.current.length !== count)
         ids.current = Array.from({ length: count }, () => crypto.randomUUID());
       const parsed = createFilmRollsSchema.safeParse({
         ...newRollFields(values),
         ids: ids.current,
       });
-      if (!parsed.success)
-        throw new Error(
-          parsed.error.issues[0]?.message ?? 'Check the roll fields.'
-        );
+      if (!parsed.success) throw new Error('fields');
       const { ids: _ids, ...normalized } = parsed.data;
       pending.current = { values, body: normalized };
       return apiRequest<FilmRoll[]>(path, {
@@ -649,19 +647,28 @@ export function useRollForm(
   function showRefusal(failure: ApiError) {
     const errors = Object.entries(failure.fields ?? {});
     let first = true;
-    for (const [path, message] of errors) {
+    for (const [path] of errors) {
       const name = path.split('.').at(-1) as keyof Values;
       // A saved record's camera is plain text, so its refusal shows above the form.
       if (!fieldNames.has(name) || (name === 'cameraId' && existing?.loading))
         continue;
-      form.setError(name, { message }, { shouldFocus: first });
+      // The api's English reason is never shown.
+      form.setError(
+        name,
+        { message: 'validation.invalidField' },
+        { shouldFocus: first }
+      );
       first = false;
     }
-    setError(first ? failure.message : 'Not saved. Check the marked fields.');
+    setError(
+      first
+        ? saveMessages.refused(errorMessage(failure)).text
+        : saveMessages.checkFields.text
+    );
   }
   const edit = useEditSave({
     item: existing ?? fallback,
-    noun: 'film roll',
+    noun: translate('noun'),
     title: (item) => `${item.stock.brand} ${item.stock.name}`,
     form,
     toValues: valuesOf,
@@ -736,7 +743,7 @@ export function useRollForm(
     ],
     describe: (_field, value) =>
       typeof value === 'string'
-        ? value || 'Not recorded'
+        ? value || translate('notRecorded')
         : JSON.stringify(value),
     onSaved: (saved) => {
       void queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
@@ -768,7 +775,7 @@ export function useRollForm(
               result.status === 'rejected' && !isNotFound(result.reason)
           );
           if (failed) {
-            setError('The save is still unconfirmed. Try checking again.');
+            setError(translate('stillUnconfirmed'));
             return;
           }
           if (missing.length === results.length) {
@@ -777,19 +784,14 @@ export function useRollForm(
             } catch (failure) {
               if (failure instanceof ApiError && failure.code === 'ID_IN_USE') {
                 setRecoveryIds(ids.current);
-                setError(
-                  'An ID became unavailable. Check each roll before deciding how to proceed.'
-                );
-              } else
-                setError('The save is still unconfirmed. Try checking again.');
+                setError(translate('idUnavailable'));
+              } else setError(translate('stillUnconfirmed'));
             }
             return;
           }
           if (missing.length) {
             setRecoveryIds(ids.current);
-            setError(
-              'Some IDs already belong to rolls. Your draft is unchanged; check the rolls before taking further action.'
-            );
+            setError(translate('idsBelongToRolls'));
             return;
           }
           const saved = results.map(
@@ -813,9 +815,7 @@ export function useRollForm(
           if (matches) await finish(saved, values);
           else {
             setRecoveryIds(ids.current);
-            setError(
-              'Some IDs belong to different rolls. Your draft is unchanged; check the rolls before taking further action.'
-            );
+            setError(translate('idsBelongToOthers'));
           }
           return;
         }
@@ -825,23 +825,16 @@ export function useRollForm(
         } catch (failure) {
           if (failure instanceof ApiError && failure.code === 'ID_IN_USE') {
             setIdConflict(true);
-            setError(
-              'An ID is already in use. Generate new IDs to keep this draft and try again.'
-            );
+            setError(translate('idInUse'));
           } else if (failure instanceof ApiError && isRefusal(failure)) {
             showRefusal(failure);
           } else if (!(failure instanceof ApiError) && pending.current) {
             setUnconfirmed(true);
-            setError(
-              'The save could not be confirmed. Check the saved roll before retrying.'
-            );
-          } else
-            setError(
-              failure instanceof Error ? failure.message : 'The save failed.'
-            );
+            setError(translate('couldNotConfirm'));
+          } else setError(translate('saveFailed'));
         }
       },
-      () => setError('Not saved. Check the marked fields.')
+      () => setError(saveMessages.checkFields.text)
     )(event);
   const cameras = useQuery({
     ...camerasQuery,
@@ -864,12 +857,7 @@ export function useRollForm(
     idConflict,
     recoveryIds,
     startNewBatch: () => {
-      if (
-        !window.confirm(
-          'The earlier request may still complete. Starting a new batch could create duplicate rolls. Continue?'
-        )
-      )
-        return;
+      if (!window.confirm(translate('newBatchConfirm'))) return;
       ids.current = [];
       pending.current = null;
       setUnconfirmed(false);
@@ -890,6 +878,8 @@ export function useRollForm(
 }
 
 export function useRollDelete(roll: FilmRoll, leaveAfter: boolean) {
+  const translate = useTranslations('filmRolls');
+  const errorMessage = useErrorMessage();
   const router = useRouter();
   const client = useQueryClient();
   const [target, setTarget] = useState(roll);
@@ -907,22 +897,20 @@ export function useRollDelete(roll: FilmRoll, leaveAfter: boolean) {
       if (leaveAfter) router.push('/film/rolls');
     } else if (result.outcome === 'changed') {
       setTarget(result.latest);
-      setNotice(
-        'This roll changed elsewhere. Review it before deleting again.'
-      );
+      setNotice(translate('deleteChanged'));
       await client.invalidateQueries({ queryKey: ['film-rolls'] });
-    } else if (result.outcome === 'refused') setNotice(result.error.message);
-    else
-      setNotice(
-        'Deletion is unconfirmed. Check again or retry with the same version.'
-      );
+    } else if (result.outcome === 'refused')
+      setNotice(errorMessage(result.error));
+    else setNotice(translate('deleteUnconfirmed'));
   }
   // The table still asks with the browser's dialog; the roll screens confirm in their own.
   async function remove(confirmed = false) {
     if (
       !confirmed &&
       !window.confirm(
-        `Permanently delete ${target.stock.brand} ${target.stock.name} · ${target.format}?`
+        translate('deleteConfirm', {
+          title: `${target.stock.brand} ${target.stock.name} · ${target.format}`,
+        })
       )
     )
       return;

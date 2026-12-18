@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import {
@@ -31,6 +32,8 @@ export function EditScreenState({
   isRetrying,
   onRetry,
 }: EditScreenStateProps) {
+  const translate = useTranslations('gear.editState');
+  const translateCommon = useTranslations('common');
   const isMissing = !isLoading && isNotFound(error);
   const back = (
     <Link
@@ -44,15 +47,17 @@ export function EditScreenState({
   return (
     <div className="flex flex-col">
       <div className="flex h-12 shrink-0 items-center justify-between gap-4 border-b px-8">
-        <h1 className="truncate font-heading text-2xl">Edit {noun}</h1>
-        {isLoading && <Button disabled>Save changes</Button>}
+        <h1 className="truncate font-heading text-2xl">
+          {translate('title', { type: noun })}
+        </h1>
+        {isLoading && <Button disabled>{translate('save')}</Button>}
       </div>
       <div className="p-8">
         {isLoading ? (
           <div
             role="status"
             aria-busy="true"
-            aria-label={`Loading the ${noun}`}
+            aria-label={translate('loading', { type: noun })}
           >
             <Skeleton className="h-96 w-full" />
           </div>
@@ -60,8 +65,8 @@ export function EditScreenState({
           <Alert variant="destructive">
             <AlertDescription>
               {isMissing
-                ? `This ${noun} was not found. It may have been deleted.`
-                : `Couldn't load this ${noun}.`}
+                ? translate('notFound', { type: noun })
+                : translate('loadFailed', { type: noun })}
             </AlertDescription>
             <AlertAction>
               {!isMissing && (
@@ -71,7 +76,9 @@ export function EditScreenState({
                   disabled={isRetrying}
                   onClick={onRetry}
                 >
-                  {isRetrying ? 'Retrying…' : 'Retry'}
+                  {isRetrying
+                    ? translateCommon('retrying')
+                    : translateCommon('retry')}
                 </Button>
               )}
               {back}

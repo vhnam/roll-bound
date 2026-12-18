@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -15,9 +16,12 @@ import {
   type ActionResult,
   useConfirmedAction,
 } from '#/shared/hooks/use-confirmed-action';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { apiRequest } from '#/shared/lib/api-client';
 
 export function useFilmRollDiscard(roll: FilmRoll) {
+  const translate = useTranslations('filmRolls.discard');
+  const errorMessage = useErrorMessage();
   const queryClient = useQueryClient();
   const form = useForm({ defaultValues: { reason: '' } });
   const [editing, setEditing] = useState(false);
@@ -37,7 +41,7 @@ export function useFilmRollDiscard(roll: FilmRoll) {
   }
   function saved() {
     toast.add({
-      title: canDiscard ? 'Roll discarded.' : 'Roll returned to stock.',
+      title: canDiscard ? translate('discarded') : translate('returned'),
       type: 'success',
     });
   }
@@ -47,17 +51,17 @@ export function useFilmRollDiscard(roll: FilmRoll) {
       saved();
     } else if (result.outcome === 'changed') {
       await finish();
-      setError('This roll changed elsewhere. Review it before trying again.');
-    } else if (result.outcome === 'refused') setError(result.error.message);
-    else
-      setError('The save could not be confirmed. Check again before retrying.');
+      setError(translate('changed'));
+    } else if (result.outcome === 'refused')
+      setError(errorMessage(result.error));
+    else setError(translate('unconfirmed'));
   }
   async function check() {
     await conclude(await action.check());
   }
   async function save(reason = '') {
     if (canDiscard && !reason.trim()) {
-      setError('Enter a reason.');
+      setError(translate('reasonRequired'));
       return;
     }
     setError('');

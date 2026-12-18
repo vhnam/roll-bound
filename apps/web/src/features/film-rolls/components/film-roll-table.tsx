@@ -1,6 +1,7 @@
 'use client';
 
 import { IconDots } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -31,9 +32,12 @@ import {
   expiryStatus,
 } from '#/features/film-rolls/lib/film-roll-inventory';
 
+import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
+  const translate = useTranslations('filmRolls.table');
+  const statusLabels = useRollStatusLabels();
   const deletion = useRollDelete(roll, false);
   return (
     <TableRow className="even:bg-muted/50">
@@ -59,47 +63,34 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
             disabled={deletion.pending}
             onClick={deletion.checkAgain}
           >
-            Check again
+            {translate('checkAgain')}
           </Button>
         )}
       </TableCell>
       <TableCell>
-        <Badge variant="secondary">
-          {
-            (
-              {
-                inStock: 'In stock',
-                loaded: 'Loaded',
-                exposed: 'Exposed',
-                sentToLab: 'Sent to lab',
-                developed: 'Developed',
-                discarded: 'Discarded',
-              } as const
-            )[roll.status]
-          }
-        </Badge>
+        <Badge variant="secondary">{statusLabels[roll.status]}</Badge>
         {roll.scans.length > 0 && (
           <Badge variant="outline" className="ml-2">
-            Digitized
+            {translate('digitized')}
           </Badge>
         )}
         {added && (
           <Badge variant="outline" className="ml-2">
-            Added
+            {translate('added')}
           </Badge>
         )}
         <ArchivedStockBadge stock={roll.stock} className="ml-2" />
       </TableCell>
       <TableCell>
-        {expiryLabel(roll)}
+        {expiryLabel(roll, translate('notRecorded'))}
         {expiryStatus(roll) === 'expired' && (
           <Badge variant="destructive" className="ml-2">
-            Expired
+            {translate('expired')}
           </Badge>
         )}
         {expiryStatus(roll) === 'expiresSoon' && (
           <Badge variant="secondary" className="ml-2">
-            Expires soon
+            {translate('expiresSoon')}
           </Badge>
         )}
       </TableCell>
@@ -111,7 +102,9 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
                 variant="ghost"
                 size="icon"
                 className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
-                aria-label={`Actions for ${filmRollTitle(roll)} ${roll.shortId}`}
+                aria-label={translate('actionsFor', {
+                  title: `${filmRollTitle(roll)} ${roll.shortId}`,
+                })}
               />
             }
           >
@@ -122,14 +115,14 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
               <DropdownMenuItem
                 render={<Link href={`/film/rolls/${roll.id}?addScan=1`} />}
               >
-                Add scan
+                {translate('addScan')}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem
               disabled={deletion.pending}
               render={<Link href={`/film/rolls/${roll.id}/edit`} />}
             >
-              Edit
+              {translate('edit')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -137,7 +130,7 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
               disabled={deletion.pending}
               onClick={() => void deletion.remove()}
             >
-              Delete
+              {translate('delete')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -153,15 +146,16 @@ export function FilmRollTable({
   rolls: FilmRoll[];
   added: Set<string>;
 }) {
+  const translate = useTranslations('filmRolls.table');
   return (
     <Table>
-      <TableCaption className="sr-only">Film rolls</TableCaption>
+      <TableCaption className="sr-only">{translate('caption')}</TableCaption>
       <TableHeader className="sr-only">
         <TableRow>
-          <TableHead scope="col">Roll</TableHead>
-          <TableHead scope="col">Status</TableHead>
-          <TableHead scope="col">Expiry</TableHead>
-          <TableHead scope="col">Actions</TableHead>
+          <TableHead scope="col">{translate('roll')}</TableHead>
+          <TableHead scope="col">{translate('status')}</TableHead>
+          <TableHead scope="col">{translate('expiry')}</TableHead>
+          <TableHead scope="col">{translate('actions')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

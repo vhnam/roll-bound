@@ -7,6 +7,8 @@ ignorePaths:
   - graphify-out/**
   - .claude/**
   - '**/*.svg'
+  # Vietnamese translations: the en-US dictionary cannot check them.
+  - apps/web/src/i18n/messages/vi.json
 # Percent-encoded characters in URLs, such as %3Ffrom.
 ignoreRegExpList:
   - /%[0-9A-F]{2}/gi
@@ -18,6 +20,7 @@ words:
   - vercel
   - Tiếng
   - Việt
+  - khoản
   - menuitemradio
   - datname
   - tanstack

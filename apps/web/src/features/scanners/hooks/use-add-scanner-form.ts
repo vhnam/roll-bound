@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
@@ -11,6 +12,7 @@ import { toast } from '@roll-bound/ui/components/toast';
 
 import { useScannerFormState } from '#/features/scanners/hooks/use-scanner-form-state';
 import {
+  useScannerText,
   useScannerWorkspace,
   workspaceScannerQuery,
 } from '#/features/scanners/hooks/use-scanner-workspace';
@@ -23,6 +25,8 @@ import {
 import { ApiError } from '#/shared/lib/api-client';
 
 export function useAddScannerForm(returnToRoll?: string) {
+  const translate = useTranslations('scanners');
+  const { addLabel } = useScannerText();
   const router = useRouter();
   const workspace = useScannerWorkspace();
   const queryClient = useQueryClient();
@@ -39,7 +43,10 @@ export function useAddScannerForm(returnToRoll?: string) {
   const { isDirty, isSubmitting } = form.formState;
 
   function added(scanner: Scanner) {
-    toast.add({ title: `${scanner.name} was added.`, type: 'success' });
+    toast.add({
+      title: translate('added', { name: scanner.name }),
+      type: 'success',
+    });
     startTransition(() =>
       router.replace(
         returnToRoll
@@ -72,13 +79,13 @@ export function useAddScannerForm(returnToRoll?: string) {
       }
       setIsUnconfirmed(false);
       setMessage({
-        text: 'That ID belongs to another scanner. Reload and try again.',
+        text: translate('idTaken'),
         isError: true,
       });
     } catch {
       setIsUnconfirmed(true);
       setMessage({
-        text: `Could not confirm whether this scanner was saved. It may still be saved. Press ${workspace.addLabel} to try again.`,
+        text: translate('addUnconfirmed', { action: addLabel }),
         isError: true,
       });
     }

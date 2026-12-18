@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -25,6 +26,7 @@ export function FilmRollDelete({
   roll: FilmRoll;
   leaveAfter?: boolean;
 }) {
+  const translate = useTranslations('filmRolls.delete');
   const deletion = useRollDelete(roll, leaveAfter);
   const [open, setOpen] = useState(false);
   return (
@@ -35,7 +37,7 @@ export function FilmRollDelete({
         disabled={deletion.pending}
         onClick={() => setOpen(true)}
       >
-        Delete
+        {translate('delete')}
       </Button>
       <AlertDialog
         open={open}
@@ -45,9 +47,11 @@ export function FilmRollDelete({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {filmRollTitle(roll)}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {translate('title', { title: filmRollTitle(roll) })}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              This permanently deletes the roll and its details.
+              {translate('description')}
             </AlertDialogDescription>
             {deletion.notice && (
               <p role="alert" className="text-xs">
@@ -57,11 +61,11 @@ export function FilmRollDelete({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deletion.pending}>
-              {deletion.uncertain ? 'Close' : 'Cancel'}
+              {deletion.uncertain ? translate('close') : translate('cancel')}
             </AlertDialogCancel>
             {deletion.uncertain ? (
               <Button disabled={deletion.pending} onClick={deletion.checkAgain}>
-                Check again
+                {translate('checkAgain')}
               </Button>
             ) : (
               <Button
@@ -69,7 +73,7 @@ export function FilmRollDelete({
                 disabled={deletion.pending}
                 onClick={() => void deletion.remove(true)}
               >
-                {deletion.pending ? 'Deleting…' : 'Delete'}
+                {deletion.pending ? translate('deleting') : translate('delete')}
               </Button>
             )}
           </AlertDialogFooter>

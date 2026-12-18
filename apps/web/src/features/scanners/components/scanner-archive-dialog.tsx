@@ -1,4 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import {
   AlertDialog,
@@ -18,6 +19,7 @@ export function ScannerArchiveDialog({
 }: {
   actions: ReturnType<typeof useScannerStatus>;
 }) {
+  const translate = useTranslations('scanners');
   const { fetchReferenceCounts } = useScannerWorkspace();
   const counts = useQuery({
     queryKey: ['scanner-archive-counts', actions.confirming?.id],
@@ -40,26 +42,30 @@ export function ScannerArchiveDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            Archive {actions.confirming?.name}?
+            {translate('archiveTitle', {
+              name: actions.confirming?.name ?? '',
+            })}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {scanner
-              ? `Used by ${scanner.labCount} labs and ${scanner.scanCount} scans.`
+              ? translate('archiveUsed', {
+                  labs: scanner.labCount,
+                  scans: scanner.scanCount,
+                })
               : counts.isError
-                ? 'Could not check references. Try again later.'
-                : 'Checking references…'}{' '}
-            Those records keep the scanner. It will no longer be available for
-            new selections.
+                ? translate('archiveFailed')
+                : translate('archiveChecking')}{' '}
+            {translate('archiveKeeps')}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{translate('cancel')}</AlertDialogCancel>
           <Button
             variant="destructive"
             disabled={!scanner || counts.isFetching}
             onClick={actions.confirmArchive}
           >
-            Archive
+            {translate('archive')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

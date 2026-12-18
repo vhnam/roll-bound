@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { LabDetails } from '#/features/labs';
 
-export const metadata: Metadata = { title: 'Lab' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('meta'))('lab') };
+}
 
 export default async function LabPage({
   params,

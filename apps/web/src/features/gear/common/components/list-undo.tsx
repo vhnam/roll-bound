@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -35,13 +36,14 @@ export function ListUndo({
   message: string | undefined;
   onUndo: () => void;
 }) {
+  const translate = useTranslations('common');
   return (
     <div role="status" className="flex items-center gap-2 text-xs">
       {message && (
         <>
           <span>{message}</span>
           <Button type="button" variant="link" size="sm" onClick={onUndo}>
-            Undo
+            {translate('undo')}
           </Button>
         </>
       )}

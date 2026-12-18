@@ -1,4 +1,5 @@
 import { IconScan, IconTrash } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import type { Lab } from '@roll-bound/contracts';
@@ -17,15 +18,16 @@ export function LabScannerList({
   defaultScannerId: string;
   onRemove: (id: string) => void;
 }) {
+  const translate = useTranslations('labs');
   const headingRef = useRef<HTMLHeadingElement>(null);
   return (
     <div className="flex flex-col gap-2">
       <h3 ref={headingRef} tabIndex={-1} className="text-xs font-medium">
-        Scanner models at this lab ({rows.length})
+        {translate('scannersAtLab', { count: rows.length })}
       </h3>
       {rows.length === 0 ? (
         <p className="border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
-          No scanner models yet. Search above to add one.
+          {translate('noScanners')}
         </p>
       ) : (
         <ul className="divide-y border">
@@ -44,16 +46,16 @@ export function LabScannerList({
                   {name}
                 </span>
                 {id === defaultScannerId && (
-                  <Badge variant="secondary">Default</Badge>
+                  <Badge variant="secondary">{translate('default')}</Badge>
                 )}
                 {scanner?.status === 'archived' && (
-                  <Badge variant="outline">Archived</Badge>
+                  <Badge variant="outline">{translate('archived')}</Badge>
                 )}
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  aria-label={`Remove ${name}`}
+                  aria-label={translate('removeName', { name })}
                   onClick={() => {
                     // The row goes, so focus would otherwise be lost.
                     headingRef.current?.focus();
@@ -61,7 +63,7 @@ export function LabScannerList({
                   }}
                 >
                   <IconTrash data-icon="inline-start" />
-                  Remove
+                  {translate('remove')}
                 </Button>
               </li>
             );

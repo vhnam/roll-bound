@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { EditScreenState, gearTitle } from '#/features/gear/common';
 import { LensForm } from '#/features/gear/lenses/components/lens-form';
@@ -18,6 +19,7 @@ type EditLensFormProps = { id: string };
 
 /** The Edit lens screen: loads the lens, then shows the lens form filled in. */
 export function EditLensForm({ id }: EditLensFormProps) {
+  const translate = useTranslations('lenses.details');
   // Read once: a refetch must not replace what the photographer is typing.
   const query = useQuery({
     ...lensQuery(id),
@@ -34,7 +36,7 @@ export function EditLensForm({ id }: EditLensFormProps) {
   return (
     <EditScreenState
       noun="lens"
-      list={{ path: LENSES_PATH, label: 'Back to lenses' }}
+      list={{ path: LENSES_PATH, label: translate('back') }}
       isLoading={query.isPending}
       error={query.error}
       isRetrying={query.isRefetching}
@@ -46,8 +48,11 @@ export function EditLensForm({ id }: EditLensFormProps) {
 type EditLoadedLensProps = { lens: Lens };
 
 function EditLoadedLens({ lens }: EditLoadedLensProps) {
+  const translate = useTranslations('lenses.form');
   const controller = useEditLensForm(lens);
-  const heading = `Edit ${gearTitle(controller.saved)}`;
+  const heading = translate('editTitle', {
+    title: gearTitle(controller.saved),
+  });
   useDocumentTitle(heading);
 
   return (
@@ -58,7 +63,7 @@ function EditLoadedLens({ lens }: EditLoadedLensProps) {
           ? `${controller.saved.brand} ${controller.saved.model}`
           : null
       }
-      submitLabel="Save changes"
+      submitLabel={translate('save')}
       controller={controller}
       cancelHref={lensDetailsPath(lens.id)}
     />

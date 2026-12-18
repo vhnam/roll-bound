@@ -28,6 +28,8 @@ const FORWARDED_REQUEST_HEADERS = [
   'content-type',
   'origin',
   'user-agent',
+  // The reset email follows it when the account has no language.
+  'accept-language',
   // shortcut: trusts the header the hosting proxy sets; revisit when the deploy target is known.
   'x-forwarded-for',
 ];

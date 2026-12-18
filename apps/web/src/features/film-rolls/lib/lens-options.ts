@@ -1,5 +1,11 @@
 import type { Camera, Lens } from '@roll-bound/contracts';
 
+/** The words of a lens's note, in the person's language. */
+export type LensOptionText = {
+  /** The lens's name, then "same mount". */
+  sameMount: (name: string) => string;
+};
+
 /**
  * The owned lenses for a roll in an interchangeable camera: the same mount first,
  * then favorites. Other mounts are listed on request, or when the camera's mount
@@ -9,6 +15,7 @@ export function lensOptions(
   lenses: Lens[],
   camera: Camera,
   showOtherMounts: boolean,
+  text: LensOptionText,
   selectedId = ''
 ) {
   const isSameMount = (lens: Lens) =>
@@ -31,7 +38,9 @@ export function lensOptions(
     )
     .map((lens) => ({
       value: lens.id,
-      label: `${lens.nickname ?? `${lens.brand} ${lens.model}`}${isSameMount(lens) ? ' — Same mount' : ''}`,
+      label: isSameMount(lens)
+        ? text.sameMount(lens.nickname ?? `${lens.brand} ${lens.model}`)
+        : (lens.nickname ?? `${lens.brand} ${lens.model}`),
     }));
   return { options, matches, others: owned.length - matches };
 }

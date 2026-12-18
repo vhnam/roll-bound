@@ -13,6 +13,7 @@ import { cn } from 'cn';
 import * as React from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
+import { useUiMessages } from '@roll-bound/ui/providers/ui-messages';
 
 const toast = ToastPrimitive.createToastManager();
 
@@ -121,10 +122,11 @@ function ToastClose({
   render = <Button variant="ghost" size="icon-sm" />,
   ...props
 }: ToastPrimitive.Close.Props) {
+  const messages = useUiMessages();
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label="Close toast"
+      aria-label={messages.closeToast}
       render={render}
       className={cn(
         "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",

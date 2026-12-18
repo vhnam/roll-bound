@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import { buttonVariants } from '@roll-bound/ui/components/button';
 
 const SIGN_IN_PATH = '/auth/sign-in';
@@ -6,10 +8,14 @@ const SIGN_IN_PATH = '/auth/sign-in';
 export const openSignIn = () =>
   void window.open(SIGN_IN_PATH, '_blank', 'noopener');
 
-/** The same, as a list message's button. */
-export const signInAction = { label: 'Sign in', onClick: openSignIn };
+/** "Sign in" as a list message's button. */
+export function useSignInAction() {
+  const translate = useTranslations('common');
+  return { label: translate('signIn'), onClick: openSignIn };
+}
 
 export function SignInLink() {
+  const translate = useTranslations('common');
   return (
     <a
       href={SIGN_IN_PATH}
@@ -17,7 +23,7 @@ export function SignInLink() {
       rel="noreferrer"
       className={buttonVariants({ variant: 'link', size: 'sm' })}
     >
-      Sign in
+      {translate('signIn')}
     </a>
   );
 }

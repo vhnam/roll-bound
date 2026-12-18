@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
@@ -7,6 +8,7 @@ import { toast } from '@roll-bound/ui/components/toast';
 
 import { useFilmStockFormState } from '#/features/film-stocks/hooks/use-film-stock-form-state';
 import {
+  useFilmStockText,
   useFilmStockWorkspace,
   workspaceStockQuery,
 } from '#/features/film-stocks/hooks/use-film-stock-workspace';
@@ -23,6 +25,8 @@ import {
 import { ApiError } from '#/shared/lib/api-client';
 
 export function useAddFilmStockForm(returnToRoll?: string) {
+  const translate = useTranslations('filmStocks');
+  const { addLabel } = useFilmStockText();
   const router = useRouter();
   const workspace = useFilmStockWorkspace();
   const queryClient = useQueryClient();
@@ -38,7 +42,7 @@ export function useAddFilmStockForm(returnToRoll?: string) {
 
   function added(stock: FilmStock) {
     toast.add({
-      title: `${stock.brand} ${stock.name} was added.`,
+      title: translate('added', { title: `${stock.brand} ${stock.name}` }),
       type: 'success',
     });
     startTransition(() =>
@@ -74,13 +78,13 @@ export function useAddFilmStockForm(returnToRoll?: string) {
       }
       setIsUnconfirmed(false);
       setMessage({
-        text: 'That ID belongs to another stock. Reload and try again.',
+        text: translate('idTaken'),
         isError: true,
       });
     } catch {
       setIsUnconfirmed(true);
       setMessage({
-        text: `Could not confirm whether this stock was saved. It may still be saved. Press ${workspace.addLabel} to try again.`,
+        text: translate('addUnconfirmed', { action: addLabel }),
         isError: true,
       });
     }

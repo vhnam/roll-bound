@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type {
@@ -10,8 +11,9 @@ import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
 import type { ListedLab } from '#/features/labs/lib/lab-inventory';
 import { fetchLab, saveLabPreference } from '#/features/labs/queries/labs.apis';
 
-import { signInAction } from '#/shared/components/auth/sign-in-link';
+import { useSignInAction } from '#/shared/components/auth/sign-in-link';
 import { settle } from '#/shared/hooks/use-confirmed-action';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { isRefusal, isSessionEnded } from '#/shared/lib/api-client';
 
@@ -58,16 +60,15 @@ function usePreferenceWrite() {
 
 /** The caller's own star on labs: saved apart from the lab itself. */
 export function useLabPreference() {
+  const translate = useTranslations('labDetails.preference');
+  const errorMessage = useErrorMessage();
   const { write, reread } = usePreferenceWrite();
   const messages = useListMessage();
+  const signInAction = useSignInAction();
   const [starring, setStarring] = useState<ReadonlySet<string>>(new Set());
 
   /** Saves `body`; on failure shows why and answers false. */
-  async function save(
-    lab: Starred,
-    body: SaveLabPreferenceBody,
-    failure: string
-  ) {
+  async function save(lab: Starred, body: SaveLabPreferenceBody) {
     try {
       return await write({
         id: lab.id,
@@ -78,12 +79,12 @@ export function useLabPreference() {
       void reread();
       const isEnded = isSessionEnded(error);
       const reason = isEnded
-        ? 'Your session ended. Sign in, then try again.'
+        ? translate('sessionEnded')
         : isRefusal(error)
-          ? error.message
-          : 'The change was not confirmed. Check it, then try again.';
+          ? errorMessage(error)
+          : translate('notConfirmed');
       messages.show({
-        title: `${failure} ${reason}`,
+        title: translate('couldNotChange', { name: lab.name, reason }),
         type: 'error',
         action: isEnded ? signInAction : undefined,
       });
@@ -94,11 +95,7 @@ export function useLabPreference() {
   async function toggleFavorite(lab: Starred) {
     messages.close();
     setStarring((current) => new Set(current).add(lab.id));
-    const saved = await save(
-      lab,
-      { favorite: !lab.favorite },
-      `Couldn't change ${lab.name}.`
-    );
+    const saved = await save(lab, { favorite: !lab.favorite });
     setStarring((current) => {
       const next = new Set(current);
       next.delete(lab.id);
@@ -108,8 +105,8 @@ export function useLabPreference() {
       // No Undo: the star undoes it, and the message closes on its own.
       messages.show({
         title: saved.favorite
-          ? `${lab.name} added to favorites.`
-          : `${lab.name} removed from favorites.`,
+          ? translate('added', { name: lab.name })
+          : translate('removed', { name: lab.name }),
         type: 'success',
       });
     }
@@ -132,14 +129,17 @@ type Unconfirmed = { version: number | null; sent: string[] };
  * lost (gear spec, “Unconfirmed writes”). `onSaved` gets the notes now saved.
  */
 export function useLabNotes(lab: Starred, onSaved: (notes: string) => void) {
+  const translate = useTranslations('labDetails.notes');
+  const errorMessage = useErrorMessage();
   const { write, store, reread } = usePreferenceWrite();
   const messages = useListMessage();
+  const signInAction = useSignInAction();
   const [unconfirmed, setUnconfirmed] = useState<Unconfirmed | null>(null);
 
   function saved(notes: string) {
     setUnconfirmed(null);
     onSaved(notes);
-    messages.show({ title: 'Your notes saved.', type: 'success' });
+    messages.show({ title: translate('saved'), type: 'success' });
   }
 
   // Reads the lab and compares its notes with every unconfirmed save. Never
@@ -162,8 +162,7 @@ export function useLabNotes(lab: Starred, onSaved: (notes: string) => void) {
       setUnconfirmed(null);
       void reread();
       messages.show({
-        title:
-          'Your notes were changed on another device. Check them, then save again.',
+        title: translate('changedElsewhere'),
         type: 'error',
       });
     } else {
@@ -171,15 +170,16 @@ export function useLabNotes(lab: Starred, onSaved: (notes: string) => void) {
       const isEnded =
         result.outcome === 'unconfirmed' && isSessionEnded(result.error);
       messages.show({
-        title: `Couldn't confirm whether your notes were saved. It may still be saved. ${
-          isEnded
-            ? 'Sign in, then check again.'
-            : 'Check again, or press Save notes again.'
-        }`,
+        title: translate('unconfirmed', {
+          next: isEnded ? translate('nextSignIn') : translate('nextCheck'),
+        }),
         type: 'error',
         action: isEnded
           ? signInAction
-          : { label: 'Check again', onClick: () => void check(pending) },
+          : {
+              label: translate('checkAgain'),
+              onClick: () => void check(pending),
+            },
       });
     }
   }
@@ -200,11 +200,9 @@ export function useLabNotes(lab: Starred, onSaved: (notes: string) => void) {
       if (isRefusal(error) && !unconfirmed) {
         const isEnded = isSessionEnded(error);
         messages.show({
-          title: `Couldn't save your notes. ${
-            isEnded
-              ? 'Your session ended. Sign in, then try again.'
-              : error.message
-          }`,
+          title: translate('couldNotSave', {
+            reason: isEnded ? translate('sessionEnded') : errorMessage(error),
+          }),
           type: 'error',
           action: isEnded ? signInAction : undefined,
         });

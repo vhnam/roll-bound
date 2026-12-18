@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import { CameraForm } from '#/features/gear/cameras/components/camera-form';
 import {
@@ -18,6 +19,7 @@ type EditCameraFormProps = { id: string };
 
 /** The Edit camera screen: loads the camera, then shows the camera form filled in. */
 export function EditCameraForm({ id }: EditCameraFormProps) {
+  const translate = useTranslations('cameras.details');
   // Read once: a refetch must not replace what the photographer is typing.
   const query = useQuery({
     ...cameraQuery(id),
@@ -34,7 +36,7 @@ export function EditCameraForm({ id }: EditCameraFormProps) {
   return (
     <EditScreenState
       noun="camera"
-      list={{ path: CAMERAS_PATH, label: 'Back to cameras' }}
+      list={{ path: CAMERAS_PATH, label: translate('back') }}
       isLoading={query.isPending}
       error={query.error}
       isRetrying={query.isRefetching}
@@ -46,8 +48,11 @@ export function EditCameraForm({ id }: EditCameraFormProps) {
 type EditLoadedCameraProps = { camera: Camera };
 
 function EditLoadedCamera({ camera }: EditLoadedCameraProps) {
+  const translate = useTranslations('cameras.form');
   const controller = useEditCameraForm(camera);
-  const heading = `Edit ${gearTitle(controller.savedCamera!)}`;
+  const heading = translate('editTitle', {
+    title: gearTitle(controller.savedCamera!),
+  });
   useDocumentTitle(heading);
 
   return (
@@ -58,7 +63,7 @@ function EditLoadedCamera({ camera }: EditLoadedCameraProps) {
           ? `${controller.savedCamera!.brand} ${controller.savedCamera!.model}`
           : null
       }
-      submitLabel="Save changes"
+      submitLabel={translate('save')}
       controller={controller}
       cancelHref={cameraDetailsPath(camera.id)}
     />

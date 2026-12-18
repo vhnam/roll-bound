@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import {
   useFilmStockWorkspace,
@@ -21,10 +22,11 @@ export function useFilmStockStatus({
   /** Restoring takes the row out of the list, so it fades first. */
   fadeRestored?: boolean;
 } = {}) {
+  const translate = useTranslations('filmStocks');
   const workspace = useFilmStockWorkspace();
   const queryClient = useQueryClient();
   return useCatalogStatus<FilmStock>({
-    noun: 'film stock',
+    noun: translate('noun'),
     queryKey: filmStockKeys.all,
     update: (stock, status) =>
       workspace.updateStock({

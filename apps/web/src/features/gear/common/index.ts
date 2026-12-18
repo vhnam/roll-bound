@@ -30,3 +30,7 @@ export * from '#/features/gear/common/lib/list-view';
 export * from '#/features/gear/common/lib/optics';
 export * from './components/gear-sort-menu';
 export * from './hooks/use-gear-add';
+export * from './hooks/use-gear-labels';
+export * from './hooks/use-gear-text';
+export * from './hooks/use-describe-value';
+export * from '#/features/gear/common/lib/api-reason';

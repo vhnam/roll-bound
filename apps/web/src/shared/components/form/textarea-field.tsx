@@ -9,6 +9,8 @@ import {
 } from '@roll-bound/ui/components/field';
 import { Textarea } from '@roll-bound/ui/components/textarea';
 
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
+
 import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
@@ -31,7 +33,8 @@ export function TextareaField<Values extends FieldValues, Output>({
   ...props
 }: TextareaFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
-  const message = fieldState.error?.message;
+  const fieldMessage = useFieldMessage();
+  const message = fieldMessage(fieldState.error?.message);
 
   return (
     <Field data-invalid={!!message}>

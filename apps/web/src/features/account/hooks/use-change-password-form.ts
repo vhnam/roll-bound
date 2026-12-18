@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -7,6 +8,7 @@ import { changePasswordFormSchema } from '#/features/account/schema/change-passw
 import { authClient } from '#/shared/lib/auth/auth-client';
 
 export function useChangePasswordForm() {
+  const translate = useTranslations('account.password');
   const [done, setDone] = useState(false);
   const {
     control,
@@ -36,12 +38,12 @@ export function useChangePasswordForm() {
     if (error?.code === 'INVALID_PASSWORD') {
       setError(
         'currentPassword',
-        { message: 'Your current password is wrong.' },
+        { message: translate('currentWrong') },
         { shouldFocus: true }
       );
     } else if (error) {
       setError('root', {
-        message: error.message ?? 'Could not change the password.',
+        message: translate('changeFailed'),
       });
     } else {
       reset();

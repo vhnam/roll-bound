@@ -33,13 +33,11 @@ export const detailsFields = {
   purchaseDate: z
     .string()
     .refine((value) => value === '' || value <= localToday(), {
-      message: "The purchase date can't be in the future.",
+      message: 'gear.validation.purchaseDateFuture',
     }),
   purchaseAmount: z.string().trim().max(TEXT_MAX_LENGTH, TOO_LONG),
   purchaseCurrency: z.string().trim().toUpperCase(),
-  notes: z
-    .string()
-    .max(NOTES_MAX_LENGTH, `Use ${NOTES_MAX_LENGTH} characters or fewer.`),
+  notes: z.string().max(NOTES_MAX_LENGTH, 'validation.notesMax'),
 };
 
 export type DetailsFields = {
@@ -57,26 +55,26 @@ export function checkPurchasePrice(
     context.addIssue({
       code: 'custom',
       path: ['purchaseAmount'],
-      message: 'Enter an amount such as 120 or 120.50.',
+      message: 'gear.validation.amountFormat',
     });
   } else if (!amount && currency) {
     context.addIssue({
       code: 'custom',
       path: ['purchaseAmount'],
-      message: 'Enter the price, or clear the currency.',
+      message: 'gear.validation.priceNeeded',
     });
   }
   if (currency && !/^[A-Za-z]{3}$/.test(currency)) {
     context.addIssue({
       code: 'custom',
       path: ['purchaseCurrency'],
-      message: 'Enter a three-letter code such as USD.',
+      message: 'gear.validation.currencyFormat',
     });
   } else if (amount && !currency) {
     context.addIssue({
       code: 'custom',
       path: ['purchaseCurrency'],
-      message: 'Choose the currency.',
+      message: 'gear.validation.currencyNeeded',
     });
   }
 }
@@ -90,16 +88,16 @@ export type OpticsFields = {
 
 export const focalLengthText = z
   .string()
-  .min(1, 'Enter the focal length, such as 50 or 35-70.')
+  .min(1, 'gear.validation.focalRequired')
   .refine((text) => parseFocalLength(text) !== null, {
-    message: 'Enter a focal length such as 50, or 35-70 for a zoom.',
+    message: 'gear.validation.focalInvalid',
   });
 
 export const maxApertureText = z
   .string()
-  .min(1, 'Enter the maximum aperture, such as 2 or 3.5-4.5.')
+  .min(1, 'gear.validation.apertureRequired')
   .refine((text) => parseMaxAperture(text) !== null, {
-    message: 'Enter an aperture such as 2.8, or 3.5-4.5 for a zoom.',
+    message: 'gear.validation.apertureInvalid',
   });
 
 /** The rules across the optics fields, once each is valid on its own. */
@@ -113,7 +111,7 @@ export function checkOpticsText(
     context.addIssue({
       code: 'custom',
       path: ['focalLength'],
-      message: 'Put the short end first, such as 35-70.',
+      message: 'gear.validation.focalOrder',
     });
   }
   if (
@@ -124,7 +122,7 @@ export function checkOpticsText(
     context.addIssue({
       code: 'custom',
       path: ['maxAperture'],
-      message: 'An aperture range needs a focal range, such as 35-70.',
+      message: 'gear.validation.apertureNeedsZoom',
     });
   }
   if (aperture) {
@@ -137,7 +135,8 @@ export function checkOpticsText(
       context.addIssue({
         code: 'custom',
         path: ['apertures'],
-        message: `f/${tooWide} is wider than the maximum aperture. Remove it, or press Reset.`,
+        // Carries its number after a colon (useFieldMessage).
+        message: `gear.validation.apertureTooWide:${tooWide}`,
       });
     }
   }

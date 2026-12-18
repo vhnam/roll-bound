@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import type { Scanner } from '@roll-bound/contracts';
@@ -11,6 +12,7 @@ import { ScannerArchiveDialog } from '#/features/scanners/components/scanner-arc
 import { useAddScannerForm } from '#/features/scanners/hooks/use-add-scanner-form';
 import { useEditScannerForm } from '#/features/scanners/hooks/use-edit-scanner-form';
 import {
+  useScannerText,
   useScannerWorkspace,
   workspaceScannerQuery,
 } from '#/features/scanners/hooks/use-scanner-workspace';
@@ -44,6 +46,8 @@ function Form({
   cancelHref?: string;
 }) {
   const { form, message, onChange, onSubmit } = controller;
+  const translate = useTranslations('scanners');
+  const text = useScannerText();
   const workspace = useScannerWorkspace();
   return (
     <FieldNotesContext value={controller.edit?.notes ?? {}}>
@@ -67,7 +71,7 @@ function Form({
               variant="outline"
               onClick={controller.discardChanges}
             >
-              Discard changes
+              {translate('discard')}
             </Button>
           )}
           {scanner && controller.statusActions && (
@@ -77,38 +81,38 @@ function Form({
               disabled={!controller.canChangeStatus}
               onClick={() => controller.statusActions?.changeStatus(scanner)}
             >
-              {scanner.status === 'active' ? 'Archive' : 'Restore'}
+              {translate(scanner.status === 'active' ? 'archive' : 'restore')}
             </Button>
           )}
           <Link
             href={cancelHref ?? workspace.listPath}
             className={buttonVariants({ variant: 'outline' })}
           >
-            Cancel
+            {translate('cancel')}
           </Link>
           {message?.needsSignIn && <SignInLink />}
           <SubmitButton
-            label={scanner ? 'Save changes' : workspace.addLabel}
+            label={scanner ? translate('saveChanges') : text.addLabel}
             isSaving={controller.isSaving}
             disabled={controller.isSaveBlocked}
           />
         </div>
         <div className="flex flex-col gap-6 p-8" inert={controller.isSending}>
           {controller.edit && <SaveConflictNotice edit={controller.edit} />}
-          {workspace.visibilityNote && <p>{workspace.visibilityNote}</p>}
+          {text.visibilityNote && <p>{text.visibilityNote}</p>}
           <InputField
             control={form.control}
             name="name"
-            label="Name"
-            placeholder="e.g. Noritsu HS-1800"
+            label={translate('name')}
+            placeholder={translate('namePlaceholder')}
             aria-required
           />
           <RichTextField
             control={form.control}
             name="description"
-            label="Description (optional)"
-            placeholder="e.g. Lab film scanner for 35mm and 120."
-            description="Describe this scanner."
+            label={translate('description')}
+            placeholder={translate('descriptionPlaceholder')}
+            description={translate('descriptionHelp')}
             maxLength={2000}
             onValueChange={onChange}
           />
@@ -122,24 +126,27 @@ function Form({
   );
 }
 export function AddScannerForm({ returnToRoll }: { returnToRoll?: string }) {
+  const { addLabel } = useScannerText();
   return (
     <Form
       controller={useAddScannerForm(returnToRoll)}
-      heading={useScannerWorkspace().addLabel}
+      heading={addLabel}
       cancelHref={returnToRoll ? `${returnToRoll}?resumeRoll=1` : undefined}
     />
   );
 }
 function LoadedScanner({ scanner }: { scanner: Scanner }) {
+  const translate = useTranslations('scanners');
   return (
     <Form
       controller={useEditScannerForm(scanner)}
-      heading={`Edit ${scanner.name}`}
+      heading={translate('edit', { name: scanner.name })}
       scanner={scanner}
     />
   );
 }
 export function EditScannerForm({ id }: { id: string }) {
+  const translate = useTranslations('scanners');
   const workspace = useScannerWorkspace();
   const query = useQuery({
     ...workspaceScannerQuery(workspace, id),
@@ -148,13 +155,15 @@ export function EditScannerForm({ id }: { id: string }) {
   });
   if (query.data && workspace.rules.canEdit(query.data))
     return <LoadedScanner scanner={query.data} />;
-  if (query.isPending) return <p>Loading scanner…</p>;
+  if (query.isPending) return <p>{translate('loadingOne')}</p>;
   return (
     <div>
-      <p>Scanner unavailable.</p>
-      <Link href={workspace.listPath}>Back to scanners</Link>
+      <p>{translate('unavailable')}</p>
+      <Link href={workspace.listPath}>{translate('back')}</Link>
       {query.isError && (
-        <Button onClick={() => void query.refetch()}>Retry</Button>
+        <Button onClick={() => void query.refetch()}>
+          {translate('retry')}
+        </Button>
       )}
     </div>
   );

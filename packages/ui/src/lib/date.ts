@@ -1,4 +1,6 @@
-import { addMonths, format, isValid, parseISO } from 'date-fns';
+import { addMonths, format, isValid, type Locale, parseISO } from 'date-fns';
+import { enUS } from 'date-fns/locale/en-US';
+import { vi } from 'date-fns/locale/vi';
 
 // Values are calendar days, "yyyy-mm-dd", with no time zone.
 export const toIsoDate = (date: Date) => format(date, 'yyyy-MM-dd');
@@ -11,8 +13,13 @@ export function fromIsoDate(text: string) {
   return isValid(date) ? date : undefined;
 }
 
+/** The date-fns locale of the UI messages' `dateLocale`. */
+export const dateLocaleOf = (code: string): Locale =>
+  code === 'vi' ? vi : enUS;
+
 /** A calendar day, like "Jan 5, 2024". */
-export const formatDate = (date: Date) => format(date, 'PP');
+export const formatDate = (date: Date, locale?: Locale) =>
+  format(date, 'PP', { locale });
 
 /** A calendar day from "yyyy-mm-dd", like "Jan 5, 2024". */
 export const formatIsoDate = (isoDate: string) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import {
@@ -26,6 +27,7 @@ export function EditFilmRollForm({
   filmStockId?: string;
   resumeRoll?: boolean;
 } & RollFormSlots) {
+  const translate = useTranslations('filmRolls.details');
   const query = useRoll(id);
   if (query.data) {
     return <FilmRollForm existing={query.data} {...props} />;
@@ -35,7 +37,7 @@ export function EditFilmRollForm({
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading the film roll"
+        aria-label={translate('loading')}
         className="flex flex-col gap-4 p-8"
       >
         <Skeleton className="h-8 w-80" />
@@ -48,9 +50,7 @@ export function EditFilmRollForm({
     <div className="p-8">
       <Alert variant="destructive">
         <AlertDescription>
-          {isMissing
-            ? 'This film roll was not found. It may have been deleted.'
-            : "Couldn't load this film roll."}
+          {isMissing ? translate('notFound') : translate('loadFailed')}
         </AlertDescription>
         <AlertAction>
           {!isMissing && (
@@ -60,14 +60,14 @@ export function EditFilmRollForm({
               disabled={query.isRefetching}
               onClick={() => void query.refetch()}
             >
-              {query.isRefetching ? 'Retrying…' : 'Retry'}
+              {query.isRefetching ? translate('retrying') : translate('retry')}
             </Button>
           )}
           <Link
             href="/film/rolls"
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
-            Back to film rolls
+            {translate('back')}
           </Link>
         </AlertAction>
       </Alert>

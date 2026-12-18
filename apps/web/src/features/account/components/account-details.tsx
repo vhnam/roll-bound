@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import type { SessionUser } from '@roll-bound/contracts';
 
 import { DetailsCard } from '#/shared/components/details-card';
@@ -5,16 +7,18 @@ import { ListHeader } from '#/shared/components/list/list-header';
 import { UserAvatar } from '#/shared/components/user-avatar';
 
 import { CloseAccountSection } from './close-account-section';
+import { LanguageSection } from './language-section';
 import { PasswordSection } from './password-section';
 import { ThemeSection } from './theme-section';
 
 /** The Account screen of both workspaces. */
 export function AccountDetails({ user }: { user: SessionUser }) {
+  const translate = useTranslations('account');
   return (
     <div className="flex flex-col">
-      <ListHeader title="Account" />
+      <ListHeader title={translate('title')} />
       <div className="flex w-full max-w-3xl flex-col gap-4 p-6">
-        <DetailsCard title="Profile">
+        <DetailsCard title={translate('profile')}>
           {/* A name and an email need no labels: read them as one identity block. */}
           <div className="flex items-center gap-4">
             <UserAvatar
@@ -31,13 +35,16 @@ export function AccountDetails({ user }: { user: SessionUser }) {
             </div>
           </div>
         </DetailsCard>
-        <DetailsCard title="Password">
+        <DetailsCard title={translate('password.title')}>
           <PasswordSection email={user.email} />
         </DetailsCard>
-        <DetailsCard title="Theme">
+        <DetailsCard title={translate('theme.title')}>
           <ThemeSection />
         </DetailsCard>
-        <DetailsCard title="Archive and delete">
+        <DetailsCard title={translate('language.title')}>
+          <LanguageSection />
+        </DetailsCard>
+        <DetailsCard title={translate('close.title')}>
           <CloseAccountSection role={user.role} />
         </DetailsCard>
       </div>

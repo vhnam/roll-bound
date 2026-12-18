@@ -97,6 +97,23 @@ apps/web/
 2. Add the route under `src/app/` and render the exported component. Add the api paths it calls to the allowlist in `src/server/api/api-proxy.ts`.
 3. Add the new folders to the `no-restricted-imports` overrides in `.oxlintrc.json`.
 
+## Language
+
+English and Vietnamese ([spec](../../docs/specs/spec-language.md)), with `next-intl` and no language in the address. `src/i18n/request.ts` picks the language of each request: the account's `language` (from the session), else the `roll_bound.language` cookie (set when the person chooses, for the signed-out screens), else `Accept-Language`, else English (`resolve-language.ts`). `<html lang>` follows it. The Account screen saves a choice with `PUT /api/account/language`, then refreshes the page.
+
+Translated text lives in `src/i18n/messages/en.json` and `vi.json`, which must have the same keys (`messages.test.ts`). English is the typed source: `t('account.title')` fails type-check when English has no such key.
+
+- **Name a translator by its namespace, not `t`:** `const translate = useTranslations('account')` (single-character names are banned). In a server component use `await getTranslations(...)`. Put each screen's text under its feature name; text shared by several features goes under `common`, the shell under `shell`.
+- **Keys describe the text's role** (`password.changeFailed`), not its wording. Use ICU placeholders (`{name}`) for values, never string concatenation.
+- **Errors are chosen by code, never by the server's English `message`.** `useErrorMessage()` maps an api or Better Auth error code to `errors.<CODE>` (generic `errors.unknown` otherwise, `errors.LOST` for a lost response). A hook that sets a form error writes already translated text.
+- **Validation:** a zod schema message is the key of its translation, such as `'validation.passwordMin'`. `InputField` and the other `<X>Field` wrappers translate it (`useFieldMessage`). Do not use the contracts' English schema messages in a web form.
+- **A value inside a schema message:** put it after a colon, `'gear.validation.apertureTooWide:1.4'`; the message reads it as `{value}`.
+- **Save and refusal messages** come from `useSaveMessages()` (session ended, check the fields, not confirmed). An api field error is shown through `reasonKey(reason)`, never as the api's English text.
+- **Dates and numbers:** format with `useFormatter()` (or `getFormatter()`), not a hard-coded locale. `useFormatDate()` writes a `yyyy-mm-dd` day.
+- **Gear shared by cameras and lenses** (`gear.*` messages): `useGearLabels()` (ownership, condition, stop spacing), `useGearText()`, `useDescribeValue()`. A sentence that names the gear type takes `type` (`camera` or `lens`) and chooses its words with ICU `select`. Camera text is under `cameras.*` and lens text under `lenses.*`.
+- **Shared UI components** (`@roll-bound/ui`) keep their built-in text in `UiMessagesProvider` (`DEFAULT_UI_MESSAGES`, English). The root layout passes the `ui` messages, so a new built-in string is added to the defaults and to `ui` in both files. Text a caller can pass as a prop is a prop.
+- **Adding a screen:** add its keys to both files in the same change. People's own data and catalog data are not translated.
+
 ## Fonts
 
 Fonts come from `@roll-bound/ui/lib/fonts` (shared with Storybook). `src/app/layout.tsx` puts `fontVariables` on `<html>`:
@@ -125,7 +142,7 @@ Copy `.env.example` to `.env.local` and fill in every value. `src/server/env.ts`
 
 The browser never calls the api for auth. `authClient` posts to this app's own `/api/auth/*`, and `src/server/auth/auth-proxy.ts` relays the request to the api. It:
 
-- forwards only the routes in `ALLOWED_ROUTES` (others answer 404), and only `cookie`, `content-type`, `origin`, `user-agent` and `x-forwarded-for`;
+- forwards only the routes in `ALLOWED_ROUTES` (others answer 404), and only `cookie`, `content-type`, `origin`, `user-agent`, `accept-language` and `x-forwarded-for`;
 - refuses a POST whose `Origin` is not `WEB_URL` (403);
 - passes every `Set-Cookie` and redirect on to the browser, so the session cookie is HttpOnly and host-only on the web app;
 - removes every `token` field from JSON bodies and sends `Cache-Control: private, no-store`.

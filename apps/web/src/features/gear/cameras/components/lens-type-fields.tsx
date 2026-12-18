@@ -1,11 +1,9 @@
 import type { UseQueryResult } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
-import {
-  LENS_TYPE_LABELS,
-  UNKNOWN_MOUNT,
-} from '#/features/gear/cameras/constants/cameras.constants';
+import { UNKNOWN_MOUNT } from '#/features/gear/cameras/constants/cameras.constants';
 import type { CameraForm } from '#/features/gear/cameras/hooks/use-camera-form-save';
-import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
+import { useCameraLabels } from '#/features/gear/cameras/hooks/use-camera-labels';
 import type { Camera } from '#/features/gear/cameras/queries';
 import { ApertureMarkingsSection, OpticsInputs } from '#/features/gear/common';
 import { type Mount, mountOptions } from '#/features/gear/mounts';
@@ -13,11 +11,7 @@ import { type Mount, mountOptions } from '#/features/gear/mounts';
 import { InputField } from '#/shared/components/form/input-field';
 import { RadioCardField } from '#/shared/components/form/radio-card-field';
 import { SearchSelectField } from '#/shared/components/form/search-select-field';
-
-const LENS_TYPE_HINTS = {
-  interchangeable: 'Records the body mount; lenses are chosen on rolls.',
-  fixed: 'The lens is part of the camera and saved with it.',
-} as const;
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
 
 type LensTypeFieldsProps = {
   form: CameraForm;
@@ -34,6 +28,8 @@ export function LensTypeFields({
   savedCamera,
   onEdit,
 }: LensTypeFieldsProps) {
+  const translate = useTranslations('cameras.lensFields');
+  const labels = useCameraLabels();
   const { control, watch } = form;
   const lensType = watch('lensType');
 
@@ -41,8 +37,8 @@ export function LensTypeFields({
   const typeWarning =
     savedCamera && lensType && lensType !== savedCamera.lensType
       ? savedCamera.lensType === 'fixed'
-        ? 'Saving will remove the built-in lens details.'
-        : `Saving will remove the ${lensLabel(savedCamera)}.`
+        ? translate('removeBuiltIn')
+        : translate('removeMount', { mount: labels.lens(savedCamera) })
       : null;
 
   return (
@@ -50,11 +46,11 @@ export function LensTypeFields({
       <RadioCardField
         control={control}
         name="lensType"
-        label="Lens type"
+        label={translate('lensType')}
         options={(['interchangeable', 'fixed'] as const).map((type) => ({
           value: type,
-          label: LENS_TYPE_LABELS[type],
-          hint: LENS_TYPE_HINTS[type],
+          label: labels.lensType[type],
+          hint: translate(`hint.${type}`),
         }))}
         notice={
           typeWarning && (
@@ -77,25 +73,30 @@ export function LensTypeFields({
 type MountFieldProps = Omit<LensTypeFieldsProps, 'savedCamera'>;
 
 function MountField({ form, mounts, onEdit }: MountFieldProps) {
+  const translate = useTranslations('cameras.lensFields');
+  const fieldMessage = useFieldMessage();
   const {
     control,
     formState: { errors },
   } = form;
-  const options = mountOptions(mounts.data ?? [], UNKNOWN_MOUNT);
-  const error = errors.mountId?.message;
+  const options = mountOptions(mounts.data ?? [], UNKNOWN_MOUNT, {
+    unknown: translate('unknownMount'),
+    notListed: translate('notListed'),
+  });
+  const error = fieldMessage(errors.mountId?.message);
 
   return (
     <div className="border border-primary/30 bg-primary/5 p-4">
       <SearchSelectField
         control={control}
         name="mountId"
-        label="Mount"
+        label={translate('mount')}
         options={options}
-        noMatchText="No matching mount. Choose Unknown mount."
+        noMatchText={translate('noMatchingMount')}
         placeholder={
           mounts.isPending
-            ? 'Loading mounts…'
-            : 'Search mounts, e.g. M, LTM, Nikon F…'
+            ? translate('loadingMounts')
+            : translate('searchMounts')
         }
         disabled={!mounts.data}
         required
@@ -106,17 +107,17 @@ function MountField({ form, mounts, onEdit }: MountFieldProps) {
         description={
           mounts.isError ? (
             <>
-              Couldn't load the mounts.{' '}
+              {translate('loadMountsFailed')}{' '}
               <button
                 type="button"
                 className="underline"
                 onClick={() => void mounts.refetch()}
               >
-                Retry
+                {translate('retry')}
               </button>
             </>
           ) : (
-            'Not listed? Choose Unknown mount. Your administrator can add it.'
+            translate('mountHint')
           )
         }
       />
@@ -130,22 +131,25 @@ type BuiltInLensFieldsProps = {
 };
 
 function BuiltInLensFields({ form, onEdit }: BuiltInLensFieldsProps) {
+  const translate = useTranslations('cameras.lensFields');
   const { control } = form;
 
   return (
     <div className="flex flex-col gap-4 border border-primary/30 bg-primary/5 p-4">
       <div className="border-b pb-3">
-        <h3 className="font-heading text-sm font-medium">Built-in lens</h3>
+        <h3 className="font-heading text-sm font-medium">
+          {translate('builtInTitle')}
+        </h3>
         <p className="text-xs text-muted-foreground">
-          Saved on the camera; it never appears among your lenses.
+          {translate('builtInHint')}
         </p>
       </div>
 
       <InputField
         control={control}
         name="builtInLensName"
-        label="Built-in lens name"
-        placeholder="e.g. Canon Lens 40mm f/1.7"
+        label={translate('builtInName')}
+        placeholder={translate('builtInNamePlaceholder')}
         className="bg-background"
         aria-required
       />
@@ -155,10 +159,10 @@ function BuiltInLensFields({ form, onEdit }: BuiltInLensFieldsProps) {
       <InputField
         control={control}
         name="lensSerialNumber"
-        label="Lens serial number (optional)"
-        placeholder="e.g. 209481"
+        label={translate('lensSerial')}
+        placeholder={translate('lensSerialPlaceholder')}
         className="bg-background font-mono"
-        description="Separate from the camera serial number."
+        description={translate('lensSerialHint')}
       />
 
       <ApertureMarkingsSection form={form} onEdit={onEdit} />

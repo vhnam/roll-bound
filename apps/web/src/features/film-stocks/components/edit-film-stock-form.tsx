@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -35,6 +36,7 @@ export function EditFilmStockForm({
   id: string;
   renderActions?: FilmStockEditActions;
 }) {
+  const translate = useTranslations('filmStocks');
   const workspace = useFilmStockWorkspace();
   const query = useQuery({
     ...workspaceStockQuery(workspace, id),
@@ -48,14 +50,14 @@ export function EditFilmStockForm({
     );
   }
   if (query.data) {
-    return <Unavailable message="Catalog film stocks cannot be edited here." />;
+    return <Unavailable message={translate('catalogReadOnly')} />;
   }
   if (query.isPending) {
     return (
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading the film stock"
+        aria-label={translate('loadingOne')}
         className="flex flex-col gap-4 p-8"
       >
         <Skeleton className="h-8 w-80" />
@@ -64,12 +66,12 @@ export function EditFilmStockForm({
     );
   }
   if (isNotFound(query.error)) {
-    return <Unavailable message="This film stock was not found." />;
+    return <Unavailable message={translate('notFound')} />;
   }
   return (
     <div className="p-8">
       <Alert variant="destructive">
-        <AlertDescription>Couldn't load this film stock.</AlertDescription>
+        <AlertDescription>{translate('loadOneFailed')}</AlertDescription>
         <AlertAction>
           <Button
             variant="outline"
@@ -77,7 +79,7 @@ export function EditFilmStockForm({
             disabled={query.isRefetching}
             onClick={() => void query.refetch()}
           >
-            {query.isRefetching ? 'Retrying…' : 'Retry'}
+            {translate(query.isRefetching ? 'retrying' : 'retry')}
           </Button>
         </AlertAction>
       </Alert>
@@ -92,11 +94,12 @@ function LoadedFilmStockForm({
   stock: FilmStock;
   renderActions?: FilmStockEditActions;
 }) {
+  const translate = useTranslations('filmStocks');
   const controller = useEditFilmStockForm(stock);
   return (
     <FilmStockForm
-      heading={`Edit ${stock.brand} ${stock.name}`}
-      submitLabel="Save changes"
+      heading={translate('edit', { title: `${stock.brand} ${stock.name}` })}
+      submitLabel={translate('saveChanges')}
       controller={controller}
       headerActions={
         renderActions ? (
@@ -112,6 +115,7 @@ function LoadedFilmStockForm({
 }
 
 function Unavailable({ message }: { message: string }) {
+  const translate = useTranslations('filmStocks');
   const workspace = useFilmStockWorkspace();
   return (
     <div className="p-8">
@@ -122,7 +126,7 @@ function Unavailable({ message }: { message: string }) {
             href={workspace.listPath}
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
-            Back to film stocks
+            {translate('back')}
           </Link>
         </AlertAction>
       </Alert>

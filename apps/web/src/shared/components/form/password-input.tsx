@@ -2,6 +2,7 @@
 
 import { IconEye, IconEyeOff } from '@tabler/icons-react';
 import { cn } from 'cn';
+import { useTranslations } from 'next-intl';
 import { useState, type ComponentProps, type KeyboardEvent } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -12,6 +13,7 @@ export function PasswordInput({
   className,
   ...props
 }: Omit<ComponentProps<typeof Input>, 'type'>) {
+  const translate = useTranslations('common');
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
 
@@ -35,7 +37,7 @@ export function PasswordInput({
           // Centred with my-auto, not a translate: the press effect would replace it.
           className="absolute inset-y-0 right-0.5 my-auto active:not-aria-[haspopup]:translate-y-0"
           // One fixed name; aria-pressed carries the state.
-          aria-label="Show password"
+          aria-label={translate('showPassword')}
           aria-pressed={visible}
           onClick={() => setVisible((shown) => !shown)}
         >
@@ -44,7 +46,7 @@ export function PasswordInput({
       </div>
       {capsLock && (
         <p role="status" className="text-xs text-muted-foreground">
-          Caps Lock is on.
+          {translate('capsLock')}
         </p>
       )}
     </>

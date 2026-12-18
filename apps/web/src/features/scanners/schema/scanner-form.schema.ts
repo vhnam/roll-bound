@@ -6,9 +6,9 @@ export const scannerFormSchema = z.strictObject({
   name: z
     .string()
     .trim()
-    .min(1, 'Enter the name.')
-    .max(200, 'Use 200 characters or fewer.'),
-  description: z.string().max(2000, 'Use 2,000 characters or fewer.'),
+    .min(1, 'scanners.nameRequired')
+    .max(200, 'scanners.max200'),
+  description: z.string().max(2000, 'scanners.max2000'),
 });
 export type ScannerFormValues = z.input<typeof scannerFormSchema>;
 export const EMPTY_SCANNER_FORM: ScannerFormValues = {
@@ -22,9 +22,15 @@ export const toScannerFormValues = (scanner: Scanner): ScannerFormValues => ({
 export const toScannerFields = (values: ScannerFormValues) =>
   scannerFieldsSchema.parse(values);
 export function scannerFieldErrors(fields: Record<string, string> | undefined) {
-  return Object.entries(fields ?? {}).flatMap(([field, reason]) =>
+  return Object.keys(fields ?? {}).flatMap((field) =>
     field in EMPTY_SCANNER_FORM
-      ? [{ field: field as keyof ScannerFormValues, reason }]
+      ? [
+          {
+            field: field as keyof ScannerFormValues,
+            // The api's reason is English: the field shows this translated message instead.
+            reason: 'form.save.fieldRefused',
+          },
+        ]
       : []
   );
 }

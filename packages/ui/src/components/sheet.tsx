@@ -6,6 +6,7 @@ import { cn } from 'cn';
 import * as React from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
+import { useUiMessages } from '@roll-bound/ui/providers/ui-messages';
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -46,6 +47,7 @@ function SheetContent({
   side?: 'top' | 'right' | 'bottom' | 'left';
   showCloseButton?: boolean;
 }) {
+  const messages = useUiMessages();
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -71,7 +73,7 @@ function SheetContent({
             }
           >
             <IconX />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{messages.close}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

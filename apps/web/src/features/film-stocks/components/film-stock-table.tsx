@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { Badge } from '@roll-bound/ui/components/badge';
@@ -15,11 +16,7 @@ import {
 } from '@roll-bound/ui/components/table';
 
 import { FilmStockRowMenu } from '#/features/film-stocks/components/film-stock-row-menu';
-import {
-  FILM_TYPE_LABELS,
-  PRODUCTION_STATUS_LABELS,
-  restoreButtonId,
-} from '#/features/film-stocks/constants/film-stocks.constants';
+import { restoreButtonId } from '#/features/film-stocks/constants/film-stocks.constants';
 import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
 import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
 import {
@@ -32,10 +29,7 @@ import {
   CatalogStatusBadge,
   CatalogStatusButton,
 } from '#/shared/components/catalog/catalog-status';
-import {
-  MOTION_PICTURE_FILM_FORMAT_LABELS,
-  STILL_FILM_FORMAT_LABELS,
-} from '#/shared/constants/film-format-labels';
+import { useLabels } from '#/shared/hooks/use-labels';
 
 export function FilmStockTable({
   stocks,
@@ -44,22 +38,24 @@ export function FilmStockTable({
   stocks: FilmStock[];
   actions: FilmStockStatusActions;
 }) {
+  const translate = useTranslations('filmStocks');
+  const labels = useLabels();
   const workspace = useFilmStockWorkspace();
   // One width for every row, so the columns hold while rows come and go.
   const showsRestore = stocks.every(workspace.rules.canRestore);
   return (
     <Table>
-      <TableCaption className="sr-only">Film stocks</TableCaption>
+      <TableCaption className="sr-only">{translate('title')}</TableCaption>
       <TableHeader className="sr-only">
         <TableRow>
-          <TableHead scope="col">Stock</TableHead>
-          <TableHead scope="col">Source</TableHead>
-          <TableHead scope="col">Type</TableHead>
-          <TableHead scope="col">ISO</TableHead>
-          <TableHead scope="col">Formats</TableHead>
-          <TableHead scope="col">Process</TableHead>
-          <TableHead scope="col">Production status</TableHead>
-          <TableHead scope="col">Actions</TableHead>
+          <TableHead scope="col">{translate('columnStock')}</TableHead>
+          <TableHead scope="col">{translate('columnSource')}</TableHead>
+          <TableHead scope="col">{translate('columnType')}</TableHead>
+          <TableHead scope="col">{translate('columnIso')}</TableHead>
+          <TableHead scope="col">{translate('columnFormats')}</TableHead>
+          <TableHead scope="col">{translate('columnProcess')}</TableHead>
+          <TableHead scope="col">{translate('columnProduction')}</TableHead>
+          <TableHead scope="col">{translate('columnActions')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -85,7 +81,7 @@ export function FilmStockTable({
                   size="sm"
                   onClick={() => actions.checkAgain(stock.id)}
                 >
-                  Check again
+                  {translate('checkAgain')}
                 </Button>
               )}
               {stock.manufacturer && stock.manufacturer !== stock.brand && (
@@ -98,34 +94,32 @@ export function FilmStockTable({
               <Badge
                 variant={stock.scope === 'personal' ? 'secondary' : 'outline'}
               >
-                {stock.scope === 'personal' ? 'Mine' : 'Catalog'}
+                {translate(stock.scope === 'personal' ? 'mine' : 'catalog')}
               </Badge>
               {stock.status === 'archived' && (
                 <CatalogStatusBadge status={stock.status} className="ml-2" />
               )}
             </TableCell>
             <TableCell>
-              {stock.filmType ? FILM_TYPE_LABELS[stock.filmType] : 'Not set'}
+              {stock.filmType ? labels.filmType(stock.filmType) : labels.notSet}
             </TableCell>
-            <TableCell className="font-mono">{boxIsoLabel(stock)}</TableCell>
+            <TableCell className="font-mono">
+              {boxIsoLabel(stock, labels)}
+            </TableCell>
             <TableCell>
               {[
-                ...stock.formats.map(
-                  (format) => `Still: ${STILL_FILM_FORMAT_LABELS[format]}`
-                ),
-                ...stock.motionPictureFormats.map(
-                  (format) =>
-                    `Cine: ${MOTION_PICTURE_FILM_FORMAT_LABELS[format]}`
-                ),
-              ].join(', ') || 'Not set'}
+                ...stock.formats.map(labels.stillFormatTagged),
+                ...stock.motionPictureFormats.map(labels.motionFormatTagged),
+              ].join(', ') || labels.notSet}
             </TableCell>
             <TableCell>
               {filmStockProcessRecommendationsLabel(
-                stock.processRecommendations
+                stock.processRecommendations,
+                labels
               )}
             </TableCell>
             <TableCell>
-              {PRODUCTION_STATUS_LABELS[stock.productionStatus]}
+              {labels.productionStatus(stock.productionStatus)}
             </TableCell>
             <TableCell className={showsRestore ? 'w-44' : 'w-12'}>
               {workspace.rules.canEdit(stock) && (
@@ -134,7 +128,9 @@ export function FilmStockTable({
                     <CatalogStatusButton
                       id={restoreButtonId(stock.id)}
                       status={stock.status}
-                      aria-label={`Restore ${stock.brand} ${stock.name}`}
+                      aria-label={translate('restoreTitle', {
+                        title: `${stock.brand} ${stock.name}`,
+                      })}
                       isPending={actions.isPending(stock.id)}
                       onClick={() => actions.changeStatus(stock)}
                     />

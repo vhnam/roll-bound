@@ -3,6 +3,7 @@
 import { IconPlugConnected, IconSearch } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
+import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
@@ -46,6 +47,7 @@ const matches = (mount: AdminMount, search: string) => {
 
 /** The mount list of the Admin Workspace: search, then a table with a menu on each row. */
 export function MountList() {
+  const translate = useTranslations('mounts');
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -88,15 +90,15 @@ export function MountList() {
 
   return (
     <div className="flex flex-col">
-      <ListHeader title="Mounts" headingRef={headingRef}>
-        <AddLinkButton href={NEW_MOUNT_PATH} label="Add mount" />
+      <ListHeader title={translate('title')} headingRef={headingRef}>
+        <AddLinkButton href={NEW_MOUNT_PATH} label={translate('add')} />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
-        {query.isPending && <ListSkeleton label="Loading mounts" />}
+        {query.isPending && <ListSkeleton label={translate('loading')} />}
 
         {query.isError && (
           <ListLoadError
-            message="Couldn't load the mounts."
+            message={translate('loadFailed')}
             isRetrying={query.isRefetching}
             onRetry={() => void query.refetch()}
           />
@@ -115,32 +117,36 @@ export function MountList() {
             >
               <Input
                 ref={searchRef}
-                aria-label="Search mounts"
-                placeholder="Name or description"
+                aria-label={translate('searchLabel')}
+                placeholder={translate('searchPlaceholder')}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
               />
               <Button type="submit" variant="outline" className="px-4">
                 <IconSearch aria-hidden data-icon="inline-start" />
-                Search
+                {translate('search')}
               </Button>
             </form>
 
             <div className="flex items-center gap-3">
               <p aria-live="polite" className="text-sm text-muted-foreground">
                 {applied
-                  ? `${rows.length} of ${mounts.length} mounts match “${applied}”`
-                  : `${mounts.length} ${mounts.length === 1 ? 'mount' : 'mounts'}`}
+                  ? translate('matches', {
+                      shown: rows.length,
+                      total: mounts.length,
+                      search: applied,
+                    })
+                  : translate('count', { count: mounts.length })}
               </p>
               {/* Always laid out, so the list does not move when it appears. */}
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label="Clear search"
+                aria-label={translate('clearSearch')}
                 className={cn(!applied && 'invisible')}
                 onClick={clear}
               >
-                Clear
+                {translate('clear')}
               </Button>
             </div>
 
@@ -148,8 +154,8 @@ export function MountList() {
               {mounts.length === 0 ? (
                 <EmptyList
                   icon={<IconPlugConnected aria-hidden />}
-                  title="No mounts yet"
-                  description="Add the first mount for photographers to choose."
+                  title={translate('emptyTitle')}
+                  description={translate('emptyDescription')}
                 />
               ) : rows.length === 0 ? (
                 <NoMatches onClear={clear} />
@@ -168,17 +174,18 @@ export function MountList() {
 }
 
 function NoMatches({ onClear }: { onClear: () => void }) {
+  const translate = useTranslations('mounts');
   return (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
           <IconPlugConnected aria-hidden />
         </EmptyMedia>
-        <EmptyTitle>No matches</EmptyTitle>
+        <EmptyTitle>{translate('noMatches')}</EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline" size="sm" onClick={onClear}>
-          Clear search
+          {translate('clearSearch')}
         </Button>
       </EmptyContent>
     </Empty>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRef, type ReactNode } from 'react';
 import { useFieldArray, useWatch } from 'react-hook-form';
@@ -18,13 +19,9 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 
-import {
-  COLOR_BALANCE_LABELS,
-  FILM_TYPE_LABELS,
-  PRODUCTION_STATUS_LABELS,
-} from '#/features/film-stocks/constants/film-stocks.constants';
 import type { useAddFilmStockForm } from '#/features/film-stocks/hooks/use-add-film-stock-form';
 import {
+  useFilmStockText,
   useFilmStockWorkspace,
   workspaceStocksQuery,
 } from '#/features/film-stocks/hooks/use-film-stock-workspace';
@@ -40,12 +37,8 @@ import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SaveConflictNotice } from '#/shared/components/form/save-conflict';
 import { SelectField } from '#/shared/components/form/select-field';
 import { SubmitButton } from '#/shared/components/form/submit-button';
-import {
-  MOTION_PICTURE_FILM_FORMAT_LABELS,
-  STILL_FILM_FORMAT_LABELS,
-} from '#/shared/constants/film-format-labels';
-import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 import type { EditSave } from '#/shared/hooks/use-edit-save';
+import { useLabels } from '#/shared/hooks/use-labels';
 
 type FilmStockFormController = ReturnType<typeof useAddFilmStockForm>;
 
@@ -66,11 +59,11 @@ type FilmStockFormProps = {
 
 const options = <Value extends string>(
   values: readonly Value[],
-  labels: Record<Value, string>,
+  labelOf: (value: Value) => string,
   firstLabel: string
 ) => [
   { value: null, label: firstLabel },
-  ...values.map((value) => ({ value, label: labels[value] })),
+  ...values.map((value) => ({ value, label: labelOf(value) })),
 ];
 
 /** The Add film stock and Edit film stock screens use the same full-screen form. */
@@ -86,6 +79,9 @@ export function FilmStockForm({
   const { form, message, hasUnsavedChanges, isSaving, onSubmit, onChange } =
     controller;
   const { control, getFieldState, getValues, setValue } = form;
+  const translate = useTranslations('filmStocks');
+  const labels = useLabels();
+  const text = useFilmStockText();
   const workspace = useFilmStockWorkspace();
   const originalStocks = useQuery(workspaceStocksQuery(workspace));
   const defaultProcess = useWatch({
@@ -101,11 +97,11 @@ export function FilmStockForm({
     name: 'processRecommendations',
   });
   const formatFamilyOptions = [
-    { value: 'still', label: 'Still' },
-    { value: 'motionPicture', label: 'Motion-picture' },
+    { value: 'still', label: translate('familyStill') },
+    { value: 'motionPicture', label: translate('familyMotion') },
   ];
   const originalStockOptions = [
-    { value: null, label: 'No linked original stock' },
+    { value: null, label: translate('noOriginal') },
     ...(originalStocks.data ?? [])
       .filter(
         (stock) =>
@@ -158,7 +154,7 @@ export function FilmStockForm({
                     : 'outline',
               })}
             >
-              Cancel
+              {translate('cancel')}
             </Link>
             {message?.needsSignIn && <SignInLink />}
             <SubmitButton
@@ -171,14 +167,14 @@ export function FilmStockForm({
 
         <div className="flex flex-col gap-6 p-8" inert={controller.isSending}>
           {controller.edit && <SaveConflictNotice edit={controller.edit} />}
-          {workspace.visibilityNote && (
+          {text.visibilityNote && (
             <p className="text-sm text-muted-foreground">
-              {workspace.visibilityNote}
+              {text.visibilityNote}
             </p>
           )}
           <Card className="pt-0">
             <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
-              Film stock
+              {translate('card')}
             </h2>
             <CardContent>
               <FieldGroup>
@@ -186,15 +182,15 @@ export function FilmStockForm({
                   <InputField
                     control={control}
                     name="brand"
-                    label="Brand"
-                    placeholder="e.g. Kodak"
+                    label={translate('brand')}
+                    placeholder={translate('brandPlaceholder')}
                     aria-required
                   />
                   <InputField
                     control={control}
                     name="name"
-                    label="Name"
-                    placeholder="e.g. Gold 200"
+                    label={translate('name')}
+                    placeholder={translate('namePlaceholder')}
                     aria-required
                   />
                 </div>
@@ -202,32 +198,36 @@ export function FilmStockForm({
                   <InputField
                     control={control}
                     name="manufacturer"
-                    label="Manufacturer (optional)"
-                    placeholder="e.g. Kodak Alaris"
+                    label={translate('manufacturer')}
+                    placeholder={translate('manufacturerPlaceholder')}
                   />
                   <SelectField
                     control={control}
                     name="filmType"
-                    label="Film type (optional)"
-                    options={options(FILM_TYPES, FILM_TYPE_LABELS, 'Not set')}
+                    label={translate('filmType')}
+                    options={options(
+                      FILM_TYPES,
+                      labels.filmType,
+                      labels.notSet
+                    )}
                     onValueChange={onChange}
                   />
                 </div>
                 <SelectField
                   control={control}
                   name="originalStockId"
-                  label="Original film stock (optional)"
+                  label={translate('original')}
                   options={originalStockOptions}
-                  placeholder="Choose an original stock"
+                  placeholder={translate('originalPlaceholder')}
                   disabled={originalStocks.isPending}
                   onValueChange={onChange}
                 />
                 <InputField
                   control={control}
                   name="boxIso"
-                  label="Box ISO (optional)"
-                  placeholder="200, 100-400 or 320D"
-                  description="Enter the printed value or range, including any suffix."
+                  label={translate('boxIso')}
+                  placeholder={translate('boxIsoPlaceholder')}
+                  description={translate('boxIsoHelp')}
                   onBlur={(event) => {
                     if (
                       defaultProcess !== 'C-41' ||
@@ -249,9 +249,9 @@ export function FilmStockForm({
                 <SelectField
                   control={control}
                   name="formatFamily"
-                  label="Format family"
+                  label={translate('formatFamily')}
                   options={formatFamilyOptions}
-                  description="Choose one family. Changing it clears the other family's formats."
+                  description={translate('formatFamilyHelp')}
                   onValueChange={() => {
                     if (getValues('formatFamily') === 'still') {
                       setValue('motionPictureFormats', [], {
@@ -271,32 +271,31 @@ export function FilmStockForm({
                   <CheckboxGroupField
                     control={control}
                     name="formats"
-                    label="Still film formats (optional)"
-                    description="Choose every still format this stock is available in."
+                    label={translate('stillFormats')}
+                    description={translate('stillFormatsHelp')}
                     options={STILL_FILM_FORMATS.map((value) => ({
                       value,
-                      label: STILL_FILM_FORMAT_LABELS[value],
+                      label: labels.stillFormat(value),
                     }))}
                   />
                 ) : (
                   <CheckboxGroupField
                     control={control}
                     name="motionPictureFormats"
-                    label="Motion-picture formats (optional)"
-                    description="Choose every motion-picture format this stock is available in."
+                    label={translate('motionFormats')}
+                    description={translate('motionFormatsHelp')}
                     options={MOTION_PICTURE_FILM_FORMATS.map((value) => ({
                       value,
-                      label: MOTION_PICTURE_FILM_FORMAT_LABELS[value],
+                      label: labels.motionFormat(value),
                     }))}
                   />
                 )}
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <h3 className="font-medium">Process recommendations</h3>
+                      <h3 className="font-medium">{translate('processes')}</h3>
                       <p className="text-sm text-muted-foreground">
-                        Defaults to Box ISO, or the midpoint of a range. Edit it
-                        when needed.
+                        {translate('processesHelp')}
                       </p>
                     </div>
                     <Button
@@ -309,7 +308,7 @@ export function FilmStockForm({
                         })
                       }
                     >
-                      Add process
+                      {translate('addProcess')}
                     </Button>
                   </div>
                   {processRecommendations.fields.map((field, index) => (
@@ -320,18 +319,18 @@ export function FilmStockForm({
                       <SelectField
                         control={control}
                         name={`processRecommendations.${index}.process`}
-                        label="Process"
+                        label={translate('process')}
                         options={options(
                           FILM_PROCESSES,
-                          FILM_PROCESS_LABELS,
-                          'Choose process'
+                          labels.process,
+                          translate('chooseProcess')
                         )}
                         onValueChange={onChange}
                       />
                       <InputField
                         control={control}
                         name={`processRecommendations.${index}.recommendedShootingIso`}
-                        label="Recommended shooting ISO (optional)"
+                        label={translate('shootingIso')}
                         type="number"
                         min={1}
                         max={25600}
@@ -341,10 +340,12 @@ export function FilmStockForm({
                       <Button
                         type="button"
                         variant="outline"
-                        aria-label={`Remove process recommendation ${index + 1}`}
+                        aria-label={translate('removeProcess', {
+                          number: index + 1,
+                        })}
                         onClick={() => processRecommendations.remove(index)}
                       >
-                        Remove
+                        {translate('remove')}
                       </Button>
                     </div>
                   ))}
@@ -352,39 +353,39 @@ export function FilmStockForm({
                 <SelectField
                   control={control}
                   name="colorBalance"
-                  label="Color balance"
+                  label={translate('colorBalance')}
                   options={options(
                     COLOR_BALANCES,
-                    COLOR_BALANCE_LABELS,
-                    'Choose color balance'
+                    labels.colorBalance,
+                    translate('chooseColorBalance')
                   )}
                   onValueChange={onChange}
                 />
                 <SelectField
                   control={control}
                   name="productionStatus"
-                  label="Production status"
+                  label={translate('productionStatus')}
                   options={options(
                     FILM_PRODUCTION_STATUSES,
-                    PRODUCTION_STATUS_LABELS,
-                    'Choose production status'
+                    labels.productionStatus,
+                    translate('chooseProductionStatus')
                   )}
                   onValueChange={onChange}
                 />
                 <RichTextField
                   control={control}
                   name="description"
-                  label="Description (optional)"
-                  placeholder="Film characteristics and notes."
-                  description="Shown on the film stock details screen."
+                  label={translate('description')}
+                  placeholder={translate('descriptionPlaceholder')}
+                  description={translate('descriptionHelp')}
                   maxLength={2000}
                   onValueChange={onChange}
                 />
                 <InputField
                   control={control}
                   name="productWebsite"
-                  label="Product website (optional)"
-                  placeholder="https://example.com/film"
+                  label={translate('website')}
+                  placeholder={translate('websitePlaceholder')}
                   type="url"
                 />
               </FieldGroup>

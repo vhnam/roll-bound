@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { apertureTooWideReason, FIELD_REASONS } from '#/common/field-reasons';
+
 // Zod numbers are finite: JSON can't carry NaN, and Infinity is refused.
 const positiveNumber = z.number().positive();
 
@@ -28,7 +30,7 @@ export function checkOptics(optics: Optics, context: z.RefinementCtx) {
     context.addIssue({
       code: 'custom',
       path: ['focalMaxMm'],
-      message: 'The long end must not be shorter than the short end.',
+      message: FIELD_REASONS.focalOrder,
     });
   }
   if (
@@ -38,7 +40,7 @@ export function checkOptics(optics: Optics, context: z.RefinementCtx) {
     context.addIssue({
       code: 'custom',
       path: ['maxApertureTele'],
-      message: 'An aperture range needs a focal range.',
+      message: FIELD_REASONS.apertureNeedsZoom,
     });
   }
 
@@ -51,7 +53,7 @@ export function checkOptics(optics: Optics, context: z.RefinementCtx) {
       context.addIssue({
         code: 'custom',
         path: ['apertures', index],
-        message: `f/${value} is wider than the lens's maximum aperture.`,
+        message: apertureTooWideReason(value),
       });
     }
     // Strictly ascending also refuses a repeated marking.
@@ -59,7 +61,7 @@ export function checkOptics(optics: Optics, context: z.RefinementCtx) {
       context.addIssue({
         code: 'custom',
         path: ['apertures', index],
-        message: 'List each marking once, from the smallest f-number up.',
+        message: FIELD_REASONS.markingsOrder,
       });
     }
   });

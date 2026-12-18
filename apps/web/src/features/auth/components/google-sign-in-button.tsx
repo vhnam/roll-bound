@@ -1,6 +1,7 @@
 'use client';
 
 import { IconBrandGoogle } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@roll-bound/ui/components/button';
 
@@ -13,12 +14,13 @@ export function GoogleSignInButton({
   next: string;
   onError: (message: string) => void;
 }) {
+  const translate = useTranslations('auth');
   const { pending, signIn } = useGoogleSignIn(next, onError);
 
   return (
     <Button type="button" variant="outline" disabled={pending} onClick={signIn}>
       <IconBrandGoogle />
-      {pending ? 'Redirecting to Google…' : 'Continue with Google'}
+      {pending ? translate('googleRedirecting') : translate('google')}
     </Button>
   );
 }

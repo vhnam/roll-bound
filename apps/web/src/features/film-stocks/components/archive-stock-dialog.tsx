@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import type { FilmStockStatusActions } from '#/features/film-stocks/hooks/use-film-stock-status';
 import { useFilmStockWorkspace } from '#/features/film-stocks/hooks/use-film-stock-workspace';
@@ -12,6 +13,7 @@ export function ArchiveStockDialog({
 }: {
   actions: FilmStockStatusActions;
 }) {
+  const translate = useTranslations('filmStocks');
   const workspace = useFilmStockWorkspace();
   const stock = actions.confirming;
   // Only the catalog confirms archiving, and its list rows carry the roll count.
@@ -28,7 +30,7 @@ export function ArchiveStockDialog({
       title={`${stock?.brand} ${stock?.name}`}
       rollCount={count}
       isError={isError}
-      choice="stock choice"
+      choice={translate('choice')}
       onCancel={actions.cancelArchive}
       onConfirm={actions.confirmArchive}
     />

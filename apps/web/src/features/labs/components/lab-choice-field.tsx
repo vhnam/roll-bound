@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import type { FieldValues } from 'react-hook-form';
 
 import {
@@ -38,6 +39,7 @@ export function LabChoiceField<Values extends FieldValues, Output>({
   onAddLab,
   ...props
 }: LabChoiceFieldProps<Values, Output>) {
+  const translate = useTranslations('labDetails.choice');
   const { options } = useLabChoice(currentLabId, currentLabId);
   const addLab = useAddLabFromChoice(onAddLab);
   return (
@@ -46,16 +48,16 @@ export function LabChoiceField<Values extends FieldValues, Output>({
       control={control}
       name={name}
       label={label}
-      placeholder="Search labs"
-      noMatchText="No matching labs."
+      placeholder={translate('search')}
+      noMatchText={translate('noMatch')}
       options={[
         ...options,
         {
           value: ADD_LAB,
-          label: 'Add lab',
+          label: translate('add'),
           content: (
             <span className="flex w-full items-center justify-center border border-input px-3 py-2 font-medium text-popover-foreground group-data-highlighted/action:bg-accent group-data-highlighted/action:text-accent-foreground">
-              Add lab
+              {translate('add')}
             </span>
           ),
           pinned: true,

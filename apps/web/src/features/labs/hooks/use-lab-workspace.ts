@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { createContext, useContext } from 'react';
 
 import type { AdminLab } from '@roll-bound/contracts';
@@ -34,9 +35,6 @@ import {
 export type LabWorkspace = {
   rules: LabScopeRules;
   listPath: string;
-  listTitle: string;
-  addLabel: string;
-  visibilityNote?: string;
   /** Archiving asks first, and shows how many rolls use the lab. */
   confirmArchive?: boolean;
   fetchRollCounts?: (signal?: AbortSignal) => Promise<AdminLab[]>;
@@ -58,8 +56,6 @@ export type LabWorkspace = {
 export const personalLabWorkspace: LabWorkspace = {
   rules: personalLabRules,
   listPath: LABS_PATH,
-  listTitle: 'Labs',
-  addLabel: 'Add lab',
   queryKey: ['labs'],
   fetchLabs,
   fetchLab,
@@ -74,6 +70,18 @@ export const personalLabWorkspace: LabWorkspace = {
 export const LabWorkspaceContext = createContext(personalLabWorkspace);
 
 export const useLabWorkspace = () => useContext(LabWorkspaceContext);
+
+/** The workspace's own wording: the list title, the add action, and whether the catalog's visibility note shows. */
+export function useLabText() {
+  const translate = useTranslations('labs');
+  const isCatalog = useLabWorkspace().rules.scope === 'public';
+  return {
+    listTitle: translate(isCatalog ? 'catalogTitle' : 'title'),
+    addLabel: translate(isCatalog ? 'catalogAdd' : 'add'),
+    visibilityNote: isCatalog ? translate('catalogVisibility') : null,
+    emptyDescription: translate(isCatalog ? 'emptyCatalog' : 'emptyPersonal'),
+  };
+}
 
 export const workspaceLabsQuery = (workspace: LabWorkspace) =>
   catalogListQuery(workspace.queryKey, workspace.fetchLabs);

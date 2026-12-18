@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 
 import { toast } from '@roll-bound/ui/components/toast';
@@ -24,6 +25,7 @@ import { isNotFound } from '#/shared/lib/api-client';
 /** The Lens details screen: one lens, its star, and its ownership and delete actions. */
 export function useLensDetails(id: string) {
   const router = useRouter();
+  const translate = useTranslations('lenses.details');
   const query = useQuery(lensQuery(id));
   const messages = useListMessage();
   const writes = useLensWrites();
@@ -41,7 +43,10 @@ export function useLensDetails(id: string) {
     noun: 'lens',
     onDeleted: (lens) => {
       // In the app's toast, not this screen's messages: it outlives the screen.
-      toast.add({ title: `${gearTitle(lens)} was deleted.`, type: 'success' });
+      toast.add({
+        title: translate('deleted', { title: gearTitle(lens) }),
+        type: 'success',
+      });
       router.replace(LENSES_PATH);
     },
   });

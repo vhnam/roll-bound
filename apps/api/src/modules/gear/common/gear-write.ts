@@ -1,6 +1,10 @@
 import { HttpStatus } from '@nestjs/common';
 
-import { ERROR_CODES, type GearCollection } from '@roll-bound/contracts';
+import {
+  ERROR_CODES,
+  FIELD_REASONS,
+  type GearCollection,
+} from '@roll-bound/contracts';
 
 import type { Transaction } from '#/core/database/database.constants';
 import { ApiError, invalidInput } from '#/core/http/api-error';
@@ -34,7 +38,7 @@ export const gearHasHistory = () =>
   );
 
 export const unknownMount = () =>
-  invalidInput({ mountId: 'This mount was removed. Choose another.' });
+  invalidInput({ mountId: FIELD_REASONS.mountRemoved });
 
 // Claims a client-generated ID inside the create's transaction. The reservation
 // outlives the item, so a retried create after a deletion can't restore it: the

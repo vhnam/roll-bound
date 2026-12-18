@@ -155,7 +155,8 @@ function AppBreadcrumb({ crumbs }: AppBreadcrumbProps) {
     <Breadcrumb className="ml-3">
       <BreadcrumbList>
         {crumbs.map((crumb, index) => (
-          <Fragment key={crumb.title}>
+          // Vietnamese names a list and one of its items alike, so the title alone repeats.
+          <Fragment key={crumb.href ?? crumb.title}>
             {index > 0 && <BreadcrumbSeparator>/</BreadcrumbSeparator>}
             <BreadcrumbItem>
               {index === crumbs.length - 1 ? (

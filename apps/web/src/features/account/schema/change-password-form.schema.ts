@@ -1,14 +1,14 @@
 import { z } from 'zod';
 
-import { passwordSchema } from '@roll-bound/contracts';
+import { passwordFormSchema } from '#/shared/schema/password.schema';
 
 export const changePasswordFormSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Enter your current password.'),
-    password: passwordSchema,
+    currentPassword: z.string().min(1, 'validation.currentPasswordRequired'),
+    password: passwordFormSchema,
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: 'Passwords do not match.',
+    message: 'validation.passwordsDiffer',
     path: ['confirmPassword'],
   });

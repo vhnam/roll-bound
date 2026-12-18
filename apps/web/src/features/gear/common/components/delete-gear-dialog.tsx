@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import {
@@ -33,6 +34,7 @@ export function DeleteGearDialog<Item extends GearItem>({
   noun,
   onMarkNoLongerOwned,
 }: DeleteGearDialogProps<Item>) {
+  const translate = useTranslations('gear.delete');
   const { target: item, phase, isBlocked, notice } = deletion;
   const checkAgainRef = useRef<HTMLButtonElement>(null);
   const title = item ? gearTitle(item) : '';
@@ -41,7 +43,8 @@ export function DeleteGearDialog<Item extends GearItem>({
   // Tells copies apart.
   const identity = [
     item?.nickname && `${item.brand} ${item.model}`,
-    item?.serialNumber && `Serial number ${item.serialNumber}`,
+    item?.serialNumber &&
+      translate('serialNumber', { serial: item.serialNumber }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -61,19 +64,18 @@ export function DeleteGearDialog<Item extends GearItem>({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {isBlocked ? `${title} can't be deleted` : `Delete ${title}?`}
+            {isBlocked
+              ? translate('blockedTitle', { title })
+              : translate('title', { title })}
           </AlertDialogTitle>
           {identity && <p className="text-xs">{identity}</p>}
           <AlertDialogDescription>
             {isBlocked
               ? filmLoaded
-                ? `This camera has film loaded, so it can't be deleted.`
-                : `This ${noun} has been used on a roll, so it can't be deleted.`
-              : `This permanently deletes the ${noun} and its details.`}
-            {isBlocked &&
-              isOwned &&
-              !filmLoaded &&
-              ' If you no longer have it, mark it as no longer owned.'}
+                ? translate('blockedLoaded')
+                : translate('blockedUsed', { type: noun })
+              : translate('description', { type: noun })}
+            {isBlocked && isOwned && !filmLoaded && ` ${translate('markHint')}`}
           </AlertDialogDescription>
           {notice && (
             <p role="status" className="text-xs">
@@ -85,18 +87,18 @@ export function DeleteGearDialog<Item extends GearItem>({
         <AlertDialogFooter>
           {isUnsettled ? (
             <>
-              <AlertDialogCancel>Close</AlertDialogCancel>
+              <AlertDialogCancel>{translate('close')}</AlertDialogCancel>
               <Button
                 ref={checkAgainRef}
                 disabled={phase === 'checking'}
                 onClick={() => void deletion.checkAgain()}
               >
-                Check again
+                {translate('checkAgain')}
               </Button>
             </>
           ) : isBlocked ? (
             <>
-              <AlertDialogCancel>Close</AlertDialogCancel>
+              <AlertDialogCancel>{translate('close')}</AlertDialogCancel>
               {isOwned && item && !filmLoaded && (
                 <Button
                   onClick={() => {
@@ -104,21 +106,23 @@ export function DeleteGearDialog<Item extends GearItem>({
                     onMarkNoLongerOwned(item);
                   }}
                 >
-                  Mark as no longer owned
+                  {translate('markNoLongerOwned')}
                 </Button>
               )}
             </>
           ) : (
             <>
               <AlertDialogCancel disabled={phase === 'deleting'}>
-                Cancel
+                {translate('cancel')}
               </AlertDialogCancel>
               {/* Not disabled while deleting, so focus stays; repeated presses are ignored. */}
               <Button
                 variant="destructive"
                 onClick={() => void deletion.confirm()}
               >
-                {phase === 'deleting' ? 'Deleting…' : 'Delete'}
+                {phase === 'deleting'
+                  ? translate('deleting')
+                  : translate('delete')}
               </Button>
             </>
           )}

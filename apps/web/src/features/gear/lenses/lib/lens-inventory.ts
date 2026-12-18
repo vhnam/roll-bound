@@ -5,8 +5,9 @@ import { type Mount } from '#/features/gear/mounts';
 
 type Mounted = Pick<Lens, 'mountId' | 'mountName'>;
 
-export const mountLabel = (lens: Mounted) =>
-  lens.mountId === null ? 'Unknown mount' : (lens.mountName ?? 'Unknown mount');
+/** `unknown` is the translated "Unknown mount". */
+export const mountLabel = (lens: Mounted, unknown: string) =>
+  lens.mountId === null ? unknown : (lens.mountName ?? unknown);
 
 // Ascending comparators; the table reverses them for descending order.
 export const compareFocalLength = (left: Lens, right: Lens) =>
@@ -22,7 +23,7 @@ export const compareMaxAperture = (left: Lens, right: Lens) =>
 
 export const compareMount = (left: Lens, right: Lens) =>
   Number(left.mountId === null) - Number(right.mountId === null) ||
-  compareText(mountLabel(left), mountLabel(right)) ||
+  compareText(mountLabel(left, ''), mountLabel(right, '')) ||
   compareBrandModel(left, right);
 
 /**
@@ -32,7 +33,8 @@ export const compareMount = (left: Lens, right: Lens) =>
 export function mountChoices(
   items: Mounted[],
   mounts: Mount[] | undefined,
-  otherValue: string
+  otherValue: string,
+  unknownLabel: string
 ) {
   const position = new Map(mounts?.map((mount, index) => [mount.id, index]));
   const choices = new Map<string, Mounted>();
@@ -46,7 +48,10 @@ export function mountChoices(
         Number(left.mountId === null) - Number(right.mountId === null) ||
         (position.get(left.mountId ?? '') ?? Infinity) -
           (position.get(right.mountId ?? '') ?? Infinity) ||
-        compareText(mountLabel(left), mountLabel(right))
+        compareText(
+          mountLabel(left, unknownLabel),
+          mountLabel(right, unknownLabel)
+        )
     )
-    .map(([value, item]) => ({ value, label: mountLabel(item) }));
+    .map(([value, item]) => ({ value, label: mountLabel(item, unknownLabel) }));
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -28,15 +29,18 @@ export function FilmRollStockTable({
   groups: ReturnType<typeof groupRolls>;
   hrefFor: (roll: FilmRoll) => string;
 }) {
+  const translate = useTranslations('filmRolls.table');
   return (
     <Table>
-      <TableCaption className="sr-only">Available film by stock</TableCaption>
+      <TableCaption className="sr-only">
+        {translate('stockCaption')}
+      </TableCaption>
       <TableHeader className="sr-only">
         <TableRow>
-          <TableHead scope="col">Stock and format</TableHead>
-          <TableHead scope="col">In stock</TableHead>
-          <TableHead scope="col">Expired</TableHead>
-          <TableHead scope="col">Earliest expiry</TableHead>
+          <TableHead scope="col">{translate('stockAndFormat')}</TableHead>
+          <TableHead scope="col">{translate('inStock')}</TableHead>
+          <TableHead scope="col">{translate('expired')}</TableHead>
+          <TableHead scope="col">{translate('earliestExpiry')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -57,7 +61,9 @@ export function FilmRollStockTable({
             <TableCell>{group.count}</TableCell>
             <TableCell>{group.expired}</TableCell>
             <TableCell>
-              {group.earliest ? expiryLabel(group.earliest) : 'Not recorded'}
+              {group.earliest
+                ? expiryLabel(group.earliest, translate('notRecorded'))
+                : translate('notRecorded')}
             </TableCell>
           </TableRow>
         ))}

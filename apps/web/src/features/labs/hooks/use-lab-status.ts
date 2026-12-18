@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import type { Lab } from '@roll-bound/contracts';
 
@@ -22,10 +23,11 @@ export function useLabStatus({
   /** Restoring takes the row out of the list, so it fades first. */
   fadeRestored?: boolean;
 } = {}) {
+  const translate = useTranslations('labs');
   const workspace = useLabWorkspace();
   const queryClient = useQueryClient();
   return useCatalogStatus<Lab>({
-    noun: 'lab',
+    noun: translate('noun'),
     queryKey: workspace.queryKey,
     update: (lab, status) =>
       workspace.updateLab({

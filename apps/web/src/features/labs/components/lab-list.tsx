@@ -5,6 +5,7 @@ import {
   IconStar,
   IconStarFilled,
 } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -18,6 +19,7 @@ import {
 import { useLabList } from '#/features/labs/hooks/use-lab-list';
 import { useLabPreference } from '#/features/labs/hooks/use-lab-preference';
 import { useLabStatus } from '#/features/labs/hooks/use-lab-status';
+import { useLabText } from '#/features/labs/hooks/use-lab-workspace';
 import {
   DEFAULT_LAB_FILTERS,
   hasActiveFilters,
@@ -37,9 +39,10 @@ import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
 import { useRestoreFocus } from '#/shared/hooks/use-restore-focus';
 
-const LAB_NOUN = { one: 'lab', many: 'labs' };
-
 export function LabList() {
+  const translate = useTranslations('labs');
+  const text = useLabText();
+  const noun = { one: translate('nounOne'), many: translate('nounMany') };
   const list = useLabList();
   const showsArchived = list.rules.showsRestorable(list.filters);
   const actions = useLabStatus({ fadeRestored: showsArchived });
@@ -73,17 +76,17 @@ export function LabList() {
   return (
     <div className="flex flex-col">
       <LabArchiveDialog actions={actions} />
-      <ListHeader title={list.workspace.listTitle}>
+      <ListHeader title={text.listTitle}>
         <AddLinkButton
           href={`${list.workspace.listPath}/new`}
-          label={list.workspace.addLabel}
+          label={text.addLabel}
         />
       </ListHeader>
       <div className="flex flex-col gap-4 p-6">
-        {list.query.isPending && <ListSkeleton label="Loading labs" />}
+        {list.query.isPending && <ListSkeleton label={translate('loading')} />}
         {list.query.isError && (
           <ListLoadError
-            message="Couldn't load labs."
+            message={translate('loadFailed')}
             isRetrying={list.query.isRefetching}
             onRetry={() => void list.query.refetch()}
           />
@@ -92,15 +95,15 @@ export function LabList() {
           <div className="flex animate-in flex-col gap-3 duration-200 fade-in-0 motion-reduce:animate-none">
             <ListSearch
               key={list.filters.search}
-              label="Search labs"
-              placeholder="Name, city or country"
+              label={translate('searchLabel')}
+              placeholder={translate('searchPlaceholder')}
               applied={list.filters.search}
               inputRef={searchRef}
               onApply={(search) => list.apply({ ...list.filters, search })}
             />
 
             <CatalogResultsLine
-              noun={LAB_NOUN}
+              noun={noun}
               shown={list.rows.length}
               total={list.labs.length}
               search={list.filters.search}
@@ -138,20 +141,20 @@ export function LabList() {
                         ) : (
                           <IconStar data-icon="inline-start" />
                         )}
-                        Favorites only
+                        {translate('favoritesOnly')}
                       </Button>
                     )}
                     <ListSortMenu
                       value={list.filters.sort}
                       direction={list.filters.direction}
                       options={[
-                        { value: 'name', label: 'Name' },
-                        { value: 'city', label: 'City' },
+                        { value: 'name', label: translate('sortName') },
+                        { value: 'city', label: translate('sortCity') },
                         ...(hasStars
                           ? [
                               {
                                 value: 'favorites' as const,
-                                label: 'Favorites first',
+                                label: translate('sortFavorites'),
                               },
                             ]
                           : []),
@@ -169,11 +172,11 @@ export function LabList() {
             >
               <CatalogListContent
                 icon={icon}
-                noun={LAB_NOUN}
+                noun={noun}
                 isArchivedEmpty={showsArchived && list.sourceLabs.length === 0}
-                archivedDescription="Labs you archive show up here."
+                archivedDescription={translate('archivedDescription')}
                 isEmpty={list.labs.length === 0}
-                emptyDescription={list.rules.emptyDescription}
+                emptyDescription={text.emptyDescription}
                 hasRows={list.rows.length > 0}
                 onClear={clear}
               >

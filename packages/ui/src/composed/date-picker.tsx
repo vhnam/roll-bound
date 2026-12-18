@@ -10,8 +10,14 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@roll-bound/ui/components/popover';
-import { formatDate } from '@roll-bound/ui/lib/date';
-import { fromIsoDate, todayIsoDate, toIsoDate } from '@roll-bound/ui/lib/date';
+import {
+  dateLocaleOf,
+  formatDate,
+  fromIsoDate,
+  todayIsoDate,
+  toIsoDate,
+} from '@roll-bound/ui/lib/date';
+import { useUiMessages } from '@roll-bound/ui/providers/ui-messages';
 
 type DatePickerProps = {
   id: string;
@@ -38,6 +44,8 @@ export function DatePicker({
   isInvalid = false,
   errorId,
 }: DatePickerProps) {
+  const messages = useUiMessages();
+  const locale = dateLocaleOf(messages.dateLocale);
   const [isOpen, setIsOpen] = useState(false);
   const selected = fromIsoDate(value);
   const today = fromIsoDate(todayIsoDate()) as Date;
@@ -60,12 +68,13 @@ export function DatePicker({
           />
         }
       >
-        {selected ? formatDate(selected) : 'Pick a date'}
+        {selected ? formatDate(selected, locale) : messages.pickDate}
         <IconCalendar aria-hidden data-icon="inline-end" />
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">
         <Calendar
           mode="single"
+          locale={locale}
           required
           captionLayout="dropdown"
           showOutsideDays
@@ -94,7 +103,7 @@ export function DatePicker({
                 setIsOpen(false);
               }}
             >
-              Clear date
+              {messages.clearDate}
             </Button>
           )}
           <Button
@@ -109,7 +118,7 @@ export function DatePicker({
               setIsOpen(false);
             }}
           >
-            Today
+            {messages.today}
           </Button>
         </div>
       </PopoverContent>

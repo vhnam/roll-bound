@@ -3,14 +3,10 @@ import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
 
 import {
   type SaveMessage,
-  SESSION_ENDED_MESSAGE,
+  useSaveMessages,
 } from '#/shared/hooks/use-edit-save';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { type ApiError, isSessionEnded } from '#/shared/lib/api-client';
-
-const CHECK_FIELDS: SaveMessage = {
-  text: 'Not saved. Check the marked fields.',
-  isError: true,
-};
 
 /**
  * The message above a full-screen form, and how a refused save shows on it:
@@ -23,10 +19,12 @@ export function useFormSaveMessage<Values extends FieldValues, Context, Output>(
   ) => { field: Path<Values>; reason: string }[]
 ) {
   const [message, setMessage] = useState<SaveMessage | null>(null);
+  const saveMessages = useSaveMessages();
+  const errorMessage = useErrorMessage();
 
   function showRefusal(error: ApiError) {
     if (isSessionEnded(error)) {
-      setMessage(SESSION_ENDED_MESSAGE);
+      setMessage(saveMessages.sessionEnded);
       return;
     }
     const fields = fieldErrors(error.fields);
@@ -35,8 +33,8 @@ export function useFormSaveMessage<Values extends FieldValues, Context, Output>(
     );
     setMessage(
       fields.length
-        ? CHECK_FIELDS
-        : { text: `Not saved. ${error.message}`, isError: true }
+        ? saveMessages.checkFields
+        : saveMessages.refused(errorMessage(error))
     );
   }
 
@@ -45,6 +43,6 @@ export function useFormSaveMessage<Values extends FieldValues, Context, Output>(
     setMessage,
     showRefusal,
     onChange: () => setMessage(null),
-    onInvalid: () => setMessage(CHECK_FIELDS),
+    onInvalid: () => setMessage(saveMessages.checkFields),
   };
 }

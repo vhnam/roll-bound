@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { CameraFilmHistory } from '#/features/film-rolls';
 import { CameraDetails } from '#/features/gear/cameras';
 
-export const metadata: Metadata = { title: 'Camera' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('meta'))('camera') };
+}
 
 export default async function CameraPage({
   params,

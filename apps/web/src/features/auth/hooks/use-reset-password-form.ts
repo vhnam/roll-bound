@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { authClient } from '#/shared/lib/auth/auth-client';
 import { newPasswordFormSchema } from '#/shared/schema/new-password-form.schema';
 
 export function useResetPasswordForm(token: string | undefined) {
+  const errorMessage = useErrorMessage();
   const {
     control,
     handleSubmit,
@@ -27,9 +29,7 @@ export function useResetPasswordForm(token: string | undefined) {
       token,
     });
     if (error) {
-      setError('root', {
-        message: error.message ?? 'Could not reset the password.',
-      });
+      setError('root', { message: errorMessage(error) });
     }
   });
 

@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+
 import { RollDetailsWithDevelopment } from './roll-details-with-development';
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('meta'))('filmRoll') };
+}
+
 export default async function FilmRollPage({
   params,
 }: {

@@ -6,6 +6,7 @@ import {
   IconCamera,
   IconHome,
 } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 import {
@@ -14,19 +15,21 @@ import {
   type NavGroup,
 } from '#/shared/components/layout/app-shell';
 
-const navGroups: NavGroup[] = [
-  { items: [{ title: 'Home', href: '/', icon: IconHome }] },
+type Translate = ReturnType<typeof useTranslations<'shell'>>;
+
+const navGroups = (translate: Translate): NavGroup[] => [
+  { items: [{ title: translate('nav.home'), href: '/', icon: IconHome }] },
   {
-    label: 'Gear',
+    label: translate('nav.gear'),
     items: [
       {
-        title: 'Cameras',
+        title: translate('nav.cameras'),
         href: '/gear/cameras',
         icon: IconCamera,
         focusHeading: true,
       },
       {
-        title: 'Lenses',
+        title: translate('nav.lenses'),
         href: '/gear/lenses',
         icon: IconAperture,
         focusHeading: true,
@@ -34,28 +37,28 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: 'Film',
+    label: translate('nav.film'),
     items: [
       {
-        title: 'Rolls',
+        title: translate('nav.rolls'),
         href: '/film/rolls',
         icon: IconCamera,
         focusHeading: true,
       },
       {
-        title: 'Stocks',
+        title: translate('nav.stocks'),
         href: '/film/stocks',
         icon: IconCamera,
         focusHeading: true,
       },
       {
-        title: 'Labs',
+        title: translate('nav.labs'),
         href: '/film/labs',
         icon: IconBuildingStore,
         focusHeading: true,
       },
       {
-        title: 'Scanners',
+        title: translate('nav.scanners'),
         href: '/film/scanners',
         icon: IconCamera,
         focusHeading: true,
@@ -65,113 +68,138 @@ const navGroups: NavGroup[] = [
 ];
 
 // The trail for each screen; the last crumb is the screen itself. Crumbs with an href lead back.
-const breadcrumbs: Record<string, Crumb[]> = {
-  '/account': [{ title: 'Account' }],
-  '/gear/cameras': [{ title: 'Gear' }, { title: 'Cameras' }],
+const breadcrumbs = (translate: Translate): Record<string, Crumb[]> => ({
+  '/account': [{ title: translate('account') }],
+  '/gear/cameras': [
+    { title: translate('nav.gear') },
+    { title: translate('nav.cameras') },
+  ],
   '/gear/cameras/new': [
-    { title: 'Gear' },
-    { title: 'Cameras', href: '/gear/cameras' },
-    { title: 'Add camera' },
+    { title: translate('nav.gear') },
+    { title: translate('nav.cameras'), href: '/gear/cameras' },
+    { title: translate('crumbs.addCamera') },
   ],
-  '/gear/lenses': [{ title: 'Gear' }, { title: 'Lenses' }],
+  '/gear/lenses': [
+    { title: translate('nav.gear') },
+    { title: translate('nav.lenses') },
+  ],
   '/gear/lenses/new': [
-    { title: 'Gear' },
-    { title: 'Lenses', href: '/gear/lenses' },
-    { title: 'Add lens' },
+    { title: translate('nav.gear') },
+    { title: translate('nav.lenses'), href: '/gear/lenses' },
+    { title: translate('crumbs.addLens') },
   ],
-  '/film/stocks': [{ title: 'Film' }, { title: 'Stocks' }],
+  '/film/stocks': [
+    { title: translate('nav.film') },
+    { title: translate('nav.stocks') },
+  ],
   '/film/stocks/new': [
-    { title: 'Film' },
-    { title: 'Stocks', href: '/film/stocks' },
-    { title: 'Add film stock' },
+    { title: translate('nav.film') },
+    { title: translate('nav.stocks'), href: '/film/stocks' },
+    { title: translate('crumbs.addFilmStock') },
   ],
-  '/film/scanners': [{ title: 'Film' }, { title: 'Scanners' }],
+  '/film/scanners': [
+    { title: translate('nav.film') },
+    { title: translate('nav.scanners') },
+  ],
   '/film/scanners/new': [
-    { title: 'Film' },
-    { title: 'Scanners', href: '/film/scanners' },
-    { title: 'Add scanner' },
+    { title: translate('nav.film') },
+    { title: translate('nav.scanners'), href: '/film/scanners' },
+    { title: translate('crumbs.addScanner') },
   ],
-  '/film/labs': [{ title: 'Film' }, { title: 'Labs' }],
+  '/film/labs': [
+    { title: translate('nav.film') },
+    { title: translate('nav.labs') },
+  ],
   '/film/labs/new': [
-    { title: 'Film' },
-    { title: 'Labs', href: '/film/labs' },
-    { title: 'Add lab' },
+    { title: translate('nav.film') },
+    { title: translate('nav.labs'), href: '/film/labs' },
+    { title: translate('crumbs.addLab') },
   ],
-  '/film/rolls': [{ title: 'Film' }, { title: 'Rolls' }],
+  '/film/rolls': [
+    { title: translate('nav.film') },
+    { title: translate('nav.rolls') },
+  ],
   '/film/rolls/new': [
-    { title: 'Film' },
-    { title: 'Rolls', href: '/film/rolls' },
-    { title: 'Add rolls' },
+    { title: translate('nav.film') },
+    { title: translate('nav.rolls'), href: '/film/rolls' },
+    { title: translate('crumbs.addRolls') },
   ],
-};
+});
 
 // One item: the shell can't know its name, so the trail says "Camera" or "Lens".
 const ITEM_PATH = /^\/gear\/(cameras|lenses)\/([^/]+)(\/edit)?$/;
 const FILM_ROLL_PATH = /^\/film\/rolls\/([^/]+)(\/edit)?$/;
 const FILM_ITEM_PATH = /^\/film\/(stocks|labs)\/([^/]+)(\/edit)?$/;
 const FILM_SECTIONS = {
-  stocks: { list: 'Stocks', item: 'Film stock' },
-  labs: { list: 'Labs', item: 'Lab' },
+  stocks: { list: 'nav.stocks', item: 'crumbs.filmStock' },
+  labs: { list: 'nav.labs', item: 'crumbs.lab' },
 } as const;
 const SECTIONS = {
-  cameras: { list: 'Cameras', item: 'Camera' },
-  lenses: { list: 'Lenses', item: 'Lens' },
+  cameras: { list: 'nav.cameras', item: 'crumbs.camera' },
+  lenses: { list: 'nav.lenses', item: 'crumbs.lens' },
 } as const;
 
-function crumbsFor(pathname: string): Crumb[] | undefined {
-  if (breadcrumbs[pathname]) return breadcrumbs[pathname];
+function crumbsFor(
+  translate: Translate,
+  pathname: string
+): Crumb[] | undefined {
+  const known = breadcrumbs(translate)[pathname];
+  if (known) return known;
   const match = ITEM_PATH.exec(pathname);
   if (match) {
     const [itemPath, section, , edit] = match;
     const { list, item } = SECTIONS[section as keyof typeof SECTIONS];
     const trail: Crumb[] = [
-      { title: 'Gear' },
-      { title: list, href: `/gear/${section}` },
+      { title: translate('nav.gear') },
+      { title: translate(list), href: `/gear/${section}` },
     ];
     return edit
       ? [
           ...trail,
-          { title: item, href: itemPath.slice(0, -edit.length) },
-          { title: 'Edit' },
+          { title: translate(item), href: itemPath.slice(0, -edit.length) },
+          { title: translate('crumbs.edit') },
         ]
-      : [...trail, { title: item }];
+      : [...trail, { title: translate(item) }];
   }
   if (/^\/film\/scanners\/[^/]+\/edit$/.test(pathname))
     return [
-      { title: 'Film' },
-      { title: 'Scanners', href: '/film/scanners' },
-      { title: 'Edit scanner' },
+      { title: translate('nav.film') },
+      { title: translate('nav.scanners'), href: '/film/scanners' },
+      { title: translate('crumbs.editScanner') },
     ];
   const filmRollMatch = FILM_ROLL_PATH.exec(pathname);
   if (filmRollMatch) {
     const [rollPath, , edit] = filmRollMatch;
     const trail: Crumb[] = [
-      { title: 'Film' },
-      { title: 'Rolls', href: '/film/rolls' },
+      { title: translate('nav.film') },
+      { title: translate('nav.rolls'), href: '/film/rolls' },
     ];
     return edit
       ? [
           ...trail,
-          { title: 'Film roll', href: rollPath.slice(0, -edit.length) },
-          { title: 'Edit' },
+          {
+            title: translate('crumbs.filmRoll'),
+            href: rollPath.slice(0, -edit.length),
+          },
+          { title: translate('crumbs.edit') },
         ]
-      : [...trail, { title: 'Film roll' }];
+      : [...trail, { title: translate('crumbs.filmRoll') }];
   }
   const filmItemMatch = FILM_ITEM_PATH.exec(pathname);
   if (!filmItemMatch) return undefined;
   const [itemPath, section, , edit] = filmItemMatch;
   const { list, item } = FILM_SECTIONS[section as keyof typeof FILM_SECTIONS];
   const trail: Crumb[] = [
-    { title: 'Film' },
-    { title: list, href: `/film/${section}` },
+    { title: translate('nav.film') },
+    { title: translate(list), href: `/film/${section}` },
   ];
   return edit
     ? [
         ...trail,
-        { title: item, href: itemPath.slice(0, -edit.length) },
-        { title: 'Edit' },
+        { title: translate(item), href: itemPath.slice(0, -edit.length) },
+        { title: translate('crumbs.edit') },
       ]
-    : [...trail, { title: item }];
+    : [...trail, { title: translate(item) }];
 }
 
 type UserShellProps = PropsWithChildren<{
@@ -182,5 +210,12 @@ type UserShellProps = PropsWithChildren<{
 
 /** The navigation and breadcrumbs of the User Workspace. New personal features add their links here. */
 export function UserShell(props: UserShellProps) {
-  return <AppShell navGroups={navGroups} crumbsFor={crumbsFor} {...props} />;
+  const translate = useTranslations('shell');
+  return (
+    <AppShell
+      navGroups={navGroups(translate)}
+      crumbsFor={(pathname) => crumbsFor(translate, pathname)}
+      {...props}
+    />
+  );
 }

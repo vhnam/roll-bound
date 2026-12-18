@@ -10,6 +10,7 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from '@roll-bound/ui/components/combobox';
+import { useUiMessages } from '@roll-bound/ui/providers/ui-messages';
 
 type Option = { value: string; label: string };
 
@@ -40,6 +41,7 @@ export function FilterCombobox({
   onValueChange,
   className,
 }: FilterComboboxProps) {
+  const messages = useUiMessages();
   const combobox = (
     <Combobox
       items={options}
@@ -60,7 +62,7 @@ export function FilterCombobox({
           placeholder={searchLabel}
           showTrigger={false}
         />
-        <ComboboxEmpty>No matches</ComboboxEmpty>
+        <ComboboxEmpty>{messages.noMatches}</ComboboxEmpty>
         <ComboboxList>
           {(option: Option) => (
             <ComboboxItem key={option.value} value={option}>

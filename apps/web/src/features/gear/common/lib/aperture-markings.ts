@@ -20,13 +20,6 @@ export const STOP_SPACINGS = ['full', 'half', 'third'] as const;
 /** A saved list that matches no preset; not a choice in the spacing select. */
 export type StopSpacingValue = StopSpacing | 'custom';
 
-export const STOP_SPACING_LABELS: Record<StopSpacingValue, string> = {
-  full: 'Full stops',
-  half: 'Half stops',
-  third: 'Third stops',
-  custom: 'Custom',
-};
-
 /** The choices for the smallest aperture: every marking narrower than the widest. */
 export const smallestApertureChoices = (
   widest: number,
@@ -102,13 +95,15 @@ export function parseFStop(text: string) {
   return value > 0 ? value : null;
 }
 
-/** "f/1.8 to f/16, 8 markings", or null for none. */
-export function summarizeMarkings(values: readonly number[]) {
-  if (values.length === 0) return null;
-  const count = `${values.length} ${values.length === 1 ? 'marking' : 'markings'}`;
-  return values.length === 1
-    ? `f/${values[0]}, ${count}`
-    : `f/${values[0]} to f/${values.at(-1)}, ${count}`;
+/** The first and last marking and how many there are, or null for none. */
+export function markingRange(values: readonly number[]) {
+  return values.length === 0
+    ? null
+    : {
+        first: `f/${values[0]}`,
+        last: `f/${values.at(-1)}`,
+        count: values.length,
+      };
 }
 
 /**
