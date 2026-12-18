@@ -20,8 +20,9 @@ const page = (client: string) =>
     './client.js',
     client
   );
-const client = (body: string) =>
-  `'use client';\n${body}\nexport default function Client() {\n  return <p>x</p>;\n}\n`;
+// The value is rendered, so the bundler cannot drop the import as unused.
+const client = (body: string, value: string) =>
+  `'use client';\n${body}\nexport default function Client() {\n  return <p>{${value}}</p>;\n}\n`;
 
 function fixture(files: Record<string, string>) {
   const dir = mkdtempSync(join(fixturesDir, 'f-'));
@@ -59,33 +60,62 @@ after(() => {
   for (const dir of created) rmSync(dir, { recursive: true, force: true });
 });
 
-void describe('check-browser-bundles', () => {
-  void it('fails and names the module and route for an unmarked protected module in browser chunks', () => {
-    const dir = fixture({
+// A protected module in a browser chunk fails the check whichever kind of chunk holds it.
+function assertLeak(files: Record<string, string>, route: string) {
+  const { status, output } = check(
+    fixture({
       'src/server/secret.js': secret,
-      'src/helper.js': helper,
       'app/layout.js': layout,
-      // initial chunk: the route's own client component imports it
-      'app/initial/page.js': page('./client.js'),
-      'app/initial/client.js': client(
-        `import { secret } from '../../src/server/secret.js';\nvoid secret;`
-      ),
-      // through a shared helper
-      'app/helper/page.js': page('./client.js'),
-      'app/helper/client.js': client(
-        `import { helper } from '../../src/helper.js';\nvoid helper;`
-      ),
-      // lazy chunk: loaded on demand
-      'app/lazy/page.js': page('./client.js'),
-      'app/lazy/client.js': client(
-        `const load = () => import('../../src/server/secret.js');\nvoid load;`
-      ),
-    });
-    const { status, output } = check(dir);
-    assert.notEqual(status, 0, output);
-    assert.match(output, /src\/server\/secret\.js/);
-    for (const route of ['/initial', '/helper', '/lazy'])
-      assert.ok(output.includes(route), `${route}\n${output}`);
+      ...files,
+    })
+  );
+  assert.notEqual(status, 0, output);
+  assert.match(output, /src\/server\/secret\.js/);
+  assert.ok(output.includes(route), `${route}\n${output}`);
+}
+
+void describe('check-browser-bundles', () => {
+  void it('fails for a protected module in an initial chunk', () => {
+    assertLeak(
+      {
+        'app/page.js': page('./client.js'),
+        'app/client.js': client(
+          `import { secret } from '../src/server/secret.js';`,
+          'secret'
+        ),
+      },
+      '/'
+    );
+  });
+
+  void it('fails for a protected module in a chunk shared by two routes', () => {
+    const useHelper = client(
+      `import { helper } from '../../src/helper.js';`,
+      'helper()'
+    );
+    assertLeak(
+      {
+        'src/helper.js': helper,
+        'app/one/page.js': page('./client.js'),
+        'app/one/client.js': useHelper,
+        'app/two/page.js': page('./client.js'),
+        'app/two/client.js': useHelper,
+      },
+      '/one'
+    );
+  });
+
+  void it('fails for a protected module in a lazy chunk', () => {
+    assertLeak(
+      {
+        'app/page.js': page('./client.js'),
+        'app/client.js': client(
+          `const load = () => import('../src/server/secret.js');`,
+          'String(load)'
+        ),
+      },
+      '/'
+    );
   });
 
   void it('passes when the same module is used only on the server', () => {

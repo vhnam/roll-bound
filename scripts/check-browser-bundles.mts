@@ -110,9 +110,20 @@ async function scan(protect: string[]) {
       importers: Set<string>;
     }
   >();
+  // The bundler merges a module that has one importer into it, so the chunk lists only the importer.
+  const dependenciesOf = new Map(
+    modules.map((module) => [
+      module.ident,
+      [...module.dependencies.sync, ...module.dependencies.async],
+    ])
+  );
   for (const output of browser) {
-    for (const ident of output.modules.filter((module) =>
-      isProtected(module)
+    const reached = output.modules.flatMap((ident) => [
+      ident,
+      ...(dependenciesOf.get(ident) ?? []),
+    ]);
+    for (const ident of new Set(
+      reached.filter((module) => isProtected(module))
     )) {
       const key = `${ident}\n${output.filename}`;
       const finding = findings.get(key) ?? {
