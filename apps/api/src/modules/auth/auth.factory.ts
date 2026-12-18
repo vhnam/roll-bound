@@ -38,7 +38,8 @@ export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {
           .map((part) => part.trim().split('='))
           .find(([name]) => name === LANGUAGE_COOKIE)?.[1];
         const language = resolveLanguage({
-          account: user.language,
+          // The callback's user type lacks additional fields.
+          account: (user as { language?: string | null }).language,
           cookie,
           acceptLanguage: request?.headers.get('accept-language'),
         });
