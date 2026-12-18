@@ -1,11 +1,13 @@
 import { useState } from 'react';
 
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { authClient } from '#/shared/lib/auth/auth-client';
 
 export function useGoogleSignIn(
   next: string,
   onError: (message: string) => void
 ) {
+  const errorMessage = useErrorMessage();
   const [pending, setPending] = useState(false);
 
   async function signIn() {
@@ -18,7 +20,7 @@ export function useGoogleSignIn(
     // On success the browser is already leaving for Google.
     if (error) {
       setPending(false);
-      onError(error.message ?? 'Could not continue with Google.');
+      onError(errorMessage(error));
     }
   }
 

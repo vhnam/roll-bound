@@ -4,12 +4,12 @@ import { passwordSchema } from '#/features/auth/schema/password.schema';
 
 export const signUpFormSchema = z
   .object({
-    name: z.string().trim().min(1, 'Enter your name.'),
-    email: z.email('Enter a valid email.'),
+    name: z.string().trim().min(1, 'auth.validation.nameRequired'),
+    email: z.email('auth.validation.emailInvalid'),
     password: passwordSchema,
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: 'Passwords do not match.',
+    message: 'validation.passwordsDiffer',
     path: ['confirmPassword'],
   });

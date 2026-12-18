@@ -3,9 +3,11 @@ import { useForm } from 'react-hook-form';
 
 import { forgotPasswordFormSchema } from '#/features/auth/schema/forgot-password-form.schema';
 
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { authClient } from '#/shared/lib/auth/auth-client';
 
 export function useForgotPasswordForm() {
+  const errorMessage = useErrorMessage();
   const {
     control,
     handleSubmit,
@@ -30,9 +32,7 @@ export function useForgotPasswordForm() {
       redirectTo: `${window.location.origin}/auth/reset-password`,
     });
     if (error) {
-      setError('root', {
-        message: error.message ?? 'Could not send the reset link.',
-      });
+      setError('root', { message: errorMessage(error) });
     }
   });
 
