@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
+import { type BaseSyntheticEvent, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -53,11 +53,13 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const selectedCamera = cameras.data?.find((camera) => camera.id === cameraId);
   const needsBackConfirmation =
     selectedCamera?.format === 'perBack' || selectedCamera?.format === 'other';
-  useEffect(() => {
+  // Runs after the form holds the new camera; `cameraId` is still the previous one.
+  function changeCamera() {
+    if (form.getValues('cameraId') === cameraId) return;
     form.setValue('backFormatConfirmed', false);
     form.setValue('lensId', '');
     form.setValue('showOtherMounts', false);
-  }, [cameraId, form]);
+  }
   // Set only when the checkbox changes: the select clears its value if the list
   // shrinks as a lens is picked.
   const [kept, setKept] = useState({ cameraId: '', lensId: '' });
@@ -199,6 +201,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
     lensChoice,
     lenses,
     keepChosenLens,
+    changeCamera,
     selectedCamera,
     cameras: cameras.data ?? [],
     needsBackConfirmation,
