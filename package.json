@@ -9,6 +9,7 @@
     "lint:fix": "oxlint --type-aware --fix .",
     "format": "oxfmt --check",
     "format:fix": "oxfmt .",
+    "check:server-boundary": "node scripts/check-server-boundary.mjs web && node scripts/check-server-boundary.mjs landing",
     "spell": "cspell --no-progress --show-suggestions .",
     "type-check": "turbo type-check",
     "test:e2e": "pnpm --filter @roll-bound/api test:e2e && pnpm --filter @roll-bound/web test:e2e --workers=1"

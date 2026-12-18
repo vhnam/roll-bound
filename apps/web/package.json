@@ -10,7 +10,8 @@
     "type-check": "tsc --noEmit",
     "test:e2e": "dotenv -e e2e/e2e.env -e .env.local -- playwright test",
     "test:e2e:isolation": "dotenv -e e2e/e2e.env -e .env.local -- playwright test --config playwright.isolation.config.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:server-markers": "node scripts/server-markers.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.22",
