@@ -12,12 +12,13 @@ pnpm --filter @roll-bound/landing dev
 
 The page runs at [http://localhost:8080](http://localhost:8080). `pnpm dev` at the root also starts it, next to the web app on port 3000.
 
-| Script            | Does                                    |
-| ----------------- | --------------------------------------- |
-| `pnpm dev`        | Development server on port 8080         |
-| `pnpm build`      | Production build (includes type-check)  |
-| `pnpm start`      | Serve the production build on port 8080 |
-| `pnpm type-check` | `tsc --noEmit`                          |
+| Script               | Does                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `pnpm dev`           | Development server on port 8080                                                                 |
+| `pnpm build`         | Production build (includes type-check)                                                          |
+| `pnpm start`         | Serve the production build on port 8080                                                         |
+| `pnpm type-check`    | `tsc --noEmit`                                                                                  |
+| `pnpm check:bundles` | Builds for production and fails when `drawing.tsx` reaches a browser chunk (needs `.env.local`) |
 
 Lint and format run from the repository root.
 
@@ -35,11 +36,12 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 
 Copy `.env.example` to `.env.local` and fill in every value. `src/shared/lib/env.ts` validates them, and the app stops on a missing or invalid one.
 
-| Variable              | Holds                                                |
-| --------------------- | ---------------------------------------------------- |
-| `PORT`                | Port of the landing page                             |
-| `NODE_ENV`            | `development`, `test` or `production`                |
-| `NEXT_PUBLIC_WEB_URL` | Origin of the web app, such as http://localhost:3000 |
+| Variable              | Holds                                                           |
+| --------------------- | --------------------------------------------------------------- |
+| `PORT`                | Port of the landing page                                        |
+| `NODE_ENV`            | `development`, `test` or `production`                           |
+| `NEXT_DIST_DIR`       | Next.js build folder, `.next` (the boundary check uses its own) |
+| `NEXT_PUBLIC_WEB_URL` | Origin of the web app, such as http://localhost:3000            |
 
 ## Drawings
 

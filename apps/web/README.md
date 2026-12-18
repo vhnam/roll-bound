@@ -12,14 +12,15 @@ pnpm --filter @roll-bound/web dev
 
 The app runs at [http://localhost:3000](http://localhost:3000). `pnpm dev` at the root also starts it.
 
-| Script                      | Does                                                                                     |
-| --------------------------- | ---------------------------------------------------------------------------------------- |
-| `pnpm dev`                  | Development server                                                                       |
-| `pnpm build`                | Production build (includes type-check)                                                   |
-| `pnpm start`                | Serve the production build                                                               |
-| `pnpm type-check`           | `tsc --noEmit`                                                                           |
-| `pnpm test:e2e`             | Playwright end-to-end tests (`e2e/`)                                                     |
-| `pnpm check:server-markers` | Fails when a `src/server/` module lacks `import 'server-only'` (only `env.ts` is exempt) |
+| Script                      | Does                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                  | Development server                                                                                       |
+| `pnpm build`                | Production build (includes type-check)                                                                   |
+| `pnpm start`                | Serve the production build                                                                               |
+| `pnpm type-check`           | `tsc --noEmit`                                                                                           |
+| `pnpm test:e2e`             | Playwright end-to-end tests (`e2e/`)                                                                     |
+| `pnpm check:bundles`        | Builds for production and fails when a `src/server/` module reaches a browser chunk (needs `.env.local`) |
+| `pnpm check:server-markers` | Fails when a `src/server/` module lacks `import 'server-only'` (only `env.ts` is exempt)                 |
 
 From the repo root, `pnpm check:server-boundary` builds throwaway fixtures in both apps and checks that Next.js rejects server code in a Client Component.
 
@@ -139,7 +140,7 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in every value. `src/server/env.ts` validates them, and the app stops on a missing or invalid one. All of them are server-only: `API_URL` is where the auth proxy reaches the api, `WEB_URL` is this app's public origin.
+Copy `.env.example` to `.env.local` and fill in every value. `src/server/env.ts` validates them, and the app stops on a missing or invalid one. All of them are server-only: `API_URL` is where the auth proxy reaches the api, `WEB_URL` is this app's public origin, `NEXT_DIST_DIR` is the Next.js build folder (`.next`; the e2e run and the bundle check use their own).
 
 ## Auth proxy
 
