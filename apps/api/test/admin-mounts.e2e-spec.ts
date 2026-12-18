@@ -9,6 +9,7 @@ import { App } from 'supertest/types';
 import { AppModule } from '#/app.module';
 import { env } from '#/core/config/env';
 import { PG_POOL } from '#/core/database/database.constants';
+import { MountsRepository } from '#/modules/gear/mounts/mounts.repository';
 
 const origin = env.BETTER_AUTH_TRUSTED_ORIGINS[0]!;
 
@@ -248,5 +249,23 @@ describe('/api/admin/mounts (e2e)', () => {
       })
       .expect(400);
     expect(res.body.fields).toEqual({ mountId: expect.any(String) });
+  });
+
+  it('writes and counts never touch a deleted mount', async () => {
+    const repository = app.get(MountsRepository);
+    const db = repository['db'];
+    const created = await addMount().expect(201);
+    await as(admin)
+      .delete(`/api/admin/mounts/${created.body.id}?expectedVersion=1`)
+      .expect(200);
+    const values = { name: uniqueName('Revived'), description: null };
+    await repository.update(db, created.body.id, values);
+    const { rows } = await pool.query(
+      'select name, version, deleted_at from mounts where id = $1',
+      [created.body.id]
+    );
+    expect(rows[0].name).toBe(created.body.name);
+    expect(rows[0].version).toBe(1);
+    expect(await repository.countGear(db, created.body.id)).toBe(0);
   });
 });
