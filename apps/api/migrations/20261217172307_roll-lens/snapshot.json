@@ -1,0 +1,196 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "68f9cffa-157e-4549-9f60-7a93bc49dc8d",
+  "prevIds": [
+    "5ff0cd4b-eaff-475c-9b94-3c73fe9ba68b"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_roll_sessions",
+        "camera_mount_name"
+      ],
+      "writes": [
+        "s|col|public.film_roll_sessions.camera_mount_name",
+        "n|col|public.film_roll_sessions.camera_mount_name",
+        "e|col|public.film_roll_sessions.camera_mount_name"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_roll_sessions",
+        "lens_id"
+      ],
+      "writes": [
+        "s|col|public.film_roll_sessions.lens_id",
+        "n|col|public.film_roll_sessions.lens_id",
+        "e|col|public.film_roll_sessions.lens_id"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_roll_sessions",
+        "lens_title"
+      ],
+      "writes": [
+        "s|col|public.film_roll_sessions.lens_title",
+        "n|col|public.film_roll_sessions.lens_title",
+        "e|col|public.film_roll_sessions.lens_title"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_roll_sessions",
+        "lens_mount_name"
+      ],
+      "writes": [
+        "s|col|public.film_roll_sessions.lens_mount_name",
+        "n|col|public.film_roll_sessions.lens_mount_name",
+        "e|col|public.film_roll_sessions.lens_mount_name"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_sessions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "film_roll_sessions"
+      ],
+      "writes": [
+        "s|fk|public.film_roll_sessions.film_roll_sessions_owner_id_lens_id_lenses_owner_id_id_fkey",
+        "n|fk|public.film_roll_sessions.film_roll_sessions_owner_id_lens_id_lenses_owner_id_id_fkey",
+        "e|fk|public.film_roll_sessions.film_roll_sessions_owner_id_lens_id_lenses_owner_id_id_fkey",
+        "n|con|public.film_roll_sessions.film_roll_sessions_owner_id_lens_id_lenses_owner_id_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_sessions",
+        "n|sch|public",
+        "n|tbl|public.lenses",
+        "n|sch|public",
+        "n|col|public.film_roll_sessions.owner_id",
+        "n|col|public.film_roll_sessions.lens_id",
+        "n|col|public.lenses.owner_id",
+        "n|col|public.lenses.id",
+        "e|uniqueness|public.lenses.id.owner_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_sessions",
+        "name": "camera_mount_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_sessions",
+        "name": "lens_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_sessions",
+        "name": "lens_title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_sessions",
+        "name": "lens_mount_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_sessions",
+        "name": "film_roll_sessions_owner_id_lens_id_lenses_owner_id_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "owner_id",
+          "lens_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "lenses",
+        "columnsTo": [
+          "owner_id",
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    }
+  ]
+}

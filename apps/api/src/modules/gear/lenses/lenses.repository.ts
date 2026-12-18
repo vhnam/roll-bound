@@ -82,6 +82,34 @@ export class LensesRepository {
     return lens;
   }
 
+  async captureForRoll(tx: Transaction, ownerId: string, id: string) {
+    const [lens] = await tx
+      .select()
+      .from(lenses)
+      .where(
+        and(
+          eq(lenses.ownerId, ownerId),
+          eq(lenses.id, id),
+          isNull(lenses.deletedAt)
+        )
+      )
+      .for('update');
+    return lens;
+  }
+
+  async markUsedOnRoll(tx: Transaction, ownerId: string, id: string) {
+    await tx
+      .update(lenses)
+      .set({ everUsedOnRoll: true })
+      .where(
+        and(
+          eq(lenses.ownerId, ownerId),
+          eq(lenses.id, id),
+          isNull(lenses.deletedAt)
+        )
+      );
+  }
+
   async exists(tx: Transaction, ownerId: string, id: string) {
     return (await this.lock(tx, ownerId, id)) !== undefined;
   }
