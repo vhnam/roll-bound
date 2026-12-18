@@ -71,6 +71,25 @@ new RuleTester().run('server-imports', serverImports as never, {
       'src/features/gear/a.ts',
       `import type { X } from '#/server/auth/session';`
     ),
+    // Authorized dynamic, require and computed forms pass.
+    web_(
+      'src/app/admin/page.tsx',
+      `const m = await import('#/server/auth/session');`
+    ),
+    web_(
+      'src/app/admin/page.tsx',
+      `const m = require('./../../server/auth/session');`
+    ),
+    web_(
+      'src/app/admin/page.tsx',
+      `const m = await import(flag ? '#/server/auth/session' : '#/shared/a');`
+    ),
+    web_(
+      'src/features/gear/a.ts',
+      `const m = await import(flag ? '#/shared/a' : './b');`
+    ),
+    web_('src/features/gear/a.ts', `const m = await import(\`#/shared/a\`);`),
+    web_('src/features/gear/a.ts', `const m = require('#/shared/a');`),
     landing_(
       'src/features/landing/components/drawing.tsx',
       `import { readFileSync } from 'node:fs';`
@@ -93,6 +112,73 @@ new RuleTester().run('server-imports', serverImports as never, {
     { ...web_('pages/a.tsx', session), ...fail },
     {
       ...web_('src/app/a.ts', `export { x } from '#/server/auth/session';`),
+      ...fail,
+    },
+    // Source-root and same-directory spellings reach the same module.
+    {
+      ...web_(
+        'src/features/a.ts',
+        `import { x } from 'src/server/auth/session';`
+      ),
+      ...fail,
+    },
+    {
+      ...web_(
+        'src/features/a.ts',
+        `import { x } from '../server/auth/session';`
+      ),
+      ...fail,
+    },
+    {
+      ...web_('src/features/a.ts', `export * from '#/server/auth/session';`),
+      ...fail,
+    },
+    {
+      ...web_(
+        'src/features/a.ts',
+        `const m = await import('#/server/auth/session');`
+      ),
+      ...fail,
+    },
+    {
+      ...web_(
+        'src/features/a.ts',
+        `const m = require('#/server/auth/session');`
+      ),
+      ...fail,
+    },
+    {
+      ...web_(
+        'src/features/a.ts',
+        `const m = require(\`#/server/auth/session\`);`
+      ),
+      ...fail,
+    },
+    // Every possible target is checked, and an unknown one fails.
+    {
+      ...web_(
+        'src/features/a.ts',
+        `const m = await import(flag ? '#/shared/a' : '#/server/auth/session');`
+      ),
+      ...fail,
+    },
+    {
+      ...web_(
+        'src/features/a.ts',
+        `const m = await import('#/server/' + name);`
+      ),
+      ...fail,
+    },
+    { ...web_('src/features/a.ts', `const m = await import(name);`), ...fail },
+    {
+      ...web_('src/features/a.ts', `const m = require(\`#/server/\${name}\`);`),
+      ...fail,
+    },
+    {
+      ...web_(
+        'src/features/a.ts',
+        `const m = await import(name ?? '#/shared/a');`
+      ),
       ...fail,
     },
     // An allowed filename never grants a client module access.
