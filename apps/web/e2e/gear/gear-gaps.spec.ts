@@ -160,9 +160,12 @@ test('Edit returns to the list with the updated item focused', async ({
   await page.getByRole('menuitem', { name: 'Edit' }).click();
   await page.getByLabel('Model').fill('Updated focus body');
   await page.getByRole('button', { name: 'Save changes' }).click();
+  // Saving opens the details screen (spec-gears-management AC16); go back from there.
+  await expect(page).toHaveURL(new RegExp(`/gear/cameras/${camera.id}$`));
   await expect(
     page.getByRole('heading', {
-      name: `Edit ${camera.brand} Updated focus body`,
+      name: `${camera.brand} Updated focus body`,
+      exact: true,
     })
   ).toBeVisible();
   await page.goBack();

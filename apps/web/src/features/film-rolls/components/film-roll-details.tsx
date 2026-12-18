@@ -288,6 +288,20 @@ function LoadedFilmRoll({
                       ' (Previously owned)'}
                   </Link>,
                 ],
+                ['Recorded camera mount', roll.loading.cameraMountName],
+                [
+                  'Lens',
+                  roll.loading.lensId && (
+                    <Link
+                      key="lens"
+                      className="underline"
+                      href={`/gear/lenses/${roll.loading.lensId}`}
+                    >
+                      {roll.loading.lensTitle}
+                    </Link>
+                  ),
+                ],
+                ['Recorded lens mount', roll.loading.lensMountName],
                 [
                   'Recorded camera format',
                   FILM_FORMAT_LABELS[roll.loading.cameraFormat as FilmFormat] ??

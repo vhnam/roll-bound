@@ -222,6 +222,11 @@ export const filmRollLoadingSchema = z.strictObject({
   cameraId: z.uuid(),
   cameraTitle: z.string(),
   cameraFormat: z.string(),
+  // Gear as it was when the roll was loaded: a later rename does not change it.
+  cameraMountName: z.string().nullable(),
+  lensId: z.uuid().nullable(),
+  lensTitle: z.string().nullable(),
+  lensMountName: z.string().nullable(),
   loadedDate: z.string().nullable(),
   unloadedDate: z.string().nullable(),
   exposedFrames: z.number().nullable(),
@@ -293,6 +298,8 @@ export const filmRollActionSchema = z
       sessionId: z.uuid(),
       expectedVersion: z.int().positive(),
       cameraId: z.uuid(),
+      // A standalone lens, for an interchangeable camera only.
+      lensId: z.uuid().nullable().optional(),
       loadedDate: purchaseDateSchema.nullable(),
       shootingIso: z.int().min(1).max(25600).nullable(),
     }),

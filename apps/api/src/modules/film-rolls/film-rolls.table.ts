@@ -14,6 +14,7 @@ import {
 import { timestamps } from '#/core/database/timestamps';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { cameras } from '#/modules/gear/cameras/cameras.table';
+import { lenses } from '#/modules/gear/lenses/lenses.table';
 import { labs } from '#/modules/labs/labs.table';
 import { scanners } from '#/modules/scanners/scanners.table';
 
@@ -72,6 +73,11 @@ export const filmRollSessions = pgTable(
     cameraId: uuid('camera_id').notNull(),
     cameraTitle: text('camera_title').notNull(),
     cameraFormat: text('camera_format').notNull(),
+    // Names as recorded: no join, so a rename or a deletion leaves them alone.
+    cameraMountName: text('camera_mount_name'),
+    lensId: uuid('lens_id'),
+    lensTitle: text('lens_title'),
+    lensMountName: text('lens_mount_name'),
     loadedDate: text('loaded_date'),
     unloadedDate: text('unloaded_date'),
     exposedFrames: integer('exposed_frames'),
@@ -88,6 +94,10 @@ export const filmRollSessions = pgTable(
     foreignKey({
       columns: [table.ownerId, table.cameraId],
       foreignColumns: [cameras.ownerId, cameras.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      columns: [table.ownerId, table.lensId],
+      foreignColumns: [lenses.ownerId, lenses.id],
     }).onDelete('cascade'),
     uniqueIndex('film_roll_sessions_roll_unique').on(
       table.ownerId,

@@ -981,6 +981,83 @@ describe('/api/film-rolls', () => {
     );
   });
 
+  it('loads a lens with a roll and keeps the mount names as recorded', async () => {
+    const http = request(app.getHttpServer());
+    const post = (path: string, body: object) =>
+      http.post(path).set('Origin', origin).set('Cookie', owner).send(body);
+    const mountId = randomUUID();
+    const mountName = `Roll mount ${mountId}`;
+    await pool.query('INSERT INTO mounts (id, name) VALUES ($1, $2)', [
+      mountId,
+      mountName,
+    ]);
+    const stock = await post('/api/film-stocks', {
+      id: randomUUID(),
+      brand: 'Kodak',
+      name: 'Lens choice',
+      formats: ['135'],
+    }).expect(201);
+    const rollId = randomUUID();
+    await post('/api/film-rolls', {
+      ids: [rollId],
+      filmStockId: stock.body.id,
+      format: '135',
+    }).expect(201);
+    const cameraId = randomUUID();
+    await post('/api/gear/cameras', {
+      id: cameraId,
+      brand: 'Leica',
+      model: 'M6',
+      nickname: null,
+      format: '35mm',
+      lensType: 'interchangeable',
+      mountId,
+      builtInLens: null,
+    }).expect(201);
+    const lensId = randomUUID();
+    await post('/api/gear/lenses', {
+      id: lensId,
+      brand: 'Voigtlander',
+      model: 'Nokton',
+      nickname: null,
+      mountId,
+      focalMinMm: 35,
+      focalMaxMm: 35,
+      maxApertureWide: 1.4,
+      maxApertureTele: null,
+    }).expect(201);
+    const load = (chosen: string) =>
+      post(`/api/film-rolls/${rollId}/actions`, {
+        action: 'load',
+        sessionId: randomUUID(),
+        expectedVersion: 1,
+        cameraId,
+        lensId: chosen,
+        loadedDate: null,
+        shootingIso: null,
+      });
+    await load(randomUUID()).expect(400);
+    await load(lensId).expect(200);
+    await pool.query('UPDATE mounts SET name = $2 WHERE id = $1', [
+      mountId,
+      `${mountName} renamed`,
+    ]);
+    const roll = await http
+      .get(`/api/film-rolls/${rollId}`)
+      .set('Cookie', owner)
+      .expect(200);
+    expect(roll.body.loading).toMatchObject({
+      cameraMountName: mountName,
+      lensId,
+      lensTitle: 'Voigtlander Nokton',
+      lensMountName: mountName,
+    });
+    const lens = await http
+      .get(`/api/gear/lenses/${lensId}`)
+      .set('Cookie', owner)
+      .expect(200);
+    expect(lens.body.canDelete).toBe(false);
+  });
   it('records a past roll and corrects it without losing its loading record', async () => {
     const http = request(app.getHttpServer());
     const post = (path: string, body: object) =>

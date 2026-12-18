@@ -32,6 +32,8 @@ import {
 } from '#/core/http/api-error';
 import { filmStocks } from '#/modules/film-stocks/film-stocks.table';
 import { CamerasRepository } from '#/modules/gear/cameras/cameras.repository';
+import { LensesRepository } from '#/modules/gear/lenses/lenses.repository';
+import { mounts } from '#/modules/gear/mounts/mounts.table';
 import { assertLabChoice } from '#/modules/labs/lab-choice';
 import { labs } from '#/modules/labs/labs.table';
 import { assertScannerChoice } from '#/modules/scanners/scanner-choice';
@@ -46,7 +48,8 @@ const serverDay = () => new Date().toISOString().slice(0, 10);
 export class FilmRollsService {
   constructor(
     @InjectDrizzle() private readonly db: Database,
-    private readonly cameras: CamerasRepository
+    private readonly cameras: CamerasRepository,
+    private readonly lenses: LensesRepository
   ) {}
   private toResponse(
     roll: typeof filmRolls.$inferSelect,
@@ -74,6 +77,10 @@ export class FilmRollsService {
         cameraId: session.cameraId,
         cameraTitle: session.cameraTitle,
         cameraFormat: session.cameraFormat,
+        cameraMountName: session.cameraMountName,
+        lensId: session.lensId,
+        lensTitle: session.lensTitle,
+        lensMountName: session.lensMountName,
         loadedDate: session.loadedDate,
         unloadedDate: session.unloadedDate,
         exposedFrames: session.exposedFrames,
@@ -303,6 +310,14 @@ export class FilmRollsService {
     );
     return { ...camera, inUse: !!elsewhere };
   }
+  private async mountName(transaction: Transaction, id: string | null) {
+    if (!id) return null;
+    const [mount] = await transaction
+      .select({ name: mounts.name })
+      .from(mounts)
+      .where(and(eq(mounts.id, id), isNull(mounts.deletedAt)));
+    return mount?.name ?? null;
+  }
   private async addSession(
     transaction: Transaction,
     ownerId: string,
@@ -312,9 +327,25 @@ export class FilmRollsService {
     >,
     values: Omit<
       typeof filmRollSessions.$inferInsert,
-      'ownerId' | 'rollId' | 'cameraId' | 'cameraTitle' | 'cameraFormat'
-    >
+      | 'ownerId'
+      | 'rollId'
+      | 'cameraId'
+      | 'cameraTitle'
+      | 'cameraFormat'
+      | 'cameraMountName'
+      | 'lensId'
+      | 'lensTitle'
+      | 'lensMountName'
+    >,
+    lensId?: string | null
   ) {
+    let lens;
+    if (lensId) {
+      lens = await this.lenses.captureForRoll(transaction, ownerId, lensId);
+      if (camera.lensType !== 'interchangeable' || lens?.ownership !== 'owned')
+        throw invalidInput({ lensId: 'Choose an owned lens.' });
+      await this.lenses.markUsedOnRoll(transaction, ownerId, lens.id);
+    }
     await this.cameras.markUsedOnRoll(transaction, ownerId, camera.id);
     const inserted = await transaction
       .insert(filmRollSessions)
@@ -325,6 +356,11 @@ export class FilmRollsService {
         cameraId: camera.id,
         cameraTitle: camera.nickname ?? `${camera.brand} ${camera.model}`,
         cameraFormat: camera.format,
+        cameraMountName: await this.mountName(transaction, camera.mountId),
+        lensId: lens?.id,
+        lensTitle: lens && (lens.nickname ?? `${lens.brand} ${lens.model}`),
+        lensMountName:
+          lens && (await this.mountName(transaction, lens.mountId)),
       })
       .onConflictDoNothing()
       .returning({ id: filmRollSessions.id });
@@ -641,11 +677,14 @@ export class FilmRollsService {
           );
       }
       if (input.action === 'load' && camera)
-        await this.addSession(transaction, ownerId, id, camera, {
-          id: input.sessionId,
-          loadedDate: input.loadedDate,
-          open: true,
-        });
+        await this.addSession(
+          transaction,
+          ownerId,
+          id,
+          camera,
+          { id: input.sessionId, loadedDate: input.loadedDate, open: true },
+          input.lensId
+        );
       if (input.action === 'addScan') {
         await this.validateScan(
           transaction,

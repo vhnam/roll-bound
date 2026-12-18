@@ -61,6 +61,57 @@ export function FilmRollLoadingForm({
             label="Camera"
             options={loading.options}
           />
+          {loading.lensChoice && (
+            <>
+              <SelectField
+                control={loading.form.control}
+                name="lensId"
+                label="Lens (optional)"
+                options={[
+                  { value: null, label: 'No lens' },
+                  ...loading.lensChoice.options,
+                ]}
+                placeholder={
+                  loading.lenses.isPending ? 'Loading lenses…' : 'No lens'
+                }
+                disabled={!loading.lenses.data}
+                description={
+                  loading.lensChoice.matches > 0 &&
+                  'The same mount usually fits, but autofocus, metering, aperture control and rangefinder coupling can still differ.'
+                }
+              />
+              {loading.lenses.isError && !loading.lenses.data && (
+                <div role="alert" className="flex items-center gap-2 text-xs">
+                  Could not load your lenses.
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={loading.lenses.isFetching}
+                    onClick={() => void loading.lenses.refetch()}
+                  >
+                    Retry
+                  </Button>
+                </div>
+              )}
+              {loading.lenses.data &&
+                loading.selectedCamera?.mountId &&
+                loading.lensChoice.matches === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    No lens with this mount.
+                  </p>
+                )}
+              {loading.selectedCamera?.mountId &&
+                loading.lensChoice.others > 0 && (
+                  <CheckboxField
+                    control={loading.form.control}
+                    name="showOtherMounts"
+                    label="Show lenses with other mounts"
+                    onValueChange={loading.keepChosenLens}
+                  />
+                )}
+            </>
+          )}
           {loading.needsBackConfirmation && (
             <CheckboxField
               control={loading.form.control}

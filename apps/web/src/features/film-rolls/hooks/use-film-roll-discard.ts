@@ -9,6 +9,8 @@ import {
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { camerasQuery } from '#/features/gear/cameras/queries';
+
 import {
   type ActionResult,
   useConfirmedAction,
@@ -31,7 +33,7 @@ export function useFilmRollDiscard(roll: FilmRoll) {
   async function finish() {
     setEditing(false);
     await queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
-    await queryClient.invalidateQueries({ queryKey: ['cameras'] });
+    await queryClient.invalidateQueries({ queryKey: camerasQuery.queryKey });
   }
   function saved() {
     toast.add({

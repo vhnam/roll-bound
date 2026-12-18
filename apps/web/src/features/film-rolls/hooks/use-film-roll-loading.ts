@@ -2,11 +2,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import type { Camera, FilmRoll } from '@roll-bound/contracts';
+import type { FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
+import { lensOptions } from '#/features/film-rolls/lib/lens-options';
+import { camerasQuery } from '#/features/gear/cameras/queries';
+import { lensesQuery } from '#/features/gear/lenses/queries';
 
 import {
   type ActionResult,
@@ -19,17 +22,17 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState('');
   const queryClient = useQueryClient();
-  const cameras = useQuery({
-    queryKey: ['cameras'],
-    queryFn: () => apiRequest<Camera[]>('/api/gear/cameras'),
-  });
+  const cameras = useQuery(camerasQuery);
   const rolls = useQuery({
     queryKey: ['film-rolls'],
     queryFn: () => apiRequest<FilmRoll[]>('/api/film-rolls'),
   });
+  const lenses = useQuery(lensesQuery);
   const form = useForm({
     defaultValues: {
       cameraId: '',
+      lensId: '',
+      showOtherMounts: false,
       backFormatConfirmed: false,
       loadedDate: '',
       unloadedDate: '',
@@ -44,7 +47,28 @@ export function useFilmRollLoading(roll: FilmRoll) {
     selectedCamera?.format === 'perBack' || selectedCamera?.format === 'other';
   useEffect(() => {
     form.setValue('backFormatConfirmed', false);
+    form.setValue('lensId', '');
+    form.setValue('showOtherMounts', false);
   }, [cameraId, form]);
+  // Set only when the checkbox changes: the select clears its value if the list
+  // shrinks as a lens is picked.
+  const [kept, setKept] = useState({ cameraId: '', lensId: '' });
+  const keepChosenLens = () =>
+    setKept({ cameraId, lensId: form.getValues('lensId') });
+  const showOtherMounts = useWatch({
+    control: form.control,
+    name: 'showOtherMounts',
+  });
+  // A fixed camera uses its built-in lens.
+  const lensChoice =
+    selectedCamera?.lensType === 'interchangeable'
+      ? lensOptions(
+          lenses.data ?? [],
+          selectedCamera,
+          showOtherMounts,
+          kept.cameraId === cameraId ? kept.lensId : ''
+        )
+      : null;
   const options = cameraOptions(
     cameras.data ?? [],
     rolls.data ?? [],
@@ -54,9 +78,13 @@ export function useFilmRollLoading(roll: FilmRoll) {
     version: roll.version,
     read: () => apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`),
   });
+  async function refreshGear() {
+    await queryClient.invalidateQueries({ queryKey: camerasQuery.queryKey });
+    await queryClient.invalidateQueries({ queryKey: lensesQuery.queryKey });
+  }
   async function finish() {
     await queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
-    await queryClient.invalidateQueries({ queryKey: ['cameras'] });
+    await refreshGear();
     await queryClient.invalidateQueries({ queryKey: ['camera-sessions'] });
     setEditing(false);
   }
@@ -73,8 +101,23 @@ export function useFilmRollLoading(roll: FilmRoll) {
     } else if (result.outcome === 'changed') {
       await finish();
       setError('This roll changed elsewhere. Review it before trying again.');
-    } else if (result.outcome === 'refused') setError(result.error.message);
-    else
+    } else if (result.outcome === 'refused') {
+      const fields = Object.entries(result.error.fields ?? {});
+      // The refused lens may be gone, so the next list must not keep it chosen.
+      if (fields.some(([name]) => name === 'lensId')) {
+        form.setValue('lensId', '');
+        await refreshGear();
+      }
+      for (const [name, message] of fields)
+        form.setError(name as Parameters<typeof form.setError>[0], {
+          message,
+        });
+      setError(
+        fields.length
+          ? 'Not saved. Check the marked fields.'
+          : result.error.message
+      );
+    } else
       setError('The save could not be confirmed. Check again before retrying.');
   }
   async function check() {
@@ -99,6 +142,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
               sessionId: (sessionId.current ??= crypto.randomUUID()),
               expectedVersion: roll.version,
               cameraId: values.cameraId,
+              lensId: lensChoice ? values.lensId || null : null,
               loadedDate: values.loadedDate || null,
               shootingIso: values.shootingIso
                 ? Number(values.shootingIso)
@@ -142,6 +186,10 @@ export function useFilmRollLoading(roll: FilmRoll) {
     error,
     form,
     options,
+    lensChoice,
+    lenses,
+    keepChosenLens,
+    selectedCamera,
     cameras: cameras.data ?? [],
     needsBackConfirmation,
     submit,
