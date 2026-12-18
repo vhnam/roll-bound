@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-import type { CreateMountBody } from '@roll-bound/contracts';
-
 import {
+  type CreateMountBody,
   MOUNT_DESCRIPTION_MAX_LENGTH,
   MOUNT_NAME_MAX_LENGTH,
-} from '#/features/gear/mounts/constants/mounts.constants';
+} from '@roll-bound/contracts';
+
 import type { AdminMount } from '#/features/gear/mounts/queries';
 
 export const mountFormSchema = z.object({
@@ -13,10 +13,16 @@ export const mountFormSchema = z.object({
     .string()
     .trim()
     .min(1, 'Enter the mount name.')
-    .max(MOUNT_NAME_MAX_LENGTH, 'Use 200 characters or fewer.'),
+    .max(
+      MOUNT_NAME_MAX_LENGTH,
+      `Use ${MOUNT_NAME_MAX_LENGTH.toLocaleString('en-US')} characters or fewer.`
+    ),
   description: z
     .string()
-    .max(MOUNT_DESCRIPTION_MAX_LENGTH, 'Use 2,000 characters or fewer.'),
+    .max(
+      MOUNT_DESCRIPTION_MAX_LENGTH,
+      `Use ${MOUNT_DESCRIPTION_MAX_LENGTH.toLocaleString('en-US')} characters or fewer.`
+    ),
 });
 
 export type MountFormValues = z.infer<typeof mountFormSchema>;

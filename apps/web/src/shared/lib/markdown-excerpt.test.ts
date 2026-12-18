@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { markdownExcerpt } from './markdown-excerpt';
+import { markdownExcerpt, markdownPlainText } from './markdown-excerpt';
 
 describe('markdownExcerpt', () => {
   it('is empty without a description', () => {
@@ -19,5 +19,14 @@ describe('markdownExcerpt', () => {
     const excerpt = markdownExcerpt('word '.repeat(40));
     expect(excerpt.endsWith('…')).toBe(true);
     expect(excerpt.length).toBeLessThanOrEqual(81);
+  });
+});
+
+describe('markdownPlainText', () => {
+  it('keeps every line, as plain text', () => {
+    expect(
+      markdownPlainText('## **Leica** mount\n- bayonet [M](https://x.test)')
+    ).toBe('Leica mount bayonet M');
+    expect(markdownPlainText(null)).toBe('');
   });
 });

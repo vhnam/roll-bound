@@ -36,8 +36,8 @@ export class MountsService {
     private readonly mounts: MountsRepository
   ) {}
 
-  // Every photographer chooses from this list. Unknown mount is added by the form
-  // and is not a mount.
+  // Every photographer chooses from this list. "Unknown mount" is a null mountId,
+  // which the web form offers as an extra choice; it is not a row here.
   list(): Promise<Mount[]> {
     return this.mounts.findAll();
   }

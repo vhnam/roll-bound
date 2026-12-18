@@ -1,14 +1,20 @@
 import { z } from 'zod';
 
-import { optionalText, requiredText } from '#/common/write.schema';
+import {
+  NOTES_MAX_LENGTH,
+  TEXT_MAX_LENGTH,
+  optionalText,
+  requiredText,
+} from '#/common/write.schema';
 
-const DESCRIPTION_MAX_LENGTH = 2000;
+export const MOUNT_NAME_MAX_LENGTH = TEXT_MAX_LENGTH;
+export const MOUNT_DESCRIPTION_MAX_LENGTH = NOTES_MAX_LENGTH;
 
 function mountFields() {
   return {
     name: requiredText,
     // The Markdown text that the description editor writes, as for gear notes.
-    description: optionalText(DESCRIPTION_MAX_LENGTH),
+    description: optionalText(MOUNT_DESCRIPTION_MAX_LENGTH),
   };
 }
 

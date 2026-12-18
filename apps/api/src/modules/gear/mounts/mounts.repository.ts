@@ -25,6 +25,9 @@ const gearCount = sql<number>`(
     where ${lenses.mountId} = ${mounts.id} and ${lenses.deletedAt} is null
 )`;
 
+const activeMount = (id: string) =>
+  and(eq(mounts.id, id), isNull(mounts.deletedAt));
+
 @Injectable()
 export class MountsRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
@@ -35,7 +38,7 @@ export class MountsRepository {
     const [mount] = await executor
       .select({ id: mounts.id })
       .from(mounts)
-      .where(and(eq(mounts.id, mountId), isNull(mounts.deletedAt)))
+      .where(activeMount(mountId))
       .for('share');
     return !!mount;
   }
@@ -61,7 +64,7 @@ export class MountsRepository {
     const [mount] = await executor
       .select({ ...mountColumns, version: mounts.version, gearCount })
       .from(mounts)
-      .where(and(eq(mounts.id, id), isNull(mounts.deletedAt)));
+      .where(activeMount(id));
     return mount;
   }
 
@@ -74,7 +77,7 @@ export class MountsRepository {
     const [mount] = await executor
       .select({ id: mounts.id, version: mounts.version })
       .from(mounts)
-      .where(and(eq(mounts.id, id), isNull(mounts.deletedAt)))
+      .where(activeMount(id))
       .for('update');
     return mount;
   }
@@ -83,21 +86,21 @@ export class MountsRepository {
     await executor
       .update(mounts)
       .set({ ...values, version: sql`${mounts.version} + 1` })
-      .where(eq(mounts.id, id));
+      .where(activeMount(id));
   }
 
   async softDelete(executor: Executor, id: string) {
     await executor
       .update(mounts)
       .set({ deletedAt: new Date() })
-      .where(eq(mounts.id, id));
+      .where(activeMount(id));
   }
 
   async countGear(executor: Executor, id: string) {
     const [row] = await executor
       .select({ count: gearCount })
       .from(mounts)
-      .where(eq(mounts.id, id));
+      .where(activeMount(id));
     return row?.count ?? 0;
   }
 }

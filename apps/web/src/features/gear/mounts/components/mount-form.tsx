@@ -2,15 +2,13 @@
 
 import Link from 'next/link';
 
+import { MOUNT_DESCRIPTION_MAX_LENGTH } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 
-import {
-  ADMIN_MOUNTS_PATH,
-  MOUNT_DESCRIPTION_MAX_LENGTH,
-} from '#/features/gear/mounts/constants/mounts.constants';
+import { ADMIN_MOUNTS_PATH } from '#/features/gear/mounts/constants/mounts.constants';
 import type { useAddMountForm } from '#/features/gear/mounts/hooks/use-add-mount-form';
 
 import { InputField } from '#/shared/components/form/input-field';
