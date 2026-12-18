@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { FIELD_REASONS } from './field-reasons';
 import { TEXT_MAX_LENGTH } from './write.schema';
 
 // The ISO 4217 codes the runtime knows, the same list the web's currency picker offers.
@@ -9,7 +10,7 @@ export const purchasePriceSchema = z.strictObject({
   amount: z
     .string()
     .max(TEXT_MAX_LENGTH)
-    .regex(/^\d+(\.\d+)?$/, 'Enter an amount such as 120 or 120.50.'),
+    .regex(/^\d+(\.\d+)?$/, FIELD_REASONS.amountFormat),
   currency: z
     .string()
     .refine(
@@ -26,5 +27,5 @@ const latestPurchaseDate = () =>
 export const purchaseDateSchema = z.iso
   .date()
   .refine((value) => value <= latestPurchaseDate(), {
-    message: "The purchase date can't be in the future.",
+    message: FIELD_REASONS.purchaseDateFuture,
   });

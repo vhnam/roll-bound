@@ -5,6 +5,7 @@ import {
   createAuthMiddleware,
   getSessionFromCtx,
 } from 'better-auth/api';
+import { parseCookies } from 'better-auth/cookies';
 import type { Pool } from 'pg';
 
 import {
@@ -32,13 +33,11 @@ export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, url }, request) => {
         // No chosen language: the cookie, then Accept-Language, of the reset request.
-        const cookie = request?.headers
-          .get('cookie')
-          ?.split(';')
-          .map((part) => part.trim().split('='))
-          .find(([name]) => name === LANGUAGE_COOKIE)?.[1];
+        const cookie = parseCookies(request?.headers.get('cookie') ?? '').get(
+          LANGUAGE_COOKIE
+        );
         const language = resolveLanguage({
-          // The callback's user type lacks additional fields.
+          // The callback's user type lacks additional fields, and Better Auth offers no typed way to add them.
           account: (user as { language?: string | null }).language,
           cookie,
           acceptLanguage: request?.headers.get('accept-language'),

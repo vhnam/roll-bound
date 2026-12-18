@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl';
 
+import { useMessageByKey } from '#/shared/hooks/use-message-by-key';
 import { LostResponseError } from '#/shared/lib/api-client';
 
 /**
@@ -8,7 +9,9 @@ import { LostResponseError } from '#/shared/lib/api-client';
  */
 export function useErrorMessage() {
   const translate = useTranslations('errors');
+  const byKey = useMessageByKey();
   return (error: unknown) => {
+    // Better Auth errors are plain objects with a `code`, so ApiError's guards don't fit.
     const code =
       error instanceof LostResponseError
         ? 'LOST'
@@ -18,8 +21,7 @@ export function useErrorMessage() {
             typeof error.code === 'string'
           ? error.code
           : undefined;
-    return code && translate.has(code as never)
-      ? translate(code as never)
-      : translate('unknown');
+    const key = `errors.${code}`;
+    return code && byKey.has(key) ? byKey(key) : translate('unknown');
   };
 }

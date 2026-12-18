@@ -9,6 +9,7 @@ import {
   isRefusal,
   isSessionEnded,
 } from '#/shared/lib/api-client';
+import { capitalize } from '#/shared/lib/capitalize';
 import {
   type FormValues,
   isSameForm,
@@ -336,7 +337,7 @@ export function useEditSave<
   // `Noun` starts a sentence in languages that capitalize it.
   const nouns = {
     noun,
-    Noun: noun.charAt(0).toLocaleUpperCase() + noun.slice(1),
+    Noun: capitalize(noun),
   };
   const noticeTitle = {
     changed: translate('changedElsewhere', nouns),

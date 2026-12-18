@@ -1,14 +1,16 @@
 import { fromIsoDate } from '@roll-bound/ui/lib/date';
 
-import type { Condition } from '#/features/gear/common/constants/gear.constants';
+import type {
+  Condition,
+  Ownership,
+} from '#/features/gear/common/constants/gear.constants';
 
 import type { StopSpacingValue } from './aperture-markings';
 
 /** The translated words `describeValue` needs. */
 export type DescribeText = {
   notSet: string;
-  owned: string;
-  previouslyOwned: string;
+  ownership: Record<Ownership, string>;
   on: string;
   off: string;
   unknownMount: string;
@@ -28,7 +30,7 @@ export function describeValue(
     return text.notSet;
   }
   if (field === 'previouslyOwned') {
-    return value ? text.previouslyOwned : text.owned;
+    return text.ownership[value ? 'previouslyOwned' : 'owned'];
   }
   if (typeof value === 'boolean') return value ? text.on : text.off;
   if (field === 'mountId') {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { FIELD_REASONS } from '#/common/field-reasons';
 import {
   createKey,
   omittableOnCreate,
@@ -30,7 +31,7 @@ function parseSpeed(speed: string) {
 // A reduced fraction of seconds: "1/125", or "2/1" for two seconds.
 const shutterSpeed = z
   .string()
-  .regex(SHUTTER_SPEED, 'Enter a fraction of a second, such as 1/125 or 2/1.')
+  .regex(SHUTTER_SPEED, FIELD_REASONS.speedFormat)
   .refine((speed) => {
     const parsed = parseSpeed(speed);
     // A malformed speed already has the regex error.
@@ -38,7 +39,7 @@ const shutterSpeed = z
       !parsed ||
       greatestCommonDivisor(parsed.numerator, parsed.denominator) === 1
     );
-  }, 'Reduce the fraction, such as 1/2 for 2/4.');
+  }, FIELD_REASONS.speedReduce);
 
 // Longest first. Reduced fractions make equal durations equal strings, so strictly
 // descending also refuses a repeated speed.

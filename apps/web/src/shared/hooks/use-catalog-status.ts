@@ -7,6 +7,7 @@ import { settle } from '#/shared/hooks/use-confirmed-action';
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { isRefusal, isSessionEnded } from '#/shared/lib/api-client';
+import { capitalize } from '#/shared/lib/capitalize';
 import type { CatalogItem } from '#/shared/lib/catalog/catalog-scope';
 
 /** The length of the row's fade, which the table's `duration-200` matches. */
@@ -41,7 +42,7 @@ export function useCatalogStatus<Entry extends Item>({
 }) {
   const translate = useTranslations('catalog');
   const errorMessage = useErrorMessage();
-  const capitalNoun = noun.charAt(0).toUpperCase() + noun.slice(1);
+  const capitalNoun = capitalize(noun);
   const queryClient = useQueryClient();
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
   // Waits before the list is read again, so the counts change as the row goes.

@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { useMessageByKey } from '#/shared/hooks/use-message-by-key';
 
 /**
  * Translates the message of a form error. A schema message is the key of its
@@ -7,11 +7,12 @@ import { useTranslations } from 'next-intl';
  * is already text and passes through.
  */
 export function useFieldMessage() {
-  const translate = useTranslations();
+  const byKey = useMessageByKey();
   return (message?: string) => {
     if (!message) return message;
-    const [key, value] = message.split(':', 2);
-    if (!translate.has(key as never)) return message;
-    return translate(key as never, { value: value ?? '' } as never);
+    const colon = message.indexOf(':');
+    const key = colon < 0 ? message : message.slice(0, colon);
+    if (!byKey.has(key)) return message;
+    return byKey(key, { value: colon < 0 ? '' : message.slice(colon + 1) });
   };
 }
