@@ -24,6 +24,23 @@ export async function readLinkFromMail(
   return link;
 }
 
+/** Waits for the newest mail sent to `to` and returns its subject. */
+export async function readSubjectFromMail(
+  request: APIRequestContext,
+  to: string
+): Promise<string> {
+  let subject = '';
+  await expect(async () => {
+    const search = await request.get(api('/search'), {
+      params: { ...toQuery(to), limit: 1 },
+    });
+    const { messages } = await search.json();
+    expect(messages).toHaveLength(1);
+    subject = messages[0].Subject;
+  }).toPass({ timeout: 10_000 });
+  return subject;
+}
+
 export async function deleteMailsTo(request: APIRequestContext, to: string) {
   const res = await request.delete(api('/search'), { params: toQuery(to) });
   expect(res.ok()).toBe(true);

@@ -103,7 +103,9 @@ test('AC12: deletes the account with its password', async ({
   await expect(page.getByText('Your account is deleted.')).toBeVisible();
 
   await signIn(page, user.email, user.password);
-  await expect(page.getByText(/invalid email or password/i)).toBeVisible();
+  await expect(
+    page.getByText('Your email or password is wrong.')
+  ).toBeVisible();
 });
 
 test('AC14: an administrator is offered no Delete', async ({

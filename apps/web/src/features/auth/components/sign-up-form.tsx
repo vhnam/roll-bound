@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -18,16 +19,17 @@ import { withNext } from '#/shared/lib/auth/next-path';
 import { GoogleSignInButton } from './google-sign-in-button';
 
 export function SignUpForm({ next }: { next: string }) {
+  const translate = useTranslations('auth.signUp');
   const { control, errors, isSubmitting, onSubmit, onError, onChange } =
     useSignUpForm(next);
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold">Sign up</h1>
-        <p className="text-sm text-muted-foreground">
-          Start logging your rolls and lab runs.
-        </p>
+        <h1 className="font-heading text-2xl font-semibold">
+          {translate('title')}
+        </h1>
+        <p className="text-sm text-muted-foreground">{translate('subtitle')}</p>
       </header>
       <div>
         <form onSubmit={onSubmit} onChange={onChange} noValidate>
@@ -35,7 +37,7 @@ export function SignUpForm({ next }: { next: string }) {
             <InputField
               control={control}
               name="name"
-              label="Name"
+              label={translate('name')}
               autoFocus
               placeholder="Vivian Maier"
               autoComplete="name"
@@ -43,7 +45,7 @@ export function SignUpForm({ next }: { next: string }) {
             <InputField
               control={control}
               name="email"
-              label="Email"
+              label={translate('email')}
               placeholder="you@example.com"
               type="email"
               autoComplete="email"
@@ -51,36 +53,36 @@ export function SignUpForm({ next }: { next: string }) {
             <InputField
               control={control}
               name="password"
-              label="Password"
+              label={translate('password')}
               as={PasswordInput}
               description={
-                errors.password ? undefined : 'At least 8 characters.'
+                errors.password ? undefined : translate('passwordHint')
               }
-              placeholder="Create a password"
+              placeholder={translate('passwordPlaceholder')}
               autoComplete="new-password"
             />
             <InputField
               control={control}
               name="confirmPassword"
-              label="Confirm password"
+              label={translate('confirmPassword')}
               as={PasswordInput}
-              placeholder="Repeat the password"
+              placeholder={translate('confirmPlaceholder')}
               autoComplete="new-password"
             />
             <FieldError errors={[errors.root]} />
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Signing up…' : 'Sign up'}
+              {isSubmitting ? translate('submitting') : translate('submit')}
             </Button>
-            <FieldSeparator>Or</FieldSeparator>
+            <FieldSeparator>{translate('or')}</FieldSeparator>
             <GoogleSignInButton next={next} onError={onError} />
           </FieldGroup>
         </form>
       </div>
       <footer className="border-t pt-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Have an account?{' '}
+          {translate('haveAccount')}{' '}
           <Link href={withNext('/auth/sign-in', next)} className="underline">
-            Sign in
+            {translate('signIn')}
           </Link>
         </p>
       </footer>

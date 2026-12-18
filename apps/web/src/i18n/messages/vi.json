@@ -28,6 +28,13 @@
     "ADMIN_DELETE_BLOCKED": "Không thể xóa tài khoản quản trị viên.",
     "UNAUTHENTICATED": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
     "LOST": "Máy chủ không trả lời. Hãy kiểm tra kết nối và thử lại.",
+    "INVALID_EMAIL_OR_PASSWORD": "Email hoặc mật khẩu không đúng.",
+    "USER_ALREADY_EXISTS": "Đã có tài khoản dùng email này.",
+    "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "Đã có tài khoản dùng email này.",
+    "INVALID_TOKEN": "Liên kết đặt lại này không hợp lệ hoặc đã hết hạn.",
+    "PASSWORD_TOO_SHORT": "Dùng ít nhất 8 ký tự.",
+    "PASSWORD_TOO_LONG": "Dùng tối đa 128 ký tự.",
+    "INVALID_EMAIL": "Nhập địa chỉ email hợp lệ.",
     "INVALID_INPUT": "Kiểm tra lại thông tin đã nhập rồi thử lại.",
     "FORBIDDEN": "Bạn không có quyền truy cập mục này.",
     "NOT_FOUND": "Không tìm thấy mục này. Có thể nó đã bị xóa.",
@@ -179,6 +186,77 @@
     "richTextLink": "Liên kết",
     "richTextLinkUrl": "Địa chỉ liên kết",
     "richTextApply": "Áp dụng"
+  },
+  "auth": {
+    "brand": {
+      "title": "Mỗi cuộn phim, từ lúc nạp đến khi ra tiệm.",
+      "description": "Ghi lại các cuộn phim, máy ảnh, ống kính và loại phim của bạn, rồi theo dõi từng lượt xử lý cho đến khi nhận lại ảnh scan."
+    },
+    "google": "Tiếp tục với Google",
+    "googleRedirecting": "Đang chuyển đến Google…",
+    "restored": "Chào mừng bạn quay lại. Tài khoản đã được khôi phục.",
+    "validation": {
+      "nameRequired": "Nhập tên của bạn.",
+      "emailInvalid": "Nhập địa chỉ email hợp lệ.",
+      "passwordRequired": "Nhập mật khẩu của bạn."
+    },
+    "signIn": {
+      "title": "Đăng nhập",
+      "subtitle": "Chào mừng bạn quay lại. Đăng nhập để mở nhật ký phim.",
+      "email": "Email",
+      "password": "Mật khẩu",
+      "passwordPlaceholder": "Mật khẩu của bạn",
+      "forgot": "Quên mật khẩu?",
+      "submit": "Đăng nhập",
+      "submitting": "Đang đăng nhập…",
+      "or": "Hoặc",
+      "noAccount": "Chưa có tài khoản?",
+      "signUp": "Đăng ký",
+      "notice": {
+        "archived": "Tài khoản của bạn đã được lưu trữ. Đăng nhập để khôi phục.",
+        "deleted": "Tài khoản của bạn đã bị xóa."
+      }
+    },
+    "signUp": {
+      "title": "Đăng ký",
+      "subtitle": "Bắt đầu ghi lại các cuộn phim và lượt rửa phim.",
+      "name": "Tên",
+      "email": "Email",
+      "password": "Mật khẩu",
+      "passwordHint": "Ít nhất 8 ký tự.",
+      "passwordPlaceholder": "Tạo mật khẩu",
+      "confirmPassword": "Xác nhận mật khẩu",
+      "confirmPlaceholder": "Nhập lại mật khẩu",
+      "submit": "Đăng ký",
+      "submitting": "Đang đăng ký…",
+      "or": "Hoặc",
+      "haveAccount": "Đã có tài khoản?",
+      "signIn": "Đăng nhập"
+    },
+    "forgotPassword": {
+      "title": "Quên mật khẩu",
+      "subtitle": "Chúng tôi sẽ gửi email kèm liên kết để đặt lại.",
+      "email": "Email",
+      "submit": "Gửi liên kết đặt lại",
+      "sending": "Đang gửi…",
+      "sent": "Nếu có tài khoản dùng {email}, chúng tôi đã gửi liên kết đặt lại mật khẩu. Liên kết có hiệu lực trong một giờ.",
+      "back": "Quay lại đăng nhập"
+    },
+    "resetPassword": {
+      "title": "Đặt lại mật khẩu",
+      "subtitle": "Chọn mật khẩu mới cho tài khoản của bạn.",
+      "invalid": "Liên kết đặt lại này không hợp lệ hoặc đã hết hạn.",
+      "requestNew": "Yêu cầu liên kết mới",
+      "done": "Mật khẩu đã được đổi, và mọi phiên đăng nhập khác đã bị đăng xuất.",
+      "signIn": "Đăng nhập",
+      "password": "Mật khẩu mới",
+      "passwordHint": "Ít nhất 8 ký tự.",
+      "passwordPlaceholder": "Tạo mật khẩu mới",
+      "confirmPassword": "Xác nhận mật khẩu",
+      "confirmPlaceholder": "Nhập lại mật khẩu",
+      "submit": "Đặt mật khẩu mới",
+      "saving": "Đang lưu…"
+    }
   },
   "mounts": {
     "title": "Ngàm",

@@ -5,11 +5,13 @@ import { useForm } from 'react-hook-form';
 
 import { signInFormSchema } from '#/features/auth/schema/sign-in-form.schema';
 
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { authClient } from '#/shared/lib/auth/auth-client';
 
 /** `next`: a same-origin path to open after signing in. */
 export function useSignInForm(next: string) {
   const router = useRouter();
+  const errorMessage = useErrorMessage();
   // Busy until the next page renders, not only until the api answers.
   const [navigating, startTransition] = useTransition();
   const {
@@ -32,7 +34,7 @@ export function useSignInForm(next: string) {
 
   const onSubmit = handleSubmit(async (values) => {
     const { error } = await authClient.signIn.email(values);
-    if (error) return onError(error.message ?? 'Could not sign in.');
+    if (error) return onError(errorMessage(error));
     startTransition(() => router.push(next));
   });
 

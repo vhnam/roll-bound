@@ -28,6 +28,13 @@
     "ADMIN_DELETE_BLOCKED": "Administrator accounts can’t be deleted.",
     "UNAUTHENTICATED": "Your session has ended. Sign in again.",
     "LOST": "No answer from the server. Check your connection and try again.",
+    "INVALID_EMAIL_OR_PASSWORD": "Your email or password is wrong.",
+    "USER_ALREADY_EXISTS": "An account with this email already exists.",
+    "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL": "An account with this email already exists.",
+    "INVALID_TOKEN": "This reset link is invalid or has expired.",
+    "PASSWORD_TOO_SHORT": "Use at least 8 characters.",
+    "PASSWORD_TOO_LONG": "Use at most 128 characters.",
+    "INVALID_EMAIL": "Enter a valid email.",
     "INVALID_INPUT": "Check what you entered and try again.",
     "FORBIDDEN": "You don’t have access to this.",
     "NOT_FOUND": "This was not found. It may have been deleted.",
@@ -179,6 +186,77 @@
     "richTextLink": "Link",
     "richTextLinkUrl": "Link URL",
     "richTextApply": "Apply"
+  },
+  "auth": {
+    "brand": {
+      "title": "Every roll, from loading to the lab.",
+      "description": "Log your rolls, cameras, lenses and film stocks, and follow each processing job until the scans are back."
+    },
+    "google": "Continue with Google",
+    "googleRedirecting": "Redirecting to Google…",
+    "restored": "Welcome back. Your account is restored.",
+    "validation": {
+      "nameRequired": "Enter your name.",
+      "emailInvalid": "Enter a valid email.",
+      "passwordRequired": "Enter your password."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Welcome back. Sign in to your film log.",
+      "email": "Email",
+      "password": "Password",
+      "passwordPlaceholder": "Your password",
+      "forgot": "Forgot password?",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "or": "Or",
+      "noAccount": "No account?",
+      "signUp": "Sign up",
+      "notice": {
+        "archived": "Your account is archived. Sign in to restore it.",
+        "deleted": "Your account is deleted."
+      }
+    },
+    "signUp": {
+      "title": "Sign up",
+      "subtitle": "Start logging your rolls and lab runs.",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 8 characters.",
+      "passwordPlaceholder": "Create a password",
+      "confirmPassword": "Confirm password",
+      "confirmPlaceholder": "Repeat the password",
+      "submit": "Sign up",
+      "submitting": "Signing up…",
+      "or": "Or",
+      "haveAccount": "Have an account?",
+      "signIn": "Sign in"
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "subtitle": "We will email you a link to reset it.",
+      "email": "Email",
+      "submit": "Send reset link",
+      "sending": "Sending…",
+      "sent": "If an account exists for {email}, we sent a link to reset the password. The link works for one hour.",
+      "back": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "subtitle": "Choose a new password for your account.",
+      "invalid": "This reset link is invalid or has expired.",
+      "requestNew": "Request a new link",
+      "done": "Your password is changed, and every other session is signed out.",
+      "signIn": "Sign in",
+      "password": "New password",
+      "passwordHint": "At least 8 characters.",
+      "passwordPlaceholder": "Create a new password",
+      "confirmPassword": "Confirm password",
+      "confirmPlaceholder": "Repeat the password",
+      "submit": "Set new password",
+      "saving": "Saving…"
+    }
   },
   "mounts": {
     "title": "Mounts",
