@@ -63,12 +63,14 @@ Photographers can choose a shared mount when adding gear and use the entire web 
 - Keep rolls with unknown details visible. Indicate missing information without guessing. A scan's lab never substitutes for the development lab. Adding a scan alone does not remove a roll from Sent to lab.
 - Group In stock rolls classified as Expires soon by stock and format. Show the count and earliest applicable expiry per group. Link to the matching available rolls with the expiry filter applied. Reuse inventory's three-month rule. Never infer a missing month.
 - In By roll inventory, restore the recorded Camera column and show the development lab when known. Distinguish Self-developed from an unknown lab. Keep historical camera titles after unloading or renaming. Preserve By stock grouping, search, filters, sorting and navigation state.
-- Read the same saved data on Home and in inventory after each change. Reuse existing query refresh and confirmed action behavior. Do not maintain separate dashboard totals.
+- Home and inventory use the existing shared film roll list query. Home can ship independently of the cleanup of other readers in [Web Bundle Size](spec-web-bundle-size.md) 04. Reuse existing query refresh and confirmed action behavior. Do not maintain separate dashboard totals.
 
 ### Adding a missing camera
 
 - Offer Add camera when choosing a camera for a new loading, both on an existing roll and in a roll draft. Keep the standard standalone camera creation destination unchanged.
-- Reuse the draft return behavior used for personal stocks. Preserve the originating roll or draft and unsaved fields across save and cancel. Scope drafts to the account. Return only to a validated destination in the app.
+- Reuse the draft return behavior used for personal stocks. Restore the originating roll or draft on return. Cancel and returns with the same camera preserve all unsaved values. Return only to a validated destination in the app.
+- **Draft isolation (MVP 08).** Bind each draft to the signed-in account and its originating form. Apply this to camera, personal stock, lab and scanner creation, including existing draft flows. Restore only a matching draft. Ignore drafts with no verifiable owner. Another account using the same tab must never see, submit or overwrite the first account's entries.
+- Complete [Web Bundle Size](spec-web-bundle-size.md) 03 before MVP 07. When the selected camera changes, including automatic selection after creation, clear only the lens, camera back confirmation and “Show lenses with other mounts” where present. Preserve unrelated fields. Restoring a draft alone must never trigger a reset.
 - Refresh camera choices on return. Preselect the newly saved camera only if eligible. Otherwise explain the existing restriction and keep the choice open. Recheck format, ownership, open loading and any required camera back confirmation at submission. Preserve saved loading history.
 
 ### Starter catalog
@@ -96,13 +98,26 @@ Photographers can choose a shared mount when adding gear and use the entire web 
 Test externally observable behavior and persisted results. Avoid assertions about layout, exact copy, component structure or request counts.
 
 - **Playwright for photographer workflows.** Extend existing authentication, workspace, film roll, personal stock draft and camera loading scenarios. Start with a new account, select a catalog stock, add a camera during loading, confirm and reload. Verify the same roll and camera through Home, inventory and details.
-- Exercise skipped setup, a direct sign-in destination, cancellation with draft recovery, an incompatible camera and an already loaded camera. Verify no unintended loading or duplicate roll after retry.
+- Exercise skipped setup, a direct sign-in destination, cancellation with draft recovery, an incompatible camera and an already loaded camera. Compare cancellation with automatic selection of a different eligible camera. Verify that only the latter clears camera-dependent choices. Verify no unintended loading or duplicate roll after retry.
 - Use two identical rolls with distinct short IDs. Follow count and group links to verify membership. Unload one, send it to a lab, record a scan from another lab, then mark it developed. Verify the correct roll leaves each active group at the right time. Correct its status and check again.
-- Cover missing lab and submission date, renamed cameras, a fixed expiry boundary, expired stock and year-only expiry. Check that failed reads recover without creating data. Switch accounts and verify isolation of results and drafts.
+- Cover missing lab and submission date, renamed cameras, a fixed expiry boundary, expired stock and year-only expiry. Check that failed reads recover without creating data. Verify that results belong to the signed-in account.
+- In Playwright, leave a draft as account A, switch to B in the same browser tab and revisit the return destination. Verify B cannot recover A's entries and can save its own values independently. Cover camera, personal stock, lab and scanner creation. Verify normal same-account recovery for each flow.
 - **API and database tests for catalog seeding.** Follow the seeded mounts and film stock catalog integration tests. Apply migrations to an isolated database. Verify representative products, supported formats and ISO defaults through the authenticated API. Repeat deployment after editing and archiving entries. Verify stable IDs, unchanged administrator choices, no duplicate seed rows and an untouched same-name personal stock.
 
 - **Mounts.** Extend the existing Playwright gear and lens selection scenarios. Verify same-mount matching, Unknown mount, draft recovery after deletion and historical names after renaming. Use existing API tests to check permissions and refusal to delete a mount that another account started using.
 - **Language.** Run the first-roll journey in both languages. Use separate browser contexts to verify device defaults, immediate switching, persistence across devices and signed-out behavior. Check both workspaces, localized validation, dates and numbers, and unchanged catalog and personal data. Verify reset email language for both saved preferences and browser fallback.
+
+### Release checks (MVP 14)
+
+Before inviting beta users, run the following checks on the same release candidate. Record the commit, command and result for each check in the release ticket. Run end-to-end tests against an isolated test database. Resolve failures and rerun the checks before marking the release verified. A skipped check remains open.
+
+- `pnpm lint`
+- `pnpm type-check`
+- `pnpm build`
+- `pnpm --filter @roll-bound/api test`
+- `pnpm --filter @roll-bound/web test`
+- `pnpm --filter @roll-bound/contracts test`
+- `pnpm test:e2e`
 
 ## Out of Scope
 
@@ -115,6 +130,8 @@ Test externally observable behavior and persisted results. Avoid assertions abou
 ## Further Notes
 
 The first release targets photographers managing several cameras or rolls. The proposed catalog size and two-minute first-roll goal are planning assumptions. Measure time to the first saved roll separately from time to the first loading.
+
+Run Mounts verification (MVP 13) alongside Language 01–06. MVP 14 verifies release readiness. Schedule the bundle check and size reduction (Web Bundle Size 01–02) and [Web Roll Form Split](spec-web-roll-form-split.md) after public beta launch.
 
 Before inviting beta users, verify the full desktop journey in English and Vietnamese. Check phone usability for looking up a loaded camera and updating a roll. Test production email delivery, password recovery and backup restoration in an isolated environment. Publish privacy and support information and provide a feedback channel.
 

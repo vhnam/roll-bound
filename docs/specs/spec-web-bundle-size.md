@@ -17,6 +17,8 @@ Two smaller problems sit in the same area:
 
 ## Solution
 
+Schedule tickets 03 and 04 independently of bundle measurement. Finish 03 before [MVP Release](spec-mvp-release.md) 07. Prefer 04 before MVP 03, which can already use the shared query. Run 01 and 02 after public beta launch.
+
 Each page in the User Workspace and the Admin Workspace ships the client components it renders, plus what they import, and nothing else from other screens of the same feature. A photographer or administrator sees the same screens and behavior as today. Pages download less JavaScript, so they become interactive sooner.
 
 A check runs after the production build and fails when a route ships a client component it does not render. This stops the problem from coming back as features grow.
@@ -54,14 +56,14 @@ The Load Roll form clears its camera-dependent fields when the photographer pick
 - **Fallback if the bundler still includes unused exports.** Route files under the app router import each client component from its own module path inside the feature, not from the feature's `index.ts`. Feature code keeps importing other features through their public entry. The README Structure rules change to say so: route pages import components by path, and everything else imports through the entry. This changes a documented rule, so the README update is part of the work, not a follow-up.
 - **Bundle check (new seam, one only).** A script in the web app runs after `next build`. For each app route it reads the route's client reference manifest and the JavaScript chunks the route loads. It fails when a chunk of the route contains a client component that the route's server tree does not render. To decide what a route renders, follow the route's server imports (page, layouts and the client components they import directly), not the feature entries they pass through. The failure output names the route and the extra component. It runs as a separate package script that needs a fresh build, and it is not part of `turbo build`. Wiring it into CI is out of scope.
 - **What counts as allowed.** Code the route's own client components import, and code split into lazy chunks (such as the rich text editor and viewer), is allowed. Code that loads only from another route's components is not.
-- **Load Roll form reset.** The camera select's change handler clears the lens, the back-format confirmation and "show other mounts". The effect that watches the camera id goes away. The form's initial values stay as they are today, so nothing has to run on mount. The "kept lens" rule for "show other mounts" does not change.
+- **Load Roll form reset.** The camera select calls a single camera-change handler that clears the lens, the back-format confirmation and "show other mounts". Run it only for a different camera. Remove the effect that watches the camera ID. MVP 07 reuses the handler when it preselects a newly created camera. Restoring the same camera must keep the draft intact. The form's initial values stay as they are today, so nothing has to run on mount. The "kept lens" rule for "show other mounts" does not change.
 - **One film roll list query.** The film roll list query already declared with the film roll hooks is the only declaration. The camera's film history and the Load Roll form read it, and stop declaring their own. The key stays `['film-rolls']`, so the existing invalidations keep working.
 - **No behavior, API or contract change.** No schema, API route or proxy change. The API proxy's allowed paths do not change.
 
 ## Testing Decisions
 
 - A good test checks what a photographer or administrator can see and do, or what a route ships, never how a component is built inside.
-- **Behavior:** the existing Playwright suite is the seam. It must pass unchanged. The lens-choice spec covers loading a roll into a camera and keeping a chosen lens. Add one case there: pick a camera, choose a lens, pick a different camera, and expect the lens and the back-format confirmation to be empty.
+- **Behavior:** the existing Playwright suite is the seam. It must pass unchanged. The lens-choice spec covers loading a roll into a camera and keeping a chosen lens. Add one case there: pick a camera, choose a lens, pick a different camera, and verify that the lens, back-format confirmation and “show other mounts” all reset.
 - **Bundle:** the new post-build check is the only new seam. Prove it works by showing it fails on the build before the fix (the camera detail page ships the film roll forms) and passes after.
 - **Query:** no new test. The e2e flows that add, load and delete rolls and then read the camera's film history already cover it.
 - **Prior art:** Playwright specs under the web app's `e2e/` folder (gear, film rolls, labs, scanners) and their shared action helpers. Vitest unit tests sit next to pure `lib/` modules. Nothing in this work is a pure `lib/` change, so it adds no Vitest test.

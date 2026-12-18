@@ -32,7 +32,7 @@ Context reads use `use()`. The catalog list content takes one state value instea
 7. As a photographer, I want the process, format and shooting ISO to default from the film stock I pick when I add rolls, so that I type less.
 8. As a photographer, I want my own ISO to stay once I edit it, so that a stock change does not overwrite it.
 9. As a photographer, I want adding rolls to start from a film stock's page with that stock chosen, so that I do not pick it twice.
-10. As a photographer, I want my roll draft kept when I leave to create a missing film stock, lab or scanner, and restored when I come back, so that I do not lose my input.
+10. As a photographer, I want my roll draft kept when I leave to create a missing camera, film stock, lab or scanner, and restored when I come back, so that I do not lose my input.
 11. As a photographer, I want the Edit roll screen to keep the roll's stock and format even when the stock is archived, so that old rolls stay correct.
 12. As a photographer, I want a version conflict on Edit roll to show what changed and let me decide, so that I do not overwrite someone else's save.
 13. As a photographer, I want to correct a roll's status on Edit roll, so that I can fix a past mistake.
@@ -55,6 +55,7 @@ Context reads use `use()`. The catalog list content takes one state value instea
 - **Follow the gear forms.** The camera and lens forms are the model: one form component that takes a heading, a submit label, an optional cancel target and a controller, and an Add hook and an Edit hook that each return that controller. The roll form takes the same shape.
 - **Add roll hook.** It owns what only adding needs: the blank default values with today's received date and an optional film stock, the batch quantity and the batch IDs, the create request, the lost-response confirmation and the recovery of a partial batch, "start a new batch", and the stock-dependent defaults for process and shooting ISO.
 - **Edit roll hook.** It owns what only editing needs: the default values from the roll, the archived stock lookup, the version-checked save through the shared edit-save hook, the conflict state and merge, the status correction label, the fixed camera of an open loading, and the delete action.
+- **Camera draft recovery.** Keep the [MVP Release](spec-mvp-release.md) 08 return flow when splitting Add and Edit. Cancelling preserves the complete draft. Selecting a different camera clears only camera-dependent choices. Preserve localized validation and recovery in both languages.
 - **Shared pieces stay shared.** The stock list, the field sections for a status, the format choices for a stock, the scan and lab draft save and restore, and the slots the app layer passes in (scans and lab field) are used by both hooks. Pull them out only as far as both hooks need. Do not add a generic form abstraction.
 - **The schema follows the mode.** Each hook builds the schema it needs. The rules that differ today, such as quantity on add and the loading rules on edit, move to the hook that uses them.
 - **The roll form has no mode checks.** It reads labels, disabled rules and optional pieces (delete button, conflict notice, batch recovery) from its controller or from what the screen passes in. It does not test whether a roll exists.
@@ -68,7 +69,7 @@ Context reads use `use()`. The catalog list content takes one state value instea
 
 - A good test checks what a photographer or administrator can see and do, never how a component or hook is built inside.
 - **Seam:** the existing Playwright suite, unchanged. No new seam and no new test. This is a refactor that keeps behavior.
-- **What covers the roll form:** the film roll specs cover adding and finding rolls, a lost creation response, partial batch recovery, loading and unloading, adding from a stock, creating a missing stock with the draft kept, field validation, scan and lab defaults with a scanner added and the draft restored, and a past roll whose status is then corrected. The lens-choice spec covers the Load Roll form, which this work does not change.
+- **What covers the roll form:** the film roll specs cover adding and finding rolls, a lost creation response, partial batch recovery, loading and unloading, adding from a stock, creating a missing stock with the draft kept, returning from camera creation on save and cancel in both languages, field validation, scan and lab defaults with a scanner added and the draft restored, and a past roll whose status is then corrected. The lens-choice spec covers the Load Roll form, which this work does not change.
 - **What covers the cleanups:** the lab, scanner and film stock specs cover the empty, archived-empty, no-match and results states and the workspace contexts.
 - **Prior art:** the camera and lens add and edit flows in the gear e2e specs, which already exercise the target shape.
 - Run the whole web e2e suite before and after, and compare. A spec that fails before the change is not part of this work.
@@ -84,4 +85,4 @@ Context reads use `use()`. The catalog list content takes one state value instea
 ## Further Notes
 
 - The render props on the lab and film stock Edit forms and the row render prop of the gear table are correct as they are: each gives the caller data it cannot get otherwise.
-- The web bundle size spec also changes the roll form hook's file (its film roll list query). Build the two one after the other, not in parallel, to avoid a merge conflict.
+- Schedule the split after public beta launch. Start ticket 03 only after [Web Bundle Size](spec-web-bundle-size.md) 04 and [MVP Release](spec-mvp-release.md) 10. These changes share the roll form code. MVP 10 already depends on camera draft recovery (MVP 08). Ticket 04 follows 03.

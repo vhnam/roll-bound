@@ -4,7 +4,7 @@ Rollbound is used in English or Vietnamese. A signed-in person chooses the langu
 
 The decisions behind this specification are recorded in [docs/decisions/language.md](../decisions/language.md).
 
-**Status:** draft, to be built later. The requirements are the sections up to “Out of scope”. “Design” is a recommendation.
+**Status:** Required for [MVP Release](spec-mvp-release.md). The requirements are the sections up to “Out of scope”. “Design” is a recommendation.
 
 **Desktop first.** As in the rest of the app, phone layouts are deferred.
 
