@@ -1,4 +1,6 @@
-import { readLinkFromMail } from '../support/mailpit';
+import vi from '#/i18n/messages/vi.json' with { type: 'json' };
+
+import { readLinkFromMail, readSubjectFromMail } from '../support/mailpit';
 import { signIn } from './auth-actions';
 import { expect, test } from './auth-fixtures';
 
@@ -41,4 +43,26 @@ test('an invalid reset link asks for a new one', async ({ page }) => {
   ).toBeVisible();
   await page.getByRole('link', { name: 'Request a new link' }).click();
   await expect(page).toHaveURL('/auth/forgot-password');
+});
+
+// LG2 without a chosen language: the proxy forwards the browser's Accept-Language to the api.
+test('the reset email follows the language of the browser', async ({
+  browser,
+  request,
+  registeredUser: user,
+}) => {
+  const context = await browser.newContext({ locale: 'vi-VN' });
+  const page = await context.newPage();
+
+  await page.goto('/auth/forgot-password');
+  await page.getByLabel('Email').fill(user.email);
+  await page
+    .getByRole('button', { name: vi.auth.forgotPassword.submit })
+    .click();
+
+  expect(await readSubjectFromMail(request, user.email)).toBe(
+    // cspell:disable-next-line
+    'Đặt lại mật khẩu Rollbound'
+  );
+  await context.close();
 });

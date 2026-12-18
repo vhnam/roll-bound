@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -17,11 +18,8 @@ import { withNext } from '#/shared/lib/auth/next-path';
 
 import { GoogleSignInButton } from './google-sign-in-button';
 
-// What the page says after the account was closed, by its `notice` parameter.
-const CLOSED_NOTICES: Record<string, string> = {
-  archived: 'Your account is archived. Sign in to restore it.',
-  deleted: 'Your account is deleted.',
-};
+// The `notice` parameters that say the account was closed; the text is `auth.signIn.notice.<name>`.
+const CLOSED_NOTICES = ['archived', 'deleted'] as const;
 
 export function SignInForm({
   next,
@@ -30,21 +28,22 @@ export function SignInForm({
   next: string;
   notice?: string | string[];
 }) {
-  const closed = typeof notice === 'string' && CLOSED_NOTICES[notice];
+  const translate = useTranslations('auth.signIn');
+  const closed = CLOSED_NOTICES.find((name) => name === notice);
   const { control, errors, isSubmitting, onSubmit, onError, onChange } =
     useSignInForm(next);
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-heading text-2xl font-semibold">Sign in</h1>
-        <p className="text-sm text-muted-foreground">
-          Welcome back. Sign in to your film log.
-        </p>
+        <h1 className="font-heading text-2xl font-semibold">
+          {translate('title')}
+        </h1>
+        <p className="text-sm text-muted-foreground">{translate('subtitle')}</p>
       </header>
       {closed && (
         <p role="status" className="border bg-muted/50 px-3 py-2 text-sm">
-          {closed}
+          {translate(`notice.${closed}`)}
         </p>
       )}
       <div>
@@ -53,7 +52,7 @@ export function SignInForm({
             <InputField
               control={control}
               name="email"
-              label="Email"
+              label={translate('email')}
               autoFocus
               placeholder="you@example.com"
               type="email"
@@ -62,33 +61,33 @@ export function SignInForm({
             <InputField
               control={control}
               name="password"
-              label="Password"
+              label={translate('password')}
               as={PasswordInput}
               labelAside={
                 <Link
                   href="/auth/forgot-password"
                   className="text-sm text-muted-foreground underline"
                 >
-                  Forgot password?
+                  {translate('forgot')}
                 </Link>
               }
-              placeholder="Your password"
+              placeholder={translate('passwordPlaceholder')}
               autoComplete="current-password"
             />
             <FieldError errors={[errors.root]} />
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Signing in…' : 'Sign in'}
+              {isSubmitting ? translate('submitting') : translate('submit')}
             </Button>
-            <FieldSeparator>Or</FieldSeparator>
+            <FieldSeparator>{translate('or')}</FieldSeparator>
             <GoogleSignInButton next={next} onError={onError} />
           </FieldGroup>
         </form>
       </div>
       <footer className="border-t pt-6 text-center">
         <p className="text-sm text-muted-foreground">
-          No account?{' '}
+          {translate('noAccount')}{' '}
           <Link href={withNext('/auth/sign-up', next)} className="underline">
-            Sign up
+            {translate('signUp')}
           </Link>
         </p>
       </footer>

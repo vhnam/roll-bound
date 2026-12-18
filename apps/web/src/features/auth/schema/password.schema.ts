@@ -1,1 +1,1 @@
-export { passwordSchema } from '@roll-bound/contracts';
+export { passwordFormSchema as passwordSchema } from '#/shared/schema/password.schema';
