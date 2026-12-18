@@ -92,7 +92,7 @@ apps/web/
 - **Constants belong to their domain.** A workflow's constants stay in its feature, a gear business value (such as ownership) goes to `features/gear/common`, and only domain-free values go to `shared/constants/`.
 - **Names:** files and folders in kebab-case (`sign-in-form.tsx`, export `SignInForm`). Import with `#/`, not `../`.
 
-`pnpm lint` checks the layer and module rules (`no-restricted-imports`, one override per layer in `.oxlintrc.json`) and import cycles (`import/no-cycle`). `server-only` in the server files also stops the build if a client component imports them.
+`pnpm lint` checks the layer and module rules (`no-restricted-imports`, one override per layer in `.oxlintrc.json`) and import cycles (`import/no-cycle`). `server-only` in the server files also stops the build if a client component imports them. The `roll-bound/server-imports` rule (`packages/oxlint-plugin`) denies imports of `src/server/**` everywhere except the importers that `.oxlintrc.json` lists, so a new folder needs no config change; `src/server/env.ts` is limited to the server files, the Next.js and Playwright configs and `e2e/auth`.
 
 ### Adding a feature
 
