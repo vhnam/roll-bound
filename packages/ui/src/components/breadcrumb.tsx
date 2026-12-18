@@ -1,13 +1,17 @@
+'use client';
+
 import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { IconChevronRight, IconDots } from '@tabler/icons-react';
 import { cn } from 'cn';
 import * as React from 'react';
 
+import { useUiMessages } from '@roll-bound/ui/providers/ui-messages';
 function Breadcrumb({ className, ...props }: React.ComponentProps<'nav'>) {
+  const messages = useUiMessages();
   return (
     <nav
-      aria-label="breadcrumb"
+      aria-label={messages.breadcrumb}
       data-slot="breadcrumb"
       className={cn(className)}
       {...props}
@@ -93,6 +97,7 @@ function BreadcrumbEllipsis({
   className,
   ...props
 }: React.ComponentProps<'span'>) {
+  const messages = useUiMessages();
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -105,7 +110,7 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <IconDots />
-      <span className="sr-only">More</span>
+      <span className="sr-only">{messages.breadcrumbMore}</span>
     </span>
   );
 }
