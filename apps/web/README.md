@@ -12,13 +12,16 @@ pnpm --filter @roll-bound/web dev
 
 The app runs at [http://localhost:3000](http://localhost:3000). `pnpm dev` at the root also starts it.
 
-| Script            | Does                                   |
-| ----------------- | -------------------------------------- |
-| `pnpm dev`        | Development server                     |
-| `pnpm build`      | Production build (includes type-check) |
-| `pnpm start`      | Serve the production build             |
-| `pnpm type-check` | `tsc --noEmit`                         |
-| `pnpm test:e2e`   | Playwright end-to-end tests (`e2e/`)   |
+| Script                      | Does                                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`                  | Development server                                                                       |
+| `pnpm build`                | Production build (includes type-check)                                                   |
+| `pnpm start`                | Serve the production build                                                               |
+| `pnpm type-check`           | `tsc --noEmit`                                                                           |
+| `pnpm test:e2e`             | Playwright end-to-end tests (`e2e/`)                                                     |
+| `pnpm check:server-markers` | Fails when a `src/server/` module lacks `import 'server-only'` (only `env.ts` is exempt) |
+
+From the repo root, `pnpm check:server-boundary` builds throwaway fixtures in both apps and checks that Next.js rejects server code in a Client Component.
 
 `pnpm test:e2e` starts its own api (port 4100) and web app (port 3100), set in `e2e/e2e.env`, so the dev servers can keep running. It needs Postgres and Mailpit first: `pnpm --filter @roll-bound/api db:up`, then `pnpm --filter @roll-bound/api auth:migrate` once. Install the browser once with `pnpm exec playwright install chromium`. Each test deletes its user through the api, and that user's mail in Mailpit (`MAILPIT_URL`, read only by the tests).
 
