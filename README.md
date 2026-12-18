@@ -14,19 +14,18 @@ A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a Ne
 
 ## TODO
 
-| Spec                                                        | Status      |
-| ----------------------------------------------------------- | ----------- |
-| [Gears Management](docs/specs/spec-gears-management.md)     | DONE        |
-| [Workspaces and Roles](docs/specs/spec-workspaces.md)       | DONE        |
-| [Film Stocks](docs/specs/spec-film-stocks.md)               | DONE        |
-| [Film Rolls](docs/specs/spec-film-rolls.md)                 | DONE        |
-| [Mounts](docs/specs/spec-mounts.md)                         | IN-PROGRESS |
-| [Labs](docs/specs/spec-labs.md)                             | DONE        |
-| [Scanners](docs/specs/spec-scanners.md)                     | DONE        |
-| [Account Management](docs/specs/spec-account-management.md) | DONE        |
-| [Language](docs/specs/spec-language.md)                     | TODO        |
-| [Lab Receipts](docs/specs/spec-lab-receipts.md)             | TODO        |
-| [Landing Page](docs/specs/spec-landing-page.md)             | DONE        |
+Next, in priority order:
+
+| #   | Spec                                                          | Status      | Why this order                                                                               |
+| --- | ------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| 1   | [Mounts](docs/specs/spec-mounts.md)                           | IN-PROGRESS | All tickets built; the MVP needs it.                                                         |
+| 2   | [Language](docs/specs/spec-language.md)                       | TODO        | The MVP needs it, and the MVP's localization tickets build on it.                            |
+| 3   | [MVP Release](docs/specs/spec-mvp-release.md)                 | TODO        | Needs Mounts and Language. Its last tickets verify the release.                              |
+| 4   | [Web Bundle Size](docs/specs/spec-web-bundle-size.md)         | TODO        | Small and independent: pages ship less JavaScript.                                           |
+| 5   | [Web Roll Form Split](docs/specs/spec-web-roll-form-split.md) | TODO        | Refactor. After Web Bundle Size and the MVP's roll form tickets, which change the same code. |
+| 6   | [Lab Receipts](docs/specs/spec-lab-receipts.md)               | TODO        | Future feature; blocks nothing.                                                              |
+
+Done: [Gears Management](docs/specs/spec-gears-management.md), [Workspaces and Roles](docs/specs/spec-workspaces.md), [Film Stocks](docs/specs/spec-film-stocks.md), [Film Rolls](docs/specs/spec-film-rolls.md), [Labs](docs/specs/spec-labs.md), [Scanners](docs/specs/spec-scanners.md), [Account Management](docs/specs/spec-account-management.md), [Landing Page](docs/specs/spec-landing-page.md).
 
 Later, with no spec yet:
 
