@@ -1,9 +1,19 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
 
-import { LANGUAGE_COOKIE, resolveLanguage } from '@roll-bound/contracts';
+import {
+  type Language,
+  LANGUAGE_COOKIE,
+  resolveLanguage,
+} from '@roll-bound/contracts';
 
 import { getSessionUser } from '#/server/auth/session';
+
+// Literal paths, so the server-imports lint rule can see every target.
+const loadMessages = {
+  en: () => import('./messages/en.json'),
+  vi: () => import('./messages/vi.json'),
+} satisfies Record<Language, unknown>;
 
 export default getRequestConfig(async () => {
   // An unreachable api must not break the page's text: fall back to the device.
@@ -15,6 +25,6 @@ export default getRequestConfig(async () => {
   });
   return {
     locale,
-    messages: (await import(`./messages/${locale}.json`)).default,
+    messages: (await loadMessages[locale]()).default,
   };
 });

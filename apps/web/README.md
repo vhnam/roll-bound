@@ -12,13 +12,17 @@ pnpm --filter @roll-bound/web dev
 
 The app runs at [http://localhost:3000](http://localhost:3000). `pnpm dev` at the root also starts it.
 
-| Script            | Does                                   |
-| ----------------- | -------------------------------------- |
-| `pnpm dev`        | Development server                     |
-| `pnpm build`      | Production build (includes type-check) |
-| `pnpm start`      | Serve the production build             |
-| `pnpm type-check` | `tsc --noEmit`                         |
-| `pnpm test:e2e`   | Playwright end-to-end tests (`e2e/`)   |
+| Script                      | Does                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                  | Development server                                                                                       |
+| `pnpm build`                | Production build (includes type-check)                                                                   |
+| `pnpm start`                | Serve the production build                                                                               |
+| `pnpm type-check`           | `tsc --noEmit`                                                                                           |
+| `pnpm test:e2e`             | Playwright end-to-end tests (`e2e/`)                                                                     |
+| `pnpm check:bundles`        | Builds for production and fails when a `src/server/` module reaches a browser chunk (needs `.env.local`) |
+| `pnpm check:server-markers` | Fails when a `src/server/` module lacks `import 'server-only'` (only `env.ts` is exempt)                 |
+
+From the repo root, `pnpm check:server-boundary` builds throwaway fixtures in both apps and checks that Next.js rejects server code in a Client Component.
 
 `pnpm test:e2e` starts its own api (port 4100) and web app (port 3100), set in `e2e/e2e.env`, so the dev servers can keep running. It needs Postgres and Mailpit first: `pnpm --filter @roll-bound/api db:up`, then `pnpm --filter @roll-bound/api auth:migrate` once. Install the browser once with `pnpm exec playwright install chromium`. Each test deletes its user through the api, and that user's mail in Mailpit (`MAILPIT_URL`, read only by the tests).
 
@@ -89,7 +93,7 @@ apps/web/
 - **Constants belong to their domain.** A workflow's constants stay in its feature, a gear business value (such as ownership) goes to `features/gear/common`, and only domain-free values go to `shared/constants/`.
 - **Names:** files and folders in kebab-case (`sign-in-form.tsx`, export `SignInForm`). Import with `#/`, not `../`.
 
-`pnpm lint` checks the layer and module rules (`no-restricted-imports`, one override per layer in `.oxlintrc.json`) and import cycles (`import/no-cycle`). `server-only` in the server files also stops the build if a client component imports them.
+`pnpm lint` checks the layer and module rules (`no-restricted-imports`, one override per layer in `.oxlintrc.json`) and import cycles (`import/no-cycle`). `server-only` in the server files also stops the build if a client component imports them. The `roll-bound/server-imports` rule (`packages/oxlint-plugin`) denies imports of `src/server/**` everywhere except the importers that `.oxlintrc.json` lists, so a new folder needs no config change; `src/server/env.ts` is limited to the server files, the Next.js and Playwright configs and `e2e/auth`.
 
 ### Adding a feature
 
@@ -136,7 +140,7 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in every value. `src/server/env.ts` validates them, and the app stops on a missing or invalid one. All of them are server-only: `API_URL` is where the auth proxy reaches the api, `WEB_URL` is this app's public origin.
+Copy `.env.example` to `.env.local` and fill in every value. `src/server/env.ts` validates them, and the app stops on a missing or invalid one. All of them are server-only: `API_URL` is where the auth proxy reaches the api, `WEB_URL` is this app's public origin, `NEXT_DIST_DIR` is the Next.js build folder (`.next`; the e2e run and the bundle check use their own).
 
 ## Auth proxy
 

@@ -9,8 +9,10 @@
     "lint:fix": "oxlint --type-aware --fix .",
     "format": "oxfmt --check",
     "format:fix": "oxfmt .",
+    "check:server-boundary": "node scripts/check-server-boundary.mts web && node scripts/check-server-boundary.mts landing",
     "spell": "cspell --no-progress --show-suggestions .",
     "type-check": "turbo type-check",
+    "test:bundle-check": "node --test scripts/check-browser-bundles.test.mts",
     "test:e2e": "pnpm --filter @roll-bound/api test:e2e && pnpm --filter @roll-bound/web test:e2e --workers=1"
   },
   "devDependencies": {
@@ -19,7 +21,7 @@
     "eslint-plugin-better-tailwindcss": "4.12.0",
     "lefthook": "2.3.3",
     "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
+    "oxlint": "catalog:",
     "oxlint-tsgolint": "7.0.2009",
     "turbo": "2.11.17",
     "typescript": "catalog:"

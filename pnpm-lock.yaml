@@ -234,6 +234,9 @@ catalogs:
     next-themes:
       specifier: 0.4.6
       version: 0.4.6
+    oxlint:
+      specifier: 1.98.0
+      version: 1.98.0
     playwright:
       specifier: 1.66.0
       version: 1.66.0
@@ -282,7 +285,7 @@ importers:
         specifier: 0.83.0
         version: 0.83.0
       oxlint:
-        specifier: 1.98.0
+        specifier: 'catalog:'
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: 7.0.2009
@@ -625,6 +628,24 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/oxlint-plugin:
+    devDependencies:
+      '@roll-bound/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.98.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

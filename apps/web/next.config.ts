@@ -2,12 +2,12 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 // Validates the environment when dev or build starts, not on first use.
-import './src/server/env';
+import { env } from './src/server/env';
 
 const nextConfig: NextConfig = {
   transpilePackages: ['@roll-bound/ui'],
   // The e2e run sets it: Next allows one dev server per build folder.
-  distDir: process.env.NEXT_DIST_DIR || '.next',
+  distDir: env.NEXT_DIST_DIR,
   devIndicators: false,
   poweredByHeader: false,
 };

@@ -10,6 +10,8 @@
     "type-check": "tsc --noEmit",
     "test:e2e": "dotenv -e e2e/e2e.env -e .env.local -- playwright test",
     "test:e2e:isolation": "dotenv -e e2e/e2e.env -e .env.local -- playwright test --config playwright.isolation.config.ts",
+    "check:bundles": "dotenv -e .env.local -- node ../../scripts/check-browser-bundles.mts --protect src/server/",
+    "check:server-markers": "node scripts/server-markers.mts",
     "test": "vitest run"
   },
   "dependencies": {
