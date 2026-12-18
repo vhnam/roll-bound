@@ -18,12 +18,13 @@ import {
   getDefaultShootingIso,
   createFilmRollsSchema,
   updateFilmRollSchema,
-  type Camera,
   type CreateFilmRollsBody,
   type FilmRoll,
   type FilmStock,
 } from '@roll-bound/contracts';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
+
+import { camerasQuery } from '#/features/gear/cameras/queries';
 
 import {
   type ActionResult,
@@ -617,7 +618,7 @@ export function useRollForm(
     pending.current = null;
     setUnconfirmed(false);
     await queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
-    void queryClient.invalidateQueries({ queryKey: ['cameras'] });
+    void queryClient.invalidateQueries({ queryKey: camerasQuery.queryKey });
     void queryClient.invalidateQueries({ queryKey: ['camera-sessions'] });
     form.reset(values);
     router.push(
@@ -693,6 +694,10 @@ export function useRollForm(
               id: '',
               cameraTitle: '',
               cameraFormat: '',
+              cameraMountName: null,
+              lensId: null,
+              lensTitle: null,
+              lensMountName: null,
               ...base.loading,
               ...editedLoading(values, base, wasOpen)!,
               open: values.status === 'loaded',
@@ -735,7 +740,7 @@ export function useRollForm(
         : JSON.stringify(value),
     onSaved: (saved) => {
       void queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
-      void queryClient.invalidateQueries({ queryKey: ['cameras'] });
+      void queryClient.invalidateQueries({ queryKey: camerasQuery.queryKey });
       void queryClient.invalidateQueries({ queryKey: ['camera-sessions'] });
       router.push(`/film/rolls/${saved.id}`);
     },
@@ -839,8 +844,7 @@ export function useRollForm(
       () => setError('Not saved. Check the marked fields.')
     )(event);
   const cameras = useQuery({
-    queryKey: ['cameras'],
-    queryFn: () => apiRequest<Camera[]>('/api/gear/cameras'),
+    ...camerasQuery,
   });
   const rolls = useQuery(rollsQuery);
   return {

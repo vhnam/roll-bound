@@ -11,6 +11,9 @@ ignorePaths:
 ignoreRegExpList:
   - /%[0-9A-F]{2}/gi
 words:
+  - Nokton
+  - Sonnar
+  - Voigtlander
   - networkidle
   - vercel
   - Tiếng
