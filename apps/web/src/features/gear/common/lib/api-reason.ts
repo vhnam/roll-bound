@@ -2,6 +2,7 @@
 // screen shows its own translation, found by the English text; a reason not listed
 // here reads as a general message. Keys are for useFieldMessage.
 const REASONS: Record<string, string> = {
+  'This mount was removed. Choose another.': 'lenses.validation.mountRemoved',
   "The purchase date can't be in the future.":
     'gear.validation.purchaseDateFuture',
   'Enter an amount such as 120 or 120.50.': 'gear.validation.amountFormat',

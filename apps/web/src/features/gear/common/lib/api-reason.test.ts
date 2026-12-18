@@ -12,6 +12,12 @@ describe('reasonKey', () => {
     );
   });
 
+  it('names the translation of a removed mount', () => {
+    expect(reasonKey('This mount was removed. Choose another.')).toBe(
+      'lenses.validation.mountRemoved'
+    );
+  });
+
   it('falls back to a general message for a reason it does not know', () => {
     expect(reasonKey('Too small: expected string to have >=1 characters')).toBe(
       'validation.invalidField'

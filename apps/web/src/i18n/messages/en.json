@@ -706,7 +706,8 @@
     "validation": {
       "brandRequired": "Enter the brand.",
       "modelRequired": "Enter the model.",
-      "mountRequired": "Choose a mount, or Unknown mount."
+      "mountRequired": "Choose a mount, or Unknown mount.",
+      "mountRemoved": "This mount was removed. Choose another."
     }
   },
   "ui": {

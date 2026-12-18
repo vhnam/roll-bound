@@ -706,7 +706,8 @@
     "validation": {
       "brandRequired": "Nhập hãng.",
       "modelRequired": "Nhập mẫu.",
-      "mountRequired": "Hãy chọn một ngàm, hoặc Ngàm không rõ."
+      "mountRequired": "Hãy chọn một ngàm, hoặc Ngàm không rõ.",
+      "mountRemoved": "Ngàm này đã bị gỡ. Hãy chọn ngàm khác."
     }
   },
   "ui": {
