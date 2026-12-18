@@ -405,7 +405,7 @@ export function FilmRollForm({
                       label={translate('expiryMonth')}
                       placeholder={translate('notRecorded')}
                       options={[
-                        { value: null, label: 'Not recorded' },
+                        { value: null, label: translate('notRecorded') },
                         ...Array.from({ length: 12 }, (_, index) => ({
                           value: String(index + 1),
                           label: formatter.dateTime(new Date(2000, index, 1), {
