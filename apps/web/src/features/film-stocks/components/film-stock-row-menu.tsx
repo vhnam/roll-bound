@@ -50,7 +50,7 @@ export function FilmStockRowMenu({
           disabled={isPending}
           render={<Link href={workspace.editPath(stock.id)} />}
         >
-          {translate('edit')}
+          {translate('editAction')}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
