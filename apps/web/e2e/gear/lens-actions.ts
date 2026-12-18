@@ -21,6 +21,7 @@ export async function addLens(
       | 'brand'
       | 'model'
       | 'nickname'
+      | 'mountId'
       | 'serialNumber'
       | 'apertures'
       | 'condition'

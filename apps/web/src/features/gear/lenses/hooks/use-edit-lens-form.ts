@@ -55,6 +55,8 @@ export function useEditLensForm(lens: Lens) {
       return;
     }
     const fields = fieldErrorsOf(error.fields);
+    // A removed mount must drop out of the choices before the next save.
+    if (error.fields?.mountId) void mounts.refetch();
     fields.forEach(({ field, reason }, index) =>
       form.setError(field, { message: reason }, { shouldFocus: index === 0 })
     );

@@ -32,7 +32,7 @@ import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListPagination } from '#/shared/components/list/list-pagination';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { paginate, readPaging, writePaging } from '#/shared/lib/list/paging';
-import { markdownExcerpt } from '#/shared/lib/markdown-excerpt';
+import { markdownPlainText } from '#/shared/lib/markdown-excerpt';
 
 const SEARCH_PARAM = 'search';
 
@@ -40,7 +40,7 @@ const matches = (mount: AdminMount, search: string) => {
   const needle = search.toLowerCase();
   return (
     mount.name.toLowerCase().includes(needle) ||
-    markdownExcerpt(mount.description).toLowerCase().includes(needle)
+    markdownPlainText(mount.description).toLowerCase().includes(needle)
   );
 };
 
