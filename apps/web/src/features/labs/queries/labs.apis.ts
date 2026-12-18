@@ -1,5 +1,4 @@
 import type {
-  FilmRoll,
   CreateLabBody,
   Lab,
   LabDetail,
@@ -34,6 +33,3 @@ export const saveLabPreference = ({
     method: 'PUT',
     body,
   });
-
-export const fetchOwnRolls = (signal?: AbortSignal) =>
-  apiRequest<FilmRoll[]>('/api/film-rolls', { signal });

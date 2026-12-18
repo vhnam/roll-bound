@@ -63,6 +63,7 @@ export function FilmRollLoadingForm({
             name="cameraId"
             label={translate('camera')}
             options={loading.options}
+            onValueChange={loading.changeCamera}
           />
           {loading.lensChoice && (
             <>

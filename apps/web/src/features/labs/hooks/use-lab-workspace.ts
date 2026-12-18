@@ -19,7 +19,6 @@ import {
   createLab,
   fetchLab,
   fetchLabs,
-  fetchOwnRolls,
   updateLab,
 } from '#/features/labs/queries/labs.apis';
 
@@ -39,7 +38,7 @@ export type LabWorkspace = {
   confirmArchive?: boolean;
   fetchRollCounts?: (signal?: AbortSignal) => Promise<AdminLab[]>;
   /** The caller's own rolls, to count and list those that name a lab. */
-  fetchRolls?: typeof fetchOwnRolls;
+  showOwnRolls?: true;
   queryKey: readonly string[];
   fetchLabs: (signal?: AbortSignal) => Promise<ListedLab[]>;
   fetchLab: (id: string, signal?: AbortSignal) => Promise<ListedLab>;
@@ -61,7 +60,7 @@ export const personalLabWorkspace: LabWorkspace = {
   fetchLab,
   createLab,
   updateLab,
-  fetchRolls: fetchOwnRolls,
+  showOwnRolls: true,
   openPath: labPath,
   editPath: labEditPath,
   savedPath: labPath,
