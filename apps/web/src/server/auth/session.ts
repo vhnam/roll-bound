@@ -1,6 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import 'server-only';
 import { notFound, redirect } from 'next/navigation';
+import { cache } from 'react';
 
 import type { SessionUser } from '@roll-bound/contracts';
 
@@ -14,7 +15,8 @@ import { withNext } from '#/shared/lib/auth/next-path';
  * so the api is told not to renew the session here. The browser renews it
  * through the auth proxy (useSession in useSessionSync).
  */
-export async function getSessionUser(): Promise<SessionUser | null> {
+// Cached per request: the layout, the page and the language lookup share one api call.
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const cookie = (await cookies()).toString();
   if (!cookie) return null;
 
@@ -26,7 +28,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!res.ok) throw new Error(`Session lookup failed with ${res.status}.`);
   const body = (await res.json()) as { user: SessionUser } | null;
   return body?.user ?? null;
-}
+});
 
 /** The signed-in user, or a redirect to the sign-in page that comes back here. */
 export async function requireSessionUser(): Promise<SessionUser> {

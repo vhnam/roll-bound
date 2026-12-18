@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "description": "Theo dõi nhiếp ảnh phim analog: cuộn phim, máy ảnh, ống kính, loại phim, phòng lab và các lần xử lý phim.",
+    "account": "Tài khoản",
+    "adminAccount": "Tài khoản · Quản trị"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "description": "Trang này không tồn tại, hoặc bạn không thể mở nó.",
+    "home": "Về trang chủ"
+  },
+  "common": {
+    "retry": "Thử lại",
+    "retrying": "Đang thử lại…",
+    "saving": "Đang lưu…",
+    "cancel": "Hủy",
+    "notRecorded": "Chưa ghi",
+    "showPassword": "Hiện mật khẩu",
+    "capsLock": "Caps Lock đang bật.",
+    "signOut": "Đăng xuất",
+    "signingOut": "Đang đăng xuất…"
+  },
+  "errors": {
+    "unknown": "Đã xảy ra lỗi. Hãy thử lại.",
+    "INVALID_PASSWORD": "Mật khẩu không đúng.",
+    "PASSWORD_ALREADY_SET": "Tài khoản này đã có mật khẩu.",
+    "PASSWORD_REQUIRED": "Hãy nhập mật khẩu của bạn.",
+    "ADMIN_DELETE_BLOCKED": "Không thể xóa tài khoản quản trị viên.",
+    "UNAUTHENTICATED": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
+    "LOST": "Máy chủ không trả lời. Hãy kiểm tra kết nối và thử lại."
+  },
+  "validation": {
+    "passwordMin": "Dùng ít nhất 8 ký tự.",
+    "passwordMax": "Dùng tối đa 128 ký tự.",
+    "passwordsDiffer": "Mật khẩu không khớp.",
+    "currentPasswordRequired": "Hãy nhập mật khẩu hiện tại."
+  },
+  "shell": {
+    "nav": {
+      "home": "Trang chủ",
+      "gear": "Thiết bị",
+      "cameras": "Máy ảnh",
+      "lenses": "Ống kính",
+      "film": "Phim",
+      "rolls": "Cuộn phim",
+      "stocks": "Loại phim",
+      "labs": "Phòng lab",
+      "scanners": "Máy quét",
+      "adminHome": "Trang quản trị",
+      "mounts": "Ngàm",
+      "filmStocks": "Loại phim"
+    },
+    "crumbs": {
+      "addCamera": "Thêm máy ảnh",
+      "addLens": "Thêm ống kính",
+      "addFilmStock": "Thêm loại phim",
+      "addScanner": "Thêm máy quét",
+      "addLab": "Thêm phòng lab",
+      "addRolls": "Thêm cuộn phim",
+      "camera": "Máy ảnh",
+      "lens": "Ống kính",
+      "filmStock": "Loại phim",
+      "lab": "Phòng lab",
+      "filmRoll": "Cuộn phim",
+      "edit": "Sửa",
+      "editScanner": "Sửa máy quét",
+      "addCatalogStock": "Thêm loại phim vào danh mục",
+      "editCatalogStock": "Sửa loại phim trong danh mục",
+      "addCatalogLab": "Thêm phòng lab vào danh mục",
+      "editCatalogLab": "Sửa phòng lab trong danh mục",
+      "addMount": "Thêm ngàm"
+    },
+    "workspace": {
+      "tagline": "Theo dõi phim analog",
+      "mine": "Không gian của tôi",
+      "admin": "Quản trị",
+      "list": "Không gian làm việc",
+      "logoAlt": "Logo {name}"
+    },
+    "account": "Tài khoản"
+  },
+  "account": {
+    "title": "Tài khoản",
+    "profile": "Hồ sơ",
+    "password": {
+      "title": "Mật khẩu",
+      "loading": "Đang tải mật khẩu",
+      "loadError": "Không tải được các cách đăng nhập của bạn.",
+      "currentPassword": "Mật khẩu hiện tại",
+      "currentPlaceholder": "Mật khẩu hiện tại của bạn",
+      "newPassword": "Mật khẩu mới",
+      "newPlaceholder": "Tạo mật khẩu mới",
+      "createPlaceholder": "Tạo mật khẩu",
+      "hint": "Ít nhất 8 ký tự.",
+      "confirm": "Nhập lại mật khẩu mới",
+      "repeatNew": "Nhập lại mật khẩu mới",
+      "repeat": "Nhập lại mật khẩu",
+      "change": "Đổi mật khẩu",
+      "create": "Tạo mật khẩu",
+      "changed": "Mật khẩu đã được đổi, và mọi phiên đăng nhập khác đã bị đăng xuất.",
+      "created": "Mật khẩu đã được tạo, và mọi phiên đăng nhập khác đã bị đăng xuất.",
+      "googleOnly": "Bạn đăng nhập bằng Google. Hãy tạo mật khẩu để đăng nhập bằng email.",
+      "changeFailed": "Không thể đổi mật khẩu.",
+      "createFailed": "Không thể tạo mật khẩu. Hãy thử lại.",
+      "currentWrong": "Mật khẩu hiện tại không đúng."
+    },
+    "theme": {
+      "title": "Giao diện",
+      "light": "Sáng",
+      "dark": "Tối",
+      "system": "Hệ thống"
+    },
+    "language": {
+      "title": "Ngôn ngữ",
+      "saveFailed": "Không thể lưu ngôn ngữ. Hãy thử lại."
+    },
+    "close": {
+      "title": "Lưu trữ và xóa",
+      "archiveHint": "Đăng xuất và giữ dữ liệu của bạn.",
+      "archive": "Lưu trữ tài khoản",
+      "deleteHint": "Xóa vĩnh viễn tài khoản và mọi thứ trong đó.",
+      "delete": "Xóa tài khoản",
+      "adminBlocked": "Không thể xóa tài khoản quản trị viên. Hãy gỡ vai trò quản trị khỏi tài khoản này trước.",
+      "deleteTitle": "Xóa tài khoản của bạn?",
+      "archiveTitle": "Lưu trữ tài khoản của bạn?",
+      "deleteDescription": "Thao tác này xóa vĩnh viễn tài khoản và dữ liệu của bạn. Không thể hoàn tác.",
+      "archiveDescription": "Bạn sẽ bị đăng xuất trên mọi thiết bị. Dữ liệu được giữ lại, và đăng nhập lại sẽ khôi phục tài khoản.",
+      "loadingMethods": "Đang tải các cách đăng nhập của bạn",
+      "password": "Mật khẩu",
+      "passwordPlaceholder": "Mật khẩu của bạn",
+      "deleting": "Đang xóa…",
+      "archiving": "Đang lưu trữ…",
+      "archiveFailed": "Không thể lưu trữ tài khoản. Hãy thử lại.",
+      "deleteFailed": "Không thể xóa tài khoản.",
+      "signInAgain": "Hãy đăng xuất, đăng nhập lại, rồi xóa tài khoản.",
+      "enterPassword": "Hãy nhập mật khẩu của bạn.",
+      "loadError": "Không tải được các cách đăng nhập của bạn.",
+      "wrongPassword": "Mật khẩu không đúng."
+    }
+  },
+  "ui": {
+    "loading": "Đang tải",
+    "close": "Đóng",
+    "closeToast": "Đóng thông báo",
+    "toggleSidebar": "Bật/tắt thanh bên",
+    "sidebarTitle": "Thanh bên",
+    "sidebarDescription": "Hiển thị thanh bên trên di động.",
+    "breadcrumb": "Đường dẫn",
+    "breadcrumbMore": "Thêm",
+    "pagination": "Phân trang",
+    "previousPage": "Về trang trước",
+    "nextPage": "Sang trang sau",
+    "previous": "Trước",
+    "next": "Sau",
+    "morePages": "Thêm trang",
+    "noMatches": "Không có kết quả"
+  }
+}

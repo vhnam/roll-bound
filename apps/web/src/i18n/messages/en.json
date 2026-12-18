@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "description": "Track your analog film photography: rolls, cameras, lenses, film stocks, labs and processing jobs.",
+    "account": "Account",
+    "adminAccount": "Account · Admin"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page does not exist, or you cannot open it.",
+    "home": "Go to Home"
+  },
+  "common": {
+    "retry": "Retry",
+    "retrying": "Retrying…",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "notRecorded": "Not recorded",
+    "showPassword": "Show password",
+    "capsLock": "Caps Lock is on.",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
+  },
+  "errors": {
+    "unknown": "Something went wrong. Try again.",
+    "INVALID_PASSWORD": "Your password is wrong.",
+    "PASSWORD_ALREADY_SET": "This account already has a password.",
+    "PASSWORD_REQUIRED": "Enter your password.",
+    "ADMIN_DELETE_BLOCKED": "Administrator accounts can’t be deleted.",
+    "UNAUTHENTICATED": "Your session has ended. Sign in again.",
+    "LOST": "No answer from the server. Check your connection and try again."
+  },
+  "validation": {
+    "passwordMin": "Use at least 8 characters.",
+    "passwordMax": "Use at most 128 characters.",
+    "passwordsDiffer": "Passwords do not match.",
+    "currentPasswordRequired": "Enter your current password."
+  },
+  "shell": {
+    "nav": {
+      "home": "Home",
+      "gear": "Gear",
+      "cameras": "Cameras",
+      "lenses": "Lenses",
+      "film": "Film",
+      "rolls": "Rolls",
+      "stocks": "Stocks",
+      "labs": "Labs",
+      "scanners": "Scanners",
+      "adminHome": "Admin home",
+      "mounts": "Mounts",
+      "filmStocks": "Film stocks"
+    },
+    "crumbs": {
+      "addCamera": "Add camera",
+      "addLens": "Add lens",
+      "addFilmStock": "Add film stock",
+      "addScanner": "Add scanner",
+      "addLab": "Add lab",
+      "addRolls": "Add rolls",
+      "camera": "Camera",
+      "lens": "Lens",
+      "filmStock": "Film stock",
+      "lab": "Lab",
+      "filmRoll": "Film roll",
+      "edit": "Edit",
+      "editScanner": "Edit scanner",
+      "addCatalogStock": "Add catalog stock",
+      "editCatalogStock": "Edit catalog stock",
+      "addCatalogLab": "Add catalog lab",
+      "editCatalogLab": "Edit catalog lab",
+      "addMount": "Add mount"
+    },
+    "workspace": {
+      "tagline": "Analog Film Tracker",
+      "mine": "My workspace",
+      "admin": "Admin",
+      "list": "Workspaces",
+      "logoAlt": "{name} logo"
+    },
+    "account": "Account"
+  },
+  "account": {
+    "title": "Account",
+    "profile": "Profile",
+    "password": {
+      "title": "Password",
+      "loading": "Loading password",
+      "loadError": "Couldn't load your sign-in methods.",
+      "currentPassword": "Current password",
+      "currentPlaceholder": "Your current password",
+      "newPassword": "New password",
+      "newPlaceholder": "Create a new password",
+      "createPlaceholder": "Create a password",
+      "hint": "At least 8 characters.",
+      "confirm": "Confirm new password",
+      "repeatNew": "Repeat the new password",
+      "repeat": "Repeat the password",
+      "change": "Change password",
+      "create": "Create password",
+      "changed": "Your password is changed, and every other session is signed out.",
+      "created": "Your password is created, and every other session is signed out.",
+      "googleOnly": "You sign in with Google. Create a password to sign in with your email too.",
+      "changeFailed": "Could not change the password.",
+      "createFailed": "Could not create the password. Try again.",
+      "currentWrong": "Your current password is wrong."
+    },
+    "theme": {
+      "title": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "language": {
+      "title": "Language",
+      "saveFailed": "Could not save the language. Try again."
+    },
+    "close": {
+      "title": "Archive and delete",
+      "archiveHint": "Sign out and keep your data.",
+      "archive": "Archive account",
+      "deleteHint": "Permanently delete your account and everything in it.",
+      "delete": "Delete account",
+      "adminBlocked": "Administrator accounts can’t be deleted. Remove the admin role from this account first.",
+      "deleteTitle": "Delete your account?",
+      "archiveTitle": "Archive your account?",
+      "deleteDescription": "This permanently deletes your account and its data. It cannot be undone.",
+      "archiveDescription": "You are signed out on every device. Your data is kept, and signing in again restores the account.",
+      "loadingMethods": "Loading your sign-in methods",
+      "password": "Password",
+      "passwordPlaceholder": "Your password",
+      "deleting": "Deleting…",
+      "archiving": "Archiving…",
+      "archiveFailed": "Could not archive the account. Try again.",
+      "deleteFailed": "Could not delete the account.",
+      "signInAgain": "Sign out, sign in again, then delete the account.",
+      "enterPassword": "Enter your password.",
+      "loadError": "Couldn't load your sign-in methods.",
+      "wrongPassword": "Your password is wrong."
+    }
+  },
+  "ui": {
+    "loading": "Loading",
+    "close": "Close",
+    "closeToast": "Close toast",
+    "toggleSidebar": "Toggle Sidebar",
+    "sidebarTitle": "Sidebar",
+    "sidebarDescription": "Displays the mobile sidebar.",
+    "breadcrumb": "Breadcrumb",
+    "breadcrumbMore": "More",
+    "pagination": "Pagination",
+    "previousPage": "Go to previous page",
+    "nextPage": "Go to next page",
+    "previous": "Previous",
+    "next": "Next",
+    "morePages": "More pages",
+    "noMatches": "No matches"
+  }
+}

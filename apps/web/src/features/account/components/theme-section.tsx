@@ -8,6 +8,7 @@ import {
   IconSun,
   IconSunFilled,
 } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useSyncExternalStore } from 'react';
 
@@ -16,11 +17,11 @@ import { withThemeTransition } from '@roll-bound/ui/providers/theme-provider';
 
 // The filled icon marks the choice too, so color is not the only cue.
 const THEMES = [
-  { value: 'light', label: 'Light', icon: IconSun, filled: IconSunFilled },
-  { value: 'dark', label: 'Dark', icon: IconMoon, filled: IconMoonFilled },
+  { value: 'light', label: 'light', icon: IconSun, filled: IconSunFilled },
+  { value: 'dark', label: 'dark', icon: IconMoon, filled: IconMoonFilled },
   {
     value: 'system',
-    label: 'System',
+    label: 'system',
     icon: IconDeviceDesktop,
     filled: IconDeviceDesktopFilled,
   },
@@ -29,6 +30,7 @@ const THEMES = [
 const subscribe = () => () => {};
 
 export function ThemeSection() {
+  const translate = useTranslations('account.theme');
   const { theme, setTheme } = useTheme();
   // The choice is known only in the browser: mark none in the server's HTML.
   const isClient = useSyncExternalStore(
@@ -38,7 +40,11 @@ export function ThemeSection() {
   );
 
   return (
-    <div role="group" aria-label="Theme" className="grid grid-cols-3 gap-2">
+    <div
+      role="group"
+      aria-label={translate('title')}
+      className="grid grid-cols-3 gap-2"
+    >
       {THEMES.map(({ value, label, icon, filled }) => {
         const selected = isClient && theme === value;
         const Icon = selected ? filled : icon;
@@ -52,7 +58,7 @@ export function ThemeSection() {
             onClick={() => withThemeTransition(() => setTheme(value))}
           >
             <Icon data-icon="inline-start" />
-            {label}
+            {translate(label as 'light' | 'dark' | 'system')}
           </Button>
         );
       })}

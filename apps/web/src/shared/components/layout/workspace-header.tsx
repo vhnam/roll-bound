@@ -7,6 +7,7 @@ import {
   IconSelector,
   IconShield,
 } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -32,8 +33,8 @@ import { APP_NAME } from '#/shared/constants/app.constants';
 type Workspace = 'user' | 'admin';
 
 const WORKSPACES = [
-  { id: 'user', name: 'My workspace', href: '/', icon: IconFolders },
-  { id: 'admin', name: 'Admin', href: '/admin', icon: IconShield },
+  { id: 'user', href: '/', icon: IconFolders },
+  { id: 'admin', href: '/admin', icon: IconShield },
 ] as const;
 
 const BUTTON_CLASS =
@@ -42,12 +43,13 @@ const BUTTON_CLASS =
 type BrandProps = { subtitle: string; pending?: boolean };
 
 function Brand({ subtitle, pending = false }: BrandProps) {
+  const translate = useTranslations('shell.workspace');
   return (
     <>
       <span className="relative shrink-0">
         <Image
           src="/logo.png"
-          alt={`${APP_NAME} logo`}
+          alt={translate('logoAlt', { name: APP_NAME })}
           width={32}
           height={32}
           className="rounded-md shadow-sm"
@@ -81,6 +83,7 @@ type WorkspaceHeaderProps = { role: Role; workspace: Workspace };
  * nothing about the Admin Workspace. An administrator gets the workspace switcher.
  */
 export function WorkspaceHeader({ role, workspace }: WorkspaceHeaderProps) {
+  const translate = useTranslations('shell.workspace');
   if (role !== 'admin') {
     return (
       <SidebarMenu>
@@ -90,7 +93,7 @@ export function WorkspaceHeader({ role, workspace }: WorkspaceHeaderProps) {
             className={`${BUTTON_CLASS} hover:bg-transparent`}
             render={<Link href="/" />}
           >
-            <Brand subtitle="Analog Film Tracker" />
+            <Brand subtitle={translate('tagline')} />
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -100,6 +103,8 @@ export function WorkspaceHeader({ role, workspace }: WorkspaceHeaderProps) {
 }
 
 function WorkspaceSwitcher({ workspace }: { workspace: Workspace }) {
+  const translate = useTranslations('shell.workspace');
+  const names = { user: translate('mine'), admin: translate('admin') };
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const current = WORKSPACES.find(({ id }) => id === workspace)!;
@@ -121,13 +126,13 @@ function WorkspaceSwitcher({ workspace }: { workspace: Workspace }) {
             render={
               <SidebarMenuButton
                 size="lg"
-                tooltip={current.name}
+                tooltip={names[current.id]}
                 aria-busy={pending}
                 className={`${BUTTON_CLASS} data-popup-open:bg-sidebar-accent`}
               />
             }
           >
-            <Brand subtitle={current.name} pending={pending} />
+            <Brand subtitle={names[current.id]} pending={pending} />
             {pending ? (
               <IconLoader
                 aria-hidden
@@ -139,9 +144,9 @@ function WorkspaceSwitcher({ workspace }: { workspace: Workspace }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent side="right" align="start" className="min-w-56">
             <DropdownMenuGroup>
-              <DropdownMenuLabel>Workspaces</DropdownMenuLabel>
+              <DropdownMenuLabel>{translate('list')}</DropdownMenuLabel>
             </DropdownMenuGroup>
-            {WORKSPACES.map(({ id, name, href, icon: Icon }) => (
+            {WORKSPACES.map(({ id, href, icon: Icon }) => (
               <DropdownMenuItem
                 key={id}
                 disabled={pending}
@@ -154,7 +159,7 @@ function WorkspaceSwitcher({ workspace }: { workspace: Workspace }) {
                 }
               >
                 <Icon />
-                {name}
+                {names[id]}
                 {id === workspace && <IconCheck className="ml-auto" />}
               </DropdownMenuItem>
             ))}

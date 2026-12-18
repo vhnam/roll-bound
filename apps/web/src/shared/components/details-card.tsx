@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 
 import { Card, CardContent } from '@roll-bound/ui/components/card';
@@ -74,6 +75,7 @@ export function DetailsCard({
 
 /** Label and value pairs; a missing value reads "Not recorded". */
 export function DetailsList({ rows }: { rows: [string, ReactNode][] }) {
+  const translate = useTranslations('common');
   return (
     <dl className="grid grid-cols-[12rem_1fr] gap-x-4 gap-y-3">
       {rows.map(([label, value]) => (
@@ -81,7 +83,9 @@ export function DetailsList({ rows }: { rows: [string, ReactNode][] }) {
           <dt className="text-muted-foreground">{label}</dt>
           <dd className="min-w-0 wrap-break-word">
             {value ?? (
-              <span className="text-muted-foreground">Not recorded</span>
+              <span className="text-muted-foreground">
+                {translate('notRecorded')}
+              </span>
             )}
           </dd>
         </Fragment>

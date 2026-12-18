@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import type { Role } from '@roll-bound/contracts';
 import {
   AlertDialog,
@@ -25,6 +27,8 @@ import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { useSignOut } from '#/shared/hooks/use-sign-out';
 
 export function CloseAccountSection({ role }: { role: Role }) {
+  const translate = useTranslations('account.close');
+  const common = useTranslations('common');
   const account = useCloseAccount();
   const session = useSignOut();
   const hasPassword = useHasPassword();
@@ -33,23 +37,20 @@ export function CloseAccountSection({ role }: { role: Role }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-4">
-        <p>Sign out and keep your data.</p>
+        <p>{translate('archiveHint')}</p>
         <Button variant="outline" onClick={() => account.open('archive')}>
-          Archive account
+          {translate('archive')}
         </Button>
       </div>
       <Separator />
       {role === 'admin' ? (
         // The api refuses it too: only the operator removes the admin role.
-        <p className="text-muted-foreground">
-          Administrator accounts can’t be deleted. Remove the admin role from
-          this account first.
-        </p>
+        <p className="text-muted-foreground">{translate('adminBlocked')}</p>
       ) : (
         <div className="flex items-center justify-between gap-4">
-          <p>Permanently delete your account and everything in it.</p>
+          <p>{translate('deleteHint')}</p>
           <Button variant="destructive" onClick={() => account.open('delete')}>
-            Delete account
+            {translate('delete')}
           </Button>
         </div>
       )}
@@ -68,21 +69,23 @@ export function CloseAccountSection({ role }: { role: Role }) {
           >
             <AlertDialogHeader>
               <AlertDialogTitle>
-                {isDelete ? 'Delete your account?' : 'Archive your account?'}
+                {isDelete
+                  ? translate('deleteTitle')
+                  : translate('archiveTitle')}
               </AlertDialogTitle>
               <AlertDialogDescription>
                 {isDelete
-                  ? 'This permanently deletes your account and its data. It cannot be undone.'
-                  : 'You are signed out on every device. Your data is kept, and signing in again restores the account.'}
+                  ? translate('deleteDescription')
+                  : translate('archiveDescription')}
               </AlertDialogDescription>
             </AlertDialogHeader>
             {/* The sign-in methods decide whether to ask for the password. */}
             {isDelete && hasPassword.isPending && (
-              <ListSkeleton label="Loading your sign-in methods" />
+              <ListSkeleton label={translate('loadingMethods')} />
             )}
             {isDelete && hasPassword.isError && (
               <ListLoadError
-                message="Couldn't load your sign-in methods."
+                message={translate('loadError')}
                 isRetrying={hasPassword.isRefetching}
                 onRetry={() => void hasPassword.refetch()}
               />
@@ -91,9 +94,9 @@ export function CloseAccountSection({ role }: { role: Role }) {
               <InputField
                 control={account.control}
                 name="deletePassword"
-                label="Password"
+                label={translate('password')}
                 as={PasswordInput}
-                placeholder="Your password"
+                placeholder={translate('passwordPlaceholder')}
                 autoComplete="current-password"
               />
             )}
@@ -106,17 +109,19 @@ export function CloseAccountSection({ role }: { role: Role }) {
                 disabled={session.pending}
                 onClick={session.signOut}
               >
-                {session.pending ? 'Signing out…' : 'Sign out'}
+                {session.pending ? common('signingOut') : common('signOut')}
               </Button>
             )}
             <AlertDialogFooter>
               <AlertDialogCancel disabled={account.pending}>
-                Cancel
+                {common('cancel')}
               </AlertDialogCancel>
               <SubmitButton
                 variant={isDelete ? 'destructive' : 'default'}
-                label={isDelete ? 'Delete account' : 'Archive account'}
-                savingLabel={isDelete ? 'Deleting…' : 'Archiving…'}
+                label={isDelete ? translate('delete') : translate('archive')}
+                savingLabel={
+                  isDelete ? translate('deleting') : translate('archiving')
+                }
                 isSaving={account.pending}
                 disabled={isDelete && !hasPassword.isSuccess}
               />

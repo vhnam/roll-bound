@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-import { passwordSchema } from '@roll-bound/contracts';
+import { passwordFormSchema } from './password.schema';
 
 export const newPasswordFormSchema = z
   .object({
-    password: passwordSchema,
+    password: passwordFormSchema,
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: 'Passwords do not match.',
+    message: 'validation.passwordsDiffer',
     path: ['confirmPassword'],
   });

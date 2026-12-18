@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { FieldError, FieldGroup } from '@roll-bound/ui/components/field';
@@ -52,6 +53,7 @@ function ChangePasswordForm({
 }) {
   const { control, errors, isSubmitting, onSubmit, onChange, done } =
     useChangePasswordForm();
+  const translate = useTranslations('account.password');
 
   return (
     <form onSubmit={onSubmit} onChange={onChange} noValidate>
@@ -59,45 +61,39 @@ function ChangePasswordForm({
         <UsernameField email={email} />
         {created && !done && (
           // The create form that had focus is gone.
-          <Success takeFocus>
-            Your password is created, and every other session is signed out.
-          </Success>
+          <Success takeFocus>{translate('created')}</Success>
         )}
         <InputField
           control={control}
           name="currentPassword"
-          label="Current password"
+          label={translate('currentPassword')}
           as={PasswordInput}
-          placeholder="Your current password"
+          placeholder={translate('currentPlaceholder')}
           autoComplete="current-password"
         />
         <InputField
           control={control}
           name="password"
-          label="New password"
+          label={translate('newPassword')}
           as={PasswordInput}
           // The error says the same, so the hint makes way for it.
-          description={errors.password ? undefined : 'At least 8 characters.'}
-          placeholder="Create a new password"
+          description={errors.password ? undefined : translate('hint')}
+          placeholder={translate('newPlaceholder')}
           autoComplete="new-password"
         />
         <InputField
           control={control}
           name="confirmPassword"
-          label="Confirm new password"
+          label={translate('confirm')}
           as={PasswordInput}
-          placeholder="Repeat the new password"
+          placeholder={translate('repeatNew')}
           autoComplete="new-password"
         />
         <FieldError errors={[errors.root]} />
-        {done && (
-          <Success>
-            Your password is changed, and every other session is signed out.
-          </Success>
-        )}
+        {done && <Success>{translate('changed')}</Success>}
         <SubmitButton
           className="self-start"
-          label="Change password"
+          label={translate('change')}
           isSaving={isSubmitting}
         />
       </FieldGroup>
@@ -114,37 +110,35 @@ function CreatePasswordForm({
 }) {
   const { control, errors, isSubmitting, onSubmit, onChange } =
     useCreatePasswordForm(onCreated);
+  const translate = useTranslations('account.password');
 
   return (
     <form onSubmit={onSubmit} onChange={onChange} noValidate>
       <FieldGroup>
         <UsernameField email={email} />
-        <p className="text-muted-foreground">
-          You sign in with Google. Create a password to sign in with your email
-          too.
-        </p>
+        <p className="text-muted-foreground">{translate('googleOnly')}</p>
         <InputField
           control={control}
           name="password"
-          label="New password"
+          label={translate('newPassword')}
           as={PasswordInput}
           // The error says the same, so the hint makes way for it.
-          description={errors.password ? undefined : 'At least 8 characters.'}
-          placeholder="Create a password"
+          description={errors.password ? undefined : translate('hint')}
+          placeholder={translate('createPlaceholder')}
           autoComplete="new-password"
         />
         <InputField
           control={control}
           name="confirmPassword"
-          label="Confirm new password"
+          label={translate('confirm')}
           as={PasswordInput}
-          placeholder="Repeat the password"
+          placeholder={translate('repeat')}
           autoComplete="new-password"
         />
         <FieldError errors={[errors.root]} />
         <SubmitButton
           className="self-start"
-          label="Create password"
+          label={translate('create')}
           isSaving={isSubmitting}
         />
       </FieldGroup>
@@ -153,15 +147,17 @@ function CreatePasswordForm({
 }
 
 export function PasswordSection({ email }: { email: string }) {
+  const translate = useTranslations('account.password');
   const hasPassword = useHasPassword();
   // Kept here: the create form is gone by the time Change can confirm it.
   const [created, setCreated] = useState(false);
 
-  if (hasPassword.isPending) return <ListSkeleton label="Loading password" />;
+  if (hasPassword.isPending)
+    return <ListSkeleton label={translate('loading')} />;
   if (hasPassword.isError) {
     return (
       <ListLoadError
-        message="Couldn't load your sign-in methods."
+        message={translate('loadError')}
         isRetrying={hasPassword.isRefetching}
         onRetry={() => void hasPassword.refetch()}
       />

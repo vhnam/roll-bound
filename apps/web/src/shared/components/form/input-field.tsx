@@ -9,6 +9,8 @@ import {
 } from '@roll-bound/ui/components/field';
 import { Input } from '@roll-bound/ui/components/input';
 
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
+
 import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
@@ -45,7 +47,8 @@ export function InputField<Values extends FieldValues, Output>({
   ...props
 }: InputFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
-  const message = error ?? fieldState.error?.message;
+  const fieldMessage = useFieldMessage();
+  const message = error ?? fieldMessage(fieldState.error?.message);
   const fieldLabel = <FieldLabel htmlFor={name}>{label}</FieldLabel>;
 
   return (

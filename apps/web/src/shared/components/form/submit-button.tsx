@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import { useTranslations } from 'next-intl';
 import type { ComponentProps } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -8,7 +9,7 @@ import { Spinner } from '@roll-bound/ui/components/spinner';
 export function SubmitButton({
   label,
   isSaving,
-  savingLabel = 'Saving…',
+  savingLabel,
   disabled,
   ...props
 }: {
@@ -16,6 +17,7 @@ export function SubmitButton({
   isSaving: boolean;
   savingLabel?: string;
 } & Pick<ComponentProps<typeof Button>, 'variant' | 'className' | 'disabled'>) {
+  const translate = useTranslations('common');
   return (
     <Button type="submit" disabled={isSaving || disabled} {...props}>
       <span className="grid justify-items-center">
@@ -31,7 +33,7 @@ export function SubmitButton({
           )}
         >
           <Spinner aria-hidden />
-          {savingLabel}
+          {savingLabel ?? translate('saving')}
         </span>
       </span>
     </Button>

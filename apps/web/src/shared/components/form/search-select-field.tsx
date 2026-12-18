@@ -12,6 +12,7 @@ import {
   type SearchSelectOption,
 } from '@roll-bound/ui/composed/search-select';
 
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
 import { rankOptions } from '#/shared/lib/rank-options';
 
 import { FieldNote, useFieldNotes } from './field-note';
@@ -61,7 +62,8 @@ export function SearchSelectField<Values extends FieldValues, Output>({
   onValueChange,
 }: SearchSelectFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
-  const message = error ?? fieldState.error?.message;
+  const fieldMessage = useFieldMessage();
+  const message = error ?? fieldMessage(fieldState.error?.message);
   const fieldNotes = useFieldNotes();
 
   return (

@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import {
   Alert,
   AlertAction,
@@ -18,6 +20,7 @@ export function ListLoadError({
   isRetrying,
   onRetry,
 }: ListLoadErrorProps) {
+  const translate = useTranslations('common');
   return (
     <Alert variant="destructive">
       <AlertDescription>{message}</AlertDescription>
@@ -28,7 +31,7 @@ export function ListLoadError({
           disabled={isRetrying}
           onClick={onRetry}
         >
-          {isRetrying ? 'Retrying…' : 'Retry'}
+          {isRetrying ? translate('retrying') : translate('retry')}
         </Button>
       </AlertAction>
     </Alert>

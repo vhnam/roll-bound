@@ -97,6 +97,20 @@ apps/web/
 2. Add the route under `src/app/` and render the exported component. Add the api paths it calls to the allowlist in `src/server/api/api-proxy.ts`.
 3. Add the new folders to the `no-restricted-imports` overrides in `.oxlintrc.json`.
 
+## Language
+
+English and Vietnamese ([spec](../../docs/specs/spec-language.md)), with `next-intl` and no language in the address. `src/i18n/request.ts` picks the language of each request: the account's `language` (from the session), else the `roll_bound.language` cookie (set when the person chooses, for the signed-out screens), else `Accept-Language`, else English (`resolve-language.ts`). `<html lang>` follows it. The Account screen saves a choice with `PUT /api/account/language`, then refreshes the page.
+
+Translated text lives in `src/i18n/messages/en.json` and `vi.json`, which must have the same keys (`messages.test.ts`). English is the typed source: `t('account.title')` fails type-check when English has no such key.
+
+- **Name a translator by its namespace, not `t`:** `const translate = useTranslations('account')` (single-character names are banned). In a server component use `await getTranslations(...)`. Put each screen's text under its feature name; text shared by several features goes under `common`, the shell under `shell`.
+- **Keys describe the text's role** (`password.changeFailed`), not its wording. Use ICU placeholders (`{name}`) for values, never string concatenation.
+- **Errors are chosen by code, never by the server's English `message`.** `useErrorMessage()` maps an api or Better Auth error code to `errors.<CODE>` (generic `errors.unknown` otherwise, `errors.LOST` for a lost response). A hook that sets a form error writes already translated text.
+- **Validation:** a zod schema message is the key of its translation, such as `'validation.passwordMin'`. `InputField` and the other `<X>Field` wrappers translate it (`useFieldMessage`). Do not use the contracts' English schema messages in a web form.
+- **Dates and numbers:** format with `useFormatter()` (or `getFormatter()`), not a hard-coded locale.
+- **Shared UI components** (`@roll-bound/ui`) keep their built-in text in `UiMessagesProvider` (`DEFAULT_UI_MESSAGES`, English). The root layout passes the `ui` messages, so a new built-in string is added to the defaults and to `ui` in both files. Text a caller can pass as a prop is a prop.
+- **Adding a screen:** add its keys to both files in the same change. People's own data and catalog data are not translated.
+
 ## Fonts
 
 Fonts come from `@roll-bound/ui/lib/fonts` (shared with Storybook). `src/app/layout.tsx` puts `fontVariables` on `<html>`:
