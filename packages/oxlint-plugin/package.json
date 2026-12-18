@@ -13,7 +13,7 @@
   "devDependencies": {
     "@roll-bound/typescript-config": "workspace:*",
     "@types/node": "catalog:",
-    "oxlint": "1.98.0",
+    "oxlint": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
