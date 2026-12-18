@@ -19,15 +19,13 @@ const isHttps = (value: string) => {
   }
 };
 
-const text = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max, `Use ${max.toLocaleString('en')} characters or fewer.`);
+// The messages are keys of the `labs` messages: a field shows them translated (useFieldMessage).
+const text = (max: 200 | 254 | 500 | 50 | 1000) =>
+  z.string().trim().max(max, `labs.max${max}`);
 
 const httpsText = text(500).refine(
   (value) => !value || isHttps(value),
-  'Enter an HTTPS address.'
+  'labs.httpsAddress'
 );
 
 /** The social links field holds one link per line. */
@@ -38,15 +36,15 @@ const socialLinkLines = (value: string) =>
     .filter(Boolean);
 
 export const labFormSchema = z.strictObject({
-  name: text(200).min(1, 'Enter the name.'),
-  description: z.string().max(2000, 'Use 2,000 characters or fewer.'),
+  name: text(200).min(1, 'labs.nameRequired'),
+  description: z.string().max(2000, 'labs.max2000'),
   address: text(500),
   city: text(200),
   country: z.enum(COUNTRY_CODES).or(z.literal('')),
   website: httpsText,
   email: text(254).refine(
     (value) => !value || z.email().safeParse(value).success,
-    'Enter an email address.'
+    'labs.emailInvalid'
   ),
   phone: text(50),
   socialLinks: z.string().superRefine((value, context) => {
@@ -54,12 +52,12 @@ export const labFormSchema = z.strictObject({
     if (links.length > LAB_SOCIAL_LINKS_MAX) {
       context.addIssue({
         code: 'custom',
-        message: `Enter up to ${LAB_SOCIAL_LINKS_MAX} links.`,
+        message: 'labs.socialLinksMax',
       });
     } else if (links.some((link) => link.length > 500 || !isHttps(link))) {
       context.addIssue({
         code: 'custom',
-        message: 'Enter each link as an HTTPS address, one per line.',
+        message: 'labs.socialLinkInvalid',
       });
     }
   }),
@@ -136,10 +134,16 @@ export const toLabFields = (values: LabFormValues) =>
 
 /** The api's field errors, on the form fields that show them. */
 export function labFieldErrors(fields: Record<string, string> | undefined) {
-  return Object.entries(fields ?? {}).flatMap(([field, reason]) => {
+  return Object.keys(fields ?? {}).flatMap((field) => {
     const formField = field.split('.')[0]!;
     return formField in EMPTY_LAB_FORM
-      ? [{ field: formField as keyof LabFormValues, reason }]
+      ? [
+          {
+            field: formField as keyof LabFormValues,
+            // The api's reason is English: the field shows this translated message instead.
+            reason: 'saveMessages.fieldRefused',
+          },
+        ]
       : [];
   });
 }

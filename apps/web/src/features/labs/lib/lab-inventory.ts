@@ -41,8 +41,8 @@ export const DEFAULT_LAB_FILTERS: LabFilters = {
 };
 
 /** "Address, City, Country", from what is recorded. */
-export const labAddress = (lab: Lab) =>
-  [lab.address, lab.city, lab.country && countryName(lab.country)]
+export const labAddress = (lab: Lab, locale?: string) =>
+  [lab.address, lab.city, lab.country && countryName(lab.country, locale)]
     .filter(Boolean)
     .join(', ');
 
@@ -56,7 +56,9 @@ export function matchesLab(
   lab: ListedLab,
   filters: LabFilters,
   rules: CatalogScopeRules = personalLabRules,
-  kept: ReadonlySet<string> = NO_IDS
+  kept: ReadonlySet<string> = NO_IDS,
+  /** The language that country names are searched in. */
+  locale?: string
 ) {
   if (!rules.isInScope(lab, filters)) return false;
   if (filters.favoritesOnly && !lab.favorite && !kept.has(lab.id)) return false;
@@ -66,7 +68,7 @@ export function matchesLab(
     [
       lab.name,
       lab.city ?? '',
-      lab.country ? countryName(lab.country) : '',
+      lab.country ? countryName(lab.country, locale) : '',
     ].some((value) => normalizeSearch(value).includes(needle))
   );
 }
@@ -104,10 +106,11 @@ export function filterLabs<Item extends ListedLab>(
   filters: LabFilters,
   rules: CatalogScopeRules = personalLabRules,
   /** Unstarred under Favorites only, but kept in place until the list changes. */
-  kept?: ReadonlySet<string>
+  kept?: ReadonlySet<string>,
+  locale?: string
 ) {
   return labs
-    .filter((lab) => matchesLab(lab, filters, rules, kept))
+    .filter((lab) => matchesLab(lab, filters, rules, kept, locale))
     .sort((left, right) => compareLabs(left, right, filters));
 }
 

@@ -1,4 +1,5 @@
 import { skipToken, useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import type { LabStatusActions } from '#/features/labs/hooks/use-lab-status';
 import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
@@ -7,6 +8,7 @@ import { CatalogArchiveDialog } from '#/shared/components/catalog/catalog-archiv
 
 /** Opens only in a workspace that confirms archiving. */
 export function LabArchiveDialog({ actions }: { actions: LabStatusActions }) {
+  const translate = useTranslations('labs');
   const { fetchRollCounts } = useLabWorkspace();
   const lab = actions.confirming;
   const counts = useQuery({
@@ -26,7 +28,7 @@ export function LabArchiveDialog({ actions }: { actions: LabStatusActions }) {
         counts.data?.find((item) => item.id === lab?.id)?.rollCount ?? null
       }
       isError={counts.isError}
-      choice="lab choice"
+      choice={translate('choice')}
       onCancel={actions.cancelArchive}
       onConfirm={actions.confirmArchive}
     />

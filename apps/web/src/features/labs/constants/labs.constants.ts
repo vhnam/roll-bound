@@ -31,9 +31,17 @@ export const SERVICE_ANSWER_LABELS = {
   unknown: NOT_RECORDED,
 } satisfies Record<LabServiceAnswer, string>;
 
-const countryNames = new Intl.DisplayNames(['en'], { type: 'region' });
-/** The English name of an ISO 3166-1 country. */
-export const countryName = (code: CountryCode) => countryNames.of(code) ?? code;
+const countryNames = new Map<string, Intl.DisplayNames>();
+
+/** The name of an ISO 3166-1 country, in `locale` (English where the caller gives none). */
+export function countryName(code: CountryCode, locale = 'en') {
+  let names = countryNames.get(locale);
+  if (!names) {
+    names = new Intl.DisplayNames([locale], { type: 'region' });
+    countryNames.set(locale, names);
+  }
+  return names.of(code) ?? code;
+}
 
 /** A confirmed list, or "Not recorded" when nothing is known. */
 export const confirmedListLabel = <Value extends string>(

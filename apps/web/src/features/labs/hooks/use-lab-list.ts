@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useLocale } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
@@ -18,6 +19,7 @@ import {
 import { catalogTabs } from '#/shared/lib/catalog/catalog-scope';
 
 export function useLabList() {
+  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -44,11 +46,12 @@ export function useLabList() {
   return {
     query,
     labs,
-    rows: filterLabs(labs, filters, rules, keptIds),
+    rows: filterLabs(labs, filters, rules, keptIds, locale),
     tabs: catalogTabs(
       rules,
       filters,
-      (tabFilters) => filterLabs(labs, tabFilters, rules, keptIds).length
+      (tabFilters) =>
+        filterLabs(labs, tabFilters, rules, keptIds, locale).length
     ),
     selectTab: (tab: string) => apply(rules.tabs.pick(filters, tab)),
     /** The labs under the chosen tab, before search and filters. */
@@ -59,7 +62,9 @@ export function useLabList() {
         source: filters.source,
         status: filters.status,
       },
-      rules
+      rules,
+      undefined,
+      locale
     ),
     /** Call before a star changes, so an unstarred row stays under Favorites only. */
     keepUnstarred: (lab: Pick<ListedLab, 'id' | 'favorite'>) => {

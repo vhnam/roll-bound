@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import en from '#/i18n/messages/en.json';
+
 import {
   EMPTY_LAB_FORM,
   labFieldErrors,
@@ -63,9 +65,34 @@ describe('lab form', () => {
     ).toEqual(['socialLinks']);
   });
 
-  it('shows an api refusal of one social link on the social links field', () => {
+  it('shows an api refusal of one social link on the social links field, in the app words', () => {
     expect(
       labFieldErrors({ 'socialLinks.2': 'Enter an https address.', bogus: 'x' })
-    ).toEqual([{ field: 'socialLinks', reason: 'Enter an https address.' }]);
+    ).toEqual([{ field: 'socialLinks', reason: 'saveMessages.fieldRefused' }]);
+  });
+});
+
+describe('lab form messages', () => {
+  it('reports each problem as a message key that English has', () => {
+    const result = labFormSchema.safeParse({
+      ...EMPTY_LAB_FORM,
+      website: 'http://a.example',
+      email: 'not an email',
+      socialLinks: 'http://a.example',
+    });
+    const messages = result.error?.issues.map((issue) => issue.message) ?? [];
+
+    expect(messages).toEqual(
+      expect.arrayContaining([
+        'labs.nameRequired',
+        'labs.httpsAddress',
+        'labs.emailInvalid',
+        'labs.socialLinkInvalid',
+      ])
+    );
+    for (const message of messages) {
+      const key = message.split('.')[1] as keyof typeof en.labs;
+      expect(en.labs[key]).toBeTruthy();
+    }
   });
 });

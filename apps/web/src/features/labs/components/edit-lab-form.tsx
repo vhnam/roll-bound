@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -36,6 +37,7 @@ export function EditLabForm({
   id: string;
   renderActions?: LabEditActions;
 }) {
+  const translate = useTranslations('labs');
   const workspace = useLabWorkspace();
   const query = useQuery({
     ...workspaceLabQuery(workspace, id),
@@ -47,14 +49,14 @@ export function EditLabForm({
     return <LoadedLabForm lab={query.data} renderActions={renderActions} />;
   }
   if (query.data) {
-    return <Unavailable message="Catalog labs cannot be edited here." />;
+    return <Unavailable message={translate('catalogReadOnly')} />;
   }
   if (query.isPending) {
     return (
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading the lab"
+        aria-label={translate('loadingOne')}
         className="flex flex-col gap-4 p-8"
       >
         <Skeleton className="h-8 w-80" />
@@ -63,12 +65,12 @@ export function EditLabForm({
     );
   }
   if (isNotFound(query.error)) {
-    return <Unavailable message="This lab was not found." />;
+    return <Unavailable message={translate('notFound')} />;
   }
   return (
     <div className="p-8">
       <Alert variant="destructive">
-        <AlertDescription>Couldn't load this lab.</AlertDescription>
+        <AlertDescription>{translate('loadOneFailed')}</AlertDescription>
         <AlertAction>
           <Button
             variant="outline"
@@ -76,7 +78,7 @@ export function EditLabForm({
             disabled={query.isRefetching}
             onClick={() => void query.refetch()}
           >
-            {query.isRefetching ? 'Retrying…' : 'Retry'}
+            {translate(query.isRefetching ? 'retrying' : 'retry')}
           </Button>
         </AlertAction>
       </Alert>
@@ -91,12 +93,13 @@ function LoadedLabForm({
   lab: Lab;
   renderActions?: LabEditActions;
 }) {
+  const translate = useTranslations('labs');
   const controller = useEditLabForm(lab);
   return (
     <LabForm
-      heading={`Edit ${lab.name}`}
+      heading={translate('edit', { name: lab.name })}
       labScanners={lab.scanners}
-      submitLabel="Save changes"
+      submitLabel={translate('saveChanges')}
       controller={controller}
       headerActions={
         renderActions ? (
@@ -110,6 +113,7 @@ function LoadedLabForm({
 }
 
 function Unavailable({ message }: { message: string }) {
+  const translate = useTranslations('labs');
   const workspace = useLabWorkspace();
   return (
     <div className="p-8">
@@ -120,7 +124,7 @@ function Unavailable({ message }: { message: string }) {
             href={workspace.listPath}
             className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
-            Back to labs
+            {translate('back')}
           </Link>
         </AlertAction>
       </Alert>

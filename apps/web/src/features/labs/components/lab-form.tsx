@@ -1,5 +1,6 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
@@ -20,12 +21,12 @@ import { FieldGroup } from '@roll-bound/ui/components/field';
 
 import { useLabScanners } from '#/features/labs/components/lab-scanner-context';
 import { LabScannerList } from '#/features/labs/components/lab-scanner-list';
-import {
-  OPERATING_STATUS_LABELS,
-  countryName,
-} from '#/features/labs/constants/labs.constants';
+import { countryName } from '#/features/labs/constants/labs.constants';
 import type { useAddLabForm } from '#/features/labs/hooks/use-add-lab-form';
-import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
+import {
+  useLabText,
+  useLabWorkspace,
+} from '#/features/labs/hooks/use-lab-workspace';
 
 import { SignInLink } from '#/shared/components/auth/sign-in-link';
 import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
@@ -41,19 +42,8 @@ import {
 } from '#/shared/components/form/select-field';
 import { SubmitButton } from '#/shared/components/form/submit-button';
 import { TextareaField } from '#/shared/components/form/textarea-field';
-import { STILL_FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
-import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 import type { EditSave } from '#/shared/hooks/use-edit-save';
-
-const COUNTRY_OPTIONS = [
-  { value: '', label: 'Not recorded', pinned: true },
-  ...COUNTRY_CODES.map((code) => ({
-    value: code,
-    label: countryName(code),
-  })).sort((left, right) => left.label.localeCompare(right.label)),
-];
-
-const ANSWER_LABELS = { yes: 'Yes', no: 'No', unknown: 'Unknown' };
+import { useLabels } from '#/shared/hooks/use-labels';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -93,7 +83,23 @@ export function LabForm({
   const { form, message, hasUnsavedChanges, isSaving, onSubmit, onChange } =
     controller;
   const { control } = form;
+  const translate = useTranslations('labs');
+  const locale = useLocale();
+  const labels = useLabels();
+  const text = useLabText();
   const workspace = useLabWorkspace();
+  const countryOptions = [
+    { value: '', label: translate('notRecorded'), pinned: true },
+    ...COUNTRY_CODES.map((code) => ({
+      value: code,
+      label: countryName(code, locale),
+    })).sort((left, right) => left.label.localeCompare(right.label, locale)),
+  ];
+  const answerLabels = {
+    yes: translate('answerYes'),
+    no: translate('answerNo'),
+    unknown: translate('answerUnknown'),
+  };
   const pathname = usePathname();
   const searchParams = useSearchParams();
   useEffect(() => {
@@ -157,7 +163,7 @@ export function LabForm({
               href={cancelHref ?? workspace.listPath}
               className={buttonVariants({ variant: 'outline' })}
             >
-              Cancel
+              {translate('cancel')}
             </Link>
             {message?.needsSignIn && <SignInLink />}
             <SubmitButton
@@ -170,47 +176,47 @@ export function LabForm({
 
         <div className="flex flex-col gap-6 p-8" inert={controller.isSending}>
           {controller.edit && <SaveConflictNotice edit={controller.edit} />}
-          {workspace.visibilityNote && (
+          {text.visibilityNote && (
             <p className="text-sm text-muted-foreground">
-              {workspace.visibilityNote}
+              {text.visibilityNote}
             </p>
           )}
-          <Section title="Lab">
+          <Section title={translate('sectionLab')}>
             <InputField
               control={control}
               name="name"
-              label="Name"
-              placeholder="e.g. Riverside Film Lab, Valencia"
+              label={translate('name')}
+              placeholder={translate('namePlaceholder')}
               aria-required
             />
             <RichTextField
               control={control}
               name="description"
-              label="Description (optional)"
-              placeholder="e.g. Family-run lab with a drop-off counter."
-              description="Shown on the lab's details screen."
+              label={translate('description')}
+              placeholder={translate('descriptionPlaceholder')}
+              description={translate('descriptionHelp')}
               maxLength={2000}
               onValueChange={onChange}
             />
             <InputField
               control={control}
               name="address"
-              label="Address (optional)"
-              placeholder="e.g. 12 Station Road, 46003"
+              label={translate('address')}
+              placeholder={translate('addressPlaceholder')}
             />
             <div className="grid grid-cols-2 gap-4">
               <InputField
                 control={control}
                 name="city"
-                label="City or area (optional)"
-                placeholder="e.g. Valencia"
+                label={translate('city')}
+                placeholder={translate('cityPlaceholder')}
               />
               <SearchSelectField
                 control={control}
                 name="country"
-                label="Country (optional)"
-                options={COUNTRY_OPTIONS}
-                placeholder="Search countries"
+                label={translate('country')}
+                options={countryOptions}
+                placeholder={translate('searchCountries')}
                 onValueChange={onChange}
               />
             </div>
@@ -218,49 +224,49 @@ export function LabForm({
               <InputField
                 control={control}
                 name="website"
-                label="Website (optional)"
+                label={translate('website')}
                 placeholder="https://"
                 type="url"
               />
               <InputField
                 control={control}
                 name="email"
-                label="Email (optional)"
-                placeholder="e.g. hello@example.com"
+                label={translate('email')}
+                placeholder={translate('emailPlaceholder')}
                 type="email"
               />
               <InputField
                 control={control}
                 name="phone"
-                label="Phone (optional)"
-                placeholder="e.g. +34 960 000 000"
+                label={translate('phone')}
+                placeholder={translate('phonePlaceholder')}
                 type="tel"
               />
             </div>
             <TextareaField
               control={control}
               name="socialLinks"
-              label="Social links (optional)"
-              placeholder="e.g. https://instagram.com/yourlab"
-              description="Up to 5 HTTPS addresses, one per line."
+              label={translate('socialLinks')}
+              placeholder={translate('socialLinksPlaceholder')}
+              description={translate('socialLinksHelp')}
             />
             <SelectField
               control={control}
               name="operatingStatus"
-              label="Operating status"
-              options={selectOptions(
-                LAB_OPERATING_STATUSES,
-                OPERATING_STATUS_LABELS
-              )}
+              label={translate('operatingStatus')}
+              options={LAB_OPERATING_STATUSES.map((value) => ({
+                value,
+                label: translate(`operating.${value}`),
+              }))}
               onValueChange={onChange}
             />
           </Section>
-          <Section title="Scanners">
+          <Section title={translate('sectionScanners')}>
             <ScannerChoiceField
               publicOnly={workspace.rules.scope === 'public'}
               control={control}
               name="scannerChoice"
-              label="Add scanner model"
+              label={translate('addScannerModel')}
               onAddScanner={() => {
                 sessionStorage.setItem(
                   `lab-draft:${pathname}`,
@@ -298,9 +304,9 @@ export function LabForm({
               <SelectField
                 control={control}
                 name="defaultScannerId"
-                label="Default scanner"
+                label={translate('defaultScanner')}
                 options={[
-                  { value: '', label: 'None' },
+                  { value: '', label: translate('none') },
                   ...scannerIds.map((id) => ({
                     value: id,
                     label: scannerOf(id)?.name ?? id,
@@ -313,54 +319,54 @@ export function LabForm({
               />
             )}
           </Section>
-          <Section title="Services">
+          <Section title={translate('sectionServices')}>
             <CheckboxGroupField
               control={control}
               name="filmFormats"
-              label="Film formats (optional)"
-              description="Check the formats you know it takes. Leave all unchecked if not known."
+              label={translate('filmFormats')}
+              description={translate('filmFormatsHelp')}
               options={STILL_FILM_FORMATS.map((value) => ({
                 value,
-                label: STILL_FILM_FORMAT_LABELS[value],
+                label: labels.stillFormat(value),
               }))}
             />
             <CheckboxGroupField
               control={control}
               name="developmentProcesses"
-              label="Development (optional)"
-              description="Check the processes you know it develops. Leave all unchecked if not known."
+              label={translate('development')}
+              description={translate('developmentHelp')}
               options={FILM_PROCESSES.map((value) => ({
                 value,
-                label: FILM_PROCESS_LABELS[value],
+                label: labels.process(value),
               }))}
             />
             <div className="grid grid-cols-2 gap-4">
               <SelectField
                 control={control}
                 name="pushPull"
-                label="Push/pull"
-                options={selectOptions(LAB_SERVICE_ANSWERS, ANSWER_LABELS)}
+                label={translate('pushPull')}
+                options={selectOptions(LAB_SERVICE_ANSWERS, answerLabels)}
                 onValueChange={onChange}
               />
               <SelectField
                 control={control}
                 name="scanning"
-                label="Scanning"
-                options={selectOptions(LAB_SERVICE_ANSWERS, ANSWER_LABELS)}
+                label={translate('scanning')}
+                options={selectOptions(LAB_SERVICE_ANSWERS, answerLabels)}
                 onValueChange={onChange}
               />
             </div>
             <InputField
               control={control}
               name="additionalServices"
-              label="Additional services (optional)"
-              placeholder="e.g. Prints, slide mounting"
+              label={translate('additionalServices')}
+              placeholder={translate('additionalServicesPlaceholder')}
             />
             <TextareaField
               control={control}
               name="serviceNotes"
-              label="Service notes (optional)"
-              placeholder="e.g. C-41 runs on weekdays only."
+              label={translate('serviceNotes')}
+              placeholder={translate('serviceNotesPlaceholder')}
               maxLength={1000}
             />
           </Section>
