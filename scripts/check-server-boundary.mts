@@ -1,5 +1,5 @@
 // Builds throwaway fixtures in an app and checks that Next.js enforces the
-// Server and Client Component boundary. Usage: node scripts/check-server-boundary.mjs web|landing
+// Server and Client Component boundary. Usage: node scripts/check-server-boundary.mts web|landing
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,9 +15,9 @@ const apps = {
   },
   landing: { env: { NEXT_PUBLIC_WEB_URL: 'http://localhost:3999' } },
 };
-const name = process.argv[2];
+const name = process.argv[2] as keyof typeof apps;
 if (!apps[name]) {
-  console.error('Usage: node scripts/check-server-boundary.mjs web|landing');
+  console.error('Usage: node scripts/check-server-boundary.mts web|landing');
   process.exit(2);
 }
 
@@ -30,13 +30,18 @@ const fixtures = {
 };
 
 const serverModule = `import 'server-only';\nexport const secret = 'harmless-marker';\n`;
-const clientBody = (imports, use) =>
+const clientBody = (imports: string, use: string) =>
   `'use client';\n${imports}\nexport function Client({ value }: { value: string }) {\n  return <p>{value}{${use}}</p>;\n}\n`;
 const serverPage = `import { Client } from './client';\nimport { secret } from '../../server/boundary-fixture';\n\nexport const dynamic = 'force-dynamic';\n\nexport default function Page() {\n  return <Client value={secret.length > 0 ? 'safe' : ''} />;\n}\n`;
 const importSecret = `import { secret } from '../../server/boundary-fixture';`;
 const safeClient = clientBody('', "''");
 
-const cases = [
+const cases: {
+  title: string;
+  files: Record<string, string>;
+  outside?: string;
+  passes?: boolean;
+}[] = [
   {
     title: 'server page passes safe props to a Client Component',
     files: { 'page.tsx': serverPage, 'client.tsx': safeClient },
@@ -69,7 +74,7 @@ const cases = [
   },
 ];
 
-function write(path, source) {
+function write(path: string, source: string) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, source);
 }

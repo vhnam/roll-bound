@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { findUnmarkedServerModules } from './server-markers.mjs';
+import { findUnmarkedServerModules } from './server-markers.mts';
 
 function serverDir(files: Record<string, string>) {
   const root = mkdtempSync(join(tmpdir(), 'server-markers-'));

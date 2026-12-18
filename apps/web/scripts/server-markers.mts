@@ -10,7 +10,7 @@ export const MARKER_EXCEPTIONS = ['env.ts'];
 
 /** Paths under `root`, relative to it, of `.ts`/`.tsx` modules without the marker. */
 export function findUnmarkedServerModules(
-  root,
+  root: string,
   exceptions = MARKER_EXCEPTIONS
 ) {
   return readdirSync(root, { recursive: true, withFileTypes: true })
