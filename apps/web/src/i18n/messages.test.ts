@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_UI_MESSAGES } from '@roll-bound/ui/providers/ui-messages';
+
 import en from '#/i18n/messages/en.json';
 import vi from '#/i18n/messages/vi.json';
 
@@ -29,5 +31,9 @@ describe('messages', () => {
         return value === '';
       })
     ).toEqual([]);
+  });
+
+  it("the English `ui` messages are the shared components' defaults", () => {
+    expect(en.ui).toEqual(DEFAULT_UI_MESSAGES);
   });
 });
