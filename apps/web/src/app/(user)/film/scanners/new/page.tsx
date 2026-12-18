@@ -1,4 +1,11 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+
 import { AddScannerForm } from '#/features/scanners/components/scanner-form';
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('meta'))('addScanner') };
+}
 
 export default async function Page({
   searchParams,

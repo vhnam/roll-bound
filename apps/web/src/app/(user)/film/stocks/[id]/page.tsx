@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
 import { FilmStockDetails } from '#/features/film-stocks';
 
-export const metadata: Metadata = { title: 'Film stock' };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('meta'))('filmStock') };
+}
 
 export default async function FilmStockPage({
   params,
