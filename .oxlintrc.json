@@ -375,6 +375,60 @@
           }
         ]
       }
+    },
+    {
+      "files": ["apps/web/**"],
+      "jsPlugins": ["./packages/oxlint-plugin/src/index.ts"],
+      "rules": {
+        "roll-bound/server-imports": [
+          "error",
+          {
+            "rules": [
+              {
+                "protected": ["apps/web/src/server/env"],
+                "allow": [
+                  "apps/web/src/server/**",
+                  "apps/web/next.config.ts",
+                  "apps/web/playwright*.config.ts",
+                  "apps/web/e2e/auth/*.ts"
+                ]
+              },
+              {
+                "protected": ["apps/web/src/server/**"],
+                "allow": [
+                  "apps/web/src/server/**",
+                  "apps/web/src/app/**/{page,layout,route}.{ts,tsx}",
+                  "apps/web/src/i18n/request.ts"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/landing/**"],
+      "jsPlugins": ["./packages/oxlint-plugin/src/index.ts"],
+      "rules": {
+        "roll-bound/server-imports": [
+          "error",
+          {
+            "rules": [
+              {
+                "protected": [
+                  "node:fs",
+                  "node:fs/promises",
+                  "fs",
+                  "fs/promises"
+                ],
+                "allow": [
+                  "apps/landing/src/features/landing/components/drawing.tsx"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "ignorePatterns": ["**/next-env.d.ts"],
