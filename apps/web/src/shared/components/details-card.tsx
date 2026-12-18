@@ -16,53 +16,23 @@ export function useFormatDate() {
   };
 }
 
-// shortcut: common currencies only, Intl has no currency-to-country table; others
-// (and the euro, which many countries share) follow the viewer's locale. Add codes as needed.
-const CURRENCY_LOCALES: Record<string, string> = {
-  USD: 'en-US',
-  GBP: 'en-GB',
-  JPY: 'ja-JP',
-  VND: 'vi-VN',
-  CAD: 'en-CA',
-  AUD: 'en-AU',
-  NZD: 'en-NZ',
-  CNY: 'zh-CN',
-  HKD: 'zh-HK',
-  TWD: 'zh-TW',
-  KRW: 'ko-KR',
-  INR: 'en-IN',
-  CHF: 'de-CH',
-  SGD: 'en-SG',
-  THB: 'th-TH',
-  IDR: 'id-ID',
-  MYR: 'ms-MY',
-  PHP: 'en-PH',
-  BRL: 'pt-BR',
-  MXN: 'es-MX',
-  SEK: 'sv-SE',
-  NOK: 'nb-NO',
-  DKK: 'da-DK',
-  PLN: 'pl-PL',
-  CZK: 'cs-CZ',
-};
-
-/** An amount in its currency, written the way that currency's country writes it. */
-export function formatPrice({
-  amount,
-  currency,
-}: {
-  amount: string | number;
-  currency: string;
-}) {
-  try {
-    return new Intl.NumberFormat(CURRENCY_LOCALES[currency], {
-      style: 'currency',
-      currency,
-    }).format(Number(amount));
-  } catch {
-    // A code the platform doesn't know.
-    return `${amount} ${currency}`;
-  }
+/** An amount in its currency, written the way the person's language writes it. */
+export function useFormatPrice() {
+  const format = useFormatter();
+  return ({
+    amount,
+    currency,
+  }: {
+    amount: string | number;
+    currency: string;
+  }) => {
+    try {
+      return format.number(Number(amount), { style: 'currency', currency });
+    } catch {
+      // A code the platform doesn't know.
+      return `${amount} ${currency}`;
+    }
+  };
 }
 
 /** A card with the same tinted heading band as the gear forms' sections. */

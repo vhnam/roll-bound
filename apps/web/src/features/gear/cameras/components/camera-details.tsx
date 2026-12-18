@@ -50,7 +50,7 @@ import {
 import {
   DetailsCard,
   DetailsList,
-  formatPrice,
+  useFormatPrice,
   useFormatDate,
 } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
@@ -65,6 +65,7 @@ export function CameraDetails({ id }: { id: string }) {
   const cameraLabels = useCameraLabels();
   const formats = useFilmFormatLabels();
   const formatDate = useFormatDate();
+  const formatPrice = useFormatPrice();
   const details = useCameraDetails(id);
   const { camera } = details;
   useDocumentTitle(camera ? gearTitle(camera) : null);

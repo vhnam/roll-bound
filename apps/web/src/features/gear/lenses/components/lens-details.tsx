@@ -48,7 +48,7 @@ import type { Lens } from '#/features/gear/lenses/queries';
 import {
   DetailsCard,
   DetailsList,
-  formatPrice,
+  useFormatPrice,
   useFormatDate,
 } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
@@ -60,6 +60,7 @@ export function LensDetails({ id }: { id: string }) {
   const translateCommon = useTranslations('common');
   const labels = useGearLabels();
   const formatDate = useFormatDate();
+  const formatPrice = useFormatPrice();
   const details = useLensDetails(id);
   const { lens } = details;
   useDocumentTitle(lens ? gearTitle(lens) : null);

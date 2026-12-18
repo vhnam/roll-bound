@@ -35,7 +35,7 @@ import {
 import {
   DetailsCard,
   DetailsList,
-  formatPrice,
+  useFormatPrice,
   useFormatDate,
 } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
@@ -130,6 +130,7 @@ function LoadedFilmRoll({
   const statusLabels = useRollStatusLabels();
   const formatLabels = useFilmFormatLabels();
   const formatDate = useFormatDate();
+  const formatPrice = useFormatPrice();
   const loading = useFilmRollLoading(roll);
   const discard = useFilmRollDiscard(roll);
   const expiry = expiryStatus(roll);
