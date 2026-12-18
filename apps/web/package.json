@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.12",
+    "@hookform/resolvers": "7.0.22",
     "@roll-bound/contracts": "workspace:*",
     "@roll-bound/ui": "workspace:*",
     "@t3-oss/env-core": "catalog:",
