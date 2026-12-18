@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { LANGUAGE_COOKIE } from '#/shared/constants/language.constants';
+import { LANGUAGE_COOKIE } from '@roll-bound/contracts';
 
 import vi from '#/i18n/messages/vi.json' with { type: 'json' };
 

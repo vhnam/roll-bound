@@ -139,7 +139,7 @@ Copy `.env.example` to `.env.local` and fill in every value. `src/server/env.ts`
 
 The browser never calls the api for auth. `authClient` posts to this app's own `/api/auth/*`, and `src/server/auth/auth-proxy.ts` relays the request to the api. It:
 
-- forwards only the routes in `ALLOWED_ROUTES` (others answer 404), and only `cookie`, `content-type`, `origin`, `user-agent` and `x-forwarded-for`;
+- forwards only the routes in `ALLOWED_ROUTES` (others answer 404), and only `cookie`, `content-type`, `origin`, `user-agent`, `accept-language` and `x-forwarded-for`;
 - refuses a POST whose `Origin` is not `WEB_URL` (403);
 - passes every `Set-Cookie` and redirect on to the browser, so the session cookie is HttpOnly and host-only on the web app;
 - removes every `token` field from JSON bodies and sends `Cache-Control: private, no-store`.

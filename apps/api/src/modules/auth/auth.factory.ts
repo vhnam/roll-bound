@@ -9,7 +9,9 @@ import type { Pool } from 'pg';
 
 import {
   ERROR_CODES,
+  LANGUAGE_COOKIE,
   type Language,
+  resolveLanguage,
   RESTORED_COOKIE,
   type Role,
   type SessionUser,
@@ -28,10 +30,21 @@ export function createAuth(pool: Pool, mailer: Pick<Mailer, 'send'>) {
     emailAndPassword: {
       enabled: true,
       revokeSessionsOnPasswordReset: true,
-      sendResetPassword: async ({ user, url }) => {
+      sendResetPassword: async ({ user, url }, request) => {
+        // No chosen language: the cookie, then Accept-Language, of the reset request.
+        const cookie = request?.headers
+          .get('cookie')
+          ?.split(';')
+          .map((part) => part.trim().split('='))
+          .find(([name]) => name === LANGUAGE_COOKIE)?.[1];
+        const language = resolveLanguage({
+          account: user.language,
+          cookie,
+          acceptLanguage: request?.headers.get('accept-language'),
+        });
         await mailer.send(ResetPasswordMail, {
           to: user.email,
-          data: { url },
+          data: { url, language },
         });
       },
     },
