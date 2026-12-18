@@ -29,7 +29,6 @@
     "@swc/cli": "catalog:",
     "@swc/core": "catalog:",
     "@types/node": "catalog:",
-    "chokidar": "5.0.0",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
