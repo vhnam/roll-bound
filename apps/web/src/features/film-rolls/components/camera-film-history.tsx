@@ -4,9 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
-import type { CameraFilmSession, FilmRoll } from '@roll-bound/contracts';
+import type { CameraFilmSession } from '@roll-bound/contracts';
 
 import { FilmRollLoading } from '#/features/film-rolls/components/film-roll-loading';
+import { rollsQuery } from '#/features/film-rolls/hooks/use-film-rolls';
 
 import { useFormatDate } from '#/shared/components/details-card';
 import { apiRequest } from '#/shared/lib/api-client';
@@ -20,10 +21,7 @@ export function CameraFilmHistory({ cameraId }: { cameraId: string }) {
     queryFn: () =>
       apiRequest<CameraFilmSession[]>(`/api/gear/cameras/${cameraId}/sessions`),
   });
-  const rolls = useQuery({
-    queryKey: ['film-rolls'],
-    queryFn: () => apiRequest<FilmRoll[]>('/api/film-rolls'),
-  });
+  const rolls = useQuery(rollsQuery);
   if (!sessions.data?.length) return null;
   return (
     <section className="space-y-2 rounded-md border p-4">

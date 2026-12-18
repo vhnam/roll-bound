@@ -7,6 +7,7 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { rollsQuery } from '#/features/film-rolls/hooks/use-film-rolls';
 import { useOptionText } from '#/features/film-rolls/hooks/use-option-text';
 import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 import { lensOptions } from '#/features/film-rolls/lib/lens-options';
@@ -31,10 +32,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const [error, setError] = useState('');
   const queryClient = useQueryClient();
   const cameras = useQuery(camerasQuery);
-  const rolls = useQuery({
-    queryKey: ['film-rolls'],
-    queryFn: () => apiRequest<FilmRoll[]>('/api/film-rolls'),
-  });
+  const rolls = useQuery(rollsQuery);
   const lenses = useQuery(lensesQuery);
   const form = useForm({
     defaultValues: {
