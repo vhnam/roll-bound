@@ -110,7 +110,8 @@ A roll has at most one loading record: the camera used, dates and shooting detai
 - A loading record is **open** while the roll is Loaded, and closed once it is unloaded. A camera has at most one open loading record.
 - The loading record captures the camera's title and format when it is created. The roll shows these recorded values, so a later rename of the camera, or marking it no longer owned, does not change the roll's history (AC27 of the gear spec).
 - The roll shows its exposed frames against its exposure capacity, such as “24 of 36”, when both are recorded.
-- The loading record does not record a lens. Lens use on a roll is a later feature.
+- Loading a roll into an interchangeable camera offers an optional **Lens**: owned lenses with the camera's mount, favorites first and marked “Same mount”, with the note from [Mounts](spec-mounts.md). **Show lenses with other mounts** adds the rest. A camera with Unknown mount lists every owned lens. A fixed camera has no choice.
+- The loading record keeps the lens name and the camera and lens mount names as they were, so a later rename does not change them. A past roll and a history correction do not record a lens yet.
 
 ### Camera rules
 
@@ -341,6 +342,6 @@ This section is a recommendation for the plan, not a requirement.
 
 ## Out of scope
 
-Lab accounts and integration, lab orders and batches, frame-level exposures, lens use on a roll, negative archives, scan files and digital assets, galleries, expiry notifications, purchase suggestions, cost analytics, bulk film loading and respooling, reloading a roll after unloading, an audit log of changes, and more than one roll loaded in a camera with interchangeable backs.
+Lab accounts and integration, lab orders and batches, frame-level exposures, a lens on a past roll or a history correction, adding a lens from the load form, negative archives, scan files and digital assets, galleries, expiry notifications, purchase suggestions, cost analytics, bulk film loading and respooling, reloading a roll after unloading, an audit log of changes, and more than one roll loaded in a camera with interchangeable backs.
 
 Future receipt tracking and its relationship to roll and scan costs are outlined in [Lab Receipts](spec-lab-receipts.md). They do not block this specification.
