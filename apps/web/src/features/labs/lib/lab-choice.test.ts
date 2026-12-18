@@ -40,8 +40,14 @@ describe('lab choice', () => {
     status: 'archived',
   });
   const all = [zeta, alpha, ownBeta, ownAardvark, favoriteYork, favoriteOwn];
+  const text = {
+    mine: 'Mine',
+    permanentlyClosed: 'Permanently closed',
+    archived: 'Archived',
+    locale: 'en',
+  };
   const labels = (labs: ListedLab[], currentLabId?: string | null) =>
-    labChoiceOptions(labs, currentLabId).map((option) => option.label);
+    labChoiceOptions(labs, currentLabId, text).map((option) => option.label);
 
   it('lists favorites first, then public labs by name, then personal ones marked Mine', () => {
     expect(labels(all)).toEqual([
@@ -67,9 +73,11 @@ describe('lab choice', () => {
   });
 
   it('searches the city and country after the name', () => {
-    const [option] = labChoiceOptions([
-      lab({ name: 'Riverside', city: 'Valencia', country: 'ES' }),
-    ]);
+    const [option] = labChoiceOptions(
+      [lab({ name: 'Riverside', city: 'Valencia', country: 'ES' })],
+      null,
+      text
+    );
     expect(option).toMatchObject({
       value: expect.any(String),
       detail: 'Valencia, Spain',
@@ -81,32 +89,32 @@ describe('lab services note', () => {
   const lab = (fields: Partial<Lab>) =>
     labFieldsSchema.parse({ name: 'Lab', ...fields });
 
-  it('says what the lab has confirmed, as a reference', () => {
+  it('gives what the lab has confirmed, as a reference', () => {
     expect(
       labServicesNote(
         lab({ developmentProcesses: ['C-41', 'E-6'], pushPull: 'yes' }),
         'C-41'
       )
-    ).toEqual({ confirmed: 'Confirmed here: C-41, E-6. Push/pull: yes.' });
-    expect(labServicesNote(lab({ pushPull: 'no' }), null)).toEqual({
-      confirmed: 'Confirmed here: development not recorded. Push/pull: no.',
+    ).toEqual({
+      processes: ['C-41', 'E-6'],
+      pushPull: 'yes',
+      isUnconfirmed: false,
+    });
+    expect(labServicesNote(lab({ pushPull: 'no' }), null)).toMatchObject({
+      processes: null,
+      pushPull: 'no',
     });
   });
 
-  it('warns, without blocking, when the chosen process is not confirmed', () => {
-    const note = labServicesNote(
-      lab({ developmentProcesses: ['C-41'] }),
-      'blackAndWhite'
-    );
-    expect(note).toEqual({
-      confirmed: 'Confirmed here: C-41. Push/pull: not recorded.',
-      warning: 'Not confirmed at this lab',
-    });
+  it('flags, without blocking, a chosen process the lab has not confirmed', () => {
+    expect(
+      labServicesNote(lab({ developmentProcesses: ['C-41'] }), 'blackAndWhite')
+        .isUnconfirmed
+    ).toBe(true);
   });
 
-  it('warns about any process when the lab has no development recorded', () => {
-    expect(labServicesNote(lab({}), 'E-6').warning).toBe(
-      'Not confirmed at this lab'
-    );
+  it('flags any process when the lab has no development recorded', () => {
+    expect(labServicesNote(lab({}), 'E-6').isUnconfirmed).toBe(true);
+    expect(labServicesNote(lab({}), null).isUnconfirmed).toBe(false);
   });
 });

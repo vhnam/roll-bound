@@ -2,6 +2,7 @@
 
 import { IconBuildingStore } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import {
@@ -17,9 +18,6 @@ import { LabNotes } from '#/features/labs/components/lab-notes';
 import { LabRollsCard } from '#/features/labs/components/lab-rolls-card';
 import {
   LABS_PATH,
-  OPERATING_STATUS_LABELS,
-  SERVICE_ANSWER_LABELS,
-  confirmedListLabel,
   countryName,
   labEditPath,
 } from '#/features/labs/constants/labs.constants';
@@ -38,12 +36,13 @@ import {
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
 import { FavoriteButton } from '#/shared/components/favorite-button';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
-import { STILL_FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
-import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
+import { useLabels } from '#/shared/hooks/use-labels';
 import { isNotFound } from '#/shared/lib/api-client';
 
 export function LabDetails({ id }: { id: string }) {
+  const translate = useTranslations('labDetails');
+  const labsText = useTranslations('labs');
   const query = useQuery(workspaceLabQuery(useLabWorkspace(), id));
   useDocumentTitle(query.data?.name ?? null);
 
@@ -53,7 +52,7 @@ export function LabDetails({ id }: { id: string }) {
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading the lab"
+        aria-label={labsText('loadingOne')}
         className="flex flex-col gap-4 p-8"
       >
         <Skeleton className="h-8 w-80" />
@@ -66,15 +65,13 @@ export function LabDetails({ id }: { id: string }) {
       <div className="p-8">
         <Alert>
           <IconBuildingStore aria-hidden />
-          <AlertDescription>
-            Lab not found. This lab is unavailable or the link is wrong.
-          </AlertDescription>
+          <AlertDescription>{translate('notFound')}</AlertDescription>
           <AlertAction>
             <Link
               href={LABS_PATH}
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
-              Back to labs
+              {labsText('back')}
             </Link>
           </AlertAction>
         </Alert>
@@ -84,7 +81,7 @@ export function LabDetails({ id }: { id: string }) {
   return (
     <div className="p-8">
       <Alert variant="destructive">
-        <AlertDescription>Couldn't load this lab.</AlertDescription>
+        <AlertDescription>{labsText('loadOneFailed')}</AlertDescription>
         <AlertAction>
           <Button
             variant="outline"
@@ -92,7 +89,7 @@ export function LabDetails({ id }: { id: string }) {
             disabled={query.isRefetching}
             onClick={() => void query.refetch()}
           >
-            {query.isRefetching ? 'Retrying…' : 'Retry'}
+            {query.isRefetching ? labsText('retrying') : labsText('retry')}
           </Button>
         </AlertAction>
       </Alert>
@@ -113,6 +110,22 @@ const link = (href: string) => (
 );
 
 function LoadedLabDetails({ lab }: { lab: ListedLab }) {
+  const translate = useTranslations('labDetails');
+  const labsText = useTranslations('labs');
+  const labels = useLabels();
+  const locale = useLocale();
+  const notRecorded = labsText('notRecorded');
+  const answer = (value: 'yes' | 'no' | 'unknown') =>
+    value === 'unknown'
+      ? notRecorded
+      : labsText(value === 'yes' ? 'answerYes' : 'answerNo');
+  const confirmedList = (
+    values: readonly string[] | null,
+    label: (code: never) => string
+  ) =>
+    values
+      ? values.map((value) => label(value as never)).join(', ')
+      : notRecorded;
   const actions = useLabStatus();
   const preference = useLabPreference();
   // Stars and notes belong to the caller, so the admin catalog has none.
@@ -125,11 +138,11 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
         <div className="flex min-w-0 items-center gap-2">
           <h1 className="truncate font-heading text-2xl">{lab.name}</h1>
           <Badge variant={isPersonal ? 'secondary' : 'outline'}>
-            {isPersonal ? 'Mine' : 'Catalog'}
+            {isPersonal ? labsText('mine') : translate('catalog')}
           </Badge>
           {lab.operatingStatus === 'permanentlyClosed' && (
             <Badge variant="outline">
-              {OPERATING_STATUS_LABELS.permanentlyClosed}
+              {labsText('operating.permanentlyClosed')}
             </Badge>
           )}
           <CatalogStatusBadge status={lab.status} />
@@ -155,14 +168,14 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
             href={LABS_PATH}
             className={buttonVariants({ variant: 'outline' })}
           >
-            Back to labs
+            {labsText('back')}
           </Link>
           {actions.isUnconfirmed(lab.id) && (
             <Button
               variant="outline"
               onClick={() => actions.checkAgain(lab.id)}
             >
-              Check again
+              {labsText('checkAgain')}
             </Button>
           )}
           {isPersonal && lab.status === 'active' && (
@@ -171,31 +184,34 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
               // As wide as Archive, so the main action is the easy one to hit.
               className={buttonVariants({ className: 'min-w-28' })}
             >
-              Edit
+              {labsText('editAction')}
             </Link>
           )}
         </div>
       </div>
       {lab.status === 'archived' && (
         <p className="border-b px-8 py-3 text-sm text-muted-foreground">
-          {isPersonal ? 'You archived this lab.' : 'This lab was archived.'}
+          {isPersonal ? translate('youArchived') : translate('wasArchived')}
         </p>
       )}
       <div className="flex flex-col gap-6 p-8">
-        <DetailsCard title="Lab">
+        <DetailsCard title={labsText('sectionLab')}>
           <DetailsList
             rows={[
-              ['Name', lab.name],
+              [labsText('name'), lab.name],
               [
-                'Description',
+                translate('description'),
                 lab.description && <LazyRichTextView value={lab.description} />,
               ],
-              ['Address', lab.address],
-              ['City', lab.city],
-              ['Country', lab.country && countryName(lab.country)],
-              ['Website', lab.website && link(lab.website)],
+              [translate('address'), lab.address],
+              [translate('city'), lab.city],
               [
-                'Email',
+                translate('country'),
+                lab.country && countryName(lab.country, locale),
+              ],
+              [translate('website'), lab.website && link(lab.website)],
+              [
+                translate('email'),
                 lab.email && (
                   <a
                     href={`mailto:${lab.email}`}
@@ -205,9 +221,9 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
                   </a>
                 ),
               ],
-              ['Phone', lab.phone],
+              [translate('phone'), lab.phone],
               [
-                'Social links',
+                translate('socialLinks'),
                 lab.socialLinks.length > 0 ? (
                   <div className="flex flex-col gap-1">
                     {lab.socialLinks.map(link)}
@@ -215,41 +231,41 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
                 ) : null,
               ],
               [
-                'Operating status',
-                OPERATING_STATUS_LABELS[lab.operatingStatus],
+                labsText('operatingStatus'),
+                labsText(`operating.${lab.operatingStatus}`),
               ],
-              ['Source', isPersonal ? 'Mine' : 'Catalog'],
+              [
+                translate('source'),
+                isPersonal ? labsText('mine') : translate('catalog'),
+              ],
             ]}
           />
         </DetailsCard>
-        <DetailsCard title="Services">
+        <DetailsCard title={translate('servicesTitle')}>
           <DetailsList
             rows={[
               [
-                'Film formats',
-                confirmedListLabel(lab.filmFormats, STILL_FILM_FORMAT_LABELS),
+                translate('filmFormats'),
+                confirmedList(lab.filmFormats, labels.stillFormat),
               ],
               [
-                'Development',
-                confirmedListLabel(
-                  lab.developmentProcesses,
-                  FILM_PROCESS_LABELS
-                ),
+                translate('development'),
+                confirmedList(lab.developmentProcesses, labels.process),
               ],
-              ['Push/pull', SERVICE_ANSWER_LABELS[lab.pushPull]],
-              ['Scanning', SERVICE_ANSWER_LABELS[lab.scanning]],
+              [labsText('pushPull'), answer(lab.pushPull)],
+              [labsText('scanning'), answer(lab.scanning)],
               [
-                'Scanner models',
+                translate('scannerModels'),
                 lab.scanners
                   .map(
                     (scanner) =>
-                      `${scanner.name}${scanner.status === 'archived' ? ' (Archived)' : ''}${scanner.id === lab.defaultScannerId ? ' (Default)' : ''}`
+                      `${scanner.name}${scanner.status === 'archived' ? ` (${labsText('archived')})` : ''}${scanner.id === lab.defaultScannerId ? ` (${labsText('default')})` : ''}`
                   )
                   .join(', ') || null,
               ],
-              ['Additional services', lab.additionalServices],
+              [translate('additionalServices'), lab.additionalServices],
               [
-                'Service notes',
+                translate('serviceNotes'),
                 lab.serviceNotes && (
                   <p className="whitespace-pre-line">{lab.serviceNotes}</p>
                 ),

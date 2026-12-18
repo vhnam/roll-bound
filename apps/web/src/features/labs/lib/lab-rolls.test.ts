@@ -28,9 +28,9 @@ describe('rollsAtLab', () => {
     expect(
       rollsAtLab(rolls, 'here').map((entry) => [entry.roll.id, entry.role])
     ).toEqual([
-      ['both', 'Developed and scanned'],
-      ['scanned', 'Scanned'],
-      ['developed', 'Developed'],
+      ['both', 'developedAndScanned'],
+      ['scanned', 'scanned'],
+      ['developed', 'developed'],
     ]);
   });
 });

@@ -1,13 +1,15 @@
 import type { FilmProcess, LabFields } from '@roll-bound/contracts';
 
-import {
-  NOT_RECORDED,
-  OPERATING_STATUS_LABELS,
-  countryName,
-} from '#/features/labs/constants/labs.constants';
+import { countryName } from '#/features/labs/constants/labs.constants';
 import type { ListedLab } from '#/features/labs/lib/lab-inventory';
 
-import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
+/** The words of a lab's tags, in the person's language. */
+export type LabChoiceText = {
+  mine: string;
+  permanentlyClosed: string;
+  archived: string;
+  locale: string;
+};
 
 const byName = (left: ListedLab, right: ListedLab) =>
   left.name.localeCompare(right.name, 'en', { sensitivity: 'base' });
@@ -23,22 +25,22 @@ const group = (lab: ListedLab) =>
  */
 export function labChoiceOptions(
   labs: readonly ListedLab[],
-  currentLabId?: string | null
+  currentLabId: string | null | undefined,
+  text: LabChoiceText
 ) {
   return labs
     .filter((lab) => lab.status === 'active' || lab.id === currentLabId)
     .sort((left, right) => group(left) - group(right) || byName(left, right))
     .map((lab) => {
       const tags = [
-        lab.scope === 'personal' && 'Mine',
-        lab.operatingStatus === 'permanentlyClosed' &&
-          OPERATING_STATUS_LABELS.permanentlyClosed,
-        lab.status === 'archived' && 'Archived',
+        lab.scope === 'personal' && text.mine,
+        lab.operatingStatus === 'permanentlyClosed' && text.permanentlyClosed,
+        lab.status === 'archived' && text.archived,
       ].filter(Boolean);
       return {
         value: lab.id,
         label: tags.length ? `${lab.name} (${tags.join(', ')})` : lab.name,
-        detail: [lab.city, lab.country && countryName(lab.country)]
+        detail: [lab.city, lab.country && countryName(lab.country, text.locale)]
           .filter(Boolean)
           .join(', '),
       };
@@ -53,13 +55,10 @@ export function labServicesNote(
   lab: Pick<LabFields, 'developmentProcesses' | 'pushPull'>,
   process: FilmProcess | null | undefined
 ) {
-  const processes = lab.developmentProcesses
-    ? lab.developmentProcesses.map((value) => FILM_PROCESS_LABELS[value])
-    : ['development not recorded'];
-  const pushPull =
-    lab.pushPull === 'unknown' ? NOT_RECORDED.toLowerCase() : lab.pushPull;
-  const confirmed = `Confirmed here: ${processes.join(', ')}. Push/pull: ${pushPull}.`;
-  return process && !lab.developmentProcesses?.includes(process)
-    ? { confirmed, warning: 'Not confirmed at this lab' }
-    : { confirmed };
+  return {
+    /** Null when the lab has not recorded its development. */
+    processes: lab.developmentProcesses,
+    pushPull: lab.pushPull,
+    isUnconfirmed: !!process && !lab.developmentProcesses?.includes(process),
+  };
 }

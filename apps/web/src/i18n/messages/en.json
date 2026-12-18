@@ -6,7 +6,22 @@
     "cameras": "Cameras",
     "addCamera": "Add camera",
     "camera": "Camera",
-    "editCamera": "Edit camera"
+    "editCamera": "Edit camera",
+    "labs": "Labs",
+    "addLab": "Add lab",
+    "lab": "Lab",
+    "editLab": "Edit lab",
+    "filmStocks": "Film stocks",
+    "addFilmStock": "Add film stock",
+    "filmStock": "Film stock",
+    "editFilmStock": "Edit film stock",
+    "scanners": "Scanners",
+    "addScanner": "Add scanner",
+    "editScanner": "Edit scanner",
+    "filmRolls": "Film rolls",
+    "addRolls": "Add rolls",
+    "filmRoll": "Film roll",
+    "editRoll": "Edit roll"
   },
   "notFound": {
     "title": "Page not found",
@@ -1644,5 +1659,74 @@
       "saveAsDeveloped": "Save as developed",
       "cancel": "Cancel"
     }
+  },
+  "labDetails": {
+    "notFound": "Lab not found. This lab is unavailable or the link is wrong.",
+    "catalog": "Catalog",
+    "youArchived": "You archived this lab.",
+    "wasArchived": "This lab was archived.",
+    "description": "Description",
+    "address": "Address",
+    "city": "City",
+    "country": "Country",
+    "website": "Website",
+    "email": "Email",
+    "phone": "Phone",
+    "socialLinks": "Social links",
+    "source": "Source",
+    "services": {
+      "confirmed": "Confirmed here: {processes}. Push/pull: {pushPull}.",
+      "developmentNotRecorded": "development not recorded",
+      "warning": "Not confirmed at this lab",
+      "answer": {
+        "yes": "yes",
+        "no": "no",
+        "unknown": "not recorded"
+      }
+    },
+    "filmFormats": "Film formats",
+    "development": "Development",
+    "scannerModels": "Scanner models",
+    "additionalServices": "Additional services",
+    "serviceNotes": "Service notes",
+    "notes": {
+      "title": "Your notes, only you can see them",
+      "label": "Notes",
+      "help": "Saved to your account. This lab's other users never see them.",
+      "checkAgain": "Check again",
+      "save": "Save notes",
+      "saved": "Your notes saved.",
+      "changedElsewhere": "Your notes were changed on another device. Check them, then save again.",
+      "unconfirmed": "Couldn't confirm whether your notes were saved. It may still be saved. {next}",
+      "nextSignIn": "Sign in, then check again.",
+      "nextCheck": "Check again, or press Save notes again.",
+      "couldNotSave": "Couldn't save your notes. {reason}",
+      "sessionEnded": "Your session ended. Sign in, then try again."
+    },
+    "rolls": {
+      "title": "Your rolls at this lab",
+      "loading": "Loading your rolls…",
+      "loadFailed": "Couldn't load your rolls.",
+      "retry": "Retry",
+      "none": "No rolls name this lab.",
+      "role": {
+        "developedAndScanned": "Developed and scanned",
+        "developed": "Developed",
+        "scanned": "Scanned"
+      }
+    },
+    "choice": {
+      "search": "Search labs",
+      "noMatch": "No matching labs.",
+      "add": "Add lab"
+    },
+    "preference": {
+      "sessionEnded": "Your session ended. Sign in, then try again.",
+      "notConfirmed": "The change was not confirmed. Check it, then try again.",
+      "couldNotChange": "Couldn't change {name}. {reason}",
+      "added": "{name} added to favorites.",
+      "removed": "{name} removed from favorites."
+    },
+    "servicesTitle": "Services"
   }
 }

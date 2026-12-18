@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { labAddPath } from '#/features/labs/constants/labs.constants';
@@ -16,6 +17,8 @@ export function useLabChoice(
   labId: string | null | undefined,
   currentLabId?: string | null
 ) {
+  const translate = useTranslations('labs');
+  const locale = useLocale();
   const labs = useQuery(workspaceLabsQuery(personal));
   // An archived public lab is not listed, but stays on a record that has it.
   const missing =
@@ -31,7 +34,12 @@ export function useLabChoice(
   return {
     labs,
     lab: all.find((lab) => lab.id === labId),
-    options: labChoiceOptions(all, currentLabId),
+    options: labChoiceOptions(all, currentLabId, {
+      mine: translate('mine'),
+      permanentlyClosed: translate('operating.permanentlyClosed'),
+      archived: translate('archived'),
+      locale,
+    }),
   };
 }
 

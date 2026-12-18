@@ -6,7 +6,22 @@
     "cameras": "Máy ảnh",
     "addCamera": "Thêm máy ảnh",
     "camera": "Máy ảnh",
-    "editCamera": "Sửa máy ảnh"
+    "editCamera": "Sửa máy ảnh",
+    "labs": "Phòng lab",
+    "addLab": "Thêm lab",
+    "lab": "Phòng lab",
+    "editLab": "Sửa lab",
+    "filmStocks": "Loại phim",
+    "addFilmStock": "Thêm loại phim",
+    "filmStock": "Loại phim",
+    "editFilmStock": "Sửa loại phim",
+    "scanners": "Máy quét",
+    "addScanner": "Thêm máy quét",
+    "editScanner": "Sửa máy quét",
+    "filmRolls": "Cuộn phim",
+    "addRolls": "Thêm cuộn phim",
+    "filmRoll": "Cuộn phim",
+    "editRoll": "Sửa cuộn phim"
   },
   "notFound": {
     "title": "Không tìm thấy trang",
@@ -1644,5 +1659,74 @@
       "saveAsDeveloped": "Lưu là đã rửa",
       "cancel": "Hủy"
     }
+  },
+  "labDetails": {
+    "notFound": "Không tìm thấy lab. Lab này không còn hoặc đường dẫn sai.",
+    "catalog": "Danh mục",
+    "youArchived": "Bạn đã lưu trữ lab này.",
+    "wasArchived": "Lab này đã được lưu trữ.",
+    "description": "Mô tả",
+    "address": "Địa chỉ",
+    "city": "Thành phố",
+    "country": "Quốc gia",
+    "website": "Trang web",
+    "email": "Email",
+    "phone": "Điện thoại",
+    "socialLinks": "Liên kết mạng xã hội",
+    "source": "Nguồn",
+    "services": {
+      "confirmed": "Đã xác nhận tại đây: {processes}. Push/pull: {pushPull}.",
+      "developmentNotRecorded": "chưa ghi nhận việc rửa phim",
+      "warning": "Chưa được xác nhận tại lab này",
+      "answer": {
+        "yes": "có",
+        "no": "không",
+        "unknown": "chưa ghi nhận"
+      }
+    },
+    "filmFormats": "Khổ phim",
+    "development": "Rửa phim",
+    "scannerModels": "Mẫu máy scan",
+    "additionalServices": "Dịch vụ bổ sung",
+    "serviceNotes": "Ghi chú dịch vụ",
+    "notes": {
+      "title": "Ghi chú của bạn, chỉ mình bạn thấy",
+      "label": "Ghi chú",
+      "help": "Lưu vào tài khoản của bạn. Những người dùng khác của lab này không bao giờ thấy chúng.",
+      "checkAgain": "Kiểm tra lại",
+      "save": "Lưu ghi chú",
+      "saved": "Đã lưu ghi chú của bạn.",
+      "changedElsewhere": "Ghi chú của bạn đã được thay đổi trên thiết bị khác. Hãy kiểm tra rồi lưu lại.",
+      "unconfirmed": "Không xác nhận được ghi chú của bạn đã được lưu hay chưa. Có thể nó vẫn đã được lưu. {next}",
+      "nextSignIn": "Hãy đăng nhập, rồi kiểm tra lại.",
+      "nextCheck": "Hãy kiểm tra lại, hoặc nhấn Lưu ghi chú lần nữa.",
+      "couldNotSave": "Không lưu được ghi chú của bạn. {reason}",
+      "sessionEnded": "Phiên của bạn đã kết thúc. Hãy đăng nhập rồi thử lại."
+    },
+    "rolls": {
+      "title": "Các cuộn phim của bạn tại lab này",
+      "loading": "Đang tải các cuộn phim của bạn…",
+      "loadFailed": "Không tải được các cuộn phim của bạn.",
+      "retry": "Thử lại",
+      "none": "Chưa có cuộn phim nào ghi lab này.",
+      "role": {
+        "developedAndScanned": "Đã rửa và scan",
+        "developed": "Đã rửa",
+        "scanned": "Đã scan"
+      }
+    },
+    "choice": {
+      "search": "Tìm lab",
+      "noMatch": "Không có lab phù hợp.",
+      "add": "Thêm lab"
+    },
+    "preference": {
+      "sessionEnded": "Phiên của bạn đã kết thúc. Hãy đăng nhập rồi thử lại.",
+      "notConfirmed": "Chưa xác nhận được thay đổi. Hãy kiểm tra rồi thử lại.",
+      "couldNotChange": "Không thay đổi được {name}. {reason}",
+      "added": "Đã thêm {name} vào mục yêu thích.",
+      "removed": "Đã bỏ {name} khỏi mục yêu thích."
+    },
+    "servicesTitle": "Dịch vụ"
   }
 }
