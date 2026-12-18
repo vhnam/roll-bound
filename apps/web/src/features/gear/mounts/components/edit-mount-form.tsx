@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -28,6 +29,7 @@ type EditMountFormProps = { id: string };
 
 /** The Edit mount screen: loads the mount, then shows the form filled in. */
 export function EditMountForm({ id }: EditMountFormProps) {
+  const translate = useTranslations('mounts');
   // Read once: a refetch must not replace what the administrator is typing.
   const query = useQuery({
     ...adminMountQuery(id),
@@ -42,7 +44,7 @@ export function EditMountForm({ id }: EditMountFormProps) {
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading the mount"
+        aria-label={translate('loadingOne')}
         className="flex flex-col gap-4 p-8"
       >
         <Skeleton className="h-8 w-80" />
@@ -55,9 +57,7 @@ export function EditMountForm({ id }: EditMountFormProps) {
     <div className="p-8">
       <Alert variant="destructive">
         <AlertDescription>
-          {isNotFound(query.error)
-            ? 'This mount was not found. It may have been deleted.'
-            : "Couldn't load this mount."}
+          {translate(isNotFound(query.error) ? 'notFound' : 'loadOneFailed')}
         </AlertDescription>
         <AlertAction>
           {isNotFound(query.error) ? (
@@ -65,7 +65,7 @@ export function EditMountForm({ id }: EditMountFormProps) {
               href={ADMIN_MOUNTS_PATH}
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
-              Back to mounts
+              {translate('back')}
             </Link>
           ) : (
             <Button
@@ -74,7 +74,7 @@ export function EditMountForm({ id }: EditMountFormProps) {
               disabled={query.isRefetching}
               onClick={() => void query.refetch()}
             >
-              {query.isRefetching ? 'Retrying…' : 'Retry'}
+              {translate(query.isRefetching ? 'retrying' : 'retry')}
             </Button>
           )}
         </AlertAction>
@@ -84,6 +84,7 @@ export function EditMountForm({ id }: EditMountFormProps) {
 }
 
 function EditLoadedMount({ mount }: { mount: AdminMount }) {
+  const translate = useTranslations('mounts');
   const router = useRouter();
   const deletion = useDeleteMount({
     onDeleted: () => router.replace(ADMIN_MOUNTS_PATH),
@@ -92,8 +93,8 @@ function EditLoadedMount({ mount }: { mount: AdminMount }) {
   return (
     <>
       <MountForm
-        heading={`Edit ${mount.name}`}
-        submitLabel="Save changes"
+        heading={translate('edit', { name: mount.name })}
+        submitLabel={translate('saveChanges')}
         controller={useEditMountForm(mount)}
         onDelete={() => deletion.open(mount)}
       />

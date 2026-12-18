@@ -1,4 +1,5 @@
 import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -29,13 +30,14 @@ const SIZE_ITEMS = Object.fromEntries(
  * page, and while another size than the default is chosen, so the choice can be undone.
  */
 export function ListPagination({ paging }: { paging: Paging }) {
+  const translate = useTranslations('list');
   const { page, pageCount, pageSize, setPage, setPageSize } = paging;
   if (pageCount <= 1 && pageSize === DEFAULT_PAGE_SIZE) return null;
 
   return (
     <Pagination className="items-center justify-between gap-4 border-t p-2">
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        Rows per page
+        {translate('rowsPerPage')}
         <Select
           items={SIZE_ITEMS}
           value={String(pageSize)}
@@ -61,7 +63,7 @@ export function ListPagination({ paging }: { paging: Paging }) {
             onClick={() => setPage(page - 1)}
           >
             <IconChevronLeft data-icon="inline-start" />
-            Previous
+            {translate('previous')}
           </Button>
         </PaginationItem>
         <PaginationItem>
@@ -69,7 +71,7 @@ export function ListPagination({ paging }: { paging: Paging }) {
             aria-live="polite"
             className="px-3 text-sm text-muted-foreground tabular-nums"
           >
-            Page {page} of {pageCount}
+            {translate('pageOf', { page, pageCount })}
           </p>
         </PaginationItem>
         <PaginationItem>
@@ -78,7 +80,7 @@ export function ListPagination({ paging }: { paging: Paging }) {
             disabled={page === pageCount}
             onClick={() => setPage(page + 1)}
           >
-            Next
+            {translate('next')}
             <IconChevronRight data-icon="inline-end" />
           </Button>
         </PaginationItem>

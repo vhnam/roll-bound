@@ -8,21 +8,16 @@ import {
 
 import type { AdminMount } from '#/features/gear/mounts/queries';
 
+// The messages are keys of the `mounts` messages: a field shows them translated (useFieldMessage).
 export const mountFormSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'Enter the mount name.')
-    .max(
-      MOUNT_NAME_MAX_LENGTH,
-      `Use ${MOUNT_NAME_MAX_LENGTH.toLocaleString('en-US')} characters or fewer.`
-    ),
+    .min(1, 'mounts.nameRequired')
+    .max(MOUNT_NAME_MAX_LENGTH, 'mounts.nameMax'),
   description: z
     .string()
-    .max(
-      MOUNT_DESCRIPTION_MAX_LENGTH,
-      `Use ${MOUNT_DESCRIPTION_MAX_LENGTH.toLocaleString('en-US')} characters or fewer.`
-    ),
+    .max(MOUNT_DESCRIPTION_MAX_LENGTH, 'mounts.descriptionMax'),
 });
 
 export type MountFormValues = z.infer<typeof mountFormSchema>;
@@ -42,11 +37,10 @@ export const toMountBody = (
   description: values.description.trim() || null,
 });
 
-/** The form fields that a field error of the api names. */
+/** The form fields that a field error of the api names. The api's reason is English: the screen words it. */
 export function fieldErrorsOf(fields: Record<string, string> | undefined) {
-  return Object.entries(fields ?? {}).flatMap(([field, reason]) =>
-    field === 'name' || field === 'description'
-      ? [{ field: field as keyof MountFormValues, reason }]
-      : []
+  return Object.keys(fields ?? {}).filter(
+    (field): field is keyof MountFormValues =>
+      field === 'name' || field === 'description'
   );
 }

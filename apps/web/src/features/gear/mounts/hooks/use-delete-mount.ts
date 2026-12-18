@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ERROR_CODES } from '@roll-bound/contracts';
@@ -20,6 +21,7 @@ type DeleteOptions = { onDeleted: (mount: AdminMount) => void };
  * mount in use that the page thought unused, the dialog turns into that version.
  */
 export function useDeleteMount({ onDeleted }: DeleteOptions) {
+  const translate = useTranslations('mounts');
   const queryClient = useQueryClient();
   const { mutateAsync: remove } = useDeleteMountMutation();
   // Kept after closing, so the dialog keeps its text while it animates out.
@@ -40,7 +42,10 @@ export function useDeleteMount({ onDeleted }: DeleteOptions) {
 
   function finish(mount: AdminMount) {
     setIsOpen(false);
-    toast.add({ title: `Deleted ${mount.name}.`, type: 'success' });
+    toast.add({
+      title: translate('deleted', { name: mount.name }),
+      type: 'success',
+    });
     onDeleted(mount);
   }
 
@@ -54,9 +59,7 @@ export function useDeleteMount({ onDeleted }: DeleteOptions) {
       if (isNotFound(error)) {
         finish(mount);
       } else {
-        setNotice(
-          `Couldn't confirm whether ${mount.name} was deleted. It may still be deleted.`
-        );
+        setNotice(translate('deleteUnconfirmed', { name: mount.name }));
       }
     }
   }
@@ -79,18 +82,15 @@ export function useDeleteMount({ onDeleted }: DeleteOptions) {
         error instanceof ApiError &&
         error.code === ERROR_CODES.STALE_VERSION
       ) {
-        await refresh(
-          mount,
-          `${mount.name} was changed on another device. Check it, then press Delete again.`
-        );
+        await refresh(mount, translate('deleteChanged', { name: mount.name }));
       } else if (isNotFound(error)) {
         finish(mount);
       } else if (error instanceof ApiError) {
-        setNotice(`Couldn't delete ${mount.name}. Try again.`);
+        setNotice(translate('deleteFailed', { name: mount.name }));
       } else {
         await refresh(
           mount,
-          `Couldn't confirm whether ${mount.name} was deleted. It may still be deleted.`
+          translate('deleteUnconfirmed', { name: mount.name })
         );
       }
     } finally {

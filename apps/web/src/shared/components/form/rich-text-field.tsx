@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import { useFormatter } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { type FieldValues, useController } from 'react-hook-form';
 
@@ -9,6 +10,8 @@ import {
   FieldLabel,
 } from '@roll-bound/ui/components/field';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
+
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
 
 import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
@@ -49,6 +52,9 @@ export function RichTextField<Values extends FieldValues, Output>({
 }: RichTextFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
   const { length } = field.value;
+  const format = useFormatter();
+  const fieldMessage = useFieldMessage();
+  const message = fieldMessage(fieldState.error?.message);
 
   return (
     <Field data-invalid={!!fieldState.error}>
@@ -63,7 +69,7 @@ export function RichTextField<Values extends FieldValues, Output>({
             length > maxLength && 'text-destructive'
           )}
         >
-          {length.toLocaleString('en')} / {maxLength.toLocaleString('en')}
+          {format.number(length)} / {format.number(maxLength)}
         </span>
       </div>
       <RichTextEditor
@@ -86,7 +92,7 @@ export function RichTextField<Values extends FieldValues, Output>({
       />
       <FieldDescription id={`${name}Hint`}>{description}</FieldDescription>
       <FieldNote name={name} />
-      <FieldError id={`${name}-error`} errors={[fieldState.error]} />
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

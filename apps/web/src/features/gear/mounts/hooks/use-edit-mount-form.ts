@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ERROR_CODES } from '@roll-bound/contracts';
@@ -19,6 +20,7 @@ import { ApiError, isNotFound } from '#/shared/lib/api-client';
 
 /** The Edit mount screen: the form filled in, saved against the version it was loaded at. */
 export function useEditMountForm(mount: AdminMount) {
+  const translate = useTranslations('mounts');
   // The version the next save edits: a save moves it forward.
   const [version, setVersion] = useState(mount.version);
   const { mutateAsync: update } = useUpdateMountMutation();
@@ -38,11 +40,14 @@ export function useEditMountForm(mount: AdminMount) {
       setVersion(saved.version);
       // Clean, so leaving doesn't ask.
       form.reset(values);
-      setMessage({ text: `Saved ${saved.name}.`, isError: false });
+      setMessage({
+        text: translate('saved', { name: saved.name }),
+        isError: false,
+      });
     } catch (error) {
       if (isNotFound(error)) {
         setMessage({
-          text: `Not saved. ${mount.name} was deleted on another device.`,
+          text: translate('deletedElsewhere', { name: mount.name }),
           isError: true,
         });
       } else if (
@@ -50,7 +55,7 @@ export function useEditMountForm(mount: AdminMount) {
         error.code === ERROR_CODES.STALE_VERSION
       ) {
         setMessage({
-          text: `Not saved. ${mount.name} was changed on another device. Reload the page to see the changes.`,
+          text: translate('changedElsewhere', { name: mount.name }),
           isError: true,
         });
       } else if (error instanceof ApiError) {
@@ -58,7 +63,7 @@ export function useEditMountForm(mount: AdminMount) {
       } else {
         // Saving again is safe: if the first save went through, the version check refuses the second.
         setMessage({
-          text: `Couldn't confirm whether ${mount.name} was saved. Check your connection, then press Save changes again.`,
+          text: translate('saveUnconfirmed', { name: mount.name }),
           isError: true,
         });
       }
@@ -70,7 +75,7 @@ export function useEditMountForm(mount: AdminMount) {
     status:
       message ??
       (isDirty
-        ? ({ text: 'Unsaved changes', isError: false } as SaveMessage)
+        ? ({ text: translate('unsaved'), isError: false } as SaveMessage)
         : null),
     hasUnsavedChanges: isDirty,
     isSaving: isSubmitting,

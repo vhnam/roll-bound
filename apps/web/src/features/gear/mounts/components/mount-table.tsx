@@ -1,4 +1,5 @@
 import { IconDots } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
@@ -31,20 +32,23 @@ type MountTableProps = {
 
 /** The rows of the mount list, under the tinted header row. */
 export function MountTable({ mounts, onDelete }: MountTableProps) {
+  const translate = useTranslations('mounts');
   return (
     <Table>
       <TableHeader>
         {/* The primary tint of a list's header, as on the camera list's filter bar. */}
         <TableRow className="border-l-2 border-l-primary bg-primary/10 text-foreground/70 hover:bg-primary/10">
-          <TableHead className="font-semibold text-foreground">Name</TableHead>
           <TableHead className="font-semibold text-foreground">
-            Description
+            {translate('name')}
+          </TableHead>
+          <TableHead className="font-semibold text-foreground">
+            {translate('descriptionColumn')}
           </TableHead>
           <TableHead className="w-36 min-w-36 font-semibold text-foreground">
-            Used by
+            {translate('usedByColumn')}
           </TableHead>
           <TableHead className="w-12">
-            <span className="sr-only">Actions</span>
+            <span className="sr-only">{translate('actions')}</span>
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -64,6 +68,7 @@ export function MountTable({ mounts, onDelete }: MountTableProps) {
 type MountRowProps = { mount: AdminMount; onDelete: () => void };
 
 function MountRow({ mount, onDelete }: MountRowProps) {
+  const translate = useTranslations('mounts');
   const router = useRouter();
   return (
     <TableRow
@@ -91,7 +96,9 @@ function MountRow({ mount, onDelete }: MountRowProps) {
       </TableCell>
       {/* One width, so a count that changes shifts no column. */}
       <TableCell className="w-36 min-w-36 text-muted-foreground">
-        {mount.gearCount > 0 ? `Used by ${mount.gearCount}` : 'Not used'}
+        {mount.gearCount > 0
+          ? translate('usedBy', { count: mount.gearCount })
+          : translate('notUsed')}
       </TableCell>
       <TableCell className="w-12 text-right">
         <DropdownMenu>
@@ -101,7 +108,7 @@ function MountRow({ mount, onDelete }: MountRowProps) {
                 variant="ghost"
                 size="icon"
                 className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
-                aria-label={`Actions for ${mount.name}`}
+                aria-label={translate('actionsFor', { name: mount.name })}
               />
             }
           >
@@ -111,11 +118,11 @@ function MountRow({ mount, onDelete }: MountRowProps) {
             <DropdownMenuItem
               onClick={() => router.push(editMountPath(mount.id))}
             >
-              Edit
+              {translate('editAction')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={onDelete}>
-              Delete
+              {translate('delete')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
