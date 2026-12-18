@@ -1,6 +1,7 @@
 {
   "extends": "@roll-bound/typescript-config/nextjs.json",
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "paths": {
       "#/*": ["./src/*"],
       "@roll-bound/ui/*": ["../../packages/ui/src/*"]
