@@ -7,7 +7,6 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
-import { rollsQuery } from '#/features/film-rolls/hooks/use-film-rolls';
 import { useOptionText } from '#/features/film-rolls/hooks/use-option-text';
 import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 import { lensOptions } from '#/features/film-rolls/lib/lens-options';
@@ -21,6 +20,7 @@ import {
 import { useSaveMessages } from '#/shared/hooks/use-edit-save';
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { apiRequest } from '#/shared/lib/api-client';
+import { rollsQuery } from '#/shared/lib/rolls-query';
 
 export function useFilmRollLoading(roll: FilmRoll) {
   const translate = useTranslations('filmRolls.loading');

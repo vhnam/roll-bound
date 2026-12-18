@@ -39,12 +39,9 @@ import {
   isNotFound,
   isRefusal,
 } from '#/shared/lib/api-client';
+import { rollsQuery } from '#/shared/lib/rolls-query';
 
 const path = '/api/film-rolls';
-export const rollsQuery = {
-  queryKey: ['film-rolls'],
-  queryFn: () => apiRequest<FilmRoll[]>(path),
-};
 const stocksQuery = {
   queryKey: ['film-stocks'],
   queryFn: () => apiRequest<FilmStock[]>('/api/film-stocks'),

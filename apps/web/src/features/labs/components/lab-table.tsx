@@ -64,7 +64,7 @@ export function LabTable({
           )}
           <TableHead scope="col">{translate('columnLab')}</TableHead>
           <TableHead scope="col">{translate('columnContact')}</TableHead>
-          {workspace.fetchRolls && (
+          {workspace.showOwnRolls && (
             <TableHead scope="col">{translate('columnScanned')}</TableHead>
           )}
           <TableHead scope="col">{translate('columnActions')}</TableHead>
@@ -145,7 +145,7 @@ export function LabTable({
                 {!lab.phone && !lab.email && '—'}
               </div>
             </TableCell>
-            {workspace.fetchRolls && (
+            {workspace.showOwnRolls && (
               <TableCell className="w-36">
                 {rolls.data
                   ? translate('scanned', {

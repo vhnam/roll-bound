@@ -7,10 +7,10 @@ import Link from 'next/link';
 import type { CameraFilmSession } from '@roll-bound/contracts';
 
 import { FilmRollLoading } from '#/features/film-rolls/components/film-roll-loading';
-import { rollsQuery } from '#/features/film-rolls/hooks/use-film-rolls';
 
 import { useFormatDate } from '#/shared/components/details-card';
 import { apiRequest } from '#/shared/lib/api-client';
+import { rollsQuery } from '#/shared/lib/rolls-query';
 
 export function CameraFilmHistory({ cameraId }: { cameraId: string }) {
   const translate = useTranslations('cameras.history');
