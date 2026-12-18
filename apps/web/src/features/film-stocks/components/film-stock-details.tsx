@@ -12,7 +12,6 @@ import {
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
-import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import {
   COLOR_BALANCE_LABELS,
@@ -35,6 +34,7 @@ import {
   CatalogStatusButton,
 } from '#/shared/components/catalog/catalog-status';
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
+import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
 import {
   MOTION_PICTURE_FILM_FORMAT_LABELS,
   STILL_FILM_FORMAT_LABELS,
@@ -238,7 +238,7 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
                 ? ([
                     [
                       'Description',
-                      <RichTextView
+                      <LazyRichTextView
                         key="description-content"
                         value={stock.description}
                       />,
