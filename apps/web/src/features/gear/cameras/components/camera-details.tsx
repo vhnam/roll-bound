@@ -27,7 +27,6 @@ import {
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
-import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import {
   CAMERAS_PATH,
@@ -55,6 +54,7 @@ import {
   formatDate,
   formatPrice,
 } from '#/shared/components/details-card';
+import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
 import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
@@ -229,7 +229,7 @@ export function CameraDetails({ id }: { id: string }) {
               [
                 'Notes',
                 camera.notes && (
-                  <RichTextView value={camera.notes} variant="notes" />
+                  <LazyRichTextView value={camera.notes} variant="notes" />
                 ),
               ],
             ]}

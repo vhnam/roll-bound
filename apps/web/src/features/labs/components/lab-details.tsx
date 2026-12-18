@@ -12,7 +12,6 @@ import {
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
-import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import { LabNotes } from '#/features/labs/components/lab-notes';
 import { LabRollsCard } from '#/features/labs/components/lab-rolls-card';
@@ -38,6 +37,7 @@ import {
 } from '#/shared/components/catalog/catalog-status';
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
 import { FavoriteButton } from '#/shared/components/favorite-button';
+import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
 import { STILL_FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 import { FILM_PROCESS_LABELS } from '#/shared/constants/film-process-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
@@ -188,7 +188,7 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
               ['Name', lab.name],
               [
                 'Description',
-                lab.description && <RichTextView value={lab.description} />,
+                lab.description && <LazyRichTextView value={lab.description} />,
               ],
               ['Address', lab.address],
               ['City', lab.city],

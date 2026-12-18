@@ -26,7 +26,6 @@ import {
   EmptyTitle,
 } from '@roll-bound/ui/components/empty';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
-import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import {
   CONDITION_LABELS,
@@ -52,6 +51,7 @@ import {
   formatDate,
   formatPrice,
 } from '#/shared/components/details-card';
+import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
 /** The Lens details screen. */
@@ -189,7 +189,7 @@ export function LensDetails({ id }: { id: string }) {
               [
                 'Notes',
                 lens.notes && (
-                  <RichTextView value={lens.notes} variant="notes" />
+                  <LazyRichTextView value={lens.notes} variant="notes" />
                 ),
               ],
             ]}

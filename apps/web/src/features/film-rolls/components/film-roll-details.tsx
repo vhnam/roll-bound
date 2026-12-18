@@ -12,7 +12,6 @@ import {
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
-import { RichTextView } from '@roll-bound/ui/composed/rich-text-editor';
 
 import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
@@ -38,6 +37,7 @@ import {
   formatDate,
   formatPrice,
 } from '#/shared/components/details-card';
+import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
 import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 import { ROLL_STATUS_LABELS } from '#/shared/constants/roll-status-labels';
 import { SCAN_METHOD_LABELS } from '#/shared/constants/scan-method-labels';
@@ -265,7 +265,7 @@ function LoadedFilmRoll({
               [
                 'Notes',
                 roll.notes && (
-                  <RichTextView value={roll.notes} variant="notes" />
+                  <LazyRichTextView value={roll.notes} variant="notes" />
                 ),
               ],
             ]}

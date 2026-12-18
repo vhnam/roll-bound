@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import dynamic from 'next/dynamic';
 import { type FieldValues, useController } from 'react-hook-form';
 
 import {
@@ -7,10 +8,19 @@ import {
   FieldError,
   FieldLabel,
 } from '@roll-bound/ui/components/field';
-import { RichTextEditor } from '@roll-bound/ui/composed/rich-text-editor';
+import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
+
+/** Tiptap is large: load the editor in its own chunk, only on pages with a form. */
+const RichTextEditor = dynamic(
+  () =>
+    import('@roll-bound/ui/composed/rich-text-editor').then(
+      (module) => module.RichTextEditor
+    ),
+  { loading: () => <Skeleton className="h-24 w-full" /> }
+);
 
 type RichTextFieldProps<Values extends FieldValues, Output> = FieldControlProps<
   Values,
