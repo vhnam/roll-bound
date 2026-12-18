@@ -1,11 +1,9 @@
 import { getRequestConfig } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
 
+import { LANGUAGE_COOKIE, resolveLanguage } from '@roll-bound/contracts';
+
 import { getSessionUser } from '#/server/auth/session';
-
-import { LANGUAGE_COOKIE } from '#/shared/constants/language.constants';
-
-import { resolveLanguage } from './resolve-language';
 
 export default getRequestConfig(async () => {
   // An unreachable api must not break the page's text: fall back to the device.

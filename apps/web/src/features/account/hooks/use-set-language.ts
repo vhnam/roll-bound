@@ -2,9 +2,8 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import type { Language } from '@roll-bound/contracts';
+import { LANGUAGE_COOKIE, type Language } from '@roll-bound/contracts';
 
-import { LANGUAGE_COOKIE } from '#/shared/constants/language.constants';
 import { apiRequest } from '#/shared/lib/api-client';
 
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
