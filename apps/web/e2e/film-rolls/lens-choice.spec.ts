@@ -129,6 +129,9 @@ test('picking a different camera clears the lens, back confirmation and other-mo
   await page.getByRole('option', { name: 'Canon FD 50' }).click();
   const back = page.getByRole('checkbox', { name: /back/i });
   await back.check();
+  await expect(lens).toContainText('Canon FD 50');
+  await expect(back).toBeChecked();
+  await expect(others).toBeChecked();
 
   await page.getByRole('combobox', { name: 'Camera' }).click();
   await page.getByRole('option', { name: 'Nikon S3' }).click();
