@@ -5,6 +5,12 @@ import { LANGUAGE_COOKIE, resolveLanguage } from '@roll-bound/contracts';
 
 import { getSessionUser } from '#/server/auth/session';
 
+// Literal paths, so the server-imports lint rule can see every target.
+const loadMessages = {
+  en: () => import('./messages/en.json'),
+  vi: () => import('./messages/vi.json'),
+};
+
 export default getRequestConfig(async () => {
   // An unreachable api must not break the page's text: fall back to the device.
   const user = await getSessionUser().catch(() => null);
@@ -15,6 +21,6 @@ export default getRequestConfig(async () => {
   });
   return {
     locale,
-    messages: (await import(`./messages/${locale}.json`)).default,
+    messages: (await loadMessages[locale]()).default,
   };
 });
