@@ -28,7 +28,7 @@ const boxIsoText = z
     if (!match) {
       context.addIssue({
         code: 'custom',
-        message: 'Enter one ISO value or a range such as 100-400.',
+        message: 'filmStocks.isoFormat',
       });
       return;
     }
@@ -37,13 +37,13 @@ const boxIsoText = z
     if (lowest < 1 || highest > BOX_ISO_MAX) {
       context.addIssue({
         code: 'custom',
-        message: `Use whole numbers from 1 to ${BOX_ISO_MAX.toLocaleString('en')}.`,
+        message: 'filmStocks.isoRange',
       });
     }
     if (lowest > highest) {
       context.addIssue({
         code: 'custom',
-        message: 'The highest ISO must not be lower than the lowest ISO.',
+        message: 'filmStocks.isoOrder',
       });
     }
   });
@@ -52,14 +52,14 @@ export const filmStockFormSchema = z.strictObject({
   brand: z
     .string()
     .trim()
-    .min(1, 'Enter the brand.')
-    .max(TEXT_MAX_LENGTH, 'Use 200 characters or fewer.'),
+    .min(1, 'filmStocks.brandRequired')
+    .max(TEXT_MAX_LENGTH, 'filmStocks.max200'),
   name: z
     .string()
     .trim()
-    .min(1, 'Enter the name.')
-    .max(TEXT_MAX_LENGTH, 'Use 200 characters or fewer.'),
-  manufacturer: z.string().max(TEXT_MAX_LENGTH, 'Use 200 characters or fewer.'),
+    .min(1, 'filmStocks.nameRequired')
+    .max(TEXT_MAX_LENGTH, 'filmStocks.max200'),
+  manufacturer: z.string().max(TEXT_MAX_LENGTH, 'filmStocks.max200'),
   originalStockId: z.string().uuid().or(z.literal('')),
   filmType: z.enum(FILM_TYPES).or(z.literal('')),
   formatFamily: z.enum(FILM_FORMAT_FAMILIES),
@@ -72,17 +72,17 @@ export const filmStockFormSchema = z.strictObject({
         process: z
           .enum(FILM_PROCESSES)
           .or(z.literal(''))
-          .refine(Boolean, 'Choose a process.'),
+          .refine(Boolean, 'filmStocks.chooseProcessError'),
         recommendedShootingIso: z
           .string()
           .trim()
           .refine(
             (value) => !value || /^\d+$/.test(value),
-            'Enter a whole ISO value.'
+            'filmStocks.wholeIso'
           )
           .refine(
             (value) => !value || (Number(value) >= 1 && Number(value) <= 25600),
-            'Use an ISO value from 1 to 25,600.'
+            'filmStocks.isoBetween'
           ),
       })
     )
@@ -93,7 +93,7 @@ export const filmStockFormSchema = z.strictObject({
           context.addIssue({
             code: 'custom',
             path: [index, 'process'],
-            message: 'Choose each process once.',
+            message: 'filmStocks.processOnce',
           });
         }
         if (item.process) seen.add(item.process);
@@ -101,13 +101,11 @@ export const filmStockFormSchema = z.strictObject({
     }),
   colorBalance: z.enum(COLOR_BALANCES),
   productionStatus: z.enum(FILM_PRODUCTION_STATUSES),
-  description: z
-    .string()
-    .max(DESCRIPTION_MAX_LENGTH, 'Use 2,000 characters or fewer.'),
+  description: z.string().max(DESCRIPTION_MAX_LENGTH, 'filmStocks.max2000'),
   productWebsite: z
     .string()
     .trim()
-    .max(WEBSITE_MAX_LENGTH, 'Use 500 characters or fewer.')
+    .max(WEBSITE_MAX_LENGTH, 'filmStocks.max500')
     .refine((value) => {
       if (!value) return true;
       try {
@@ -115,7 +113,7 @@ export const filmStockFormSchema = z.strictObject({
       } catch {
         return false;
       }
-    }, 'Enter an HTTPS address.'),
+    }, 'filmStocks.httpsAddress'),
 });
 
 export type FilmStockFormValues = z.input<typeof filmStockFormSchema>;
@@ -212,20 +210,27 @@ export function toFilmStockFields(values: FilmStockFormValues) {
   });
 }
 
+// The api's reason is English: the field shows this translated message instead.
+const REFUSED = 'saveMessages.fieldRefused';
+
 export function filmStockFieldErrors(
   fields: Record<string, string> | undefined
 ) {
-  return Object.entries(fields ?? {}).flatMap(([field, reason]) => {
+  return Object.keys(fields ?? {}).flatMap((field) => {
     const formField = field.startsWith('boxIso.') ? 'boxIso' : field;
     if (formField in EMPTY_FILM_STOCK_FORM) {
-      return [{ field: formField as keyof FilmStockFormValues, reason }];
+      return [
+        { field: formField as keyof FilmStockFormValues, reason: REFUSED },
+      ];
     }
     if (
       /^processRecommendations\.\d+\.(process|recommendedShootingIso)$/.test(
         field
       )
     ) {
-      return [{ field: field as FieldPath<FilmStockFormValues>, reason }];
+      return [
+        { field: field as FieldPath<FilmStockFormValues>, reason: REFUSED },
+      ];
     }
     return [];
   });

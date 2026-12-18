@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { createContext, useContext } from 'react';
 
 import {
@@ -25,9 +26,6 @@ import {
 export type FilmStockWorkspace = {
   rules: FilmStockScopeRules;
   listPath: string;
-  listTitle: string;
-  addLabel: string;
-  visibilityNote?: string;
   /** Archiving asks first, and says how many rolls use the stock. */
   confirmArchive?: boolean;
   queryKey: readonly string[];
@@ -45,8 +43,6 @@ export type FilmStockWorkspace = {
 export const FilmStockWorkspaceContext = createContext<FilmStockWorkspace>({
   rules: personalRules,
   listPath: FILM_STOCKS_PATH,
-  listTitle: 'Film stocks',
-  addLabel: 'Add film stock',
   queryKey: filmStockKeys.all,
   fetchStocks: fetchFilmStocks,
   createStock: createFilmStock,
@@ -60,6 +56,18 @@ export const FilmStockWorkspaceContext = createContext<FilmStockWorkspace>({
 
 export const useFilmStockWorkspace = () =>
   useContext(FilmStockWorkspaceContext);
+
+/** The workspace's own wording: the list title, the add action, and whether the catalog's visibility note shows. */
+export function useFilmStockText() {
+  const translate = useTranslations('filmStocks');
+  const isCatalog = useFilmStockWorkspace().rules.scope === 'public';
+  return {
+    listTitle: translate(isCatalog ? 'catalogTitle' : 'title'),
+    addLabel: translate(isCatalog ? 'catalogAdd' : 'add'),
+    visibilityNote: isCatalog ? translate('catalogVisibility') : null,
+    emptyDescription: translate(isCatalog ? 'emptyCatalog' : 'emptyPersonal'),
+  };
+}
 
 export const workspaceStocksQuery = (workspace: FilmStockWorkspace) =>
   catalogListQuery(workspace.queryKey, workspace.fetchStocks);

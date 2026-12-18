@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -26,11 +28,12 @@ export function CatalogArchiveDialog({
   rollCount?: number | null;
   /** The count could not load. */
   isError?: boolean;
-  /** Where new rolls choose the item: "stock choice". */
+  /** Where new rolls choose the item, translated: "stock choice". */
   choice: string;
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  const translate = useTranslations('catalog');
   return (
     <AlertDialog
       open={open}
@@ -40,26 +43,28 @@ export function CatalogArchiveDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Archive {title}?</AlertDialogTitle>
+          <AlertDialogTitle>
+            {translate('archiveTitle', { title })}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {rollCount === undefined
               ? null
               : rollCount === null
                 ? isError
-                  ? 'Could not check how many rolls use it. Try again later.'
-                  : 'Checking how many rolls use it…'
-                : `Used on ${rollCount} ${rollCount === 1 ? 'roll' : 'rolls'}. ${rollCount === 1 ? 'It keeps' : 'They keep'} it.`}{' '}
-            It leaves discovery and the {choice} for new rolls.
+                  ? translate('archiveCountFailed')
+                  : translate('archiveChecking')
+                : translate('archiveUsed', { count: rollCount })}{' '}
+            {translate('archiveLeaves', { choice })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{translate('cancel')}</AlertDialogCancel>
           <Button
             variant="destructive"
             disabled={rollCount === null}
             onClick={onConfirm}
           >
-            Archive
+            {translate('archive')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

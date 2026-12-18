@@ -1,4 +1,5 @@
 import { IconSearch } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import { useState, type RefObject } from 'react';
 
 import { Button } from '@roll-bound/ui/components/button';
@@ -19,6 +20,7 @@ export function ListSearch({
   inputRef: RefObject<HTMLInputElement | null>;
   onApply: (search: string) => void;
 }) {
+  const translate = useTranslations('list');
   const [text, setText] = useState(applied);
   return (
     <form
@@ -38,7 +40,7 @@ export function ListSearch({
       />
       <Button type="submit" variant="outline" className="px-4">
         <IconSearch aria-hidden data-icon="inline-start" />
-        Search
+        {translate('search')}
       </Button>
     </form>
   );

@@ -1,6 +1,11 @@
+import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 
 import { filmStockSchema } from '@roll-bound/contracts';
+
+import { createLabels } from '#/shared/hooks/use-labels';
+
+import en from '#/i18n/messages/en.json';
 
 import {
   DEFAULT_FILM_STOCK_FILTERS,
@@ -11,6 +16,17 @@ import {
   writeFilmStockFilters,
 } from './film-stock-inventory';
 import { catalogRules } from './film-stock-scope';
+
+const translate = createTranslator({
+  locale: 'en',
+  messages: en,
+  namespace: 'filmStocks',
+});
+const labels = createLabels(
+  createTranslator({ locale: 'en', messages: en, namespace: 'labels' })
+);
+const filterOptions = (stocks: (typeof publicStock)[]) =>
+  filmStockFilterOptions(stocks, labels, translate);
 
 const publicStock = filmStockSchema.parse({
   brand: 'Kodak',
@@ -154,7 +170,7 @@ describe('film stock inventory', () => {
 
   it('offers a filter only when stocks differ in that field', () => {
     const keys = (stocks: (typeof publicStock)[]) =>
-      filmStockFilterOptions(stocks).map(({ key }) => key);
+      filterOptions(stocks).map(({ key }) => key);
     expect(keys([publicStock])).toEqual([]);
     expect(keys([publicStock, personalStock])).toEqual(['boxIso']);
     const blackAndWhite = {
@@ -174,10 +190,11 @@ describe('film stock inventory', () => {
   });
 
   it('starts each filter with All and labels the options', () => {
-    const [spec] = filmStockFilterOptions([publicStock, personalStock]);
+    const [spec] = filterOptions([publicStock, personalStock]);
     expect(spec).toEqual({
       key: 'boxIso',
       label: 'Filter by Box ISO',
+      searchLabel: 'Search Box ISO',
       options: [
         { value: 'all', label: 'ISO: All' },
         { value: '100-400', label: 'ISO: 100-400' },

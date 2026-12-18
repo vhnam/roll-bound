@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 import { Button } from '@roll-bound/ui/components/button';
 
 import { AddFilmStockForm } from '#/features/film-stocks/components/add-film-stock-form';
@@ -30,9 +32,6 @@ const catalogPath = '/admin/film-stocks';
 const workspace: FilmStockWorkspace = {
   rules: catalogRules,
   listPath: catalogPath,
-  listTitle: 'Film stock catalog',
-  addLabel: 'Add catalog stock',
-  visibilityNote: 'Visible to every account.',
   confirmArchive: true,
   queryKey: ['film-stocks', 'admin'],
   fetchStocks: fetchCatalogStocks,
@@ -69,15 +68,26 @@ export function EditCatalogStockForm({ id }: { id: string }) {
   );
 }
 
-const renderCatalogActions: FilmStockEditActions = (stock, controller) => {
+const renderCatalogActions: FilmStockEditActions = (stock, controller) => (
+  <CatalogActions stock={stock} controller={controller} />
+);
+
+function CatalogActions({
+  stock,
+  controller,
+}: {
+  stock: Parameters<FilmStockEditActions>[0];
+  controller: Parameters<FilmStockEditActions>[1];
+}) {
+  const translate = useTranslations('filmStocks');
   const { statusActions } = controller;
   const isPending = statusActions.isPending(stock.id);
   const hint = controller.isUnconfirmed
-    ? 'Confirm your save before changing this stock’s status.'
+    ? translate('statusHintUnconfirmed')
     : controller.edit.isBlocked
-      ? 'Resolve the save conflict before changing this stock’s status.'
+      ? translate('statusHintConflict')
       : controller.hasUnsavedChanges
-        ? 'Save or discard your changes before changing this stock’s status.'
+        ? translate('statusHintUnsaved')
         : null;
 
   return (
@@ -98,7 +108,7 @@ const renderCatalogActions: FilmStockEditActions = (stock, controller) => {
           variant="outline"
           onClick={controller.discardChanges}
         >
-          Discard changes
+          {translate('discard')}
         </Button>
       )}
       {statusActions.isUnconfirmed(stock.id) && (
@@ -107,7 +117,7 @@ const renderCatalogActions: FilmStockEditActions = (stock, controller) => {
           variant="outline"
           onClick={() => statusActions.checkAgain(stock.id)}
         >
-          Check again
+          {translate('checkAgain')}
         </Button>
       )}
       <CatalogStatusButton
@@ -121,4 +131,4 @@ const renderCatalogActions: FilmStockEditActions = (stock, controller) => {
       />
     </>
   );
-};
+}

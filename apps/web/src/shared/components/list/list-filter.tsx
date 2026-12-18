@@ -6,12 +6,15 @@ export function ListFilter({
   value,
   options,
   onChange,
+  searchLabel,
 }: {
   /** The filter's title: "Filter by country". */
   label: string;
   value: string;
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
+  /** The filter's search box label; defaults to the title with "Filter by" turned into "Search". */
+  searchLabel?: string;
 }) {
   return (
     <FilterCombobox
@@ -19,7 +22,7 @@ export function ListFilter({
         options.find((option) => option.value === value)?.label ?? label
       }
       title={label}
-      searchLabel={label.replace(/^Filter by /, 'Search ')}
+      searchLabel={searchLabel ?? label.replace(/^Filter by /, 'Search ')}
       options={options}
       value={value}
       onValueChange={onChange}

@@ -1,6 +1,8 @@
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
+import { useSaveMessages } from '#/shared/hooks/use-save-messages';
 import { useSending } from '#/shared/hooks/use-sending';
 import {
   ApiError,
@@ -113,6 +115,8 @@ export function useEditSave<
   onRefused,
   setMessage,
 }: EditSaveOptions<Item, Values, Context, Output>) {
+  const translate = useTranslations('saveMessages');
+  const saveMessages = useSaveMessages();
   // shortcut: one cast, as in OwnershipSection; only whole-form reads and writes are used.
   const form = anyForm as unknown as UseFormReturn<FormValues>;
   function notesFor(prefix: string, values: FormValues, fields: string[]) {
@@ -141,7 +145,7 @@ export function useEditSave<
     const differing = Object.keys(latest).filter(
       (field) => !isSameValue(latest[field], handoff.sent[field])
     );
-    return notesFor('You entered', handoff.sent, differing);
+    return notesFor(translate('youEntered'), handoff.sent, differing);
   });
 
   const isDirty = form.formState.isDirty;
@@ -204,26 +208,24 @@ export function useEditSave<
     }
     rebase(latest, merge(sent, mine, latest).values);
     setMessage({
-      text: 'Your earlier changes were saved. You still have unsaved changes.',
+      text: translate('earlierSaved'),
       isError: false,
     });
   }
 
   function deleted() {
     setConflict({ kind: 'deleted' });
-    setMessage({ text: 'Not saved', isError: true });
+    setMessage({ text: translate('notSaved'), isError: true });
   }
 
   function changedElsewhere() {
     setConflict({ kind: 'changed', isLoading: false, hasLoadFailed: false });
-    setMessage({ text: 'Not saved', isError: true });
+    setMessage({ text: translate('notSaved'), isError: true });
   }
 
   function unconfirmed(sent: Attempt[], error?: unknown) {
     setAttempts(sent);
-    setMessage(
-      unconfirmedMessage(title(base), 'Press Save changes again.', error)
-    );
+    setMessage(saveMessages.unconfirmed(title(base), 'saveAgain', error));
   }
 
   // After a lost response or a stale refusal: read the item and compare it with
@@ -250,7 +252,7 @@ export function useEditSave<
     if (conflict && conflict.kind !== 'addedThenChanged') return;
     // With a save unconfirmed, the saved values may be out of date: send anyway.
     if (attempts.length === 0 && isSameForm(valuesOf(base), values)) {
-      setMessage({ text: 'No changes to save', isError: false });
+      setMessage({ text: translate('noChanges'), isError: false });
       return;
     }
     const next = toItem(base, values);
@@ -292,7 +294,7 @@ export function useEditSave<
     }
     if (keepMine) {
       const { values, others } = merge(valuesOf(base), draft(), latest);
-      setNotes(notesFor('Other device', valuesOf(latest), others));
+      setNotes(notesFor(translate('otherDevice'), valuesOf(latest), others));
       rebase(latest, values);
     } else {
       setNotes({});
@@ -317,9 +319,9 @@ export function useEditSave<
   }, []);
 
   const noticeTitle = {
-    changed: `This ${noun} was changed on another device.`,
-    deleted: `This ${noun} was deleted on another device.`,
-    addedThenChanged: `This ${noun} was added, then changed on another device.`,
+    changed: translate('changedElsewhere', { noun }),
+    deleted: translate('deletedElsewhere', { noun }),
+    addedThenChanged: translate('addedThenChanged', { noun }),
   };
 
   return {
