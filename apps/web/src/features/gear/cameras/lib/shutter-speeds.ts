@@ -6,14 +6,6 @@ export type SpeedSteps = (typeof SPEED_STEPS)[number];
 /** A saved list that matches no preset; not a choice in the steps select. */
 export type SpeedStepsValue = SpeedSteps | 'custom';
 
-export const SPEED_STEPS_LABELS: Record<SpeedStepsValue, string> = {
-  full: 'Full stops',
-  half: 'Half stops',
-  third: 'Third stops',
-  oldDial: 'Old dial',
-  custom: 'Custom',
-};
-
 // The nominal dial values, slowest first. Without "s", a fraction of a second.
 const PRESET_TEXT: Record<SpeedSteps, string> = {
   full: '30s 15s 8s 4s 2s 1s 1/2 1/4 1/8 1/15 1/30 1/60 1/125 1/250 1/500 1/1000 1/2000 1/4000 1/8000',
@@ -72,14 +64,22 @@ export function formatSpeed(speed: string) {
   return `${Number((numerator! / denominator!).toFixed(3))}s`;
 }
 
-/** "1/125 second", "2 seconds": how typed text was read, before it is added. */
-export function describeSpeed(speed: string) {
+/**
+ * A speed's length as the number to say and how many seconds it is, for a plural:
+ * "1/125" is under a second (count 1), "2/1" is {value: "2", count: 2}.
+ */
+export function speedDuration(speed: string) {
   const duration = durationOf(speed);
-  if (duration < 1) return `${formatSpeed(speed)} second`;
-  return `${Number(duration.toFixed(3))} ${duration === 1 ? 'second' : 'seconds'}`;
+  if (duration < 1) return { value: formatSpeed(speed), count: 1 };
+  const value = Number(duration.toFixed(3));
+  return { value: String(value), count: value };
 }
 
-export type ParsedSpeed = { speed: string } | { error: string };
+/** `error` is a reason the screen words: needsSeconds (with the example) or invalid. */
+export type ParsedSpeed =
+  | { speed: string }
+  | { error: 'needsSeconds'; example: string }
+  | { error: 'invalid' };
 
 /**
  * Typed text: "1/300" and "300" are 1/300 second; "2s" and "0.7s" are seconds.
@@ -100,9 +100,9 @@ export function parseSpeed(text: string): ParsedSpeed {
   } else if (/^\d+$/.test(value)) {
     if (Number(value) > 0) return { speed: fraction(1, Number(value)) };
   } else if (/^\d*\.\d+$/.test(value)) {
-    return { error: `Add "s" for seconds, such as ${value}s.` };
+    return { error: 'needsSeconds', example: `${value}s` };
   }
-  return { error: 'Enter a speed such as 1/160, 160 or 0.7s.' };
+  return { error: 'invalid' };
 }
 
 /** Whether `fastest` is not longer than `slowest`. */
@@ -207,22 +207,13 @@ export function speedSettingsOf(speeds: readonly string[]): {
   };
 }
 
-/** "1s to 1/1000, 11 speeds, B, T", "B", or null for nothing set. */
-export function summarizeSpeeds(
-  speeds: readonly string[],
-  hasBulb: boolean,
-  hasTime: boolean
-) {
-  const parts = [];
-  if (speeds.length > 0) {
-    const count = `${speeds.length} ${speeds.length === 1 ? 'speed' : 'speeds'}`;
-    parts.push(
-      speeds.length === 1
-        ? `${formatSpeed(speeds[0]!)}, ${count}`
-        : `${formatSpeed(speeds[0]!)} to ${formatSpeed(speeds.at(-1)!)}, ${count}`
-    );
-  }
-  if (hasBulb) parts.push('B');
-  if (hasTime) parts.push('T');
-  return parts.length > 0 ? parts.join(', ') : null;
+/** The first and last speed and how many there are, or null for none. */
+export function speedRange(speeds: readonly string[]) {
+  return speeds.length === 0
+    ? null
+    : {
+        first: formatSpeed(speeds[0]!),
+        last: formatSpeed(speeds.at(-1)!),
+        count: speeds.length,
+      };
 }

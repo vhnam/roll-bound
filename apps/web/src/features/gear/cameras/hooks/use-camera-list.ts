@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import {
   ADD_CAMERA_ID,
@@ -30,51 +31,68 @@ import { UNKNOWN_MOUNT } from '#/features/gear/lenses/constants/lenses.constants
 import { mountChoices } from '#/features/gear/lenses/lib/lens-inventory';
 import { mountsQuery } from '#/features/gear/mounts';
 
+import { useFilmFormatLabels } from '#/shared/hooks/use-film-format-labels';
+
 const column = gearColumnHelper<Camera>();
 
 // The rows render their own cells; the columns give the headings and the order.
-const columns = column.columns([
-  column.display({ id: 'favorite', header: 'Favorite' }),
-  column.accessor(gearTitle, {
-    id: 'camera',
-    header: 'Camera',
-    sortFn: (left, right) => compareBrandModel(left.original, right.original),
-  }),
-  column.accessor('format', {
-    id: 'format',
-    header: 'Format',
-    sortFn: (left, right) => compareFormat(left.original, right.original),
-  }),
-  column.accessor('lensType', {
-    id: 'lens',
-    header: 'Lens',
-    sortFn: (left, right) => compareLens(left.original, right.original),
-  }),
-  column.display({ id: 'serialNumber', header: 'Serial number' }),
-  column.accessor('ownership', {
-    id: 'ownership',
-    header: 'Ownership',
-    sortFn: (left, right) =>
-      left.original.ownership.localeCompare(right.original.ownership),
-  }),
-  column.display({ id: 'actions', header: 'Actions' }),
-]);
+const columnsOf = (
+  translate: (
+    key:
+      | 'favorite'
+      | 'camera'
+      | 'format'
+      | 'lens'
+      | 'serialNumber'
+      | 'ownership'
+      | 'actions'
+  ) => string
+) =>
+  column.columns([
+    column.display({ id: 'favorite', header: translate('favorite') }),
+    column.accessor(gearTitle, {
+      id: 'camera',
+      header: translate('camera'),
+      sortFn: (left, right) => compareBrandModel(left.original, right.original),
+    }),
+    column.accessor('format', {
+      id: 'format',
+      header: translate('format'),
+      sortFn: (left, right) => compareFormat(left.original, right.original),
+    }),
+    column.accessor('lensType', {
+      id: 'lens',
+      header: translate('lens'),
+      sortFn: (left, right) => compareLens(left.original, right.original),
+    }),
+    column.display({ id: 'serialNumber', header: translate('serialNumber') }),
+    column.accessor('ownership', {
+      id: 'ownership',
+      header: translate('ownership'),
+      sortFn: (left, right) =>
+        left.original.ownership.localeCompare(right.original.ownership),
+    }),
+    column.display({ id: 'actions', header: translate('actions') }),
+  ]);
 
 export function useCameraList() {
   const queryClient = useQueryClient();
   const mounts = useQuery(mountsQuery);
+  const translate = useTranslations('cameras.columns');
+  const translateFilter = useTranslations('cameras.filters');
+  const formats = useFilmFormatLabels();
   return useGearList({
     result: useQuery(camerasQuery),
-    columns,
+    columns: columnsOf(translate),
     filters: [
       {
-        label: 'Format',
+        label: translateFilter('format'),
         param: 'format',
         valueOf: (camera) => camera.format,
-        options: formatChoices,
+        options: (cameras) => formatChoices(cameras, formats),
       },
       {
-        label: 'Mount',
+        label: translateFilter('mount'),
         param: 'mount',
         // A built-in lens has no mount: it shows under All only.
         valueOf: (camera) =>
@@ -83,7 +101,8 @@ export function useCameraList() {
           mountChoices(
             cameras.filter((camera) => !camera.builtInLens),
             mounts.data,
-            UNKNOWN_MOUNT
+            UNKNOWN_MOUNT,
+            translateFilter('unknownMount')
           ),
       },
     ],

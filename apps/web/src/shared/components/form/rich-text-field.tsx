@@ -1,4 +1,5 @@
 import { cn } from 'cn';
+import { useFormatter } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { type FieldValues, useController } from 'react-hook-form';
 
@@ -49,6 +50,7 @@ export function RichTextField<Values extends FieldValues, Output>({
 }: RichTextFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
   const { length } = field.value;
+  const format = useFormatter();
 
   return (
     <Field data-invalid={!!fieldState.error}>
@@ -63,7 +65,7 @@ export function RichTextField<Values extends FieldValues, Output>({
             length > maxLength && 'text-destructive'
           )}
         >
-          {length.toLocaleString('en')} / {maxLength.toLocaleString('en')}
+          {format.number(length)} / {format.number(maxLength)}
         </span>
       </div>
       <RichTextEditor

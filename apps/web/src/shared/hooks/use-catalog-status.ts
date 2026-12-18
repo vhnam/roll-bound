@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
-import { signInAction } from '#/shared/components/auth/sign-in-link';
+import { useSignInAction } from '#/shared/components/auth/sign-in-link';
 import { settle } from '#/shared/hooks/use-confirmed-action';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { isRefusal, isSessionEnded } from '#/shared/lib/api-client';
@@ -63,6 +63,7 @@ export function useCatalogStatus<Entry extends Item>({
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
   const messages = useListMessage();
+  const signInAction = useSignInAction();
   const inFlight = useRef(new Set<string>());
   // Restores and archives known not to have saved.
   const rejected = useRef(new Set<string>());

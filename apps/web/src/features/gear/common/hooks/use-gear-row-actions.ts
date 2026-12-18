@@ -1,13 +1,15 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import type { RowNoteValue } from '#/features/gear/common/components/row-note';
-import { OWNERSHIP_LABELS } from '#/features/gear/common/constants/gear.constants';
+import { useGearLabels } from '#/features/gear/common/hooks/use-gear-labels';
 import {
   type GearItem,
   gearTitle,
 } from '#/features/gear/common/lib/gear-inventory';
 
-import { signInAction } from '#/shared/components/auth/sign-in-link';
+import { useSignInAction } from '#/shared/components/auth/sign-in-link';
+import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import type { ListMessages } from '#/shared/hooks/use-list-message';
 import { isNotFound, isRefusal, isSessionEnded } from '#/shared/lib/api-client';
 
@@ -41,6 +43,11 @@ export function useGearRowActions<Item extends GearItem>({
   onRead,
   wasDeleteUnconfirmed,
 }: RowActionsOptions<Item>) {
+  const translate = useTranslations('gear.rowActions');
+  const translateCommon = useTranslations('common');
+  const labels = useGearLabels();
+  const signInAction = useSignInAction();
+  const errorMessage = useErrorMessage();
   const [pending, setPending] = useState<ReadonlyMap<string, ChangedField>>(
     new Map()
   );
@@ -78,12 +85,12 @@ export function useGearRowActions<Item extends GearItem>({
   ) {
     const title = gearTitle(before);
     const checkAgain = {
-      label: 'Check again',
+      label: translateCommon('checkAgain'),
       onClick: () => void settle(before, change, onSaved),
     };
     const keep = (isBlocked: boolean) =>
       setNote(before.id, {
-        text: 'Change not confirmed',
+        text: translate('notConfirmed'),
         isBlocked,
         version: before.version,
         checkAgain: () => void settle(before, change, onSaved),
@@ -95,19 +102,20 @@ export function useGearRowActions<Item extends GearItem>({
       if (isNotFound(error)) {
         setNote(before.id, null);
         onRead?.();
-        const suffix = wasDeleteUnconfirmed?.(before.id)
-          ? ''
-          : ' on another device';
-        messages.show({ title: `${title} was deleted${suffix}.` });
+        messages.show({
+          title: wasDeleteUnconfirmed?.(before.id)
+            ? translate('deleted', { title })
+            : translate('deletedElsewhere', { title }),
+        });
       } else {
         keep(true);
         // Check again stays in the row.
         const isEnded = isSessionEnded(error);
         const next = isEnded
-          ? 'Your session ended. Sign in, then check again.'
-          : 'Check your connection.';
+          ? translate('sessionEndedCheck')
+          : translate('checkConnection');
         messages.show({
-          title: `Couldn't confirm the change to ${title}. ${next}`,
+          title: translate('unconfirmedChange', { title, next }),
           type: 'error',
           action: isEnded ? signInAction : checkAgain,
         });
@@ -122,13 +130,13 @@ export function useGearRowActions<Item extends GearItem>({
     } else if (latest.version > before.version) {
       setNote(before.id, null);
       messages.show({
-        title: `${title} was changed on another device. Choose the action again.`,
+        title: translate('changedElsewhere', { title }),
         type: 'error',
       });
     } else {
       keep(false);
       messages.show({
-        title: `Couldn't confirm the change to ${title}. It may still take effect.`,
+        title: translate('mayStillApply', { title }),
         type: 'error',
         action: checkAgain,
       });
@@ -157,10 +165,10 @@ export function useGearRowActions<Item extends GearItem>({
         setNote(item.id, null);
         const isEnded = isSessionEnded(error);
         const reason = isEnded
-          ? 'Your session ended. Sign in, then try again.'
-          : error.message;
+          ? translate('sessionEndedTry')
+          : errorMessage(error);
         messages.show({
-          title: `Couldn't change ${gearTitle(item)}. ${reason}`,
+          title: translate('refused', { title: gearTitle(item), reason }),
           type: 'error',
           action: isEnded ? signInAction : undefined,
         });
@@ -181,8 +189,8 @@ export function useGearRowActions<Item extends GearItem>({
       (saved) =>
         messages.show({
           title: saved.favorite
-            ? `${gearTitle(saved)} added to favorites.`
-            : `${gearTitle(saved)} removed from favorites.`,
+            ? translate('favoriteAdded', { title: gearTitle(saved) })
+            : translate('favoriteRemoved', { title: gearTitle(saved) }),
           type: 'success',
         })
     );
@@ -195,9 +203,12 @@ export function useGearRowActions<Item extends GearItem>({
     void save(item, { field: 'ownership', value: target }, (saved) => {
       focusAfterRender(nextFocusId ? nameId(nextFocusId) : ownershipFilterId);
       messages.show({
-        title: `${gearTitle(saved)} moved to ${OWNERSHIP_LABELS[target]}.`,
+        title: translate('moved', {
+          title: gearTitle(saved),
+          list: labels.ownership[target],
+        }),
         type: 'success',
-        action: { label: 'Undo', onClick: () => undo(saved) },
+        action: { label: translateCommon('undo'), onClick: () => undo(saved) },
       });
     });
   }

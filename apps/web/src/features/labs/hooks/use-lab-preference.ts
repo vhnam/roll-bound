@@ -10,7 +10,7 @@ import { useLabWorkspace } from '#/features/labs/hooks/use-lab-workspace';
 import type { ListedLab } from '#/features/labs/lib/lab-inventory';
 import { fetchLab, saveLabPreference } from '#/features/labs/queries/labs.apis';
 
-import { signInAction } from '#/shared/components/auth/sign-in-link';
+import { useSignInAction } from '#/shared/components/auth/sign-in-link';
 import { settle } from '#/shared/hooks/use-confirmed-action';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { isRefusal, isSessionEnded } from '#/shared/lib/api-client';
@@ -60,6 +60,7 @@ function usePreferenceWrite() {
 export function useLabPreference() {
   const { write, reread } = usePreferenceWrite();
   const messages = useListMessage();
+  const signInAction = useSignInAction();
   const [starring, setStarring] = useState<ReadonlySet<string>>(new Set());
 
   /** Saves `body`; on failure shows why and answers false. */
@@ -134,6 +135,7 @@ type Unconfirmed = { version: number | null; sent: string[] };
 export function useLabNotes(lab: Starred, onSaved: (notes: string) => void) {
   const { write, store, reread } = usePreferenceWrite();
   const messages = useListMessage();
+  const signInAction = useSignInAction();
   const [unconfirmed, setUnconfirmed] = useState<Unconfirmed | null>(null);
 
   function saved(notes: string) {

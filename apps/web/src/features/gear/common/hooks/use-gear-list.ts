@@ -10,14 +10,15 @@ import {
   type Updater,
   useTable,
 } from '@tanstack/react-table';
+import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   type GearNoun,
   type Ownership,
-  OWNERSHIP_LABELS,
 } from '#/features/gear/common/constants/gear.constants';
+import { useGearLabels } from '#/features/gear/common/hooks/use-gear-labels';
 import {
   type GearItem,
   gearTitle,
@@ -33,7 +34,7 @@ import {
   writeListView,
 } from '#/features/gear/common/lib/list-view';
 
-import { signInAction } from '#/shared/components/auth/sign-in-link';
+import { useSignInAction } from '#/shared/components/auth/sign-in-link';
 import { useListMessage } from '#/shared/hooks/use-list-message';
 import { rememberListQuery } from '#/shared/lib/list/list-query';
 import {
@@ -110,8 +111,10 @@ export function useGearList<Item extends GearItem>({
   inventoryFields = (item) => item,
 }: GearListConfig<Item>) {
   const router = useRouter();
+  const translate = useTranslations('gear.list');
+  const labels = useGearLabels();
+  const signInAction = useSignInAction();
   const items = useMemo(() => result.data ?? [], [result.data]);
-  const pluralize = (count: number) => (count === 1 ? noun.one : noun.many);
 
   // The applied search, filters and order live in the query string, so Back, a reload and a link keep them.
   const viewParams = {
@@ -226,7 +229,7 @@ export function useGearList<Item extends GearItem>({
     onRead: () => void result.refetch(),
     onSessionEnded: (item) =>
       messages.show({
-        title: `Couldn't confirm whether ${gearTitle(item)} was deleted. Your session ended. Sign in, then check again.`,
+        title: translate('deleteSessionEnded', { title: gearTitle(item) }),
         type: 'error',
         action: signInAction,
       }),
@@ -251,13 +254,17 @@ export function useGearList<Item extends GearItem>({
           ),
         });
       }
-      const note = left
-        .map(
-          (filter) =>
-            `. The ${filter.label.toLowerCase()} filter now shows all ${noun.many}.`
-        )
-        .join('');
-      messages.show({ title: `${gearTitle(item)} was deleted${note}` });
+      messages.show({
+        title: [
+          translate('deleted', { title: gearTitle(item) }),
+          ...left.map((filter) =>
+            translate('filterReset', {
+              label: filter.label.toLocaleLowerCase(),
+              type: noun.one,
+            })
+          ),
+        ].join(' '),
+      });
     },
   });
 
@@ -326,8 +333,11 @@ export function useGearList<Item extends GearItem>({
       messages.show({
         title:
           ownership !== ALL_VALUES && ownership !== item.ownership
-            ? `${gearTitle(item)} is now under ${OWNERSHIP_LABELS[item.ownership]}.`
-            : `${gearTitle(item)} doesn't match the current search or filters.`,
+            ? translate('nowUnder', {
+                title: gearTitle(item),
+                list: labels.ownership[item.ownership],
+              })
+            : translate('noLongerMatches', { title: gearTitle(item) }),
       });
     } else {
       const itemPage = Math.floor(index / pageSize) + 1;
@@ -428,15 +438,17 @@ export function useGearList<Item extends GearItem>({
   }
 
   const { total, matches: shown } = counts[ownership];
-  const countNoun =
-    ownership === ALL_VALUES
-      ? pluralize(total)
-      : `${OWNERSHIP_LABELS[ownership].toLowerCase()} ${pluralize(total)}`;
+  const countNoun = translate('countOf', {
+    ownership,
+    noun: translate(`nouns.${noun.one}`, { count: total }),
+  });
   const resultsLine =
-    (isFiltered
-      ? `${shown} of ${total} ${countNoun}`
-      : `${total} ${countNoun}`) +
-    (appliedSearch ? ` for “${appliedSearch}”` : '');
+    translate(isFiltered ? 'resultsFiltered' : 'results', {
+      shown,
+      total,
+      noun: countNoun,
+    }) +
+    (appliedSearch ? translate('resultsFor', { search: appliedSearch }) : '');
 
   return {
     status: result.isPending

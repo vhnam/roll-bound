@@ -28,14 +28,13 @@ import {
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import {
-  CONDITION_LABELS,
   DeleteGearDialog,
   DetailsChips,
   FavoriteButton,
   formatFocalLength,
   formatMaxAperture,
   gearTitle,
-  OWNERSHIP_LABELS,
+  useGearLabels,
 } from '#/features/gear/common';
 import {
   LENSES_PATH,
@@ -56,6 +55,7 @@ import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 
 /** The Lens details screen. */
 export function LensDetails({ id }: { id: string }) {
+  const labels = useGearLabels();
   const details = useLensDetails(id);
   const { lens } = details;
   useDocumentTitle(lens ? gearTitle(lens) : null);
@@ -166,14 +166,14 @@ export function LensDetails({ id }: { id: string }) {
         <DetailsCard title="Ownership & condition">
           <DetailsList
             rows={[
-              ['Ownership', OWNERSHIP_LABELS[lens.ownership]],
+              ['Ownership', labels.ownership[lens.ownership]],
               [
                 'Serial number',
                 lens.serialNumber && (
                   <span className="font-mono">{lens.serialNumber}</span>
                 ),
               ],
-              ['Condition', lens.condition && CONDITION_LABELS[lens.condition]],
+              ['Condition', lens.condition && labels.condition[lens.condition]],
               [
                 'Purchase date',
                 lens.purchaseDate && formatDate(lens.purchaseDate),

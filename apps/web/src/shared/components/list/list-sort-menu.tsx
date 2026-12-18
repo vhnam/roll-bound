@@ -1,4 +1,5 @@
 import { IconArrowsSort, IconChevronDown } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@roll-bound/ui/components/button';
 import {
@@ -34,13 +35,14 @@ export function ListSortMenu<Value extends string>({
   onDirectionChange,
   stacked = false,
 }: ListSortMenuProps<Value>) {
+  const translate = useTranslations('list');
   const label =
     options.find((option) => option.value === value)?.label ?? value;
 
   const menu = (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={stacked ? `Sort by: ${label}` : undefined}
+        aria-label={stacked ? translate('sortByLabel', { label }) : undefined}
         render={
           <Button
             variant="ghost"
@@ -49,7 +51,7 @@ export function ListSortMenu<Value extends string>({
         }
       >
         <IconArrowsSort aria-hidden data-icon="inline-start" />
-        {stacked ? label : `Sort: ${label}`}
+        {stacked ? label : translate('sortLabel', { label })}
         <IconChevronDown aria-hidden data-icon="inline-end" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -75,8 +77,12 @@ export function ListSortMenu<Value extends string>({
             }
           }}
         >
-          <DropdownMenuRadioItem value="asc">Ascending</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="desc">Descending</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="asc">
+            {translate('ascending')}
+          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="desc">
+            {translate('descending')}
+          </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -84,7 +90,9 @@ export function ListSortMenu<Value extends string>({
   if (!stacked) return menu;
   return (
     <div className="flex flex-col">
-      <span className="px-2.5 text-xs text-muted-foreground">Sort by</span>
+      <span className="px-2.5 text-xs text-muted-foreground">
+        {translate('sortBy')}
+      </span>
       {menu}
     </div>
   );

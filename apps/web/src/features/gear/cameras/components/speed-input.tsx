@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
 import {
@@ -32,6 +33,7 @@ export function SpeedInput({
   onPick,
   onEnter,
 }: SpeedInputProps) {
+  const translate = useTranslations('cameras.speeds');
   const highlighted = useRef<string>(undefined);
 
   return (
@@ -56,10 +58,10 @@ export function SpeedInput({
       <ComboboxInput
         id={id}
         showTrigger={false}
-        aria-label="Add a speed"
+        aria-label={translate('addLabel')}
         aria-invalid={isInvalid}
         aria-describedby={`${id}-hint`}
-        placeholder="Add speed (e.g. 1/160 or 0.7s)"
+        placeholder={translate('addPlaceholder')}
         className="w-64 font-mono"
         onKeyDown={(event) => {
           // Enter adds here; elsewhere in the form it saves.

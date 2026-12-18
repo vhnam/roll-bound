@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { ERROR_CODES } from '@roll-bound/contracts';
@@ -39,6 +40,7 @@ export function useDeleteGear<Item extends GearItem>({
   onRead,
   onSessionEnded,
 }: DeleteOptions<Item>) {
+  const translate = useTranslations('gear.deleteFlow');
   // Kept after closing, so the dialog keeps its text while it animates out.
   const [target, setTarget] = useState<Item | null>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -83,7 +85,7 @@ export function useDeleteGear<Item extends GearItem>({
     const left = unsettled.get(item.id);
     if (!left || left.item.version !== item.version) return undefined;
     return {
-      text: 'Deletion not confirmed',
+      text: translate('notConfirmed'),
       isBlocked: left.isBlocked,
       checkAgain: () => void checkRow(left.item),
     };
@@ -124,16 +126,12 @@ export function useDeleteGear<Item extends GearItem>({
       onRead?.();
       if (latest.version === item.version) {
         setPhase('notConfirmed');
-        setNotice(
-          `Couldn't confirm whether ${gearTitle(item)} was deleted. It may still be deleted.`
-        );
+        setNotice(translate('unconfirmed', { title: gearTitle(item) }));
       } else {
         setTarget(latest);
         setIsBlocked(!latest.canDelete);
         setPhase('confirm');
-        setNotice(
-          `This ${noun} was changed on another device. Check it, then press Delete again.`
-        );
+        setNotice(translate('changedElsewhere', { type: noun }));
       }
     } catch (error) {
       if (isNotFound(error)) {
@@ -143,11 +141,11 @@ export function useDeleteGear<Item extends GearItem>({
       setIsUnreadable(true);
       setPhase('notConfirmed');
       setNeedsSignIn(isSessionEnded(error));
-      const next = isSessionEnded(error)
-        ? ' Your session ended. Sign in, then check again.'
-        : '';
+      const unconfirmed = translate('unconfirmed', { title: gearTitle(item) });
       setNotice(
-        `Couldn't confirm whether ${gearTitle(item)} was deleted. It may still be deleted.${next}`
+        isSessionEnded(error)
+          ? `${unconfirmed} ${translate('sessionEndedCheck')}`
+          : unconfirmed
       );
     }
   }
@@ -182,10 +180,14 @@ export function useDeleteGear<Item extends GearItem>({
         unsettled.get(item.id)?.item.version !== item.version
       ) {
         setNeedsSignIn(isSessionEnded(error));
-        const next = isSessionEnded(error)
-          ? 'Your session ended. Sign in, then try again.'
-          : 'Try again.';
-        setNotice(`Couldn't delete ${gearTitle(item)}. ${next}`);
+        setNotice(
+          translate('refused', {
+            title: gearTitle(item),
+            next: isSessionEnded(error)
+              ? translate('sessionEndedTry')
+              : translate('tryAgain'),
+          })
+        );
         setPhase('confirm');
       } else {
         await check(item);

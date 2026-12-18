@@ -70,7 +70,7 @@ export function LensList() {
         {list.status === 'ready' && (
           <GearListControls
             list={list}
-            plural="lenses"
+            noun="lens"
             searchRef={searchRef}
             onClear={clear}
           >
@@ -85,7 +85,7 @@ export function LensList() {
             ) : (
               <EmptyResult
                 list={list}
-                plural="lenses"
+                noun="lens"
                 icon={<IconAperture aria-hidden />}
                 onClear={clear}
               />

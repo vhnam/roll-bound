@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
 
 import {
   cameraDetailsPath,
@@ -24,6 +25,7 @@ import { GEAR_NOUNS, useGearAdd } from '#/features/gear/common';
 
 /** The Add camera screen (spec: Cameras, AC22, AC24). */
 export function useAddCameraForm() {
+  const translate = useTranslations('cameras.form');
   const { mutateAsync: create } = useCreateCameraMutation();
   const queryClient = useQueryClient();
 
@@ -61,7 +63,7 @@ export function useAddCameraForm() {
   const hasUnsavedChanges = isDirty || add.isUnconfirmed;
   const status: SaveMessage | null =
     message ??
-    (hasUnsavedChanges ? { text: 'Unsaved changes', isError: false } : null);
+    (hasUnsavedChanges ? { text: translate('unsaved'), isError: false } : null);
 
   return {
     form,

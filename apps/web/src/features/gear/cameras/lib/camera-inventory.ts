@@ -4,23 +4,25 @@ import type { Camera } from '#/features/gear/cameras/queries';
 // Camera list rules: the Lens column, the order of camera columns, the format filter.
 import {
   compareBrandModel,
-  compareText,
   formatFocalLength,
   formatMaxAperture,
+  compareText,
   type OwnedGear,
 } from '#/features/gear/common';
 
-import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
-
-/** "S mount", "Unknown mount" or "Built-in 40 mm f/1.7". */
-export function lensLabel(camera: Camera) {
-  if (camera.builtInLens) {
-    const lens = camera.builtInLens;
-    return `Built-in ${formatFocalLength(lens)} ${formatMaxAperture(lens)}`;
+/** What a camera's lens is: a mount (named, or not listed) or a built-in lens. */
+export function lensOf(camera: Camera) {
+  const lens = camera.builtInLens;
+  if (lens) {
+    return {
+      kind: 'builtIn',
+      focal: formatFocalLength(lens),
+      aperture: formatMaxAperture(lens),
+    } as const;
   }
   return camera.mountId === null
-    ? 'Unknown mount'
-    : `${camera.mountName ?? 'Unknown'} mount`;
+    ? ({ kind: 'unknownMount' } as const)
+    : ({ kind: 'mount', name: camera.mountName } as const);
 }
 
 /**
@@ -53,7 +55,10 @@ export const compareLens = (left: Camera, right: Camera) =>
   compareBrandModel(left, right);
 
 /** The format filter's choices: only formats some camera has, in the format list's order. */
-export const formatChoices = (items: Camera[]) =>
+export const formatChoices = (
+  items: Camera[],
+  labels: Record<Camera['format'], string>
+) =>
   FILM_FORMATS.filter((format) =>
     items.some((camera) => camera.format === format)
-  ).map((format) => ({ value: format, label: FILM_FORMAT_LABELS[format] }));
+  ).map((format) => ({ value: format, label: labels[format] }));

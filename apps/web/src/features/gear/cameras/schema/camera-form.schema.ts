@@ -32,8 +32,8 @@ import {
 // The api applies the same rules again (createCameraSchema).
 export const cameraFormSchema = z
   .object({
-    brand: requiredText('Enter the brand.'),
-    model: requiredText('Enter the model.'),
+    brand: requiredText('cameras.validation.brandRequired'),
+    model: requiredText('cameras.validation.modelRequired'),
     nickname: optionalText,
     format: z.enum(FILM_FORMATS).or(z.literal('')),
     lensType: z.enum(LENS_TYPES).or(z.literal('')),
@@ -61,17 +61,19 @@ export const cameraFormSchema = z
       if (isMissing)
         context.addIssue({ code: 'custom', path: [path], message });
     };
-    require('format', values.format === '', 'Choose a film format.');
-    require('lensType', values.lensType === '', 'Choose the lens type.');
+    require('format', values.format ===
+      '', 'cameras.validation.formatRequired');
+    require('lensType', values.lensType ===
+      '', 'cameras.validation.lensTypeRequired');
 
     if (values.lensType === 'interchangeable') {
       require('mountId', values.mountId ===
-        '', 'Choose a mount, or Unknown mount.');
+        '', 'cameras.validation.mountRequired');
     }
     if (values.lensType === 'fixed') {
-      const name = requiredText('Enter the lens name.').safeParse(
-        values.builtInLensName
-      );
+      const name = requiredText(
+        'cameras.validation.lensNameRequired'
+      ).safeParse(values.builtInLensName);
       require('builtInLensName', !name.success, name.error?.issues[0]
         ?.message ?? '');
       for (const [path, schema] of [
@@ -92,7 +94,7 @@ export const cameraFormSchema = z
       context.addIssue({
         code: 'custom',
         path: ['fastestSpeed'],
-        message: 'Choose a fastest speed shorter than the slowest.',
+        message: 'cameras.validation.speedOrder',
       });
     }
     checkPurchasePrice(values, context);

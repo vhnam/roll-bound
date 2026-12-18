@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form';
 
 import {
   GEAR_NOUNS,
-  SESSION_ENDED_MESSAGE,
   type SaveMessage,
   useGearAdd,
+  useSaveMessages,
 } from '#/features/gear/common';
 import {
   lensDetailsPath,
@@ -40,6 +40,7 @@ const INVALID_MESSAGE = 'Not saved. Check the marked fields.';
 /** The Add lens screen (spec: Add a lens, AC22, AC24). */
 export function useAddLensForm() {
   const [message, setMessage] = useState<SaveMessage | null>(null);
+  const saveMessages = useSaveMessages();
   const { mutateAsync: create } = useCreateLensMutation();
   const queryClient = useQueryClient();
   const mounts = useMounts();
@@ -54,7 +55,7 @@ export function useAddLensForm() {
 
   function showRefusal(error: ApiError) {
     if (isSessionEnded(error)) {
-      setMessage(SESSION_ENDED_MESSAGE);
+      setMessage(saveMessages.sessionEnded);
       return;
     }
     const fields = fieldErrorsOf(error.fields);

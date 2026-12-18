@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
@@ -22,26 +23,43 @@ export type SaveMessage = {
   needsSignIn?: boolean;
 };
 
-export const SESSION_ENDED_MESSAGE: SaveMessage = {
-  text: 'Not saved. Your session ended. Sign in, then save again.',
-  isError: true,
-  needsSignIn: true,
-};
-
-/** For a save without an answer. `error` is why it couldn't be checked. */
-export function unconfirmedMessage(
-  title: string,
-  retry: string,
-  error?: unknown
-): SaveMessage {
-  const needsSignIn = isSessionEnded(error);
-  const next = needsSignIn
-    ? 'Your session ended. Sign in, then save again.'
-    : retry;
+/** The words of a save's messages, in the person's language. */
+export function useSaveMessages() {
+  const translate = useTranslations('form.save');
   return {
-    text: `Couldn't confirm whether ${title} was saved. It may still be saved. ${next}`,
-    isError: true,
-    needsSignIn,
+    sessionEnded: {
+      text: translate('sessionEnded'),
+      isError: true,
+      needsSignIn: true,
+    } satisfies SaveMessage,
+    checkFields: {
+      text: translate('checkFields'),
+      isError: true,
+    } satisfies SaveMessage,
+    /** The api refused the save for a reason that is not about a field. */
+    refused: (reason: string): SaveMessage => ({
+      text: translate('refused', { reason }),
+      isError: true,
+    }),
+    /**
+     * For a save without an answer. `retry` is what to press to try again, such as
+     * "Press Save changes again." `error` is why it couldn't be checked.
+     */
+    unconfirmed: (
+      title: string,
+      retry: string,
+      error?: unknown
+    ): SaveMessage => {
+      const needsSignIn = isSessionEnded(error);
+      return {
+        text: translate('unconfirmed', {
+          title,
+          next: needsSignIn ? translate('sessionEndedSave') : retry,
+        }),
+        isError: true,
+        needsSignIn,
+      };
+    },
   };
 }
 
@@ -113,13 +131,15 @@ export function useEditSave<
   onRefused,
   setMessage,
 }: EditSaveOptions<Item, Values, Context, Output>) {
+  const translate = useTranslations('form.save');
+  const saveMessages = useSaveMessages();
   // shortcut: one cast, as in OwnershipSection; only whole-form reads and writes are used.
   const form = anyForm as unknown as UseFormReturn<FormValues>;
   function notesFor(prefix: string, values: FormValues, fields: string[]) {
     return Object.fromEntries(
       fields.map((field) => [
         field,
-        `${prefix}: ${describe(field, values[field])}`,
+        translate('note', { prefix, value: describe(field, values[field]) }),
       ])
     );
   }
@@ -141,7 +161,7 @@ export function useEditSave<
     const differing = Object.keys(latest).filter(
       (field) => !isSameValue(latest[field], handoff.sent[field])
     );
-    return notesFor('You entered', handoff.sent, differing);
+    return notesFor(translate('youEntered'), handoff.sent, differing);
   });
 
   const isDirty = form.formState.isDirty;
@@ -203,26 +223,23 @@ export function useEditSave<
       return;
     }
     rebase(latest, merge(sent, mine, latest).values);
-    setMessage({
-      text: 'Your earlier changes were saved. You still have unsaved changes.',
-      isError: false,
-    });
+    setMessage({ text: translate('earlierSaved'), isError: false });
   }
 
   function deleted() {
     setConflict({ kind: 'deleted' });
-    setMessage({ text: 'Not saved', isError: true });
+    setMessage({ text: translate('notSaved'), isError: true });
   }
 
   function changedElsewhere() {
     setConflict({ kind: 'changed', isLoading: false, hasLoadFailed: false });
-    setMessage({ text: 'Not saved', isError: true });
+    setMessage({ text: translate('notSaved'), isError: true });
   }
 
   function unconfirmed(sent: Attempt[], error?: unknown) {
     setAttempts(sent);
     setMessage(
-      unconfirmedMessage(title(base), 'Press Save changes again.', error)
+      saveMessages.unconfirmed(title(base), translate('retrySave'), error)
     );
   }
 
@@ -250,7 +267,7 @@ export function useEditSave<
     if (conflict && conflict.kind !== 'addedThenChanged') return;
     // With a save unconfirmed, the saved values may be out of date: send anyway.
     if (attempts.length === 0 && isSameForm(valuesOf(base), values)) {
-      setMessage({ text: 'No changes to save', isError: false });
+      setMessage({ text: translate('noChanges'), isError: false });
       return;
     }
     const next = toItem(base, values);
@@ -292,7 +309,7 @@ export function useEditSave<
     }
     if (keepMine) {
       const { values, others } = merge(valuesOf(base), draft(), latest);
-      setNotes(notesFor('Other device', valuesOf(latest), others));
+      setNotes(notesFor(translate('otherDevice'), valuesOf(latest), others));
       rebase(latest, values);
     } else {
       setNotes({});
@@ -316,10 +333,15 @@ export function useEditSave<
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // `Noun` starts a sentence in languages that capitalize it.
+  const nouns = {
+    noun,
+    Noun: noun.charAt(0).toLocaleUpperCase() + noun.slice(1),
+  };
   const noticeTitle = {
-    changed: `This ${noun} was changed on another device.`,
-    deleted: `This ${noun} was deleted on another device.`,
-    addedThenChanged: `This ${noun} was added, then changed on another device.`,
+    changed: translate('changedElsewhere', nouns),
+    deleted: translate('deletedElsewhere', nouns),
+    addedThenChanged: translate('addedThenChanged', nouns),
   };
 
   return {

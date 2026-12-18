@@ -2,7 +2,11 @@
   "meta": {
     "description": "Track your analog film photography: rolls, cameras, lenses, film stocks, labs and processing jobs.",
     "account": "Account",
-    "adminAccount": "Account · Admin"
+    "adminAccount": "Account · Admin",
+    "cameras": "Cameras",
+    "addCamera": "Add camera",
+    "camera": "Camera",
+    "editCamera": "Edit camera"
   },
   "notFound": {
     "title": "Page not found",
@@ -18,7 +22,21 @@
     "showPassword": "Show password",
     "capsLock": "Caps Lock is on.",
     "signOut": "Sign out",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "notSet": "Not set",
+    "undo": "Undo",
+    "checkAgain": "Check again",
+    "signIn": "Sign in",
+    "favoriteOf": "Favorite, {name}",
+    "filmFormat": {
+      "35mm": "135 (35 mm)",
+      "120": "120",
+      "110": "110",
+      "127": "127",
+      "sheet": "Sheet film",
+      "perBack": "Depends on the film back",
+      "other": "Other"
+    }
   },
   "errors": {
     "unknown": "Something went wrong. Try again.",
@@ -27,13 +45,28 @@
     "PASSWORD_REQUIRED": "Enter your password.",
     "ADMIN_DELETE_BLOCKED": "Administrator accounts can’t be deleted.",
     "UNAUTHENTICATED": "Your session has ended. Sign in again.",
-    "LOST": "No answer from the server. Check your connection and try again."
+    "LOST": "No answer from the server. Check your connection and try again.",
+    "INVALID_INPUT": "Check the marked fields.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "NOT_FOUND": "This item was not found.",
+    "INTERNAL_ERROR": "Something went wrong. Try again.",
+    "ID_IN_USE": "An item with this ID already exists.",
+    "ITEM_DELETED": "This item was saved and then deleted.",
+    "STALE_VERSION": "This item was changed since you opened it.",
+    "GEAR_HAS_HISTORY": "This item has been used on a roll, so it can't be deleted.",
+    "CAMERA_LOADED": "This camera has film loaded.",
+    "CAMERA_IN_USE": "This camera is in use.",
+    "INVALID_STATUS": "This change is not allowed in the current status.",
+    "GEAR_UNAVAILABLE": "Your gear could not be reached. Try again."
   },
   "validation": {
     "passwordMin": "Use at least 8 characters.",
     "passwordMax": "Use at most 128 characters.",
     "passwordsDiffer": "Passwords do not match.",
-    "currentPasswordRequired": "Enter your current password."
+    "currentPasswordRequired": "Enter your current password.",
+    "textMax": "Use 200 characters or fewer.",
+    "notesMax": "Use 2,000 characters or fewer.",
+    "invalidField": "Check this field."
   },
   "shell": {
     "nav": {
@@ -138,6 +171,442 @@
       "wrongPassword": "Your password is wrong."
     }
   },
+  "list": {
+    "search": "Search",
+    "sortBy": "Sort by",
+    "sortByLabel": "Sort by: {label}",
+    "sortLabel": "Sort: {label}",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "rowsPerPage": "Rows per page",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pageCount}"
+  },
+  "form": {
+    "leave": {
+      "title": "Leave without saving?",
+      "description": "Your changes on this page will be lost.",
+      "unconfirmed": "Your last save isn’t confirmed and may still take effect.",
+      "stay": "Stay",
+      "leave": "Leave"
+    },
+    "currency": {
+      "label": "Currency",
+      "search": "Search currencies",
+      "notSet": "Not set"
+    },
+    "conflict": {
+      "loadFailed": "Couldn't load the latest version.",
+      "sessionEnded": "Your session ended. Sign in, then choose again.",
+      "checkConnection": "Check your connection, then choose again.",
+      "useLatest": "Use latest version",
+      "keepMine": "Keep my changes"
+    },
+    "save": {
+      "sessionEnded": "Not saved. Your session ended. Sign in, then save again.",
+      "checkFields": "Not saved. Check the marked fields.",
+      "refused": "Not saved. {reason}",
+      "unconfirmed": "Couldn't confirm whether {title} was saved. It may still be saved. {next}",
+      "sessionEndedSave": "Your session ended. Sign in, then save again.",
+      "note": "{prefix}: {value}",
+      "youEntered": "You entered",
+      "otherDevice": "Other device",
+      "retrySave": "Press Save changes again.",
+      "earlierSaved": "Your earlier changes were saved. You still have unsaved changes.",
+      "notSaved": "Not saved",
+      "noChanges": "No changes to save",
+      "changedElsewhere": "This {noun} was changed on another device.",
+      "deletedElsewhere": "This {noun} was deleted on another device.",
+      "addedThenChanged": "This {noun} was added, then changed on another device."
+    }
+  },
+  "gear": {
+    "ownership": {
+      "owned": "Owned",
+      "previouslyOwned": "Previously owned"
+    },
+    "condition": {
+      "mint": "Mint",
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor"
+    },
+    "stopSpacing": {
+      "full": "Full stops",
+      "half": "Half stops",
+      "third": "Third stops",
+      "custom": "Custom"
+    },
+    "moving": "Moving…",
+    "noun": {
+      "camera": "camera",
+      "lens": "lens"
+    },
+    "delete": {
+      "serialNumber": "Serial number {serial}",
+      "blockedTitle": "{title} can't be deleted",
+      "title": "Delete {title}?",
+      "blockedLoaded": "This camera has film loaded, so it can't be deleted.",
+      "blockedUsed": "This {type, select, camera {camera} lens {lens} other {item}} has been used on a roll, so it can't be deleted.",
+      "description": "This permanently deletes the {type, select, camera {camera} lens {lens} other {item}} and its details.",
+      "markHint": "If you no longer have it, mark it as no longer owned.",
+      "close": "Close",
+      "checkAgain": "Check again",
+      "markNoLongerOwned": "Mark as no longer owned",
+      "cancel": "Cancel",
+      "deleting": "Deleting…",
+      "delete": "Delete"
+    },
+    "deleteFlow": {
+      "notConfirmed": "Deletion not confirmed",
+      "unconfirmed": "Couldn't confirm whether {title} was deleted. It may still be deleted.",
+      "changedElsewhere": "This {type, select, camera {camera} lens {lens} other {item}} was changed on another device. Check it, then press Delete again.",
+      "sessionEndedCheck": "Your session ended. Sign in, then check again.",
+      "sessionEndedTry": "Your session ended. Sign in, then try again.",
+      "refused": "Couldn't delete {title}. {next}",
+      "tryAgain": "Try again."
+    },
+    "editState": {
+      "title": "Edit {type, select, camera {camera} lens {lens} other {item}}",
+      "save": "Save changes",
+      "loading": "Loading the {type, select, camera {camera} lens {lens} other {item}}",
+      "notFound": "This {type, select, camera {camera} lens {lens} other {item}} was not found. It may have been deleted.",
+      "loadFailed": "Couldn't load this {type, select, camera {camera} lens {lens} other {item}}."
+    },
+    "empty": {
+      "noOwned": "No owned {type, select, camera {cameras} lens {lenses} other {items}}",
+      "showPreviouslyOwned": "Show previously owned {type, select, camera {cameras} lens {lenses} other {items}}",
+      "noPreviouslyOwned": "No previously owned {type, select, camera {cameras} lens {lenses} other {items}}",
+      "previouslyOwnedHint": "{type, select, camera {Cameras} lens {Lenses} other {Items}} you no longer own appear here.",
+      "noMatches": "No matches",
+      "otherMatches": "{count, plural, one {# match} other {# matches}} in {list}.",
+      "showThem": "{count, plural, one {Show it} other {Show them}}",
+      "clear": "Clear search and filters"
+    },
+    "rowMenu": {
+      "actionsFor": "Actions for {title}",
+      "edit": "Edit",
+      "markNoLongerOwned": "Mark as no longer owned",
+      "restore": "Restore",
+      "delete": "Delete"
+    },
+    "optics": {
+      "focalLength": "Focal length (mm)",
+      "focalPlaceholder": "50 or 35-70",
+      "focalHint": "Prime: 50. Zoom: 35-70.",
+      "maxAperture": "Maximum aperture",
+      "aperturePlaceholder": "1.8 or 3.5-4.5",
+      "apertureHint": "One value: 2.8. Variable: 3.5-4.5."
+    },
+    "purchase": {
+      "title": "Purchase, condition and notes",
+      "hidden": "{which, select, 1 {Price} 2 {Notes} other {Price, notes}}",
+      "allOptional": "All optional",
+      "date": "Purchase date",
+      "price": "Price",
+      "pricePlaceholder": "e.g. 420.00",
+      "condition": "Condition",
+      "notSet": "Not set",
+      "notes": "Notes",
+      "notesPlaceholder": "e.g. Clean glass, no haze or fungus. Comes with the original hood.",
+      "notesHint": "Kept private to your inventory."
+    },
+    "markings": {
+      "title": "Aperture markings (optional)",
+      "summary": "{count, plural, one {{first}, # marking} other {{first} to {last}, # markings}}",
+      "rebuilt": "List rebuilt.",
+      "reset": "List reset.",
+      "cleared": "{count, plural, one {# marking} other {# markings}} cleared.",
+      "rangeCleared": "Range cleared.",
+      "removed": "{stop} removed.",
+      "added": "{stop} added.",
+      "invalid": "Enter an f-number such as f/2.4.",
+      "tooWide": "{stop} is wider than the maximum aperture, {widest}.",
+      "duplicate": "{stop} is already recorded.",
+      "locked": "Enter the focal length and maximum aperture first",
+      "widest": "Widest aperture",
+      "widestPlaceholder": "Enter the maximum aperture first",
+      "widestHint": "From the maximum aperture.",
+      "smallest": "Smallest aperture",
+      "smallestPlaceholder": "e.g. f/16",
+      "smallestHint": "The largest f-number on the ring.",
+      "spacing": "Stop spacing",
+      "spacingCustomHint": "This list matches no preset. Choose a spacing to rebuild it; f-stops you added stay.",
+      "spacingHint": "The ring's click stops.",
+      "recorded": "Recorded markings",
+      "none": "None yet. Choose the smallest aperture, or add an f-stop.",
+      "remove": "Remove {stop}",
+      "rebuildHint": "Changing the range or spacing rebuilds the list and keeps f-stops you added. Reset brings back the preset alone.",
+      "addLabel": "Add an f-stop",
+      "addPlaceholder": "Add f-stop (e.g. f/2.4)",
+      "add": "Add",
+      "resetButton": "Reset",
+      "clear": "Clear"
+    },
+    "controls": {
+      "searchLabel": "Search {type, select, camera {cameras} lens {lenses} other {items}}",
+      "searchPlaceholder": "Name, brand, model or serial number",
+      "search": "Search",
+      "clearAll": "Clear search and filters",
+      "clear": "Clear",
+      "ownership": "Ownership",
+      "all": "All",
+      "filterTrigger": "{label}: {value}",
+      "filterTitle": "Filter by {label}",
+      "filterSearch": "Filter {label}s",
+      "favoritesOnly": "Favorites only"
+    },
+    "form": {
+      "hintNew": "Turn on to save it under Previously owned.",
+      "hintOwned": "Moves to Previously owned when you save.",
+      "hintPreviouslyOwned": "Turn off and save to move it back to Owned.",
+      "saved": "{title} was saved.",
+      "savedMoved": "{title} was saved. It is now in {list}."
+    },
+    "describe": {
+      "notSet": "Not set",
+      "on": "On",
+      "off": "Off",
+      "unknownMount": "Unknown mount"
+    },
+    "rowActions": {
+      "notConfirmed": "Change not confirmed",
+      "deleted": "{title} was deleted.",
+      "deletedElsewhere": "{title} was deleted on another device.",
+      "sessionEndedCheck": "Your session ended. Sign in, then check again.",
+      "checkConnection": "Check your connection.",
+      "unconfirmedChange": "Couldn't confirm the change to {title}. {next}",
+      "changedElsewhere": "{title} was changed on another device. Choose the action again.",
+      "mayStillApply": "Couldn't confirm the change to {title}. It may still take effect.",
+      "sessionEndedTry": "Your session ended. Sign in, then try again.",
+      "refused": "Couldn't change {title}. {reason}",
+      "favoriteAdded": "{title} added to favorites.",
+      "favoriteRemoved": "{title} removed from favorites.",
+      "moved": "{title} moved to {list}."
+    },
+    "list": {
+      "deleteSessionEnded": "Couldn't confirm whether {title} was deleted. Your session ended. Sign in, then check again.",
+      "deleted": "{title} was deleted.",
+      "filterReset": "The {label} filter now shows all {type, select, camera {cameras} lens {lenses} other {items}}.",
+      "nowUnder": "{title} is now under {list}.",
+      "noLongerMatches": "{title} doesn't match the current search or filters.",
+      "nouns": {
+        "camera": "{count, plural, one {camera} other {cameras}}",
+        "lens": "{count, plural, one {lens} other {lenses}}"
+      },
+      "countOf": "{ownership, select, owned {owned {noun}} previouslyOwned {previously owned {noun}} other {{noun}}}",
+      "results": "{total} {noun}",
+      "resultsFiltered": "{shown} of {total} {noun}",
+      "resultsFor": " for “{search}”"
+    },
+    "add": {
+      "added": "{title} was added to your {type, select, camera {cameras} lens {lenses} other {items}}.",
+      "retry": "Press Add {type, select, camera {camera} lens {lens} other {item}} to try again.",
+      "deletedElsewhere": "{title} was saved and then deleted on another device. Press Add {type, select, camera {camera} lens {lens} other {item}} to add it again."
+    },
+    "validation": {
+      "purchaseDateFuture": "The purchase date can't be in the future.",
+      "amountFormat": "Enter an amount such as 120 or 120.50.",
+      "priceNeeded": "Enter the price, or clear the currency.",
+      "currencyFormat": "Enter a three-letter code such as USD.",
+      "currencyNeeded": "Choose the currency.",
+      "focalRequired": "Enter the focal length, such as 50 or 35-70.",
+      "focalInvalid": "Enter a focal length such as 50, or 35-70 for a zoom.",
+      "apertureRequired": "Enter the maximum aperture, such as 2 or 3.5-4.5.",
+      "apertureInvalid": "Enter an aperture such as 2.8, or 3.5-4.5 for a zoom.",
+      "focalOrder": "Put the short end first, such as 35-70.",
+      "apertureNeedsZoom": "An aperture range needs a focal range, such as 35-70.",
+      "apertureTooWide": "f/{value} is wider than the maximum aperture. Remove it, or press Reset.",
+      "markingsOrder": "List each marking once, from the smallest f-number up."
+    }
+  },
+  "cameras": {
+    "lensType": {
+      "interchangeable": "Interchangeable lens",
+      "fixed": "Built-in lens"
+    },
+    "speedSteps": {
+      "full": "Full stops",
+      "half": "Half stops",
+      "third": "Third stops",
+      "oldDial": "Old dial",
+      "custom": "Custom"
+    },
+    "lens": {
+      "builtIn": "Built-in {focal} {aperture}",
+      "unknownMount": "Unknown mount",
+      "mount": "{name} mount",
+      "unknown": "Unknown"
+    },
+    "columns": {
+      "favorite": "Favorite",
+      "camera": "Camera",
+      "format": "Format",
+      "lens": "Lens",
+      "serialNumber": "Serial number",
+      "ownership": "Ownership",
+      "actions": "Actions"
+    },
+    "filters": {
+      "format": "Format",
+      "mount": "Mount",
+      "unknownMount": "Unknown mount"
+    },
+    "table": {
+      "serial": "S/N {serial}",
+      "cameraSerial": "Camera {serial}",
+      "lensSerial": "Lens {serial}",
+      "loaded": "Loaded",
+      "shortId": "ID {id}"
+    },
+    "list": {
+      "title": "Cameras",
+      "add": "Add camera",
+      "loading": "Loading cameras",
+      "loadFailed": "Couldn't load your cameras.",
+      "emptyTitle": "No cameras yet",
+      "emptyDescription": "Add your first camera to see it here."
+    },
+    "details": {
+      "deleted": "{title} was deleted.",
+      "loading": "Loading the camera",
+      "notFoundTitle": "Camera not found",
+      "notFoundDescription": "It may have been deleted, or the link is wrong.",
+      "back": "Back to cameras",
+      "loadFailed": "Couldn't load this camera.",
+      "specifications": "Body specifications",
+      "brand": "Brand",
+      "model": "Model",
+      "nickname": "Your name for this camera",
+      "format": "Film format",
+      "cameraSerial": "Camera serial number",
+      "serial": "Serial number",
+      "lensType": "Lens type",
+      "builtInLens": "Built-in lens",
+      "focalLength": "Focal length",
+      "maxAperture": "Maximum aperture",
+      "mount": "Mount",
+      "markings": "Aperture markings",
+      "speeds": "Shutter speeds",
+      "ownership": "Ownership, purchase and notes",
+      "ownershipRow": "Ownership",
+      "lensSerial": "Lens serial number",
+      "condition": "Condition",
+      "purchaseDate": "Purchase date",
+      "purchasePrice": "Purchase price",
+      "notes": "Notes",
+      "moreActions": "More actions for {title}"
+    },
+    "form": {
+      "addTitle": "Add camera",
+      "editTitle": "Edit {title}",
+      "save": "Save changes",
+      "unsaved": "Unsaved changes",
+      "specifications": "Body specifications",
+      "brand": "Brand",
+      "brandPlaceholder": "e.g. Nikon",
+      "model": "Model",
+      "modelPlaceholder": "e.g. S2",
+      "nickname": "Your name for this camera (optional)",
+      "nicknamePlaceholder": "e.g. Brass Top",
+      "nicknameHint": "Distinguishes copies of the same model.",
+      "format": "Film format",
+      "formatPlaceholder": "Choose format…",
+      "cameraSerial": "Camera serial number (optional)",
+      "serial": "Serial number (optional)",
+      "serialPlaceholder": "e.g. 6148204",
+      "serialHint": "Saved as typed, leading zeros included, to tell copies apart.",
+      "previouslyOwned": "I no longer own this"
+    },
+    "lensFields": {
+      "lensType": "Lens type",
+      "hint": {
+        "interchangeable": "Records the body mount; lenses are chosen on rolls.",
+        "fixed": "The lens is part of the camera and saved with it."
+      },
+      "removeBuiltIn": "Saving will remove the built-in lens details.",
+      "removeMount": "Saving will remove the {mount}.",
+      "mount": "Mount",
+      "unknownMount": "Unknown mount",
+      "notListed": "Not listed",
+      "noMatchingMount": "No matching mount. Choose Unknown mount.",
+      "loadingMounts": "Loading mounts…",
+      "searchMounts": "Search mounts, e.g. M, LTM, Nikon F…",
+      "loadMountsFailed": "Couldn't load the mounts.",
+      "retry": "Retry",
+      "mountHint": "Not listed? Choose Unknown mount. Your administrator can add it.",
+      "builtInTitle": "Built-in lens",
+      "builtInHint": "Saved on the camera; it never appears among your lenses.",
+      "builtInName": "Built-in lens name",
+      "builtInNamePlaceholder": "e.g. Canon Lens 40mm f/1.7",
+      "lensSerial": "Lens serial number (optional)",
+      "lensSerialPlaceholder": "e.g. 209481",
+      "lensSerialHint": "Separate from the camera serial number."
+    },
+    "speeds": {
+      "title": "Shutter speeds (optional)",
+      "summary": "{count, plural, one {{first}, # speed} other {{first} to {last}, # speeds}}",
+      "bulbShort": "B",
+      "timeShort": "T",
+      "bulb": "Bulb (B)",
+      "time": "Time (T)",
+      "includeBulb": "Include Bulb (B)",
+      "includeTime": "Include Time (T)",
+      "reversed": "Choose a fastest speed shorter than the slowest.",
+      "rebuilt": "List rebuilt.",
+      "reset": "List reset.",
+      "cleared": "{count, plural, one {# speed} other {# speeds}} cleared.",
+      "allCleared": "Speeds cleared.",
+      "removed": "{speed} removed.",
+      "added": "{speed} added.",
+      "included": "{label} included.",
+      "alreadyIncluded": "{label} is already included.",
+      "duplicate": "{speed} is already recorded.",
+      "needsSeconds": "Add \"s\" for seconds, such as {example}.",
+      "invalid": "Enter a speed such as 1/160, 160 or 0.7s.",
+      "choose": "Choose a speed",
+      "steps": "Dial steps",
+      "stepsCustomHint": "This list matches no preset. Choose steps to rebuild it; speeds you added stay.",
+      "stepsHint": "The spacing of the dial’s click stops.",
+      "slowest": "Slowest speed",
+      "slowestHint": "Longest timed exposure.",
+      "fastest": "Fastest speed",
+      "fastestHint": "Top mechanical or electronic speed.",
+      "recorded": "Recorded speeds",
+      "none": "None yet. Choose the slowest and fastest speeds, or add a speed.",
+      "remove": "Remove {speed}",
+      "rebuildHint": "Changing the range or steps rebuilds the list and keeps speeds you added. Reset brings back the preset alone.",
+      "add": "Add",
+      "resetButton": "Reset",
+      "clear": "Clear",
+      "adds": "Adds {count, plural, one {{value} second} other {{value} seconds}}.",
+      "typeBT": "Type B or T to include Bulb or Time.",
+      "addLabel": "Add a speed",
+      "addPlaceholder": "Add speed (e.g. 1/160 or 0.7s)"
+    },
+    "validation": {
+      "brandRequired": "Enter the brand.",
+      "modelRequired": "Enter the model.",
+      "formatRequired": "Choose a film format.",
+      "lensTypeRequired": "Choose the lens type.",
+      "mountRequired": "Choose a mount, or Unknown mount.",
+      "lensNameRequired": "Enter the lens name.",
+      "speedOrder": "Choose a fastest speed shorter than the slowest.",
+      "speedFormat": "Enter a fraction of a second, such as 1/125 or 2/1.",
+      "speedReduce": "Reduce the fraction, such as 1/2 for 2/4."
+    },
+    "history": {
+      "title": "Film history",
+      "loaded": "Loaded",
+      "unloaded": "Unloaded",
+      "loadedOn": "Loaded: {date}",
+      "unloadedOn": "Unloaded: {date}",
+      "shootingIso": "Shooting ISO: {iso}",
+      "notRecorded": "Not recorded"
+    }
+  },
   "ui": {
     "loading": "Loading",
     "close": "Close",
@@ -153,6 +622,28 @@
     "previous": "Previous",
     "next": "Next",
     "morePages": "More pages",
-    "noMatches": "No matches"
+    "noMatches": "No matches",
+    "pickDate": "Pick a date",
+    "clearDate": "Clear date",
+    "today": "Today",
+    "dateLocale": "en",
+    "formatting": "Formatting",
+    "undo": "Undo",
+    "redo": "Redo",
+    "heading1": "Heading 1",
+    "heading2": "Heading 2",
+    "heading3": "Heading 3",
+    "bold": "Bold",
+    "italic": "Italic",
+    "strikethrough": "Strikethrough",
+    "inlineCode": "Inline code",
+    "bulletList": "Bullet list",
+    "numberedList": "Numbered list",
+    "quote": "Quote",
+    "codeBlock": "Code block",
+    "divider": "Divider",
+    "link": "Link",
+    "linkUrl": "Link URL",
+    "apply": "Apply"
   }
 }

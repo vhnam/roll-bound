@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
 
 import { Alert, AlertDescription } from '@roll-bound/ui/components/alert';
@@ -8,6 +9,7 @@ import type { EditSave } from '#/shared/hooks/use-edit-save';
 
 /** Above the form: the item changed or went away on another device (spec: AC25). */
 export function SaveConflictNotice({ edit }: { edit: EditSave }) {
+  const translate = useTranslations('form.conflict');
   const { conflict, notice, takeLatest, keepMine } = edit;
   const ref = useRef<HTMLDivElement>(null);
   const kind = conflict?.kind;
@@ -26,10 +28,10 @@ export function SaveConflictNotice({ edit }: { edit: EditSave }) {
           <>
             {conflict.hasLoadFailed && (
               <p className="text-destructive">
-                Couldn't load the latest version.{' '}
+                {translate('loadFailed')}{' '}
                 {conflict.needsSignIn
-                  ? 'Your session ended. Sign in, then choose again.'
-                  : 'Check your connection, then choose again.'}
+                  ? translate('sessionEnded')
+                  : translate('checkConnection')}
                 {conflict.needsSignIn && <SignInLink />}
               </p>
             )}
@@ -41,7 +43,7 @@ export function SaveConflictNotice({ edit }: { edit: EditSave }) {
                 disabled={conflict.isLoading}
                 onClick={takeLatest}
               >
-                Use latest version
+                {translate('useLatest')}
               </Button>
               <Button
                 type="button"
@@ -49,7 +51,7 @@ export function SaveConflictNotice({ edit }: { edit: EditSave }) {
                 disabled={conflict.isLoading}
                 onClick={keepMine}
               >
-                Keep my changes
+                {translate('keepMine')}
               </Button>
             </div>
           </>

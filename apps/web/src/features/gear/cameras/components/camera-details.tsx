@@ -1,6 +1,7 @@
 'use client';
 
 import { IconCamera, IconDots, IconPencil } from '@tabler/icons-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -31,37 +32,39 @@ import { Skeleton } from '@roll-bound/ui/components/skeleton';
 import {
   CAMERAS_PATH,
   cameraEditPath,
-  LENS_TYPE_LABELS,
 } from '#/features/gear/cameras/constants/cameras.constants';
 import { useCameraDetails } from '#/features/gear/cameras/hooks/use-camera-details';
-import { lensLabel } from '#/features/gear/cameras/lib/camera-inventory';
+import { useCameraLabels } from '#/features/gear/cameras/hooks/use-camera-labels';
 import { formatSpeed } from '#/features/gear/cameras/lib/shutter-speeds';
 import type { Camera } from '#/features/gear/cameras/queries';
 import {
-  CONDITION_LABELS,
   DeleteGearDialog,
   DetailsChips,
   FavoriteButton,
   formatFocalLength,
   formatMaxAperture,
   gearTitle,
-  OWNERSHIP_LABELS,
+  useGearLabels,
 } from '#/features/gear/common';
 
 import {
   DetailsCard,
   DetailsList,
-  formatDate,
   formatPrice,
+  useFormatDate,
 } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
-import { FILM_FORMAT_LABELS } from '#/shared/constants/film-format-labels';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
-
-/** Recorded values as chips, or "Not recorded". */
+import { useFilmFormatLabels } from '#/shared/hooks/use-film-format-labels';
 
 /** The Camera details screen. */
 export function CameraDetails({ id }: { id: string }) {
+  const translate = useTranslations('cameras.details');
+  const translateCommon = useTranslations('common');
+  const labels = useGearLabels();
+  const cameraLabels = useCameraLabels();
+  const formats = useFilmFormatLabels();
+  const formatDate = useFormatDate();
   const details = useCameraDetails(id);
   const { camera } = details;
   useDocumentTitle(camera ? gearTitle(camera) : null);
@@ -71,7 +74,7 @@ export function CameraDetails({ id }: { id: string }) {
       <div
         role="status"
         aria-busy="true"
-        aria-label="Loading the camera"
+        aria-label={translate('loading')}
         className="flex flex-col gap-4 p-8"
       >
         <Skeleton className="h-8 w-80" />
@@ -89,9 +92,9 @@ export function CameraDetails({ id }: { id: string }) {
             <EmptyMedia variant="icon">
               <IconCamera aria-hidden />
             </EmptyMedia>
-            <EmptyTitle>Camera not found</EmptyTitle>
+            <EmptyTitle>{translate('notFoundTitle')}</EmptyTitle>
             <EmptyDescription>
-              It may have been deleted, or the link is wrong.
+              {translate('notFoundDescription')}
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
@@ -99,7 +102,7 @@ export function CameraDetails({ id }: { id: string }) {
               href={CAMERAS_PATH}
               className={buttonVariants({ variant: 'outline' })}
             >
-              Back to cameras
+              {translate('back')}
             </Link>
           </EmptyContent>
         </Empty>
@@ -111,7 +114,7 @@ export function CameraDetails({ id }: { id: string }) {
     return (
       <div className="p-8">
         <Alert variant="destructive">
-          <AlertDescription>Couldn't load this camera.</AlertDescription>
+          <AlertDescription>{translate('loadFailed')}</AlertDescription>
           <AlertAction>
             <Button
               variant="outline"
@@ -119,7 +122,9 @@ export function CameraDetails({ id }: { id: string }) {
               disabled={details.isRetrying}
               onClick={details.retry}
             >
-              {details.isRetrying ? 'Retrying…' : 'Retry'}
+              {details.isRetrying
+                ? translateCommon('retrying')
+                : translateCommon('retry')}
             </Button>
           </AlertAction>
         </Alert>
@@ -136,7 +141,9 @@ export function CameraDetails({ id }: { id: string }) {
               {gearTitle(camera)}
             </h1>
             {camera.ownership === 'previouslyOwned' && (
-              <Badge variant="secondary">Previously owned</Badge>
+              <Badge variant="secondary">
+                {labels.ownership.previouslyOwned}
+              </Badge>
             )}
           </div>
           {camera.nickname && (
@@ -149,43 +156,54 @@ export function CameraDetails({ id }: { id: string }) {
       </div>
 
       <div className="flex flex-col gap-6 p-8">
-        <DetailsCard title="Body specifications">
+        <DetailsCard title={translate('specifications')}>
           <DetailsList
             rows={[
-              ['Brand', camera.brand],
-              ['Model', camera.model],
-              ['Your name for this camera', camera.nickname],
-              ['Film format', FILM_FORMAT_LABELS[camera.format]],
+              [translate('brand'), camera.brand],
+              [translate('model'), camera.model],
+              [translate('nickname'), camera.nickname],
+              [translate('format'), formats[camera.format]],
               [
-                camera.builtInLens ? 'Camera serial number' : 'Serial number',
+                camera.builtInLens
+                  ? translate('cameraSerial')
+                  : translate('serial'),
                 camera.serialNumber && (
                   <span className="font-mono">{camera.serialNumber}</span>
                 ),
               ],
-              ['Lens type', LENS_TYPE_LABELS[camera.lensType]],
+              [translate('lensType'), cameraLabels.lensType[camera.lensType]],
               ...(camera.builtInLens
                 ? ([
-                    ['Built-in lens', camera.builtInLens.name],
-                    ['Focal length', formatFocalLength(camera.builtInLens)],
-                    ['Maximum aperture', formatMaxAperture(camera.builtInLens)],
+                    [translate('builtInLens'), camera.builtInLens.name],
+                    [
+                      translate('focalLength'),
+                      formatFocalLength(camera.builtInLens),
+                    ],
+                    [
+                      translate('maxAperture'),
+                      formatMaxAperture(camera.builtInLens),
+                    ],
                   ] as [string, ReactNode][])
-                : ([['Mount', lensLabel(camera)]] as [string, ReactNode][])),
+                : ([[translate('mount'), cameraLabels.lens(camera)]] as [
+                    string,
+                    ReactNode,
+                  ][])),
             ]}
           />
         </DetailsCard>
 
         {camera.builtInLens && (
-          <DetailsCard title="Aperture markings">
+          <DetailsCard title={translate('markings')}>
             <DetailsChips
-              label="Aperture markings"
+              label={translate('markings')}
               values={camera.builtInLens.apertures.map((value) => `f/${value}`)}
             />
           </DetailsCard>
         )}
 
-        <DetailsCard title="Shutter speeds">
+        <DetailsCard title={translate('speeds')}>
           <DetailsChips
-            label="Shutter speeds"
+            label={translate('speeds')}
             values={[
               ...camera.shutterSpeeds.map(formatSpeed),
               ...(camera.hasBulb ? ['B'] : []),
@@ -194,14 +212,14 @@ export function CameraDetails({ id }: { id: string }) {
           />
         </DetailsCard>
 
-        <DetailsCard title="Ownership, purchase and notes">
+        <DetailsCard title={translate('ownership')}>
           <DetailsList
             rows={[
-              ['Ownership', OWNERSHIP_LABELS[camera.ownership]],
+              [translate('ownershipRow'), labels.ownership[camera.ownership]],
               ...(camera.builtInLens
                 ? ([
                     [
-                      'Lens serial number',
+                      translate('lensSerial'),
                       camera.builtInLens.serialNumber && (
                         <span className="font-mono">
                           {camera.builtInLens.serialNumber}
@@ -211,15 +229,15 @@ export function CameraDetails({ id }: { id: string }) {
                   ] as [string, ReactNode][])
                 : []),
               [
-                'Condition',
-                camera.condition && CONDITION_LABELS[camera.condition],
+                translate('condition'),
+                camera.condition && labels.condition[camera.condition],
               ],
               [
-                'Purchase date',
+                translate('purchaseDate'),
                 camera.purchaseDate && formatDate(camera.purchaseDate),
               ],
               [
-                'Purchase price',
+                translate('purchasePrice'),
                 camera.purchasePrice && (
                   <span className="font-mono">
                     {formatPrice(camera.purchasePrice)}
@@ -227,7 +245,7 @@ export function CameraDetails({ id }: { id: string }) {
                 ),
               ],
               [
-                'Notes',
+                translate('notes'),
                 camera.notes && (
                   <LazyRichTextView value={camera.notes} variant="notes" />
                 ),
@@ -252,6 +270,8 @@ type CameraActionsProps = {
 };
 
 function CameraActions({ camera, details }: CameraActionsProps) {
+  const translate = useTranslations('cameras.details');
+  const translateRow = useTranslations('gear.rowMenu');
   const { pending } = details;
   return (
     <div className="flex shrink-0 items-center gap-2">
@@ -265,7 +285,7 @@ function CameraActions({ camera, details }: CameraActionsProps) {
         className={buttonVariants({ variant: 'outline' })}
       >
         <IconPencil aria-hidden data-icon="inline-start" />
-        Edit
+        {translateRow('edit')}
       </Link>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -273,7 +293,9 @@ function CameraActions({ camera, details }: CameraActionsProps) {
             <Button
               variant="outline"
               size="icon"
-              aria-label={`More actions for ${gearTitle(camera)}`}
+              aria-label={translate('moreActions', {
+                title: gearTitle(camera),
+              })}
             />
           }
         >
@@ -285,8 +307,8 @@ function CameraActions({ camera, details }: CameraActionsProps) {
             onClick={() => details.changeOwnership(camera)}
           >
             {camera.ownership === 'owned'
-              ? 'Mark as no longer owned'
-              : 'Restore'}
+              ? translateRow('markNoLongerOwned')
+              : translateRow('restore')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
@@ -294,7 +316,7 @@ function CameraActions({ camera, details }: CameraActionsProps) {
             disabled={pending !== undefined}
             onClick={() => details.deletion.open(camera)}
           >
-            Delete
+            {translateRow('delete')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

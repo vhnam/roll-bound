@@ -1,5 +1,6 @@
 import { IconStar, IconStarFilled } from '@tabler/icons-react';
 import { cn } from 'cn';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@roll-bound/ui/components/button';
 
@@ -22,6 +23,7 @@ export function FavoriteButton({
   isDisabled,
   onToggle,
 }: FavoriteButtonProps) {
+  const translate = useTranslations('common');
   return (
     <Button
       variant="ghost"
@@ -30,7 +32,7 @@ export function FavoriteButton({
         'size-11',
         favorite ? 'text-primary hover:text-primary' : 'text-muted-foreground'
       )}
-      aria-label={`Favorite, ${name}`}
+      aria-label={translate('favoriteOf', { name })}
       aria-pressed={favorite}
       // Stays focusable while saving, so a keyboard user keeps their place.
       focusableWhenDisabled

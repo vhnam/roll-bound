@@ -1,10 +1,20 @@
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { Fragment, type ReactNode } from 'react';
 
 import { Card, CardContent } from '@roll-bound/ui/components/card';
-import { formatIsoDate } from '@roll-bound/ui/lib/date';
+import { formatIsoDate, fromIsoDate } from '@roll-bound/ui/lib/date';
 
+/** English only; a screen in the person's language uses `useFormatDate`. */
 export const formatDate = formatIsoDate;
+
+/** A calendar day from "yyyy-mm-dd", written the way the person's language writes it. */
+export function useFormatDate() {
+  const format = useFormatter();
+  return (isoDate: string) => {
+    const date = fromIsoDate(isoDate);
+    return date ? format.dateTime(date, { dateStyle: 'medium' }) : '';
+  };
+}
 
 // shortcut: common currencies only, Intl has no currency-to-country table; others
 // (and the euro, which many countries share) follow the viewer's locale. Add codes as needed.

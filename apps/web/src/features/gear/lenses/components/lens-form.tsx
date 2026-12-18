@@ -10,7 +10,7 @@ import { FieldGroup } from '@roll-bound/ui/components/field';
 import {
   ApertureMarkingsSection,
   OpticsInputs,
-  ownershipHint,
+  useGearText,
   OwnershipSection,
   type GearEditSave,
   SaveConflictNotice,
@@ -58,6 +58,7 @@ export function LensForm({
   controller,
   cancelHref,
 }: LensFormProps) {
+  const { ownershipHint } = useGearText();
   const {
     form,
     mounts,

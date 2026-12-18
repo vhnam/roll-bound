@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
@@ -14,7 +15,7 @@ import { gearTitle } from '#/features/gear/common/lib/gear-inventory';
 
 import {
   type SaveMessage,
-  unconfirmedMessage,
+  useSaveMessages,
 } from '#/shared/hooks/use-edit-save';
 import { useSending } from '#/shared/hooks/use-sending';
 import { ApiError } from '#/shared/lib/api-client';
@@ -82,6 +83,8 @@ export function useGearAdd<
   };
 }) {
   const router = useRouter();
+  const translate = useTranslations('gear.add');
+  const saveMessages = useSaveMessages();
   // Busy until the next page renders, not only until the api answers.
   const [navigating, startTransition] = useTransition();
   // Made once for this draft. A retry after a lost response sends the same ID, so
@@ -97,7 +100,7 @@ export function useGearAdd<
 
   function toastAdded(item: Item) {
     toast.add({
-      title: `${titleOf(item)} was added to your ${noun.many}.`,
+      title: translate('added', { title: titleOf(item), type: noun.one }),
       type: 'success',
     });
   }
@@ -131,7 +134,11 @@ export function useGearAdd<
       setAttempts(sent);
       setIsUnconfirmed(true);
       setMessage(
-        unconfirmedMessage(title, `Press Add ${noun.one} to try again.`, error)
+        saveMessages.unconfirmed(
+          title,
+          translate('retry', { type: noun.one }),
+          error
+        )
       );
       return;
     }
@@ -157,7 +164,7 @@ export function useGearAdd<
       setIsUnconfirmed(false);
       setAttempts([]);
       setMessage({
-        text: `${title} was saved and then deleted on another device. Press Add ${noun.one} to add it again.`,
+        text: translate('deletedElsewhere', { title, type: noun.one }),
         isError: true,
       });
       return;
