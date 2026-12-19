@@ -8,6 +8,7 @@ import { requireAdmin } from '#/server/auth/session';
 
 import { WorkspaceHeader } from '#/shared/components/layout/workspace-header';
 import { WorkspaceShellPlaceholder } from '#/shared/components/layout/workspace-placeholder';
+import { AccountProvider } from '#/shared/providers/account-provider';
 import { QueryProvider } from '#/shared/providers/query-provider';
 
 async function Frame({ children }: PropsWithChildren) {
@@ -23,7 +24,7 @@ async function Frame({ children }: PropsWithChildren) {
         account={<SidebarAccount user={user} />}
       >
         <AdminAccessGuard />
-        {children}
+        <AccountProvider accountId={user.id}>{children}</AccountProvider>
       </AdminShell>
     </QueryProvider>
   );
