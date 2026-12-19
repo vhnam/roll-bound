@@ -1486,6 +1486,11 @@
     },
     "table": {
       "stockCaption": "Available film by stock",
+      "camera": "Camera",
+      "developmentLab": "Development lab",
+      "cameraNotRecorded": "Camera not recorded",
+      "labNotRecorded": "Lab not recorded",
+      "selfDeveloped": "Self-developed",
       "stockAndFormat": "Stock and format",
       "inStock": "In stock",
       "expired": "Expired",
