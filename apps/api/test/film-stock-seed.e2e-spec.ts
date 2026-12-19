@@ -38,6 +38,8 @@ const onShared = async (statement: string) => {
 const PORTRA_400 = '6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a02';
 const GOLD_200 = '6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a05';
 const HP5_PLUS = '6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a14';
+const KENTMERE_400 = '6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a24';
+const FOMAPAN_100 = '6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a25';
 
 describe('starter film catalog (e2e)', () => {
   let app: INestApplication<App>;
@@ -186,5 +188,30 @@ describe('starter film catalog (e2e)', () => {
       /hp5/i.test(stock.name)
     );
     expect(matches.map((stock) => stock.id)).toEqual([id]);
+  });
+
+  it('recognizes the other ways a stock is commonly written', async () => {
+    // HP5 Plus, Kentmere Pan 400 and Fomapan 100.
+    const seeded = [HP5_PLUS, KENTMERE_400, FOMAPAN_100];
+    await pool.query(
+      `DELETE FROM film_stocks WHERE scope = 'public'
+       AND (id = ANY($1) OR lower(name) LIKE '%hp5%')`,
+      [seeded]
+    );
+    for (const [brand, name] of [
+      ['Ilford', 'HP5+'],
+      ['Harman', 'Kentmere 400'],
+      ['Foma', '100'],
+    ])
+      await pool.query(
+        `INSERT INTO film_stocks (id, scope, brand, name, status)
+         VALUES ($1, 'public', $2, $3, 'active')`,
+        [randomUUID(), brand, name]
+      );
+
+    await reseed();
+
+    const ids = (await adminList()).map((stock) => stock.id);
+    expect(ids.filter((id) => seeded.includes(id))).toEqual([]);
   });
 });
