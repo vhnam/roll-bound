@@ -90,6 +90,15 @@ export function groupRolls(
   );
 }
 
+/** Home's warning: the available rolls inside the warning period, grouped. */
+export function groupExpiringSoon(all: FilmRoll[], today = new Date()) {
+  const soon = all.filter(
+    (roll) =>
+      roll.status === 'inStock' && expiryStatus(roll, today) === 'expiresSoon'
+  );
+  return groupRolls(soon, soon, today);
+}
+
 export type RollFilters = {
   search: string;
   digitized: string;

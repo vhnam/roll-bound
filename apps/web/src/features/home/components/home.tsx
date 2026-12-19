@@ -3,6 +3,7 @@
 import { IconPhoto } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 
+import { ExpiringFilm } from '#/features/home/components/expiring-film';
 import { RollCounts } from '#/features/home/components/roll-counts';
 import { useHome } from '#/features/home/hooks/use-home';
 
@@ -39,7 +40,10 @@ export function Home() {
             />
           ) : (
             // A new Home section goes here and takes the same rolls.
-            <RollCounts rolls={data} />
+            <>
+              <RollCounts rolls={data} />
+              <ExpiringFilm rolls={data} />
+            </>
           ))}
       </div>
     </div>

@@ -1739,6 +1739,8 @@
     "loading": "Loading your film rolls",
     "loadFailed": "Couldn't load your film rolls.",
     "emptyTitle": "No film rolls yet",
-    "emptyDescription": "Add your film rolls to see which need attention."
+    "emptyDescription": "Add your film rolls to see which need attention.",
+    "expiringTitle": "Shoot first",
+    "expiringGroup": "{count, plural, one {# roll} other {# rolls}} · earliest expiry {date}"
   }
 }

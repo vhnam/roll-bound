@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { FilmRoll } from '@roll-bound/contracts';
 
-import { queryRolls, readRollFilters } from './film-roll-inventory';
+import {
+  groupExpiringSoon,
+  queryRolls,
+  readRollFilters,
+} from './film-roll-inventory';
 
 const today = new Date(2026, 11, 16);
 
@@ -177,5 +181,35 @@ describe('searching a roll’s history', () => {
     ];
     for (const term of ['neg-42', 'dev house', 'scan shop', 'ae-1'])
       expect(titles(rolls, `search=${term}`)).toEqual(['full']);
+  });
+});
+
+describe('groupExpiringSoon', () => {
+  const soon = { expiryYear: 2027, expiryMonth: 2 };
+
+  it('groups only the available rolls that expire soon, by stock and format', () => {
+    const groups = groupExpiringSoon(
+      [
+        roll(soon),
+        roll({ ...soon, expiryMonth: 1 }),
+        roll({ ...soon, format: '120' }),
+        roll({ expiryYear: 2026, expiryMonth: 11 }),
+        roll({ expiryYear: 2027, expiryMonth: 3 }),
+        roll({ expiryYear: 2027 }),
+        roll({}),
+        roll({ ...soon, status: 'loaded' }),
+      ],
+      today
+    );
+    expect(
+      groups.map(({ roll: first, count, earliest }) => [
+        first.format,
+        count,
+        earliest?.expiryMonth,
+      ])
+    ).toEqual([
+      ['120', 1, 2],
+      ['135', 2, 1],
+    ]);
   });
 });
