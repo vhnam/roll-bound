@@ -245,7 +245,10 @@ for (const flow of flows)
     otherRegisteredUser: second,
   }) => {
     const entry = () => page.getByLabel(flow.entry, { exact: true });
-    const cancel = () => page.getByRole('link', { name: 'Cancel' }).click();
+    const cancel = async () => {
+      await expectAddScreen(page);
+      await page.getByRole('link', { name: 'Cancel' }).click();
+    };
     await signInTo(page, first);
     const origin = await flow.origin(page);
     await page.goto(origin);
