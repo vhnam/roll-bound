@@ -1,0 +1,20 @@
+import type { Page } from '@playwright/test';
+
+import { expect } from '../auth/auth-fixtures';
+
+/** Writes through the web app's api proxy, as the signed-in user. */
+export async function write<Result>(
+  page: Page,
+  path: string,
+  data: object,
+  method: 'POST' | 'PUT' = 'POST'
+) {
+  const response = await page.request.fetch(path, {
+    method,
+    // The proxy refuses writes whose Origin is not the web app.
+    headers: { Origin: new URL(page.url()).origin },
+    data,
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+  return (await response.json()) as Result;
+}

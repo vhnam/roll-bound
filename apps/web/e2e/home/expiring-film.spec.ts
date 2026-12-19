@@ -1,19 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Page } from '@playwright/test';
-
 import { expect, test } from '../auth/auth-fixtures';
 import { addCamera } from '../gear/camera-actions';
 import { signInTo } from '../gear/lens-actions';
-
-async function post(page: Page, path: string, data: object) {
-  // The proxy refuses writes whose Origin is not the web app.
-  const res = await page.request.post(path, {
-    data,
-    headers: { Origin: new URL(page.url()).origin },
-  });
-  expect(res.ok()).toBe(true);
-}
+import { write } from '../support/api';
 
 test('warns about available film that expires within three months and opens those rolls', async ({
   page,
@@ -24,7 +14,7 @@ test('warns about available film that expires within three months and opens thos
   await page.clock.setFixedTime(new Date(2026, 0, 31, 12));
   await signInTo(page, registeredUser);
   const stock = randomUUID();
-  await post(page, '/api/film-stocks', {
+  await write(page, '/api/film-stocks', {
     id: stock,
     brand: 'Kodak',
     name: 'Gold',
@@ -38,7 +28,7 @@ test('warns about available film that expires within three months and opens thos
     expiryMonth: number | null
   ) => {
     const id = randomUUID();
-    await post(page, '/api/film-rolls', {
+    await write(page, '/api/film-rolls', {
       ids: [id],
       filmStockId: stock,
       format,

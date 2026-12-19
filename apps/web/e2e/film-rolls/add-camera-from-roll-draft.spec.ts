@@ -5,15 +5,17 @@ import type { Page } from '@playwright/test';
 import { signIn, signOut } from '../auth/auth-actions';
 import { expect, test } from '../auth/auth-fixtures';
 import { signInTo } from '../gear/lens-actions';
+import { write } from '../support/api';
 
 async function addStock(page: Page) {
   const id = randomUUID();
   const name = `HP5 ${id.slice(0, 8)}`;
-  const response = await page.request.post('/api/film-stocks', {
-    data: { id, brand: 'Ilford', name, formats: ['135', '120'] },
-    headers: { Origin: new URL(page.url()).origin },
+  await write(page, '/api/film-stocks', {
+    id,
+    brand: 'Ilford',
+    name,
+    formats: ['135', '120'],
   });
-  expect(response.ok()).toBe(true);
   return name;
 }
 
@@ -129,11 +131,12 @@ async function rollIn(page: Page, status: 'exposed' | 'developed') {
   await addStock(page);
   const stocks = await (await page.request.get('/api/film-stocks')).json();
   const id = randomUUID();
-  const response = await page.request.post('/api/film-rolls', {
-    data: { ids: [id], filmStockId: stocks[0].id, format: '135', status },
-    headers: { Origin: new URL(page.url()).origin },
+  await write(page, '/api/film-rolls', {
+    ids: [id],
+    filmStockId: stocks[0].id,
+    format: '135',
+    status,
   });
-  expect(response.ok()).toBe(true);
   return `/film/rolls/${id}`;
 }
 
@@ -257,6 +260,22 @@ for (const flow of flows)
     await switchTo(page, second, first);
     await page.goto(`${origin}?resumeRoll=1`);
     await expect(entry()).toHaveValue('Entry of A');
+  });
+
+for (const flow of flows)
+  test(`browser Back keeps the draft: ${flow.name}`, async ({
+    page,
+    registeredUser,
+  }) => {
+    await signInTo(page, registeredUser);
+    const origin = await flow.origin(page);
+    await page.goto(origin);
+    await flow.leave(page, 'Kept entry');
+    await expect(page).toHaveURL(/returnToRoll=|scanners\/new|labs\/new/);
+    await page.goBack();
+    await expect(page.getByLabel(flow.entry, { exact: true })).toHaveValue(
+      'Kept entry'
+    );
   });
 
 test('a draft without an owner is ignored', async ({

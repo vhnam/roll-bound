@@ -1,25 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Page } from '@playwright/test';
+import type { FilmRoll } from '@roll-bound/contracts';
 
 import { expect, test } from '../auth/auth-fixtures';
 import { signInTo } from '../gear/lens-actions';
-
-/** Writes through the web app's api proxy, as the signed-in user. */
-async function write(
-  page: Page,
-  path: string,
-  data: object,
-  method: 'POST' | 'PUT' = 'POST'
-) {
-  const response = await page.request.fetch(path, {
-    method,
-    headers: { Origin: new URL(page.url()).origin },
-    data,
-  });
-  expect(response.ok(), await response.text()).toBe(true);
-  return response.json();
-}
+import { write } from '../support/api';
 
 test('traces two identical rolls to their camera and development lab', async ({
   page,
@@ -58,18 +43,18 @@ test('traces two identical rolls to their camera and development lab', async ({
     name: 'Darkroom One',
   });
   await write(page, '/api/labs', { id: ids.scanningLab, name: 'Pixel Two' });
-  const [first, second] = await write(page, '/api/film-rolls', {
+  const [first, second] = await write<FilmRoll[]>(page, '/api/film-rolls', {
     ids: [ids.first, ids.second],
     filmStockId: ids.stock,
     format: '135',
   });
 
   const versions = new Map<string, number>([
-    [ids.first, first.version],
-    [ids.second, second.version],
+    [ids.first, first!.version],
+    [ids.second, second!.version],
   ]);
   const act = async (id: string, action: object) => {
-    const roll = await write(page, `/api/film-rolls/${id}/actions`, {
+    const roll = await write<FilmRoll>(page, `/api/film-rolls/${id}/actions`, {
       expectedVersion: versions.get(id),
       ...action,
     });
@@ -119,7 +104,7 @@ test('traces two identical rolls to their camera and development lab', async ({
     page.getByRole('row').filter({ hasText: shortId });
 
   await page.goto('/film/rolls?status=all');
-  await expect(row(second.shortId)).toContainText('Camera not recorded');
+  await expect(row(second!.shortId)).toContainText('Camera not recorded');
 
   await loadAndUnload(ids.first);
   await act(ids.first, {
@@ -149,27 +134,27 @@ test('traces two identical rolls to their camera and development lab', async ({
   );
 
   await page.reload();
-  await expect(row(first.shortId)).toContainText('Nikon FM2');
-  await expect(row(first.shortId)).toContainText('Darkroom One');
-  await expect(row(first.shortId)).not.toContainText('Pixel Two');
-  await expect(row(second.shortId)).toContainText('Nikon FM2');
-  await expect(row(second.shortId)).toContainText('Lab not recorded');
-  await expect(row(second.shortId)).not.toContainText('Pixel Two');
+  await expect(row(first!.shortId)).toContainText('Nikon FM2');
+  await expect(row(first!.shortId)).toContainText('Darkroom One');
+  await expect(row(first!.shortId)).not.toContainText('Pixel Two');
+  await expect(row(second!.shortId)).toContainText('Nikon FM2');
+  await expect(row(second!.shortId)).toContainText('Lab not recorded');
+  await expect(row(second!.shortId)).not.toContainText('Pixel Two');
 
-  await row(first.shortId)
+  await row(first!.shortId)
     .getByRole('link', { name: /Kodak Trace 400/ })
     .click();
   await expect(page).toHaveURL(new RegExp(`/film/rolls/${ids.first}$`));
-  await expect(page.getByText(first.shortId)).toBeVisible();
+  await expect(page.getByText(first!.shortId)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Nikon FM2' })).toBeVisible();
   await expect(page.getByText('Darkroom One')).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/film\/rolls\?status=all$/);
 
-  await row(second.shortId)
+  await row(second!.shortId)
     .getByRole('link', { name: /Kodak Trace 400/ })
     .click();
-  await expect(page.getByText(second.shortId)).toBeVisible();
+  await expect(page.getByText(second!.shortId)).toBeVisible();
   await page.getByRole('button', { name: 'Edit' }).click();
   await page.getByLabel('Development by').click();
   await page.getByRole('option', { name: 'Self-developed' }).click();
@@ -177,6 +162,6 @@ test('traces two identical rolls to their camera and development lab', async ({
   await expect(page).toHaveURL(new RegExp(`/film/rolls/${ids.second}$`));
   await expect(page.getByText('Self-developed')).toBeVisible();
   await page.goto('/film/rolls?status=all');
-  await expect(row(second.shortId)).toContainText('Self-developed');
-  await expect(row(second.shortId)).toContainText('Nikon FM2');
+  await expect(row(second!.shortId)).toContainText('Self-developed');
+  await expect(row(second!.shortId)).toContainText('Nikon FM2');
 });

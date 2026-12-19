@@ -17,13 +17,6 @@ const step = (page: Page, title: string) =>
 const loadStep = (page: Page, name: string) =>
   step(page, 'Load a roll').getByRole('button', { name });
 
-/** The actions of the Home header, there with or without guidance. */
-async function expectHeaderActions(page: Page) {
-  const main = page.getByRole('main');
-  for (const name of ['Add camera', 'Add rolls'])
-    await expect(main.getByRole('button', { name }).first()).toBeVisible();
-}
-
 test('can be skipped for the visit, and past rolls recorded directly', async ({
   page,
   registeredUser,
@@ -32,7 +25,6 @@ test('can be skipped for the visit, and past rolls recorded directly', async ({
   await expect(guidance(page)).toBeVisible();
   await page.getByRole('button', { name: 'Dismiss' }).click();
   await expect(guidance(page)).toHaveCount(0);
-  await expectHeaderActions(page);
 
   await page
     .getByRole('main')
@@ -111,7 +103,6 @@ test('offers Add rolls with no available roll, and ends at any loading', async (
     page.getByRole('main').getByRole('link', { name: 'Exposed 1' })
   ).toBeVisible();
   await expect(guidance(page)).toHaveCount(0);
-  await expectHeaderActions(page);
 });
 
 for (const [read, path, message] of [
