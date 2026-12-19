@@ -11,15 +11,9 @@ export default async function EditFilmRollPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ filmStockId?: string; resumeRoll?: string }>;
+  searchParams: Promise<{ filmStockId?: string }>;
 }) {
   const { id } = await params;
-  const { filmStockId, resumeRoll } = await searchParams;
-  return (
-    <EditRollWithScans
-      id={id}
-      filmStockId={filmStockId}
-      resumeRoll={resumeRoll === '1'}
-    />
-  );
+  const { filmStockId } = await searchParams;
+  return <EditRollWithScans id={id} filmStockId={filmStockId} />;
 }

@@ -6,6 +6,8 @@ import { LabForm } from '#/features/labs/components/lab-form';
 import { useAddLabForm } from '#/features/labs/hooks/use-add-lab-form';
 import { useLabText } from '#/features/labs/hooks/use-lab-workspace';
 
+import { returnUrl } from '#/shared/lib/form/return-draft';
+
 const ROLL_PATH = /^\/film\/rolls\/(new|[0-9a-f-]+(?:\/edit)?)$/i;
 
 export function AddLabForm() {
@@ -19,7 +21,7 @@ export function AddLabForm() {
       heading={addLabel}
       submitLabel={addLabel}
       controller={useAddLabForm(returnToRoll)}
-      cancelHref={returnToRoll ? `${returnToRoll}?resumeRoll=1` : undefined}
+      cancelHref={returnToRoll ? returnUrl(returnToRoll) : undefined}
     />
   );
 }

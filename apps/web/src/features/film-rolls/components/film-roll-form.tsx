@@ -44,13 +44,11 @@ import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 export function FilmRollForm({
   existing,
   filmStockId,
-  resumeRoll,
   Scans,
   LabField,
 }: {
   existing?: FilmRoll;
   filmStockId?: string;
-  resumeRoll?: boolean;
 } & RollFormSlots) {
   const {
     form,
@@ -73,7 +71,7 @@ export function FilmRollForm({
     resetIds,
     recoveryIds,
     startNewBatch,
-  } = useRollForm(existing, filmStockId, resumeRoll);
+  } = useRollForm(existing, filmStockId);
   const translate = useTranslations('filmRolls.form');
   const labels = useLabels();
   const statusLabels = useRollStatusLabels();

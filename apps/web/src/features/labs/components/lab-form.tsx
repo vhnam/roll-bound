@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useWatch } from 'react-hook-form';
 
 import {
@@ -45,10 +45,8 @@ import { SubmitButton } from '#/shared/components/form/submit-button';
 import { TextareaField } from '#/shared/components/form/textarea-field';
 import type { EditSave } from '#/shared/hooks/use-edit-save';
 import { useLabels } from '#/shared/hooks/use-labels';
-import {
-  saveReturnDraft,
-  takeReturnDraft,
-} from '#/shared/lib/form/return-draft';
+import { saveReturnDraft } from '#/shared/lib/form/return-draft';
+import { useReturnDraft } from '#/shared/lib/form/use-return-draft';
 import { useAccountId } from '#/shared/providers/account-provider';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -109,16 +107,11 @@ export function LabForm({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const accountId = useAccountId();
-  useEffect(() => {
-    if (!searchParams.has('resumeRoll')) return;
-    try {
-      const draft = takeReturnDraft<{ values: LabFormValues; query: string }>(
-        accountId,
-        pathname
-      );
-      if (!draft) return;
-      const { values, query } = draft;
-      const scannerId = searchParams.get('scannerId');
+  // An invalid draft is ignored.
+  useReturnDraft<{ values: LabFormValues; query: string }>(
+    pathname,
+    ({ values, query }, added) => {
+      const scannerId = added.get('scannerId');
       form.reset(
         {
           ...values,
@@ -133,10 +126,8 @@ export function LabForm({
         '',
         query ? `${pathname}?${query}` : pathname
       );
-    } catch {
-      /* Ignore an invalid draft. */
     }
-  }, [accountId, form, pathname, searchParams]);
+  );
   const scannerIds = useWatch({ control, name: 'scannerIds' });
   const defaultScannerId = useWatch({ control, name: 'defaultScannerId' });
   const { Choice: ScannerChoiceField, scanners } = useLabScanners();

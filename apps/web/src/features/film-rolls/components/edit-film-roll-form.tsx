@@ -25,7 +25,6 @@ export function EditFilmRollForm({
 }: {
   id: string;
   filmStockId?: string;
-  resumeRoll?: boolean;
 } & RollFormSlots) {
   const translate = useTranslations('filmRolls.details');
   const query = useRoll(id);
