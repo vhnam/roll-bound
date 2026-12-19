@@ -15,11 +15,8 @@ import {
 } from '@roll-bound/ui/components/table';
 
 import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
-import {
-  expiryLabel,
-  type groupRolls,
-} from '#/features/film-rolls/lib/film-roll-inventory';
 
+import { expiryLabel, type groupRolls } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 export function FilmRollStockTable({

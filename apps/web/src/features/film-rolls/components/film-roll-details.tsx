@@ -27,10 +27,6 @@ import {
 import { useFilmRollDiscard } from '#/features/film-rolls/hooks/use-film-roll-discard';
 import { useFilmRollLoading } from '#/features/film-rolls/hooks/use-film-roll-loading';
 import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
-import {
-  expiryLabel,
-  expiryStatus,
-} from '#/features/film-rolls/lib/film-roll-inventory';
 
 import {
   DetailsCard,
@@ -44,6 +40,7 @@ import { useFilmFormatLabels } from '#/shared/hooks/use-film-format-labels';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 import { isNotFound } from '#/shared/lib/api-client';
+import { expiryLabel, expiryStatus } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 const STATUS_VARIANTS = {

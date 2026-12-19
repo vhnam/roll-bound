@@ -3,11 +3,7 @@ import Link from 'next/link';
 
 import type { FilmRoll } from '@roll-bound/contracts';
 
-import {
-  expiryLabel,
-  groupExpiringSoon,
-} from '#/features/film-rolls/lib/film-roll-inventory';
-
+import { expiryLabel, groupExpiringSoon } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 export function ExpiringFilm({ rolls }: { rolls: FilmRoll[] }) {
