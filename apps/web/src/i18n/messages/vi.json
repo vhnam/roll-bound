@@ -1486,6 +1486,11 @@
     },
     "table": {
       "stockCaption": "Phim có sẵn theo loại",
+      "camera": "Máy ảnh",
+      "developmentLab": "Lab tráng phim",
+      "cameraNotRecorded": "Chưa ghi nhận máy ảnh",
+      "labNotRecorded": "Chưa ghi nhận lab",
+      "selfDeveloped": "Tự tráng",
       "stockAndFormat": "Loại phim và khổ",
       "inStock": "Trong kho",
       "expired": "Hết hạn",
