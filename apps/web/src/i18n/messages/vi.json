@@ -1751,6 +1751,15 @@
       "loadStep": "Nạp phim",
       "load": "Nạp phim",
       "camerasFailed": "Không tải được danh sách máy ảnh."
-    }
+    },
+    "cameraNotRecorded": "Chưa ghi nhận máy ảnh",
+    "shootingIso": "ISO chụp {iso}",
+    "shootingIsoNotRecorded": "Chưa ghi nhận ISO chụp",
+    "selfDeveloped": "Tự tráng",
+    "labNotRecorded": "Chưa ghi nhận lab",
+    "submissionDateNotRecorded": "Chưa ghi nhận ngày gửi",
+    "daysAtLab": "Đã gửi {days} ngày",
+    "expiringTitle": "Nên chụp trước",
+    "expiringGroup": "{count} cuộn · hạn sớm nhất {date}"
   }
 }

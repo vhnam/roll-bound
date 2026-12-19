@@ -1751,6 +1751,15 @@
       "loadStep": "Load a roll",
       "load": "Load roll",
       "camerasFailed": "Couldn't load your cameras."
-    }
+    },
+    "cameraNotRecorded": "Camera not recorded",
+    "shootingIso": "ISO {iso}",
+    "shootingIsoNotRecorded": "Shooting ISO not recorded",
+    "selfDeveloped": "Self-developed",
+    "labNotRecorded": "Lab not recorded",
+    "submissionDateNotRecorded": "Submission date not recorded",
+    "daysAtLab": "{days, plural, one {# day} other {# days}} since submission",
+    "expiringTitle": "Shoot first",
+    "expiringGroup": "{count, plural, one {# roll} other {# rolls}} · earliest expiry {date}"
   }
 }
