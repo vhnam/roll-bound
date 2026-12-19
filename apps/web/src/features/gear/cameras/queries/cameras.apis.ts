@@ -12,9 +12,6 @@ export type { Camera, CreateCameraBody } from '@roll-bound/contracts';
 const CAMERAS_PATH = '/api/gear/cameras';
 const cameraPath = (id: string) => `${CAMERAS_PATH}/${encodeURIComponent(id)}`;
 
-export const fetchCameras = (signal?: AbortSignal) =>
-  apiRequest<Camera[]>(CAMERAS_PATH, { signal });
-
 export const fetchCamera = (id: string, signal?: AbortSignal) =>
   apiRequest<Camera>(cameraPath(id), { signal });
 
