@@ -1745,6 +1745,18 @@
     "loadFailed": "Couldn't load your film rolls.",
     "emptyTitle": "No film rolls yet",
     "emptyDescription": "Add your film rolls to see which need attention.",
+    "addCamera": "Add camera",
+    "setup": {
+      "title": "Get started",
+      "description": "Three steps to your first loaded roll. Take them in any order.",
+      "dismiss": "Dismiss",
+      "done": "Done",
+      "cameraStep": "Add a camera",
+      "rollsStep": "Add your film rolls",
+      "loadStep": "Load a roll",
+      "load": "Load roll",
+      "camerasFailed": "Couldn't load your cameras."
+    },
     "cameraNotRecorded": "Camera not recorded",
     "shootingIso": "ISO {iso}",
     "shootingIsoNotRecorded": "Shooting ISO not recorded",
