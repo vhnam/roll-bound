@@ -39,7 +39,7 @@ export function useNewCamera(
   return {
     expectCamera: setNewCameraId,
     /** A choice made now stands: a saved camera still on its way no longer applies. */
-    forgetNewCamera() {
+    forgetNewCamera: () => {
       setNewCameraId('');
       setUnavailableCamera('');
     },
