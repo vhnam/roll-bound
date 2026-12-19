@@ -1728,5 +1728,12 @@
       "removed": "Đã bỏ {name} khỏi mục yêu thích."
     },
     "servicesTitle": "Dịch vụ"
+  },
+  "home": {
+    "addRolls": "Thêm cuộn phim",
+    "loading": "Đang tải các cuộn phim",
+    "loadFailed": "Không tải được các cuộn phim.",
+    "emptyTitle": "Chưa có cuộn phim nào",
+    "emptyDescription": "Thêm cuộn phim để biết cuộn nào cần chú ý."
   }
 }

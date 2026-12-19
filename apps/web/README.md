@@ -57,6 +57,7 @@ apps/web/
     │   │   ├── hooks/                  # use-*-form.ts per form, use-google-sign-in.ts, use-session-sync.ts
     │   │   ├── schema/                 # one *-form.schema.ts per form; password.schema.ts for sign-up
     │   │   └── index.ts                # public surface: the four forms, AuthBrandPanel, SidebarAccount
+    │   ├── home/                       # the User Workspace Home: roll counts by status; new sections go in components/home.tsx
     │   ├── gear/
     │   │   ├── cameras/                # the same shape as lenses/ (camera-form.tsx shared by add and edit); lib/ holds shutter-speeds.ts and camera-inventory.ts
     │   │   ├── lenses/                 # list, add, details and edit: components/ (lens-form.tsx shared by add and edit), hooks/, queries/, schema/, lib/, constants/

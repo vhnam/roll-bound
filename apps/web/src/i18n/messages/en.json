@@ -1728,5 +1728,12 @@
       "removed": "{name} removed from favorites."
     },
     "servicesTitle": "Services"
+  },
+  "home": {
+    "addRolls": "Add rolls",
+    "loading": "Loading your film rolls",
+    "loadFailed": "Couldn't load your film rolls.",
+    "emptyTitle": "No film rolls yet",
+    "emptyDescription": "Add your film rolls to see which need attention."
   }
 }
