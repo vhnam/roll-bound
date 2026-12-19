@@ -1,10 +1,5 @@
-import { getTranslations } from 'next-intl/server';
+import { Home } from '#/features/home';
 
-export default async function HomePage() {
-  const translate = await getTranslations('shell.nav');
-  return (
-    <div className="p-6">
-      <h1 className="font-heading text-lg">{translate('home')}</h1>
-    </div>
-  );
+export default function HomePage() {
+  return <Home />;
 }

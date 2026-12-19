@@ -1491,6 +1491,11 @@
     },
     "table": {
       "stockCaption": "Available film by stock",
+      "camera": "Camera",
+      "developmentLab": "Development lab",
+      "cameraNotRecorded": "Camera not recorded",
+      "labNotRecorded": "Lab not recorded",
+      "selfDeveloped": "Self-developed",
       "stockAndFormat": "Stock and format",
       "inStock": "In stock",
       "expired": "Expired",
@@ -1733,5 +1738,19 @@
       "removed": "{name} removed from favorites."
     },
     "servicesTitle": "Services"
+  },
+  "home": {
+    "addRolls": "Add rolls",
+    "loading": "Loading your film rolls",
+    "loadFailed": "Couldn't load your film rolls.",
+    "emptyTitle": "No film rolls yet",
+    "emptyDescription": "Add your film rolls to see which need attention.",
+    "cameraNotRecorded": "Camera not recorded",
+    "shootingIso": "ISO {iso}",
+    "shootingIsoNotRecorded": "Shooting ISO not recorded",
+    "selfDeveloped": "Self-developed",
+    "labNotRecorded": "Lab not recorded",
+    "submissionDateNotRecorded": "Submission date not recorded",
+    "daysAtLab": "{days, plural, one {# day} other {# days}} since submission"
   }
 }

@@ -20,7 +20,7 @@ test('adds and finds rolls of an existing film stock', async ({
   await page.goto('/film/rolls');
   await page.getByRole('button', { name: 'Add rolls' }).click();
   await page.getByLabel('Film stock').fill('Gold');
-  await page.getByRole('option', { name: /Kodak Gold 200/ }).click();
+  await page.getByRole('option', { name: /Kodak Gold 200 \(/ }).click();
   await expect(page.getByLabel('Shooting ISO')).toHaveValue('400');
   await page.getByLabel('Shooting ISO').clear();
   await page.getByLabel('Development process').click();
@@ -91,7 +91,7 @@ test('confirms a lost creation response without creating duplicate rolls', async
   await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
   await page.goto('/film/rolls/new');
   await page.getByLabel('Film stock').click();
-  await page.getByRole('option', { name: /Ilford HP5/ }).click();
+  await page.getByRole('option', { name: /Ilford HP5 \(/ }).click();
   await page.getByLabel('Quantity').fill('2');
   await page.route(
     '**/api/film-rolls',
