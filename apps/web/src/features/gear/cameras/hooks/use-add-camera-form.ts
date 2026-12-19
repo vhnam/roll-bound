@@ -24,7 +24,7 @@ import {
 import { GEAR_NOUNS, useGearAdd } from '#/features/gear/common';
 
 /** The Add camera screen (spec: Cameras, AC22, AC24). */
-export function useAddCameraForm() {
+export function useAddCameraForm(returnToRoll?: string) {
   const translate = useTranslations('cameras.form');
   const { mutateAsync: create } = useCreateCameraMutation();
   const queryClient = useQueryClient();
@@ -53,7 +53,10 @@ export function useAddCameraForm() {
     readLatest: (id) => queryClient.fetchQuery(cameraQuery(id)),
     paths: {
       list: CAMERAS_PATH,
-      details: cameraDetailsPath,
+      // Opened from a roll: the new camera goes back to it.
+      details: returnToRoll
+        ? (id) => `${returnToRoll}?resumeRoll=1&cameraId=${id}`
+        : cameraDetailsPath,
       edit: cameraEditPath,
     },
   });

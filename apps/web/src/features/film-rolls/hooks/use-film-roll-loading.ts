@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { type BaseSyntheticEvent, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -20,7 +21,12 @@ import {
 import { useSaveMessages } from '#/shared/hooks/use-edit-save';
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { apiRequest } from '#/shared/lib/api-client';
+import {
+  saveReturnDraft,
+  takeReturnDraft,
+} from '#/shared/lib/form/return-draft';
 import { rollsQuery } from '#/shared/lib/rolls-query';
+import { useAccountId } from '#/shared/providers/account-provider';
 
 export function useFilmRollLoading(roll: FilmRoll) {
   const translate = useTranslations('filmRolls.loading');
@@ -34,26 +40,31 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const cameras = useQuery(camerasQuery);
   const rolls = useQuery(rollsQuery);
   const lenses = useQuery(lensesQuery);
-  const form = useForm({
-    defaultValues: {
-      cameraId: '',
-      lensId: '',
-      showOtherMounts: false,
-      backFormatConfirmed: false,
-      loadedDate: '',
-      unloadedDate: '',
-      exposedFrames: '',
-      shootingNotes: '',
-      shootingIso: roll.shootingIso?.toString() ?? '',
-    },
-  });
+  const defaultValues = {
+    cameraId: '',
+    lensId: '',
+    showOtherMounts: false,
+    backFormatConfirmed: false,
+    loadedDate: '',
+    unloadedDate: '',
+    exposedFrames: '',
+    shootingNotes: '',
+    shootingIso: roll.shootingIso?.toString() ?? '',
+  };
+  const form = useForm({ defaultValues });
   const cameraId = useWatch({ control: form.control, name: 'cameraId' });
   const selectedCamera = cameras.data?.find((camera) => camera.id === cameraId);
   const needsBackConfirmation =
     selectedCamera?.format === 'perBack' || selectedCamera?.format === 'other';
-  // Runs after the form holds the new camera; `cameraId` is still the previous one.
-  function changeCamera() {
-    if (form.getValues('cameraId') === cameraId) return;
+  // The camera saved from the picker, until the refreshed lists say if it can be chosen.
+  const [newCameraId, setNewCameraId] = useState('');
+  const [unavailableCamera, setUnavailableCamera] = useState('');
+  // Runs after the form holds the new camera; `previous` is the one it replaced.
+  function changeCamera(previous = cameraId) {
+    // A choice made now stands: a saved camera still on its way no longer applies.
+    setNewCameraId('');
+    setUnavailableCamera('');
+    if (form.getValues('cameraId') === previous) return;
     form.setValue('backFormatConfirmed', false);
     form.setValue('lensId', '');
     form.setValue('showOtherMounts', false);
@@ -84,6 +95,68 @@ export function useFilmRollLoading(roll: FilmRoll) {
     roll.format,
     optionText.camera
   );
+  // Add camera and back: the form is kept under this roll's path.
+  const router = useRouter();
+  const params = useSearchParams();
+  const accountId = useAccountId();
+  const rollPath = `/film/rolls/${roll.id}`;
+  function addCamera() {
+    try {
+      saveReturnDraft(accountId, rollPath, {
+        values: form.getValues(),
+        kept,
+      });
+      router.push(
+        `/gear/cameras/new?returnToRoll=${encodeURIComponent(rollPath)}`
+      );
+    } catch {
+      setError(translate('draftStorageFailed'));
+    }
+  }
+  const restored = useRef(false);
+  useEffect(() => {
+    if (!params.has('resumeRoll') || restored.current) return;
+    restored.current = true;
+    if (roll.status !== 'inStock') return;
+    try {
+      const draft = takeReturnDraft<{
+        values: typeof defaultValues;
+        kept: typeof kept;
+      }>(accountId, rollPath);
+      if (!draft) return;
+      form.reset(draft.values, { keepDefaultValues: true });
+      // Restoring browser storage is an external synchronization.
+      // oxlint-disable-next-line react/set-state-in-effect
+      setKept(draft.kept);
+      setEditing(true);
+      setNewCameraId(params.get('cameraId') ?? '');
+    } catch {
+      setError(translate('draftRestoreFailed'));
+      setEditing(true);
+    }
+    // Once per visit, guarded by the ref.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
+  // Read on this visit, not taken from the cache, which may predate the new camera.
+  const listsFresh = [cameras, rolls].every(
+    (list) => list.isFetchedAfterMount && list.isSuccess && !list.isFetching
+  );
+  useEffect(() => {
+    if (!newCameraId || !listsFresh) return;
+    // Applying what the api answered, once.
+    // oxlint-disable-next-line react/set-state-in-effect
+    setNewCameraId('');
+    const option = options.find((item) => item.value === newCameraId);
+    if (!option) return;
+    if (option.disabled) setUnavailableCamera(option.label);
+    else {
+      const previous = form.getValues('cameraId');
+      form.setValue('cameraId', newCameraId, { shouldDirty: true });
+      changeCamera(previous);
+    }
+    // Only when the lists arrive.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [newCameraId, listsFresh]);
   const action = useConfirmedAction({
     version: roll.version,
     read: () => apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`),
@@ -200,6 +273,12 @@ export function useFilmRollLoading(roll: FilmRoll) {
     lenses,
     keepChosenLens,
     changeCamera,
+    addCamera,
+    unavailableCamera,
+    retryCamera:
+      newCameraId && (cameras.isError || rolls.isError)
+        ? () => void Promise.all([cameras.refetch(), rolls.refetch()])
+        : undefined,
     selectedCamera,
     cameras: cameras.data ?? [],
     needsBackConfirmation,

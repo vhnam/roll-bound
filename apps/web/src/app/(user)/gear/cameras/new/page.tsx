@@ -7,6 +7,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('meta'))('addCamera') };
 }
 
-export default function AddCameraPage() {
-  return <AddCameraForm />;
+export default async function AddCameraPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ returnToRoll?: string }>;
+}) {
+  const { returnToRoll } = await searchParams;
+  // Only a roll's own screen: never an address from outside.
+  const rollPath =
+    returnToRoll && /^\/film\/rolls\/[0-9a-f-]+$/i.test(returnToRoll)
+      ? returnToRoll
+      : undefined;
+  return <AddCameraForm returnToRoll={rollPath} />;
 }
