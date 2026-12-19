@@ -1,45 +1,10 @@
-import { randomUUID } from 'node:crypto';
-
 import type { Page } from '@playwright/test';
-
-import type { CreateFilmRollsBody, FilmRoll } from '@roll-bound/contracts';
 
 import { setRole, signIn, signOut } from '../auth/auth-actions';
 import { expect, test } from '../auth/auth-fixtures';
 import { addCamera } from '../gear/camera-actions';
 import { signInTo } from '../gear/lens-actions';
-
-async function post<Result>(page: Page, path: string, data: object) {
-  // The proxy refuses writes whose Origin is not the web app.
-  const res = await page.request.post(path, {
-    data,
-    headers: { Origin: new URL(page.url()).origin },
-  });
-  expect(res.ok()).toBe(true);
-  return (await res.json()) as Result;
-}
-
-async function addStock(page: Page) {
-  const id = randomUUID();
-  await post(page, '/api/film-stocks', { id, brand: 'Kodak', name: 'Gold' });
-  return id;
-}
-
-async function addRolls(
-  page: Page,
-  filmStockId: string,
-  status: CreateFilmRollsBody['status'],
-  quantity = 1,
-  extra: Partial<CreateFilmRollsBody> = {}
-) {
-  return post<FilmRoll[]>(page, '/api/film-rolls', {
-    ids: Array.from({ length: quantity }, () => randomUUID()),
-    filmStockId,
-    format: '135',
-    status,
-    ...extra,
-  });
-}
+import { addRolls, addStock } from './home-actions';
 
 /** The count link of a status: its name is the status and the number. */
 const count = (page: Page, status: string, rolls: number) =>

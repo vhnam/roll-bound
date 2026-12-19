@@ -1739,6 +1739,18 @@
     "loading": "Đang tải các cuộn phim",
     "loadFailed": "Không tải được các cuộn phim.",
     "emptyTitle": "Chưa có cuộn phim nào",
-    "emptyDescription": "Thêm cuộn phim để biết cuộn nào cần chú ý."
+    "emptyDescription": "Thêm cuộn phim để biết cuộn nào cần chú ý.",
+    "addCamera": "Thêm máy ảnh",
+    "setup": {
+      "title": "Bắt đầu",
+      "description": "Ba bước để nạp cuộn phim đầu tiên. Làm theo thứ tự nào cũng được.",
+      "dismiss": "Ẩn",
+      "done": "Đã xong",
+      "cameraStep": "Thêm máy ảnh",
+      "rollsStep": "Thêm cuộn phim",
+      "loadStep": "Nạp phim",
+      "load": "Nạp phim",
+      "camerasFailed": "Không tải được danh sách máy ảnh."
+    }
   }
 }
