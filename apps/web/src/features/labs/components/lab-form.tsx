@@ -27,6 +27,7 @@ import {
   useLabText,
   useLabWorkspace,
 } from '#/features/labs/hooks/use-lab-workspace';
+import type { LabFormValues } from '#/features/labs/schema/lab-form.schema';
 
 import { SignInLink } from '#/shared/components/auth/sign-in-link';
 import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
@@ -44,6 +45,11 @@ import { SubmitButton } from '#/shared/components/form/submit-button';
 import { TextareaField } from '#/shared/components/form/textarea-field';
 import type { EditSave } from '#/shared/hooks/use-edit-save';
 import { useLabels } from '#/shared/hooks/use-labels';
+import {
+  saveReturnDraft,
+  takeReturnDraft,
+} from '#/shared/lib/form/return-draft';
+import { useAccountId } from '#/shared/providers/account-provider';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -102,14 +108,16 @@ export function LabForm({
   };
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const accountId = useAccountId();
   useEffect(() => {
     if (!searchParams.has('resumeRoll')) return;
-    const key = `lab-draft:${pathname}`;
-    const saved = sessionStorage.getItem(key);
-    if (!saved) return;
-    sessionStorage.removeItem(key);
     try {
-      const { values, query } = JSON.parse(saved);
+      const draft = takeReturnDraft<{ values: LabFormValues; query: string }>(
+        accountId,
+        pathname
+      );
+      if (!draft) return;
+      const { values, query } = draft;
       const scannerId = searchParams.get('scannerId');
       form.reset(
         {
@@ -128,7 +136,7 @@ export function LabForm({
     } catch {
       /* Ignore an invalid draft. */
     }
-  }, [form, pathname, searchParams]);
+  }, [accountId, form, pathname, searchParams]);
   const scannerIds = useWatch({ control, name: 'scannerIds' });
   const defaultScannerId = useWatch({ control, name: 'defaultScannerId' });
   const { Choice: ScannerChoiceField, scanners } = useLabScanners();
@@ -268,13 +276,10 @@ export function LabForm({
               name="scannerChoice"
               label={translate('addScannerModel')}
               onAddScanner={() => {
-                sessionStorage.setItem(
-                  `lab-draft:${pathname}`,
-                  JSON.stringify({
-                    values: form.getValues(),
-                    query: searchParams.toString(),
-                  })
-                );
+                saveReturnDraft(accountId, pathname, {
+                  values: form.getValues(),
+                  query: searchParams.toString(),
+                });
               }}
               onValueChange={() => {
                 const id = form.getValues('scannerChoice');

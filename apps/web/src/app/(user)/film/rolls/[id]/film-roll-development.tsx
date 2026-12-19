@@ -27,6 +27,11 @@ import {
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { apiRequest } from '#/shared/lib/api-client';
+import {
+  saveReturnDraft,
+  takeReturnDraft,
+} from '#/shared/lib/form/return-draft';
+import { useAccountId } from '#/shared/providers/account-provider';
 
 export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
   const translate = useTranslations('filmRolls.development');
@@ -67,16 +72,18 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
   });
   // The form kept while Add lab is open.
   const params = useSearchParams();
-  const draftKey = `film-roll-development-draft:${usePathname()}`;
+  const accountId = useAccountId();
+  const draftForm = `development:${usePathname()}`;
   const restored = useRef(false);
   useEffect(() => {
     if (!params.has('resumeRoll') || restored.current) return;
     restored.current = true;
     try {
-      const saved = sessionStorage.getItem(draftKey);
-      if (!saved) return;
-      sessionStorage.removeItem(draftKey);
-      const draft = JSON.parse(saved);
+      const draft = takeReturnDraft<{
+        values: Required<NonNullable<typeof form.formState.defaultValues>>;
+        mode: typeof mode;
+      }>(accountId, draftForm);
+      if (!draft) return;
       form.reset({
         ...draft.values,
         developmentLabId: params.get('labId') ?? draft.values.developmentLabId,
@@ -88,13 +95,13 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
       // oxlint-disable-next-line react/set-state-in-effect
       setError(translate('restoreFailed'));
     }
-  }, [draftKey, form, params, translate]);
+  }, [accountId, draftForm, form, params, translate]);
   function saveDraft() {
     try {
-      sessionStorage.setItem(
-        draftKey,
-        JSON.stringify({ mode, values: form.getValues() })
-      );
+      saveReturnDraft(accountId, draftForm, {
+        mode,
+        values: form.getValues(),
+      });
       return true;
     } catch {
       setError(translate('saveDraftFailed'));

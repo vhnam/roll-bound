@@ -7,6 +7,7 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { NewCameraNotice } from '#/features/film-rolls/components/new-camera-notice';
 import { useFilmRollLoading } from '#/features/film-rolls/hooks/use-film-roll-loading';
 
 import { CheckboxField } from '#/shared/components/form/checkbox-field';
@@ -72,26 +73,10 @@ export function FilmRollLoadingForm({
             ]}
             onValueChange={() => loading.changeCamera()}
           />
-          {loading.unavailableCamera && (
-            <p role="alert" className="text-xs">
-              {translate('cameraUnavailable', {
-                camera: loading.unavailableCamera,
-              })}
-            </p>
-          )}
-          {loading.retryCamera && (
-            <div role="alert" className="flex items-center gap-2 text-xs">
-              {translate('camerasFailed')}
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={loading.retryCamera}
-              >
-                {translate('retry')}
-              </Button>
-            </div>
-          )}
+          <NewCameraNotice
+            unavailableCamera={loading.unavailableCamera}
+            retryCamera={loading.retryCamera}
+          />
           {loading.lensChoice && (
             <>
               <SelectField

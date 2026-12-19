@@ -10,10 +10,12 @@ import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { NewCameraNotice } from '#/features/film-rolls/components/new-camera-notice';
 import type {
   RollFormSlots,
   RollFormValues,
 } from '#/features/film-rolls/hooks/use-film-rolls';
+import type { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
@@ -37,12 +39,17 @@ export function ShootingFields({
   form,
   roll,
   cameraOptions,
+  newCamera,
+  onAddCamera,
 }: {
   form: UseFormReturn<RollFormValues>;
   roll?: FilmRoll;
   cameraOptions: { value: string; label: string; disabled: boolean }[];
+  newCamera: ReturnType<typeof useNewCamera>;
+  onAddCamera: () => void;
 }) {
   const translate = useTranslations('filmRolls.form');
+  const loadingText = useTranslations('filmRolls.loading');
   const status = useWatch({ control: form.control, name: 'status' });
   const cameraId = useWatch({ control: form.control, name: 'cameraId' });
   const open = status === 'loaded';
@@ -59,7 +66,15 @@ export function ShootingFields({
             label={translate('camera')}
             placeholder={translate('notRecorded')}
             required={open}
-            options={cameraOptions}
+            options={[
+              ...cameraOptions,
+              {
+                value: 'add-new-camera',
+                label: loadingText('addCamera'),
+                onSelect: onAddCamera,
+              },
+            ]}
+            onValueChange={newCamera.forgetNewCamera}
           />
           {roll && !open && cameraId && (
             <Button
@@ -80,6 +95,12 @@ export function ShootingFields({
             </Button>
           )}
         </div>
+      )}
+      {!saved && (
+        <NewCameraNotice
+          unavailableCamera={newCamera.unavailableCamera}
+          retryCamera={newCamera.retryCamera}
+        />
       )}
       <DatePickerField
         control={form.control}

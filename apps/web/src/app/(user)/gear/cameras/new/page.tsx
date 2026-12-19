@@ -15,7 +15,8 @@ export default async function AddCameraPage({
   const { returnToRoll } = await searchParams;
   // Only a roll's own screen: never an address from outside.
   const rollPath =
-    returnToRoll && /^\/film\/rolls\/[0-9a-f-]+$/i.test(returnToRoll)
+    returnToRoll &&
+    /^\/film\/rolls\/(new|[0-9a-f-]+(\/edit)?)$/i.test(returnToRoll)
       ? returnToRoll
       : undefined;
   return <AddCameraForm returnToRoll={rollPath} />;

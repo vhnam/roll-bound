@@ -8,6 +8,7 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
 import { useOptionText } from '#/features/film-rolls/hooks/use-option-text';
 import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 import { lensOptions } from '#/features/film-rolls/lib/lens-options';
@@ -56,19 +57,6 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const selectedCamera = cameras.data?.find((camera) => camera.id === cameraId);
   const needsBackConfirmation =
     selectedCamera?.format === 'perBack' || selectedCamera?.format === 'other';
-  // The camera saved from the picker, until the refreshed lists say if it can be chosen.
-  const [newCameraId, setNewCameraId] = useState('');
-  const [unavailableCamera, setUnavailableCamera] = useState('');
-  // Runs after the form holds the new camera; `previous` is the one it replaced.
-  function changeCamera(previous = cameraId) {
-    // A choice made now stands: a saved camera still on its way no longer applies.
-    setNewCameraId('');
-    setUnavailableCamera('');
-    if (form.getValues('cameraId') === previous) return;
-    form.setValue('backFormatConfirmed', false);
-    form.setValue('lensId', '');
-    form.setValue('showOtherMounts', false);
-  }
   // Set only when the checkbox changes: the select clears its value if the list
   // shrinks as a lens is picked.
   const [kept, setKept] = useState({ cameraId: '', lensId: '' });
@@ -95,6 +83,19 @@ export function useFilmRollLoading(roll: FilmRoll) {
     roll.format,
     optionText.camera
   );
+  const newCamera = useNewCamera(cameras, rolls, options, (id) => {
+    const previous = form.getValues('cameraId');
+    form.setValue('cameraId', id, { shouldDirty: true });
+    changeCamera(previous);
+  });
+  // Runs after the form holds the new camera; `previous` is the one it replaced.
+  function changeCamera(previous = cameraId) {
+    newCamera.forgetNewCamera();
+    if (form.getValues('cameraId') === previous) return;
+    form.setValue('backFormatConfirmed', false);
+    form.setValue('lensId', '');
+    form.setValue('showOtherMounts', false);
+  }
   // Add camera and back: the form is kept under this roll's path.
   const router = useRouter();
   const params = useSearchParams();
@@ -129,7 +130,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
       // oxlint-disable-next-line react/set-state-in-effect
       setKept(draft.kept);
       setEditing(true);
-      setNewCameraId(params.get('cameraId') ?? '');
+      newCamera.expectCamera(params.get('cameraId') ?? '');
     } catch {
       setError(translate('draftRestoreFailed'));
       setEditing(true);
@@ -137,26 +138,6 @@ export function useFilmRollLoading(roll: FilmRoll) {
     // Once per visit, guarded by the ref.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
-  // Read on this visit, not taken from the cache, which may predate the new camera.
-  const listsFresh = [cameras, rolls].every(
-    (list) => list.isFetchedAfterMount && list.isSuccess && !list.isFetching
-  );
-  useEffect(() => {
-    if (!newCameraId || !listsFresh) return;
-    // Applying what the api answered, once.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setNewCameraId('');
-    const option = options.find((item) => item.value === newCameraId);
-    if (!option) return;
-    if (option.disabled) setUnavailableCamera(option.label);
-    else {
-      const previous = form.getValues('cameraId');
-      form.setValue('cameraId', newCameraId, { shouldDirty: true });
-      changeCamera(previous);
-    }
-    // Only when the lists arrive.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [newCameraId, listsFresh]);
   const action = useConfirmedAction({
     version: roll.version,
     read: () => apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`),
@@ -274,11 +255,8 @@ export function useFilmRollLoading(roll: FilmRoll) {
     keepChosenLens,
     changeCamera,
     addCamera,
-    unavailableCamera,
-    retryCamera:
-      newCameraId && (cameras.isError || rolls.isError)
-        ? () => void Promise.all([cameras.refetch(), rolls.refetch()])
-        : undefined,
+    unavailableCamera: newCamera.unavailableCamera,
+    retryCamera: newCamera.retryCamera,
     selectedCamera,
     cameras: cameras.data ?? [],
     needsBackConfirmation,

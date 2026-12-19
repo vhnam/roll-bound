@@ -3,7 +3,7 @@
 const keyOf = (accountId: string, form: string) =>
   `return-draft:${accountId}:${form}`;
 
-/** `form` is the path of the originating form. Throws when the tab cannot store it. */
+/** `form` names the originating form: its path, prefixed when a screen has several. Throws when the tab cannot store it. */
 export function saveReturnDraft(
   accountId: string,
   form: string,

@@ -25,8 +25,6 @@ import {
   sectionsFor,
   useRollForm,
 } from '#/features/film-rolls/hooks/use-film-rolls';
-import { useOptionText } from '#/features/film-rolls/hooks/use-option-text';
-import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
@@ -59,8 +57,9 @@ export function FilmRollForm({
     addFilmStock,
     saveScanDraft,
     saveLabDraft,
-    cameras,
-    rolls,
+    cameraChoices,
+    newCamera,
+    addCamera,
     stocks,
     selected,
     formats,
@@ -78,7 +77,6 @@ export function FilmRollForm({
   const translate = useTranslations('filmRolls.form');
   const labels = useLabels();
   const statusLabels = useRollStatusLabels();
-  const optionText = useOptionText();
   const formatter = useFormatter();
   const [today] = useState(todayIsoDate);
   const format = useWatch({ control: form.control, name: 'format' });
@@ -422,16 +420,9 @@ export function FilmRollForm({
               <ShootingFields
                 form={form}
                 roll={existing}
-                cameraOptions={cameraOptions(
-                  cameras,
-                  rolls,
-                  format,
-                  optionText.camera,
-                  {
-                    closed: status !== 'loaded',
-                    rollId: existing?.id,
-                  }
-                )}
+                cameraOptions={cameraChoices}
+                newCamera={newCamera}
+                onAddCamera={addCamera}
               />
             )}
             {(existing || sectionsFor(status).processing) && (
