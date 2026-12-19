@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ActiveRolls } from '#/features/home/components/active-rolls';
 import { ExpiringFilm } from '#/features/home/components/expiring-film';
 import { RollCounts } from '#/features/home/components/roll-counts';
+import { SetupGuidance } from '#/features/home/components/setup-guidance';
 import { useHome } from '#/features/home/hooks/use-home';
 
 import { AddLinkButton } from '#/shared/components/list/add-link-button';
@@ -21,7 +22,14 @@ export function Home() {
   return (
     <div className="flex flex-col">
       <ListHeader title={shell('home')}>
-        <AddLinkButton href="/film/rolls/new" label={translate('addRolls')} />
+        <div className="flex gap-2">
+          <AddLinkButton
+            href="/gear/cameras/new"
+            label={translate('addCamera')}
+            variant="outline"
+          />
+          <AddLinkButton href="/film/rolls/new" label={translate('addRolls')} />
+        </div>
       </ListHeader>
       <div className="flex flex-col gap-6 p-6">
         {isPending && <ListSkeleton label={translate('loading')} />}
@@ -32,6 +40,7 @@ export function Home() {
             onRetry={() => void refetch()}
           />
         )}
+        {data && <SetupGuidance rolls={data} />}
         {data &&
           (data.length === 0 ? (
             <EmptyList

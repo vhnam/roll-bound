@@ -10,6 +10,8 @@ type AddLinkButtonProps = {
   label: string;
   /** For a list that returns focus here, such as after a delete. */
   id?: string;
+  /** 'outline' for a second action beside the main one. */
+  variant?: 'outline';
   onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 };
 
@@ -18,11 +20,13 @@ export function AddLinkButton({
   href,
   label,
   id,
+  variant,
   onClick,
 }: AddLinkButtonProps) {
   return (
     <Button
       id={id}
+      variant={variant}
       nativeButton={false}
       render={<Link href={href} onClick={onClick} />}
     >

@@ -1,13 +1,10 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { fetchCamera, fetchCameras } from './cameras.apis';
+import { fetchCamera } from './cameras.apis';
 import { cameraKeys } from './cameras.keys';
 
 /** GET /api/gear/cameras */
-export const camerasQuery = queryOptions({
-  queryKey: cameraKeys.all,
-  queryFn: ({ signal }) => fetchCameras(signal),
-});
+export { camerasQuery } from '#/shared/lib/cameras-query';
 
 /** GET /api/gear/cameras/{id} */
 export const cameraQuery = (id: string) =>
