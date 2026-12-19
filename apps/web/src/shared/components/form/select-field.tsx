@@ -29,6 +29,8 @@ export type SelectOption = {
   /** Only names the value in the trigger; not offered in the list. */
   hidden?: boolean;
   disabled?: boolean;
+  /** Performs an action without changing the field value. */
+  onSelect?: () => void;
 };
 
 type SelectFieldProps<Values extends FieldValues, Output> = FieldControlProps<
@@ -87,6 +89,11 @@ export function SelectField<Values extends FieldValues, Output>({
         value={field.value || null}
         disabled={disabled}
         onValueChange={(value) => {
+          const option = options.find((item) => item.value === value);
+          if (option?.onSelect) {
+            option.onSelect();
+            return;
+          }
           field.onChange(value ?? '');
           onValueChange?.();
         }}
