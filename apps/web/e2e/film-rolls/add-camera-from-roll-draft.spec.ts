@@ -27,6 +27,10 @@ async function choose(page: Page, field: string, option: string | RegExp) {
   await page.getByRole('option', { name: option }).click();
 }
 
+// Wait before the next step: the form being left has its own Cancel, and its
+// path can be an add screen's too (a new lab).
+const expectAddScreen = (page: Page) => expect(page).toHaveURL(/returnToRoll=/);
+
 const picker = (page: Page) =>
   page.getByRole('combobox', { name: 'Camera', exact: true });
 
@@ -73,6 +77,7 @@ test('a new roll keeps its draft while a stock and a camera are added', async ({
   }
 
   await choose(page, 'Camera', 'Add camera');
+  await expectAddScreen(page);
   await page.getByRole('link', { name: 'Cancel' }).click();
   await expectDraft();
 
@@ -240,12 +245,15 @@ for (const flow of flows)
     otherRegisteredUser: second,
   }) => {
     const entry = () => page.getByLabel(flow.entry, { exact: true });
-    const cancel = () => page.getByRole('link', { name: 'Cancel' }).click();
+    const cancel = async () => {
+      await expectAddScreen(page);
+      await page.getByRole('link', { name: 'Cancel' }).click();
+    };
     await signInTo(page, first);
     const origin = await flow.origin(page);
     await page.goto(origin);
     await flow.leave(page, 'Entry of A');
-    await expect(page).toHaveURL(/returnToRoll=|scanners\/new|labs\/new/);
+    await expectAddScreen(page);
 
     await switchTo(page, first, second);
     await page.goto(`${origin}?resumeRoll=1`);
@@ -271,7 +279,7 @@ for (const flow of flows)
     const origin = await flow.origin(page);
     await page.goto(origin);
     await flow.leave(page, 'Kept entry');
-    await expect(page).toHaveURL(/returnToRoll=|scanners\/new|labs\/new/);
+    await expectAddScreen(page);
     await page.goBack();
     await expect(page.getByLabel(flow.entry, { exact: true })).toHaveValue(
       'Kept entry'
