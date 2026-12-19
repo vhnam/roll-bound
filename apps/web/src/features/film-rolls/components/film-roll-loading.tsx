@@ -62,9 +62,36 @@ export function FilmRollLoadingForm({
             control={loading.form.control}
             name="cameraId"
             label={translate('camera')}
-            options={loading.options}
-            onValueChange={loading.changeCamera}
+            options={[
+              ...loading.options,
+              {
+                value: 'add-new-camera',
+                label: translate('addCamera'),
+                onSelect: loading.addCamera,
+              },
+            ]}
+            onValueChange={() => loading.changeCamera()}
           />
+          {loading.unavailableCamera && (
+            <p role="alert" className="text-xs">
+              {translate('cameraUnavailable', {
+                camera: loading.unavailableCamera,
+              })}
+            </p>
+          )}
+          {loading.retryCamera && (
+            <div role="alert" className="flex items-center gap-2 text-xs">
+              {translate('camerasFailed')}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={loading.retryCamera}
+              >
+                {translate('retry')}
+              </Button>
+            </div>
+          )}
           {loading.lensChoice && (
             <>
               <SelectField
