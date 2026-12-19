@@ -43,7 +43,7 @@ test('LG1: the film roll screens are in Vietnamese, and what was typed is not tr
   ).toBeVisible();
 
   await page.getByLabel('Loại phim').fill('Gold');
-  await page.getByRole('option', { name: /Kodak Gold 200/ }).click();
+  await page.getByRole('option', { name: /Kodak Gold 200 \(/ }).click();
   await page.getByRole('button', { name: 'Thêm cuộn phim' }).click();
   await expect(page.getByRole('link', { name: /Kodak Gold 200/ })).toHaveCount(
     1

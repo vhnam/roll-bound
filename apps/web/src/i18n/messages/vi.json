@@ -1740,6 +1740,13 @@
     "loadFailed": "Không tải được các cuộn phim.",
     "emptyTitle": "Chưa có cuộn phim nào",
     "emptyDescription": "Thêm cuộn phim để biết cuộn nào cần chú ý.",
+    "cameraNotRecorded": "Chưa ghi nhận máy ảnh",
+    "shootingIso": "ISO chụp {iso}",
+    "shootingIsoNotRecorded": "Chưa ghi nhận ISO chụp",
+    "selfDeveloped": "Tự tráng",
+    "labNotRecorded": "Chưa ghi nhận lab",
+    "submissionDateNotRecorded": "Chưa ghi nhận ngày gửi",
+    "daysAtLab": "Đã gửi {days} ngày",
     "expiringTitle": "Nên chụp trước",
     "expiringGroup": "{count} cuộn · hạn sớm nhất {date}"
   }
