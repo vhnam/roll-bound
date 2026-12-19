@@ -1751,6 +1751,8 @@
     "selfDeveloped": "Self-developed",
     "labNotRecorded": "Lab not recorded",
     "submissionDateNotRecorded": "Submission date not recorded",
-    "daysAtLab": "{days, plural, one {# day} other {# days}} since submission"
+    "daysAtLab": "{days, plural, one {# day} other {# days}} since submission",
+    "expiringTitle": "Shoot first",
+    "expiringGroup": "{count, plural, one {# roll} other {# rolls}} · earliest expiry {date}"
   }
 }

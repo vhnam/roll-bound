@@ -27,12 +27,9 @@ import {
 
 import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 import { useRollDelete } from '#/features/film-rolls/hooks/use-film-rolls';
-import {
-  expiryLabel,
-  expiryStatus,
-} from '#/features/film-rolls/lib/film-roll-inventory';
 
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
+import { expiryLabel, expiryStatus } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {

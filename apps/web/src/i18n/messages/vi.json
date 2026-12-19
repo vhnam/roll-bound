@@ -1751,6 +1751,8 @@
     "selfDeveloped": "Tự tráng",
     "labNotRecorded": "Chưa ghi nhận lab",
     "submissionDateNotRecorded": "Chưa ghi nhận ngày gửi",
-    "daysAtLab": "Đã gửi {days} ngày"
+    "daysAtLab": "Đã gửi {days} ngày",
+    "expiringTitle": "Nên chụp trước",
+    "expiringGroup": "{count} cuộn · hạn sớm nhất {date}"
   }
 }
