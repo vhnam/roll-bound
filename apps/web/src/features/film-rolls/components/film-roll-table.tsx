@@ -81,6 +81,14 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
         )}
         <ArchivedStockBadge stock={roll.stock} className="ml-2" />
       </TableCell>
+      <TableCell className="whitespace-normal">
+        {roll.loading?.cameraTitle || translate('cameraNotRecorded')}
+      </TableCell>
+      <TableCell className="whitespace-normal">
+        {roll.selfDeveloped
+          ? translate('selfDeveloped')
+          : (roll.developmentLabName ?? translate('labNotRecorded'))}
+      </TableCell>
       <TableCell>
         {expiryLabel(roll, translate('notRecorded'))}
         {expiryStatus(roll) === 'expired' && (
@@ -154,6 +162,8 @@ export function FilmRollTable({
         <TableRow>
           <TableHead scope="col">{translate('roll')}</TableHead>
           <TableHead scope="col">{translate('status')}</TableHead>
+          <TableHead scope="col">{translate('camera')}</TableHead>
+          <TableHead scope="col">{translate('developmentLab')}</TableHead>
           <TableHead scope="col">{translate('expiry')}</TableHead>
           <TableHead scope="col">{translate('actions')}</TableHead>
         </TableRow>
