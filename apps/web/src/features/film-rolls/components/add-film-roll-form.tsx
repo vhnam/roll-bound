@@ -4,7 +4,7 @@ import { FilmRollForm } from '#/features/film-rolls/components/film-roll-form';
 import type { RollFormSlots } from '#/features/film-rolls/hooks/use-film-rolls';
 
 export function AddFilmRollForm(
-  props: { filmStockId?: string; resumeRoll?: boolean } & RollFormSlots
+  props: { filmStockId?: string } & RollFormSlots
 ) {
   return <FilmRollForm {...props} />;
 }

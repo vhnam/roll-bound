@@ -2,8 +2,8 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import {
@@ -27,10 +27,8 @@ import {
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { apiRequest } from '#/shared/lib/api-client';
-import {
-  saveReturnDraft,
-  takeReturnDraft,
-} from '#/shared/lib/form/return-draft';
+import { saveReturnDraft } from '#/shared/lib/form/return-draft';
+import { useReturnDraft } from '#/shared/lib/form/use-return-draft';
 import { useAccountId } from '#/shared/providers/account-provider';
 
 export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
@@ -71,31 +69,22 @@ export function FilmRollDevelopment({ roll }: { roll: FilmRoll }) {
     name: 'negativeCode',
   });
   // The form kept while Add lab is open.
-  const params = useSearchParams();
   const accountId = useAccountId();
   const draftForm = `development:${usePathname()}`;
-  const restored = useRef(false);
-  useEffect(() => {
-    if (!params.has('resumeRoll') || restored.current) return;
-    restored.current = true;
-    try {
-      const draft = takeReturnDraft<{
-        values: Required<NonNullable<typeof form.formState.defaultValues>>;
-        mode: typeof mode;
-      }>(accountId, draftForm);
-      if (!draft) return;
+  useReturnDraft<{
+    values: Required<NonNullable<typeof form.formState.defaultValues>>;
+    mode: typeof mode;
+  }>(
+    draftForm,
+    (draft, added) => {
       form.reset({
         ...draft.values,
-        developmentLabId: params.get('labId') ?? draft.values.developmentLabId,
+        developmentLabId: added.get('labId') ?? draft.values.developmentLabId,
       });
-      // Restoring browser storage is an external synchronization.
-      // oxlint-disable-next-line react/set-state-in-effect
       setMode(draft.mode);
-    } catch {
-      // oxlint-disable-next-line react/set-state-in-effect
-      setError(translate('restoreFailed'));
-    }
-  }, [accountId, draftForm, form, params, translate]);
+    },
+    () => setError(translate('restoreFailed'))
+  );
   function saveDraft() {
     try {
       saveReturnDraft(accountId, draftForm, {

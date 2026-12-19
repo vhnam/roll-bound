@@ -23,6 +23,7 @@ import {
 } from '#/features/film-stocks/schema/film-stock-form.schema';
 
 import { ApiError } from '#/shared/lib/api-client';
+import { returnUrl } from '#/shared/lib/form/return-draft';
 
 export function useAddFilmStockForm(returnToRoll?: string) {
   const translate = useTranslations('filmStocks');
@@ -48,7 +49,7 @@ export function useAddFilmStockForm(returnToRoll?: string) {
     startTransition(() =>
       router.replace(
         returnToRoll
-          ? `${returnToRoll}?resumeRoll=1&filmStockId=${encodeURIComponent(stock.id)}`
+          ? returnUrl(returnToRoll, { filmStockId: stock.id })
           : workspace.savedPath(stock.id)
       )
     );

@@ -12,6 +12,7 @@ import {
 
 import type { FieldControlProps } from '#/shared/components/form/field-props';
 import { SearchSelectField } from '#/shared/components/form/search-select-field';
+import { addScreenUrl } from '#/shared/lib/form/return-draft';
 
 export type ScannerChoiceFieldProps<
   Values extends FieldValues,
@@ -113,7 +114,10 @@ export function ScannerChoiceField<Values extends FieldValues, Output>({
           onSelect: () => {
             if (onAddScanner?.() !== false)
               router.push(
-                `${publicOnly ? '/admin/scanners/new' : '/film/scanners/new'}?returnToRoll=${encodeURIComponent(pathname)}`
+                addScreenUrl(
+                  publicOnly ? '/admin/scanners/new' : '/film/scanners/new',
+                  pathname
+                )
               );
           },
         },

@@ -1,28 +1,11 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Page } from '@playwright/test';
-
 import type { FilmRoll } from '@roll-bound/contracts';
 
 import { expect, test } from '../auth/auth-fixtures';
 import { addCamera } from '../gear/camera-actions';
 import { signInTo } from '../gear/lens-actions';
-
-/** Writes through the web app's api proxy, as the signed-in user. */
-async function write<Result>(
-  page: Page,
-  path: string,
-  data: object,
-  method: 'POST' | 'PUT' = 'POST'
-) {
-  const response = await page.request.fetch(path, {
-    method,
-    headers: { Origin: new URL(page.url()).origin },
-    data,
-  });
-  expect(response.ok(), await response.text()).toBe(true);
-  return (await response.json()) as Result;
-}
+import { write } from '../support/api';
 
 /** The viewer's calendar day, `offset` days from today. */
 function day(offset: number) {

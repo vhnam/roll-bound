@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { type BaseSyntheticEvent, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -12,6 +12,7 @@ import { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
 import { useOptionText } from '#/features/film-rolls/hooks/use-option-text';
 import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 import { lensOptions } from '#/features/film-rolls/lib/lens-options';
+import { NEW_CAMERA_PATH } from '#/features/gear/cameras/constants/cameras.constants';
 import { camerasQuery } from '#/features/gear/cameras/queries';
 import { lensesQuery } from '#/features/gear/lenses/queries';
 
@@ -22,10 +23,8 @@ import {
 import { useSaveMessages } from '#/shared/hooks/use-edit-save';
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { apiRequest } from '#/shared/lib/api-client';
-import {
-  saveReturnDraft,
-  takeReturnDraft,
-} from '#/shared/lib/form/return-draft';
+import { addScreenUrl, saveReturnDraft } from '#/shared/lib/form/return-draft';
+import { useReturnDraft } from '#/shared/lib/form/use-return-draft';
 import { rollsQuery } from '#/shared/lib/rolls-query';
 import { useAccountId } from '#/shared/providers/account-provider';
 
@@ -98,7 +97,6 @@ export function useFilmRollLoading(roll: FilmRoll) {
   }
   // Add camera and back: the form is kept under this roll's path.
   const router = useRouter();
-  const params = useSearchParams();
   const accountId = useAccountId();
   const rollPath = `/film/rolls/${roll.id}`;
   function addCamera() {
@@ -107,37 +105,25 @@ export function useFilmRollLoading(roll: FilmRoll) {
         values: form.getValues(),
         kept,
       });
-      router.push(
-        `/gear/cameras/new?returnToRoll=${encodeURIComponent(rollPath)}`
-      );
+      router.push(addScreenUrl(NEW_CAMERA_PATH, rollPath));
     } catch {
       setError(translate('draftStorageFailed'));
     }
   }
-  const restored = useRef(false);
-  useEffect(() => {
-    if (!params.has('resumeRoll') || restored.current) return;
-    restored.current = true;
-    if (roll.status !== 'inStock') return;
-    try {
-      const draft = takeReturnDraft<{
-        values: typeof defaultValues;
-        kept: typeof kept;
-      }>(accountId, rollPath);
-      if (!draft) return;
+  useReturnDraft<{ values: typeof defaultValues; kept: typeof kept }>(
+    rollPath,
+    (draft, added) => {
+      if (roll.status !== 'inStock') return;
       form.reset(draft.values, { keepDefaultValues: true });
-      // Restoring browser storage is an external synchronization.
-      // oxlint-disable-next-line react/set-state-in-effect
       setKept(draft.kept);
       setEditing(true);
-      newCamera.expectCamera(params.get('cameraId') ?? '');
-    } catch {
+      newCamera.expectCamera(added.get('cameraId') ?? '');
+    },
+    () => {
       setError(translate('draftRestoreFailed'));
       setEditing(true);
     }
-    // Once per visit, guarded by the ref.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
+  );
   const action = useConfirmedAction({
     version: roll.version,
     read: () => apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`),

@@ -16,6 +16,7 @@ import type {
   RollFormValues,
 } from '#/features/film-rolls/hooks/use-film-rolls';
 import type { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
+import { addCameraOption } from '#/features/film-rolls/lib/add-camera-option';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
@@ -68,11 +69,7 @@ export function ShootingFields({
             required={open}
             options={[
               ...cameraOptions,
-              {
-                value: 'add-new-camera',
-                label: loadingText('addCamera'),
-                onSelect: onAddCamera,
-              },
+              addCameraOption(loadingText('addCamera'), onAddCamera),
             ]}
             onValueChange={newCamera.forgetNewCamera}
           />

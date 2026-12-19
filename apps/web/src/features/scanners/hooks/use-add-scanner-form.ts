@@ -23,6 +23,7 @@ import {
 } from '#/features/scanners/schema/scanner-form.schema';
 
 import { ApiError } from '#/shared/lib/api-client';
+import { returnUrl } from '#/shared/lib/form/return-draft';
 
 export function useAddScannerForm(returnToRoll?: string) {
   const translate = useTranslations('scanners');
@@ -50,7 +51,7 @@ export function useAddScannerForm(returnToRoll?: string) {
     startTransition(() =>
       router.replace(
         returnToRoll
-          ? `${returnToRoll}?resumeRoll=1&scannerId=${encodeURIComponent(scanner.id)}`
+          ? returnUrl(returnToRoll, { scannerId: scanner.id })
           : workspace.listPath
       )
     );

@@ -40,9 +40,6 @@ export const rollFormSlots: RollFormSlots = {
   LabField: DevelopmentLabField,
 };
 
-export function AddRollForm(props: {
-  filmStockId?: string;
-  resumeRoll?: boolean;
-}) {
+export function AddRollForm(props: { filmStockId?: string }) {
   return <AddFilmRollForm {...props} {...rollFormSlots} />;
 }

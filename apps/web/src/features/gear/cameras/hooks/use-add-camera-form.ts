@@ -23,6 +23,8 @@ import {
 } from '#/features/gear/cameras/schema/camera-form.schema';
 import { GEAR_NOUNS, useGearAdd } from '#/features/gear/common';
 
+import { returnUrl } from '#/shared/lib/form/return-draft';
+
 /** The Add camera screen (spec: Cameras, AC22, AC24). */
 export function useAddCameraForm(returnToRoll?: string) {
   const translate = useTranslations('cameras.form');
@@ -55,7 +57,7 @@ export function useAddCameraForm(returnToRoll?: string) {
       list: CAMERAS_PATH,
       // Opened from a roll: the new camera goes back to it.
       details: returnToRoll
-        ? (id) => `${returnToRoll}?resumeRoll=1&cameraId=${id}`
+        ? (id) => returnUrl(returnToRoll, { cameraId: id })
         : cameraDetailsPath,
       edit: cameraEditPath,
     },

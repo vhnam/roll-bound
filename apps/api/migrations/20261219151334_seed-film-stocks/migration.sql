@@ -1,8 +1,9 @@
 -- Starter film catalog. Products checked on 2026-12-19 against kodak.com, kodakprofessional.com,
 -- ilfordphoto.com, fujifilm.com, cinestillfilm.com and foma.cz.
 -- IDs are permanent. A later correction is a new migration, so administrator edits survive.
--- A public stock with the same brand and one of the names (case and spacing ignored), archived
--- or not, wins over the seed. Personal stocks are never matched.
+-- A public stock with the same brand and one of the names, archived or not, wins over the seed.
+-- Case, spacing and punctuation are ignored, "+" reads as "plus", and a brand may be split
+-- between the two columns. Personal stocks are never matched.
 INSERT INTO "film_stocks" (
   "id", "scope", "brand", "name", "manufacturer", "film_type", "box_iso_min", "box_iso_max",
   "box_iso_label", "formats", "process_recommendations", "color_balance", "production_status"
@@ -32,12 +33,12 @@ FROM (VALUES
   ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a19'::uuid, 'Ilford', 'Delta 3200', ARRAY['delta 3200']::text[], 'Harman Technology', 'blackAndWhiteNegative', 3200, ARRAY['135', '120']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 3200}]'::jsonb, 'unspecified'),
   ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a20'::uuid, 'Ilford', 'XP2 Super', ARRAY['xp2 super']::text[], 'Harman Technology', 'blackAndWhiteNegative', 400, ARRAY['135', '120']::text[], '[{"process": "C-41", "recommendedShootingIso": 400}]'::jsonb, 'unspecified'),
   ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a21'::uuid, 'Ilford', 'SFX 200', ARRAY['sfx 200']::text[], 'Harman Technology', 'blackAndWhiteNegative', 200, ARRAY['135', '120']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 200}]'::jsonb, 'unspecified'),
-  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a22'::uuid, 'Kentmere', 'Pan 100', ARRAY['pan 100']::text[], 'Harman Technology', 'blackAndWhiteNegative', 100, ARRAY['135', '120']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 100}]'::jsonb, 'unspecified'),
-  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a23'::uuid, 'Kentmere', 'Pan 200', ARRAY['pan 200']::text[], 'Harman Technology', 'blackAndWhiteNegative', 200, ARRAY['135', '120']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 200}]'::jsonb, 'unspecified'),
-  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a24'::uuid, 'Kentmere', 'Pan 400', ARRAY['pan 400']::text[], 'Harman Technology', 'blackAndWhiteNegative', 400, ARRAY['135', '120']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 400}]'::jsonb, 'unspecified'),
-  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a25'::uuid, 'Foma', 'Fomapan 100', ARRAY['fomapan 100']::text[], 'Foma Bohemia', 'blackAndWhiteNegative', 100, ARRAY['135', '120', 'sheet']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 100}]'::jsonb, 'unspecified'),
-  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a26'::uuid, 'Foma', 'Fomapan 200', ARRAY['fomapan 200']::text[], 'Foma Bohemia', 'blackAndWhiteNegative', 200, ARRAY['135', '120', 'sheet']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 200}]'::jsonb, 'unspecified'),
-  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a27'::uuid, 'Foma', 'Fomapan 400', ARRAY['fomapan 400']::text[], 'Foma Bohemia', 'blackAndWhiteNegative', 400, ARRAY['135', '120', 'sheet']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 400}]'::jsonb, 'unspecified'),
+  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a22'::uuid, 'Kentmere', 'Pan 100', ARRAY['pan 100', '100', 'kentmere 100', 'kentmere pan 100']::text[], 'Harman Technology', 'blackAndWhiteNegative', 100, ARRAY['135', '120']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 100}]'::jsonb, 'unspecified'),
+  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a23'::uuid, 'Kentmere', 'Pan 200', ARRAY['pan 200', '200', 'kentmere 200', 'kentmere pan 200']::text[], 'Harman Technology', 'blackAndWhiteNegative', 200, ARRAY['135', '120']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 200}]'::jsonb, 'unspecified'),
+  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a24'::uuid, 'Kentmere', 'Pan 400', ARRAY['pan 400', '400', 'kentmere 400', 'kentmere pan 400']::text[], 'Harman Technology', 'blackAndWhiteNegative', 400, ARRAY['135', '120']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 400}]'::jsonb, 'unspecified'),
+  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a25'::uuid, 'Foma', 'Fomapan 100', ARRAY['fomapan 100', '100']::text[], 'Foma Bohemia', 'blackAndWhiteNegative', 100, ARRAY['135', '120', 'sheet']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 100}]'::jsonb, 'unspecified'),
+  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a26'::uuid, 'Foma', 'Fomapan 200', ARRAY['fomapan 200', '200']::text[], 'Foma Bohemia', 'blackAndWhiteNegative', 200, ARRAY['135', '120', 'sheet']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 200}]'::jsonb, 'unspecified'),
+  ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a27'::uuid, 'Foma', 'Fomapan 400', ARRAY['fomapan 400', '400']::text[], 'Foma Bohemia', 'blackAndWhiteNegative', 400, ARRAY['135', '120', 'sheet']::text[], '[{"process": "blackAndWhite", "recommendedShootingIso": 400}]'::jsonb, 'unspecified'),
   ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a28'::uuid, 'Fujifilm', '200', ARRAY['200']::text[], NULL, 'colorNegative', 200, ARRAY['135']::text[], '[{"process": "C-41", "recommendedShootingIso": 200}]'::jsonb, 'daylight'),
   ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a29'::uuid, 'Fujifilm', '400', ARRAY['400']::text[], NULL, 'colorNegative', 400, ARRAY['135']::text[], '[{"process": "C-41", "recommendedShootingIso": 400}]'::jsonb, 'daylight'),
   ('6b0f3c1e-5d0a-4a57-9a43-0f2f8c1b7a30'::uuid, 'Fujifilm', 'Provia 100F', ARRAY['provia 100f']::text[], NULL, 'colorReversal', 100, ARRAY['135', '120', 'sheet']::text[], '[{"process": "E-6", "recommendedShootingIso": 100}]'::jsonb, 'daylight'),
@@ -53,10 +54,16 @@ FROM (VALUES
   "recommendations", "color_balance"
 )
 WHERE NOT EXISTS (
-  SELECT 1 FROM "film_stocks" AS "existing"
+  SELECT 1
+  FROM "film_stocks" AS "existing",
+    unnest("seed"."known_names") AS "known" ("name"),
+    (VALUES ("seed"."brand"), (CASE "seed"."brand"
+      WHEN 'Kentmere' THEN 'Harman'
+      WHEN 'Fujifilm' THEN 'Fuji'
+      WHEN 'Foma' THEN 'Fomapan'
+    END)) AS "alias" ("brand")
   WHERE "existing"."scope" = 'public'
-    AND lower(btrim("existing"."brand")) = lower("seed"."brand")
-    AND lower(regexp_replace(btrim("existing"."name"), '\s+', ' ', 'g'))
-      = ANY("seed"."known_names")
+    AND regexp_replace(replace(lower("existing"."brand" || "existing"."name"), '+', 'plus'), '[^a-z0-9]', '', 'g')
+      = regexp_replace(lower("alias"."brand" || "known"."name"), '[^a-z0-9]', '', 'g')
 )
 ON CONFLICT ("id") DO NOTHING;

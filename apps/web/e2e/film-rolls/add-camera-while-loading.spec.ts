@@ -6,26 +6,19 @@ import { signIn, signOut } from '../auth/auth-actions';
 import { expect, test } from '../auth/auth-fixtures';
 import { addCamera } from '../gear/camera-actions';
 import { addLens, signInTo } from '../gear/lens-actions';
-
-async function post(page: Page, path: string, data: object) {
-  const response = await page.request.post(path, {
-    data,
-    headers: { Origin: new URL(page.url()).origin },
-  });
-  expect(response.ok()).toBe(true);
-}
+import { write } from '../support/api';
 
 /** A 135 roll in stock, for the signed-in account. */
 async function addRoll(page: Page) {
   const stock = randomUUID();
   const roll = randomUUID();
-  await post(page, '/api/film-stocks', {
+  await write(page, '/api/film-stocks', {
     id: stock,
     brand: 'Ilford',
     name: `HP5 ${stock.slice(0, 8)}`,
     formats: ['135'],
   });
-  await post(page, '/api/film-rolls', {
+  await write(page, '/api/film-rolls', {
     ids: [roll],
     filmStockId: stock,
     format: '135',
@@ -88,13 +81,21 @@ test('cancel keeps every entry; a saved camera is chosen and clears only its own
   await page.getByRole('option', { name: 'Canon FD 50' }).click();
   await page.getByLabel('Shooting ISO').fill('800');
 
+  // Restoring is not a camera change: the lens and confirmations stay.
+  async function expectEntries() {
+    await expect(picker(page)).toContainText('Nikon S2');
+    await expect(back).toBeChecked();
+    await expect(others).toBeChecked();
+    await expect(lens).toContainText('Canon FD 50');
+    await expect(page.getByLabel('Shooting ISO')).toHaveValue('800');
+  }
   await pickCamera(page, 'Add camera');
   await page.getByRole('link', { name: 'Cancel' }).click();
-  await expect(picker(page)).toContainText('Nikon S2');
-  await expect(back).toBeChecked();
-  await expect(others).toBeChecked();
-  await expect(lens).toContainText('Canon FD 50');
-  await expect(page.getByLabel('Shooting ISO')).toHaveValue('800');
+  await expectEntries();
+  await pickCamera(page, 'Add camera');
+  await expect(page).toHaveURL(/cameras\/new/);
+  await page.goBack();
+  await expectEntries();
 
   await pickCamera(page, 'Add camera');
   await saveNewCamera(page, 'F3', { mount: /^S / });
@@ -121,7 +122,7 @@ test('an incompatible new camera is explained, not chosen; loaded ones stay unav
   const earlier = await addRoll(page);
   const roll = await addRoll(page);
   const loaded = await addCamera(page);
-  await post(page, `/api/film-rolls/${earlier}/actions`, {
+  await write(page, `/api/film-rolls/${earlier}/actions`, {
     action: 'load',
     sessionId: randomUUID(),
     expectedVersion: 1,

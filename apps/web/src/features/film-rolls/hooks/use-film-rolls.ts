@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   type BaseSyntheticEvent,
   useEffect,
@@ -42,10 +42,8 @@ import {
   isNotFound,
   isRefusal,
 } from '#/shared/lib/api-client';
-import {
-  saveReturnDraft,
-  takeReturnDraft,
-} from '#/shared/lib/form/return-draft';
+import { addScreenUrl, saveReturnDraft } from '#/shared/lib/form/return-draft';
+import { useReturnDraft } from '#/shared/lib/form/use-return-draft';
 import { rollsQuery } from '#/shared/lib/rolls-query';
 import { useAccountId } from '#/shared/providers/account-provider';
 
@@ -420,16 +418,11 @@ export function useRoll(id: string) {
     queryFn: () => apiRequest<FilmRoll>(`${path}/${id}`),
   });
 }
-export function useRollForm(
-  existing?: FilmRoll,
-  filmStockId?: string,
-  resumeRoll = false
-) {
+export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
   const translate = useTranslations('filmRolls');
   const saveMessages = useSaveMessages();
   const errorMessage = useErrorMessage();
   const router = useRouter();
-  const params = useSearchParams();
   const queryClient = useQueryClient();
   const stocks = useQuery(stocksQuery);
   const archivedStock = useQuery({
@@ -484,43 +477,33 @@ export function useRollForm(
   const newCamera = useNewCamera(cameras, rolls, cameraChoices, (id) =>
     form.setValue('cameraId', id, { shouldDirty: true })
   );
-  const restored = useRef(false);
-  useEffect(() => {
-    if (!resumeRoll || restored.current) return;
-    restored.current = true;
-    try {
-      const draft = takeReturnDraft<{
-        values: Values;
-        isoEdited: boolean;
-        scanIndex?: number;
-        developmentLab?: boolean;
-      }>(accountId, rollPath);
-      if (!draft) return;
+  useReturnDraft<{
+    values: Values;
+    isoEdited: boolean;
+    scanIndex?: number;
+    developmentLab?: boolean;
+  }>(
+    rollPath,
+    (draft, added) => {
       isoEdited.current = draft.isoEdited;
       if (
         draft.scanIndex !== undefined &&
         draft.values.scans[draft.scanIndex]
       ) {
         const scan = draft.values.scans[draft.scanIndex]!;
-        scan.labId = params.get('labId') ?? scan.labId;
-        scan.scannerId = params.get('scannerId') ?? scan.scannerId;
+        scan.labId = added.get('labId') ?? scan.labId;
+        scan.scannerId = added.get('scannerId') ?? scan.scannerId;
       }
       if (draft.developmentLab)
         draft.values.developmentLabId =
-          params.get('labId') ?? draft.values.developmentLabId;
+          added.get('labId') ?? draft.values.developmentLabId;
       form.reset(draft.values, { keepDefaultValues: true });
-      if (filmStockId) {
-        form.setValue('filmStockId', filmStockId, { shouldDirty: true });
-      }
-      newCamera.expectCamera(params.get('cameraId') ?? '');
-    } catch {
-      // The effect syncs with sessionStorage, an external system.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setError(translate('draftRestoreFailed'));
-    }
-    // Once per visit, guarded by the ref.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
+      const stock = added.get('filmStockId');
+      if (stock) form.setValue('filmStockId', stock, { shouldDirty: true });
+      newCamera.expectCamera(added.get('cameraId') ?? '');
+    },
+    () => setError(translate('draftRestoreFailed'))
+  );
 
   // The whole form, kept while another screen adds something for it.
   function keepDraft(
@@ -543,7 +526,7 @@ export function useRollForm(
   const saveLabDraft = () => keepDraft({ developmentLab: true });
   function leaveToAdd(screen: string) {
     if (keepDraft({}, 'draftStorageFailed'))
-      router.push(`${screen}?returnToRoll=${encodeURIComponent(rollPath)}`);
+      router.push(addScreenUrl(screen, rollPath));
   }
   const stockId = useWatch({ control: form.control, name: 'filmStockId' });
   const process = useWatch({ control: form.control, name: 'process' });
