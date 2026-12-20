@@ -1,3 +1,4 @@
+import { useFormatter } from 'next-intl';
 import Link from 'next/link';
 
 import type { FilmRoll } from '@roll-bound/contracts';
@@ -14,6 +15,7 @@ const ACTIVE_TABS = [
 
 export function RollCounts({ rolls }: { rolls: FilmRoll[] }) {
   const statusLabels = useRollStatusLabels();
+  const format = useFormatter();
   return (
     <ul className="grid grid-cols-4 gap-4">
       {ACTIVE_TABS.map(({ status, href }) => (
@@ -26,7 +28,9 @@ export function RollCounts({ rolls }: { rolls: FilmRoll[] }) {
               {statusLabels[status]}
             </span>{' '}
             <span className="font-heading text-2xl">
-              {rolls.filter((roll) => roll.status === status).length}
+              {format.number(
+                rolls.filter((roll) => roll.status === status).length
+              )}
             </span>
           </Link>
         </li>

@@ -1,11 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
-import type { Lab } from '@roll-bound/contracts';
+import type {
+  CountryCode,
+  FilmProcess,
+  Lab,
+  StillFilmFormat,
+} from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
+import { countryName } from '#/features/labs/constants/labs.constants';
 import { useLabFormState } from '#/features/labs/hooks/use-lab-form-state';
 import { useLabStatus } from '#/features/labs/hooks/use-lab-status';
 import {
@@ -18,9 +24,12 @@ import {
 } from '#/features/labs/schema/lab-form.schema';
 
 import { useEditSave } from '#/shared/hooks/use-edit-save';
+import { useLabels } from '#/shared/hooks/use-labels';
 
 export function useEditLabForm(lab: Lab) {
   const translate = useTranslations('labs');
+  const locale = useLocale();
+  const labels = useLabels();
   const router = useRouter();
   const queryClient = useQueryClient();
   const workspace = useLabWorkspace();
@@ -52,10 +61,29 @@ export function useEditLabForm(lab: Lab) {
     fetchLatest: (id) =>
       queryClient.fetchQuery(workspaceLabQuery(workspace, id)),
     groupsOf: () => [],
-    describe: (_field, value) =>
-      typeof value === 'string'
-        ? value || translate('notRecorded')
-        : JSON.stringify(value),
+    describe: (field, value) => {
+      if (Array.isArray(value)) {
+        const label =
+          field === 'filmFormats'
+            ? (code: string) => labels.stillFormat(code as StillFilmFormat)
+            : (code: string) => labels.process(code as FilmProcess);
+        return value.map(label).join(', ') || translate('notRecorded');
+      }
+      const text = String(value);
+      if (!text) return translate('notRecorded');
+      if (field === 'country') return countryName(text as CountryCode, locale);
+      if (field === 'operatingStatus')
+        return translate(`operating.${text as Lab['operatingStatus']}`);
+      if (field === 'pushPull' || field === 'scanning') {
+        const answers = {
+          yes: translate('answerYes'),
+          no: translate('answerNo'),
+          unknown: translate('answerUnknown'),
+        };
+        return answers[text as keyof typeof answers];
+      }
+      return text;
+    },
     onSaved: (saved) => {
       toast.add({ title: translate('saved'), type: 'success' });
       startTransition(() => router.replace(workspace.savedPath(saved.id)));
