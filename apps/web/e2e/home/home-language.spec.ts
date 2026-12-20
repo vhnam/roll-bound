@@ -5,16 +5,8 @@ import { signIn } from '../auth/auth-actions';
 import { expect, test } from '../auth/auth-fixtures';
 import { addCamera } from '../gear/camera-actions';
 import { signInTo } from '../gear/lens-actions';
+import { setAccountLanguage } from '../support/api';
 import { addRolls, addStock } from './home-actions';
-
-/** Saved on the account. The answer has no body, so `write` cannot be used. */
-async function choose(page: Page, language: 'en' | 'vi') {
-  const response = await page.request.put('/api/account/language', {
-    headers: { Origin: new URL(page.url()).origin },
-    data: { language },
-  });
-  expect(response.ok(), await response.text()).toBe(true);
-}
 
 const region = (page: Page, name: string) => page.getByRole('region', { name });
 
@@ -29,7 +21,7 @@ test('guides setup in the chosen language, with the same progress', async ({
 }) => {
   await signInTo(page, registeredUser);
   await addCamera(page);
-  await choose(page, 'vi');
+  await setAccountLanguage(page, 'vi');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
 
@@ -72,7 +64,7 @@ test('guides setup in the chosen language, with the same progress', async ({
     .getByRole('button', { name: 'Lắp phim' })
     .click();
   await expect(page).toHaveURL(`/film/rolls/${roll!.id}`);
-  await choose(page, 'en');
+  await setAccountLanguage(page, 'en');
   await page.goto('/');
   await expect(
     region(page, 'Get started').getByRole('button', { name: 'Load roll' })
@@ -82,6 +74,7 @@ test('guides setup in the chosen language, with the same progress', async ({
 test('shows the dashboard in both languages, with the same groups and links', async ({
   page,
   registeredUser,
+  browser,
 }) => {
   await signInTo(page, registeredUser);
   const stock = await addStock(page);
@@ -134,18 +127,18 @@ test('shows the dashboard in both languages, with the same groups and links', as
     },
   };
 
-  for (const language of ['vi', 'en', 'vi'] as const) {
+  // The groups, their members and where their links lead.
+  const check = async (view: Page, language: 'en' | 'vi') => {
     const text = views[language];
-    await choose(page, language);
-    await page.goto('/');
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    await view.goto('/');
+    await view.reload();
+    await expect(view.locator('html')).toHaveAttribute('lang', language);
 
-    await expect(count(page, text.inStock, 2)).toBeVisible();
-    await expect(count(page, text.loaded, 1)).toBeVisible();
-    await expect(count(page, text.sent, 2)).toBeVisible();
+    await expect(count(view, text.inStock, 2)).toBeVisible();
+    await expect(count(view, text.loaded, 1)).toBeVisible();
+    await expect(count(view, text.sent, 2)).toBeVisible();
 
-    const inCamera = region(page, text.loaded).getByRole('listitem');
+    const inCamera = region(view, text.loaded).getByRole('listitem');
     await expect(inCamera).toHaveCount(1);
     for (const value of [
       'Kodak Gold · 135',
@@ -155,7 +148,7 @@ test('shows the dashboard in both languages, with the same groups and links', as
     ])
       await expect(inCamera).toContainText(value);
 
-    const sent = region(page, text.sent).getByRole('listitem');
+    const sent = region(view, text.sent).getByRole('listitem');
     await expect(sent).toHaveCount(2);
     await expect(sent.filter({ hasText: atLab!.shortId })).toContainText(
       text.days
@@ -165,17 +158,34 @@ test('shows the dashboard in both languages, with the same groups and links', as
         value
       );
 
-    await region(page, text.expiring)
+    await region(view, text.expiring)
       .getByRole('link', { name: /Kodak Gold · 135/ })
       .filter({ hasText: text.group })
       .click();
-    await expect(page).toHaveURL(
+    await expect(view).toHaveURL(
       `/film/rolls?stock=${stock}&format=135&expiry=expiresSoon`
     );
-    await page.goto('/');
-    await count(page, text.sent, 2).click();
-    await expect(page).toHaveURL('/film/rolls?status=sentToLab');
+    await view.goto('/');
+    await count(view, text.sent, 2).click();
+    await expect(view).toHaveURL('/film/rolls?status=sentToLab');
+  };
+
+  for (const language of ['vi', 'en', 'vi'] as const) {
+    await setAccountLanguage(page, language);
+    await check(page, language);
   }
+
+  // Another browser, set to English: the account's language wins.
+  const context = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    locale: 'en-US',
+  });
+  const other = await context.newPage();
+  await other.goto('/auth/sign-in');
+  await signIn(other, registeredUser.email, registeredUser.password);
+  await other.waitForURL((url) => !url.pathname.startsWith('/auth'));
+  await check(other, 'vi');
+  await context.close();
 });
 
 test('reports failed reads and retries in Vietnamese', async ({
@@ -183,7 +193,7 @@ test('reports failed reads and retries in Vietnamese', async ({
   registeredUser,
 }) => {
   await signInTo(page, registeredUser);
-  await choose(page, 'vi');
+  await setAccountLanguage(page, 'vi');
   for (const [path, message] of [
     ['**/api/film-rolls', 'Không tải được các cuộn phim.'],
     ['**/api/gear/cameras', 'Không tải được danh sách máy ảnh.'],

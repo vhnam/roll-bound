@@ -18,3 +18,12 @@ export async function write<Result>(
   expect(response.ok(), await response.text()).toBe(true);
   return (await response.json()) as Result;
 }
+
+/** Saved on the account. The answer has no body, so `write` cannot be used. */
+export async function setAccountLanguage(page: Page, language: 'en' | 'vi') {
+  const response = await page.request.put('/api/account/language', {
+    headers: { Origin: new URL(page.url()).origin },
+    data: { language },
+  });
+  expect(response.ok(), await response.text()).toBe(true);
+}

@@ -5,6 +5,7 @@ import { filmStockSchema } from '@roll-bound/contracts';
 import en from '#/i18n/messages/en.json' with { type: 'json' };
 import vi from '#/i18n/messages/vi.json' with { type: 'json' };
 
+import { setAccountLanguage } from '../support/api';
 import { expect, stockUpdateBody, test } from './film-stock-fixtures';
 
 for (const [language, messages] of [
@@ -16,11 +17,7 @@ for (const [language, messages] of [
 
   test.describe(`film stocks in ${language}`, () => {
     test.beforeEach(async ({ page, stock: _signedIn }) => {
-      const response = await page.request.put('/api/account/language', {
-        headers: { Origin: new URL(page.url()).origin },
-        data: { language },
-      });
-      expect(response.ok()).toBe(true);
+      await setAccountLanguage(page, language);
     });
 
     test('finds a catalog stock, creates a personal one from a roll draft and resumes the draft', async ({
@@ -73,10 +70,7 @@ for (const [language, messages] of [
       stock,
     }) => {
       const origin = new URL(page.url()).origin;
-      await page.request.put('/api/account/language', {
-        headers: { Origin: origin },
-        data: { language },
-      });
+      await setAccountLanguage(page, language);
       await page.goto(`/film/stocks/${stock.id}/edit`);
       // Both sides change the film type, so the other device's value is noted.
       await page.getByLabel(stocks.filmType).click();
