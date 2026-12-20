@@ -22,42 +22,42 @@ export function describeFilmStockValue({
   /** The stocks that `originalStockId` can name. */
   originals: readonly { id: string; brand: string; name: string }[];
 }): string {
-  const form = { [field]: value } as Partial<FilmStockFormValues>;
-  const text =
-    form.filmType !== undefined
-      ? form.filmType && labels.filmType(form.filmType)
-      : form.formatFamily !== undefined
-        ? translate(
-            form.formatFamily === 'still' ? 'familyStill' : 'familyMotion'
+  const form = { [field]: value } as FilmStockFormValues;
+  const text = (() => {
+    switch (field) {
+      case 'filmType':
+        return form.filmType && labels.filmType(form.filmType);
+      case 'formatFamily':
+        return translate(
+          form.formatFamily === 'still' ? 'familyStill' : 'familyMotion'
+        );
+      case 'formats':
+        return form.formats.map(labels.stillFormat).join(', ');
+      case 'motionPictureFormats':
+        return form.motionPictureFormats.map(labels.motionFormat).join(', ');
+      case 'processRecommendations':
+        return form.processRecommendations
+          .flatMap(({ process, recommendedShootingIso }) =>
+            process
+              ? [
+                  recommendedShootingIso
+                    ? `${labels.process(process)} · ISO ${recommendedShootingIso}`
+                    : labels.process(process),
+                ]
+              : []
           )
-        : form.formats !== undefined
-          ? form.formats.map(labels.stillFormat).join(', ')
-          : form.motionPictureFormats !== undefined
-            ? form.motionPictureFormats.map(labels.motionFormat).join(', ')
-            : form.processRecommendations !== undefined
-              ? form.processRecommendations
-                  .flatMap(({ process, recommendedShootingIso }) =>
-                    process
-                      ? [
-                          recommendedShootingIso
-                            ? `${labels.process(process)} · ISO ${recommendedShootingIso}`
-                            : labels.process(process),
-                        ]
-                      : []
-                  )
-                  .join(', ')
-              : form.colorBalance !== undefined
-                ? labels.colorBalance(form.colorBalance)
-                : form.productionStatus !== undefined
-                  ? labels.productionStatus(form.productionStatus)
-                  : form.originalStockId
-                    ? titleOf(
-                        originals.find(
-                          (stock) => stock.id === form.originalStockId
-                        )
-                      )
-                    : typeof value === 'string'
-                      ? value
-                      : '';
+          .join(', ');
+      case 'colorBalance':
+        return form.colorBalance && labels.colorBalance(form.colorBalance);
+      case 'productionStatus':
+        return labels.productionStatus(form.productionStatus);
+      case 'originalStockId':
+        return titleOf(
+          originals.find((stock) => stock.id === form.originalStockId)
+        );
+      default:
+        return typeof value === 'string' ? value : '';
+    }
+  })();
   return text || translate('notSet');
 }
