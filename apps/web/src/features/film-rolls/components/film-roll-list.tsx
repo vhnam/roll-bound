@@ -86,6 +86,9 @@ export function FilmRollList() {
       year: 'numeric',
     });
   };
+  // Format codes read the same in both languages, except sheet film.
+  const formatName = (format: string) =>
+    format === 'sheet' ? labels.stillFormat('sheet') : format;
   const { isPending, isError, isRefetching, refetch, data } = useRollList();
   const router = useRouter();
   const pathname = usePathname();
@@ -317,7 +320,7 @@ export function FilmRollList() {
                       className="w-full justify-start"
                       label={translate('format')}
                       triggerLabel={
-                        format === 'all' ? translate('all') : format
+                        format === 'all' ? translate('all') : formatName(format)
                       }
                       title={translate('formatTitle')}
                       searchLabel={translate('formatSearch')}
@@ -325,7 +328,7 @@ export function FilmRollList() {
                         { value: 'all', label: translate('all') },
                         ...formats.map((value) => ({
                           value,
-                          label: value,
+                          label: formatName(value),
                         })),
                       ]}
                       value={format}

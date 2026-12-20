@@ -3,6 +3,8 @@ import { type FieldValues, useController } from 'react-hook-form';
 
 import { FieldError } from '@roll-bound/ui/components/field';
 
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
+
 import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
@@ -27,6 +29,8 @@ export function RadioCardField<Values extends FieldValues, Output>({
   onValueChange,
 }: RadioCardFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
+  const fieldMessage = useFieldMessage();
+  const message = fieldMessage(fieldState.error?.message);
 
   return (
     <fieldset
@@ -78,7 +82,7 @@ export function RadioCardField<Values extends FieldValues, Output>({
       <div id={`${name}Message`} aria-live="polite">
         {notice}
         <FieldNote name={name} />
-        <FieldError errors={[fieldState.error]} />
+        {message && <FieldError>{message}</FieldError>}
       </div>
     </fieldset>
   );

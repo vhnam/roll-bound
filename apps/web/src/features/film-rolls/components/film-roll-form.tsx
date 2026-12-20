@@ -9,6 +9,9 @@ import {
   FILM_PROCESSES,
   FILM_ROLL_STATUSES,
   type FilmRoll,
+  type MotionPictureFilmFormat,
+  STILL_FILM_FORMATS,
+  type StillFilmFormat,
 } from '@roll-bound/contracts';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
@@ -40,6 +43,11 @@ import {
 import { SubmitButton } from '#/shared/components/form/submit-button';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
+
+const isStillFormat = (
+  format: StillFilmFormat | MotionPictureFilmFormat
+): format is StillFilmFormat =>
+  (STILL_FILM_FORMATS as readonly string[]).includes(format);
 
 export function FilmRollForm({
   existing,
@@ -216,10 +224,9 @@ export function FilmRollForm({
                       options={[
                         ...formats.map((format) => ({
                           value: format,
-                          label:
-                            format === '135'
-                              ? labels.stillFormat('135')
-                              : format,
+                          label: isStillFormat(format)
+                            ? labels.stillFormat(format)
+                            : labels.motionFormat(format),
                         })),
                         ...(existing &&
                         selected?.id === existing.filmStockId &&
@@ -321,7 +328,7 @@ export function FilmRollForm({
                         { value: null, label: translate('notRecorded') },
                         ...FILM_PROCESSES.map((value) => ({
                           value,
-                          label: value,
+                          label: labels.process(value),
                         })),
                       ]}
                     />
