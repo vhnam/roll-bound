@@ -44,9 +44,7 @@ import { SubmitButton } from '#/shared/components/form/submit-button';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 
-const isStillFormat = (
-  format: StillFilmFormat | MotionPictureFilmFormat
-): format is StillFilmFormat =>
+const isStillFormat = (format: string): format is StillFilmFormat =>
   (STILL_FILM_FORMATS as readonly string[]).includes(format);
 
 export function FilmRollForm({
@@ -226,7 +224,9 @@ export function FilmRollForm({
                           value: format,
                           label: isStillFormat(format)
                             ? labels.stillFormat(format)
-                            : labels.motionFormat(format),
+                            : labels.motionFormat(
+                                format as MotionPictureFilmFormat
+                              ),
                         })),
                         ...(existing &&
                         selected?.id === existing.filmStockId &&
