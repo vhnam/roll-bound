@@ -10,6 +10,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@roll-bound/ui/components/combobox';
+import { useUiMessages } from '@roll-bound/ui/providers/ui-messages';
 
 export type SearchSelectOption = {
   value: string;
@@ -57,7 +58,7 @@ export function SearchSelect({
   onValueChange,
   filter,
   placeholder,
-  emptyText = 'No matches',
+  emptyText,
   noMatchText,
   disabled,
   required,
@@ -67,6 +68,7 @@ export function SearchSelect({
   inputRef,
   onBlur,
 }: SearchSelectProps) {
+  const { noMatches } = useUiMessages();
   const selected = options.find((option) => option.value === value) ?? null;
   // What was typed since the list opened. Empty shows every option, also after a choice.
   const [query, setQuery] = useState('');
@@ -110,7 +112,7 @@ export function SearchSelect({
         className={className}
       />
       <ComboboxContent>
-        <ComboboxEmpty>{emptyText}</ComboboxEmpty>
+        <ComboboxEmpty>{emptyText ?? noMatches}</ComboboxEmpty>
         {noMatchText && query && matches.every((option) => option.pinned) && (
           <p role="status" className="p-2 text-xs text-muted-foreground">
             {noMatchText}
