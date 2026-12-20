@@ -1748,13 +1748,13 @@
     "addCamera": "Thêm máy ảnh",
     "setup": {
       "title": "Bắt đầu",
-      "description": "Ba bước để nạp cuộn phim đầu tiên. Làm theo thứ tự nào cũng được.",
+      "description": "Ba bước để lắp cuộn phim đầu tiên. Làm theo thứ tự nào cũng được.",
       "dismiss": "Ẩn",
       "done": "Đã xong",
       "cameraStep": "Thêm máy ảnh",
       "rollsStep": "Thêm cuộn phim",
-      "loadStep": "Nạp phim",
-      "load": "Nạp phim",
+      "loadStep": "Lắp phim",
+      "load": "Lắp phim",
       "camerasFailed": "Không tải được danh sách máy ảnh."
     },
     "cameraNotRecorded": "Chưa ghi nhận máy ảnh",
@@ -1763,8 +1763,8 @@
     "selfDeveloped": "Tự tráng",
     "labNotRecorded": "Chưa ghi nhận lab",
     "submissionDateNotRecorded": "Chưa ghi nhận ngày gửi",
-    "daysAtLab": "Đã gửi {days} ngày",
+    "daysAtLab": "Đã gửi {days, number} ngày",
     "expiringTitle": "Nên chụp trước",
-    "expiringGroup": "{count} cuộn · hạn sớm nhất {date}"
+    "expiringGroup": "{count, number} cuộn · hạn sớm nhất {date}"
   }
 }
