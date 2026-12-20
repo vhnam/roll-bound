@@ -7,6 +7,7 @@ import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { daysSince } from '#/features/home/lib/days-since';
 
+import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
@@ -20,6 +21,7 @@ function RollSection({
   details: (roll: FilmRoll) => ReactNode;
 }) {
   const headingId = useId();
+  const labels = useLabels();
   if (rolls.length === 0) return null;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
@@ -33,7 +35,7 @@ function RollSection({
               href={`/film/rolls/${roll.id}`}
               className="self-start font-medium underline-offset-4 hover:underline focus-visible:underline"
             >
-              {filmRollTitle(roll)}{' '}
+              {filmRollTitle(roll, labels)}{' '}
               <span className="font-mono text-xs text-muted-foreground">
                 {roll.shortId}
               </span>

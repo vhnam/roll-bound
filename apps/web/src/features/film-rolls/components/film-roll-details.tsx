@@ -60,9 +60,10 @@ export function FilmRollDetails({
   Development?: ComponentType<{ roll: FilmRoll }>;
 }) {
   const translate = useTranslations('filmRolls.details');
+  const labels = useLabels();
   const query = useRoll(id);
   const roll = query.data;
-  useDocumentTitle(roll ? filmRollTitle(roll) : null);
+  useDocumentTitle(roll ? filmRollTitle(roll, labels) : null);
 
   if (!roll) {
     if (query.isPending) {
@@ -142,7 +143,7 @@ function LoadedFilmRoll({
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex items-center gap-2">
             <h1 className="truncate font-heading text-2xl">
-              {filmRollTitle(roll)}
+              {filmRollTitle(roll, labels)}
             </h1>
             <Badge variant={STATUS_VARIANTS[roll.status]}>
               {statusLabels[roll.status]}
