@@ -7,7 +7,9 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { NewCameraNotice } from '#/features/film-rolls/components/new-camera-notice';
 import { useFilmRollLoading } from '#/features/film-rolls/hooks/use-film-roll-loading';
+import { addCameraOption } from '#/features/film-rolls/lib/add-camera-option';
 
 import { CheckboxField } from '#/shared/components/form/checkbox-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
@@ -62,8 +64,15 @@ export function FilmRollLoadingForm({
             control={loading.form.control}
             name="cameraId"
             label={translate('camera')}
-            options={loading.options}
-            onValueChange={loading.changeCamera}
+            options={[
+              ...loading.options,
+              addCameraOption(translate('addCamera'), loading.addCamera),
+            ]}
+            onValueChange={() => loading.changeCamera()}
+          />
+          <NewCameraNotice
+            unavailableCamera={loading.unavailableCamera}
+            retryCamera={loading.retryCamera}
           />
           {loading.lensChoice && (
             <>

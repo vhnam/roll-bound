@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { type BaseSyntheticEvent, useEffect, useRef, useState } from 'react';
+import { type BaseSyntheticEvent, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { type FilmRoll, SCAN_METHODS } from '@roll-bound/contracts';
@@ -24,6 +24,9 @@ import {
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { apiRequest } from '#/shared/lib/api-client';
+import { saveReturnDraft } from '#/shared/lib/form/return-draft';
+import { useReturnDraft } from '#/shared/lib/form/use-return-draft';
+import { useAccountId } from '#/shared/providers/account-provider';
 
 const blank = {
   method: 'unknown',
@@ -45,10 +48,10 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
   const [editing, setEditing] = useState(() => params.has('addScan'));
   const [error, setError] = useState('');
   const scanId = useRef<string | null>(null);
-  const restored = useRef(false);
   const client = useQueryClient();
   const pathname = usePathname();
-  const draftKey = `film-roll-scan-draft:${pathname}`;
+  const accountId = useAccountId();
+  const draftForm = `scan:${pathname}`;
   const form = useForm({ defaultValues: blank });
   const method = useWatch({ control: form.control, name: 'method' });
   const provider = useWatch({ control: form.control, name: 'provider' });
@@ -59,30 +62,21 @@ export function FilmRollScan({ roll }: { roll: FilmRoll }) {
     version: roll.version,
     read: () => apiRequest<FilmRoll>(`/api/film-rolls/${roll.id}`),
   });
-  useEffect(() => {
-    if (!params.has('resumeRoll') || restored.current) return;
-    restored.current = true;
-    try {
-      const saved = sessionStorage.getItem(draftKey);
-      if (!saved) return;
-      const values = JSON.parse(saved) as typeof blank;
+  useReturnDraft<typeof blank>(
+    draftForm,
+    (values, added) => {
       form.reset({
         ...values,
-        labId: params.get('labId') ?? values.labId,
-        scannerId: params.get('scannerId') ?? values.scannerId,
+        labId: added.get('labId') ?? values.labId,
+        scannerId: added.get('scannerId') ?? values.scannerId,
       });
-      sessionStorage.removeItem(draftKey);
-      // Restoring browser storage is an external synchronization.
-      // oxlint-disable-next-line react/set-state-in-effect
       setEditing(true);
-    } catch {
-      // oxlint-disable-next-line react/set-state-in-effect
-      setError(translate('restoreFailed'));
-    }
-  }, [draftKey, form, params, translate]);
+    },
+    () => setError(translate('restoreFailed'))
+  );
   function saveDraft() {
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify(form.getValues()));
+      saveReturnDraft(accountId, draftForm, form.getValues());
       return true;
     } catch {
       setError(translate('saveDraftFailed'));

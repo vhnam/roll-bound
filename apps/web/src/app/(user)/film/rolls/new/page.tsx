@@ -9,10 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AddFilmRollPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filmStockId?: string; resumeRoll?: string }>;
+  searchParams: Promise<{ filmStockId?: string }>;
 }) {
-  const { filmStockId, resumeRoll } = await searchParams;
-  return (
-    <AddRollForm filmStockId={filmStockId} resumeRoll={resumeRoll === '1'} />
-  );
+  const { filmStockId } = await searchParams;
+  return <AddRollForm filmStockId={filmStockId} />;
 }

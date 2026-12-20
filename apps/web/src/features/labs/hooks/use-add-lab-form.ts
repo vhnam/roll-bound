@@ -19,6 +19,7 @@ import {
 } from '#/features/labs/schema/lab-form.schema';
 
 import { ApiError } from '#/shared/lib/api-client';
+import { returnUrl } from '#/shared/lib/form/return-draft';
 
 export function useAddLabForm(returnToRoll?: string) {
   const translate = useTranslations('labs');
@@ -46,7 +47,7 @@ export function useAddLabForm(returnToRoll?: string) {
     startTransition(() =>
       router.replace(
         returnToRoll
-          ? `${returnToRoll}?resumeRoll=1&labId=${encodeURIComponent(lab.id)}`
+          ? returnUrl(returnToRoll, { labId: lab.id })
           : workspace.savedPath(lab.id)
       )
     );

@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   type BaseSyntheticEvent,
   useEffect,
@@ -25,6 +25,9 @@ import {
 } from '@roll-bound/contracts';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
+import { useOptionText } from '#/features/film-rolls/hooks/use-option-text';
+import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 import { camerasQuery } from '#/features/gear/cameras/queries';
 
 import {
@@ -39,7 +42,10 @@ import {
   isNotFound,
   isRefusal,
 } from '#/shared/lib/api-client';
+import { addScreenUrl, saveReturnDraft } from '#/shared/lib/form/return-draft';
+import { useReturnDraft } from '#/shared/lib/form/use-return-draft';
 import { rollsQuery } from '#/shared/lib/rolls-query';
+import { useAccountId } from '#/shared/providers/account-provider';
 
 const path = '/api/film-rolls';
 const stocksQuery = {
@@ -412,16 +418,11 @@ export function useRoll(id: string) {
     queryFn: () => apiRequest<FilmRoll>(`${path}/${id}`),
   });
 }
-export function useRollForm(
-  existing?: FilmRoll,
-  filmStockId?: string,
-  resumeRoll = false
-) {
+export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
   const translate = useTranslations('filmRolls');
   const saveMessages = useSaveMessages();
   const errorMessage = useErrorMessage();
   const router = useRouter();
-  const params = useSearchParams();
   const queryClient = useQueryClient();
   const stocks = useQuery(stocksQuery);
   const archivedStock = useQuery({
@@ -458,91 +459,74 @@ export function useRollForm(
   const rollPath = existing
     ? `/film/rolls/${existing.id}/edit`
     : '/film/rolls/new';
-  const draftKey = `film-roll-draft:${rollPath}`;
-  const restored = useRef(false);
-  useEffect(() => {
-    if (!resumeRoll || restored.current) return;
-    restored.current = true;
-    try {
-      const saved = sessionStorage.getItem(draftKey);
-      if (!saved) return;
-      const draft = JSON.parse(saved) as {
-        values: Values;
-        isoEdited: boolean;
-        scanIndex?: number;
-        developmentLab?: boolean;
-      };
+  const accountId = useAccountId();
+  const cameras = useQuery(camerasQuery);
+  const rolls = useQuery(rollsQuery);
+  const optionText = useOptionText();
+  const [formatChoice, statusChoice] = useWatch({
+    control: form.control,
+    name: ['format', 'status'],
+  });
+  const cameraChoices = cameraOptions(
+    cameras.data ?? [],
+    rolls.data ?? [],
+    formatChoice,
+    optionText.camera,
+    { closed: statusChoice !== 'loaded', rollId: existing?.id }
+  );
+  const newCamera = useNewCamera(cameras, rolls, cameraChoices, (id) =>
+    form.setValue('cameraId', id, { shouldDirty: true })
+  );
+  useReturnDraft<{
+    values: Values;
+    isoEdited: boolean;
+    scanIndex?: number;
+    developmentLab?: boolean;
+  }>(
+    rollPath,
+    (draft, added) => {
       isoEdited.current = draft.isoEdited;
       if (
         draft.scanIndex !== undefined &&
         draft.values.scans[draft.scanIndex]
       ) {
         const scan = draft.values.scans[draft.scanIndex]!;
-        scan.labId = params.get('labId') ?? scan.labId;
-        scan.scannerId = params.get('scannerId') ?? scan.scannerId;
+        scan.labId = added.get('labId') ?? scan.labId;
+        scan.scannerId = added.get('scannerId') ?? scan.scannerId;
       }
       if (draft.developmentLab)
         draft.values.developmentLabId =
-          params.get('labId') ?? draft.values.developmentLabId;
+          added.get('labId') ?? draft.values.developmentLabId;
       form.reset(draft.values, { keepDefaultValues: true });
-      if (filmStockId) {
-        form.setValue('filmStockId', filmStockId, { shouldDirty: true });
-      }
-      sessionStorage.removeItem(draftKey);
-    } catch {
-      // The effect syncs with sessionStorage, an external system.
-      // oxlint-disable-next-line react/set-state-in-effect
-      setError(translate('draftRestoreFailed'));
-    }
-  }, [draftKey, filmStockId, form, params, resumeRoll, translate]);
+      const stock = added.get('filmStockId');
+      if (stock) form.setValue('filmStockId', stock, { shouldDirty: true });
+      newCamera.expectCamera(added.get('cameraId') ?? '');
+    },
+    () => setError(translate('draftRestoreFailed'))
+  );
 
-  function saveScanDraft(scanIndex: number) {
+  // The whole form, kept while another screen adds something for it.
+  function keepDraft(
+    extra: { scanIndex?: number; developmentLab?: boolean },
+    failure: 'draftSaveFailed' | 'draftStorageFailed' = 'draftSaveFailed'
+  ) {
     try {
-      sessionStorage.setItem(
-        draftKey,
-        JSON.stringify({
-          values: form.getValues(),
-          isoEdited: isoEdited.current,
-          scanIndex,
-        })
-      );
+      saveReturnDraft(accountId, rollPath, {
+        values: form.getValues(),
+        isoEdited: isoEdited.current,
+        ...extra,
+      });
       return true;
     } catch {
-      setError(translate('draftSaveFailed'));
+      setError(translate(failure));
       return false;
     }
   }
-  function saveLabDraft() {
-    try {
-      sessionStorage.setItem(
-        draftKey,
-        JSON.stringify({
-          values: form.getValues(),
-          isoEdited: isoEdited.current,
-          developmentLab: true,
-        })
-      );
-      return true;
-    } catch {
-      setError(translate('draftSaveFailed'));
-      return false;
-    }
-  }
-  function addFilmStock() {
-    try {
-      sessionStorage.setItem(
-        draftKey,
-        JSON.stringify({
-          values: form.getValues(),
-          isoEdited: isoEdited.current,
-        })
-      );
-      router.push(
-        `/film/stocks/new?returnToRoll=${encodeURIComponent(rollPath)}`
-      );
-    } catch {
-      setError(translate('draftStorageFailed'));
-    }
+  const saveScanDraft = (scanIndex: number) => keepDraft({ scanIndex });
+  const saveLabDraft = () => keepDraft({ developmentLab: true });
+  function leaveToAdd(screen: string) {
+    if (keepDraft({}, 'draftStorageFailed'))
+      router.push(addScreenUrl(screen, rollPath));
   }
   const stockId = useWatch({ control: form.control, name: 'filmStockId' });
   const process = useWatch({ control: form.control, name: 'process' });
@@ -833,16 +817,13 @@ export function useRollForm(
       },
       () => setError(saveMessages.checkFields.text)
     )(event);
-  const cameras = useQuery({
-    ...camerasQuery,
-  });
-  const rolls = useQuery(rollsQuery);
   return {
     form,
-    cameras: cameras.data ?? [],
-    rolls: rolls.data ?? [],
+    cameraChoices,
+    newCamera,
+    addCamera: () => leaveToAdd('/gear/cameras/new'),
     saveLabDraft,
-    addFilmStock,
+    addFilmStock: () => leaveToAdd('/film/stocks/new'),
     saveScanDraft,
     stocks: { ...stocks, data: allStocks },
     selected,

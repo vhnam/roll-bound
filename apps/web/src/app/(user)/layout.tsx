@@ -8,6 +8,7 @@ import { requireSessionUser } from '#/server/auth/session';
 
 import { WorkspaceHeader } from '#/shared/components/layout/workspace-header';
 import { WorkspaceShellPlaceholder } from '#/shared/components/layout/workspace-placeholder';
+import { AccountProvider } from '#/shared/providers/account-provider';
 import { QueryProvider } from '#/shared/providers/query-provider';
 
 async function Frame({ children }: PropsWithChildren) {
@@ -22,7 +23,7 @@ async function Frame({ children }: PropsWithChildren) {
         header={<WorkspaceHeader role={user.role} workspace="user" />}
         account={<SidebarAccount user={user} />}
       >
-        {children}
+        <AccountProvider accountId={user.id}>{children}</AccountProvider>
       </UserShell>
     </QueryProvider>
   );

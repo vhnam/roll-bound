@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { type BaseSyntheticEvent, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
@@ -7,9 +8,11 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
 import { useOptionText } from '#/features/film-rolls/hooks/use-option-text';
 import { cameraOptions } from '#/features/film-rolls/lib/camera-options';
 import { lensOptions } from '#/features/film-rolls/lib/lens-options';
+import { NEW_CAMERA_PATH } from '#/features/gear/cameras/constants/cameras.constants';
 import { camerasQuery } from '#/features/gear/cameras/queries';
 import { lensesQuery } from '#/features/gear/lenses/queries';
 
@@ -20,7 +23,10 @@ import {
 import { useSaveMessages } from '#/shared/hooks/use-edit-save';
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
 import { apiRequest } from '#/shared/lib/api-client';
+import { addScreenUrl, saveReturnDraft } from '#/shared/lib/form/return-draft';
+import { useReturnDraft } from '#/shared/lib/form/use-return-draft';
 import { rollsQuery } from '#/shared/lib/rolls-query';
+import { useAccountId } from '#/shared/providers/account-provider';
 
 export function useFilmRollLoading(roll: FilmRoll) {
   const translate = useTranslations('filmRolls.loading');
@@ -34,30 +40,22 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const cameras = useQuery(camerasQuery);
   const rolls = useQuery(rollsQuery);
   const lenses = useQuery(lensesQuery);
-  const form = useForm({
-    defaultValues: {
-      cameraId: '',
-      lensId: '',
-      showOtherMounts: false,
-      backFormatConfirmed: false,
-      loadedDate: '',
-      unloadedDate: '',
-      exposedFrames: '',
-      shootingNotes: '',
-      shootingIso: roll.shootingIso?.toString() ?? '',
-    },
-  });
+  const defaultValues = {
+    cameraId: '',
+    lensId: '',
+    showOtherMounts: false,
+    backFormatConfirmed: false,
+    loadedDate: '',
+    unloadedDate: '',
+    exposedFrames: '',
+    shootingNotes: '',
+    shootingIso: roll.shootingIso?.toString() ?? '',
+  };
+  const form = useForm({ defaultValues });
   const cameraId = useWatch({ control: form.control, name: 'cameraId' });
   const selectedCamera = cameras.data?.find((camera) => camera.id === cameraId);
   const needsBackConfirmation =
     selectedCamera?.format === 'perBack' || selectedCamera?.format === 'other';
-  // Runs after the form holds the new camera; `cameraId` is still the previous one.
-  function changeCamera() {
-    if (form.getValues('cameraId') === cameraId) return;
-    form.setValue('backFormatConfirmed', false);
-    form.setValue('lensId', '');
-    form.setValue('showOtherMounts', false);
-  }
   // Set only when the checkbox changes: the select clears its value if the list
   // shrinks as a lens is picked.
   const [kept, setKept] = useState({ cameraId: '', lensId: '' });
@@ -83,6 +81,48 @@ export function useFilmRollLoading(roll: FilmRoll) {
     rolls.data ?? [],
     roll.format,
     optionText.camera
+  );
+  const newCamera = useNewCamera(cameras, rolls, options, (id) => {
+    const previous = form.getValues('cameraId');
+    form.setValue('cameraId', id, { shouldDirty: true });
+    changeCamera(previous);
+  });
+  // Runs after the form holds the new camera; `previous` is the one it replaced.
+  function changeCamera(previous = cameraId) {
+    newCamera.forgetNewCamera();
+    if (form.getValues('cameraId') === previous) return;
+    form.setValue('backFormatConfirmed', false);
+    form.setValue('lensId', '');
+    form.setValue('showOtherMounts', false);
+  }
+  // Add camera and back: the form is kept under this roll's path.
+  const router = useRouter();
+  const accountId = useAccountId();
+  const rollPath = `/film/rolls/${roll.id}`;
+  function addCamera() {
+    try {
+      saveReturnDraft(accountId, rollPath, {
+        values: form.getValues(),
+        kept,
+      });
+      router.push(addScreenUrl(NEW_CAMERA_PATH, rollPath));
+    } catch {
+      setError(translate('draftStorageFailed'));
+    }
+  }
+  useReturnDraft<{ values: typeof defaultValues; kept: typeof kept }>(
+    rollPath,
+    (draft, added) => {
+      if (roll.status !== 'inStock') return;
+      form.reset(draft.values, { keepDefaultValues: true });
+      setKept(draft.kept);
+      setEditing(true);
+      newCamera.expectCamera(added.get('cameraId') ?? '');
+    },
+    () => {
+      setError(translate('draftRestoreFailed'));
+      setEditing(true);
+    }
   );
   const action = useConfirmedAction({
     version: roll.version,
@@ -200,6 +240,9 @@ export function useFilmRollLoading(roll: FilmRoll) {
     lenses,
     keepChosenLens,
     changeCamera,
+    addCamera,
+    unavailableCamera: newCamera.unavailableCamera,
+    retryCamera: newCamera.retryCamera,
     selectedCamera,
     cameras: cameras.data ?? [],
     needsBackConfirmation,

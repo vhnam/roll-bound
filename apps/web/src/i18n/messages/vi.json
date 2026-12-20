@@ -1441,6 +1441,11 @@
       "load": "Lắp phim",
       "unload": "Tháo phim",
       "camera": "Máy ảnh",
+      "addCamera": "Thêm máy ảnh",
+      "cameraUnavailable": "Không lắp được vào máy này: {camera}. Hãy chọn máy khác.",
+      "camerasFailed": "Không tải được các máy ảnh của bạn.",
+      "draftStorageFailed": "Không giữ được thông tin đã nhập. Hãy thêm máy ảnh từ mục thiết bị.",
+      "draftRestoreFailed": "Không khôi phục được thông tin đã nhập.",
       "lens": "Ống kính (không bắt buộc)",
       "noLens": "Không có ống kính",
       "loadingLenses": "Đang tải các ống kính…",
@@ -1486,6 +1491,11 @@
     },
     "table": {
       "stockCaption": "Phim có sẵn theo loại",
+      "camera": "Máy ảnh",
+      "developmentLab": "Lab tráng phim",
+      "cameraNotRecorded": "Chưa ghi nhận máy ảnh",
+      "labNotRecorded": "Chưa ghi nhận lab",
+      "selfDeveloped": "Tự tráng",
       "stockAndFormat": "Loại phim và khổ",
       "inStock": "Trong kho",
       "expired": "Hết hạn",
@@ -1728,5 +1738,33 @@
       "removed": "Đã bỏ {name} khỏi mục yêu thích."
     },
     "servicesTitle": "Dịch vụ"
+  },
+  "home": {
+    "addRolls": "Thêm cuộn phim",
+    "loading": "Đang tải các cuộn phim",
+    "loadFailed": "Không tải được các cuộn phim.",
+    "emptyTitle": "Chưa có cuộn phim nào",
+    "emptyDescription": "Thêm cuộn phim để biết cuộn nào cần chú ý.",
+    "addCamera": "Thêm máy ảnh",
+    "setup": {
+      "title": "Bắt đầu",
+      "description": "Ba bước để nạp cuộn phim đầu tiên. Làm theo thứ tự nào cũng được.",
+      "dismiss": "Ẩn",
+      "done": "Đã xong",
+      "cameraStep": "Thêm máy ảnh",
+      "rollsStep": "Thêm cuộn phim",
+      "loadStep": "Nạp phim",
+      "load": "Nạp phim",
+      "camerasFailed": "Không tải được danh sách máy ảnh."
+    },
+    "cameraNotRecorded": "Chưa ghi nhận máy ảnh",
+    "shootingIso": "ISO chụp {iso}",
+    "shootingIsoNotRecorded": "Chưa ghi nhận ISO chụp",
+    "selfDeveloped": "Tự tráng",
+    "labNotRecorded": "Chưa ghi nhận lab",
+    "submissionDateNotRecorded": "Chưa ghi nhận ngày gửi",
+    "daysAtLab": "Đã gửi {days} ngày",
+    "expiringTitle": "Nên chụp trước",
+    "expiringGroup": "{count} cuộn · hạn sớm nhất {date}"
   }
 }

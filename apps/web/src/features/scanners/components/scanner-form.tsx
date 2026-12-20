@@ -25,6 +25,7 @@ import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SaveConflictNotice } from '#/shared/components/form/save-conflict';
 import { SubmitButton } from '#/shared/components/form/submit-button';
 import type { EditSave } from '#/shared/hooks/use-edit-save';
+import { returnUrl } from '#/shared/lib/form/return-draft';
 
 function Form({
   controller,
@@ -131,7 +132,7 @@ export function AddScannerForm({ returnToRoll }: { returnToRoll?: string }) {
     <Form
       controller={useAddScannerForm(returnToRoll)}
       heading={addLabel}
-      cancelHref={returnToRoll ? `${returnToRoll}?resumeRoll=1` : undefined}
+      cancelHref={returnToRoll ? returnUrl(returnToRoll) : undefined}
     />
   );
 }

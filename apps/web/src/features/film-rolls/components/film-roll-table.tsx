@@ -27,12 +27,9 @@ import {
 
 import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 import { useRollDelete } from '#/features/film-rolls/hooks/use-film-rolls';
-import {
-  expiryLabel,
-  expiryStatus,
-} from '#/features/film-rolls/lib/film-roll-inventory';
 
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
+import { expiryLabel, expiryStatus } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
@@ -80,6 +77,14 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
           </Badge>
         )}
         <ArchivedStockBadge stock={roll.stock} className="ml-2" />
+      </TableCell>
+      <TableCell className="whitespace-normal">
+        {roll.loading?.cameraTitle || translate('cameraNotRecorded')}
+      </TableCell>
+      <TableCell className="whitespace-normal">
+        {roll.selfDeveloped
+          ? translate('selfDeveloped')
+          : (roll.developmentLabName ?? translate('labNotRecorded'))}
       </TableCell>
       <TableCell>
         {expiryLabel(roll, translate('notRecorded'))}
@@ -154,6 +159,8 @@ export function FilmRollTable({
         <TableRow>
           <TableHead scope="col">{translate('roll')}</TableHead>
           <TableHead scope="col">{translate('status')}</TableHead>
+          <TableHead scope="col">{translate('camera')}</TableHead>
+          <TableHead scope="col">{translate('developmentLab')}</TableHead>
           <TableHead scope="col">{translate('expiry')}</TableHead>
           <TableHead scope="col">{translate('actions')}</TableHead>
         </TableRow>

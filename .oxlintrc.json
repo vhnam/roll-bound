@@ -351,6 +351,34 @@
       }
     },
     {
+      "files": ["apps/web/src/features/home/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": ["../**"],
+                "message": "Use the #/ alias, not ../."
+              },
+              {
+                "group": ["#/app/**"],
+                "message": "Nothing imports from app/."
+              },
+              {
+                "group": ["#/server/**"],
+                "message": "server/ is server-only: import it from app/ (pages, layouts, route handlers)."
+              },
+              {
+                "group": ["#/features/**", "!#/features/home/**"],
+                "message": "Features don't import each other; move shared code to shared/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["apps/web/src/app/**"],
       "rules": {
         "no-restricted-imports": [
@@ -365,6 +393,7 @@
                 "group": [
                   "#/features/auth/**",
                   "#/features/gear/*/**",
+                  "#/features/home/**",
                   "!#/features/gear/*/admin",
                   "#/features/labs/**",
                   "!#/features/labs/admin"
