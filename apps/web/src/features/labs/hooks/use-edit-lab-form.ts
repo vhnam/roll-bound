@@ -1,23 +1,19 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useTransition } from 'react';
+import { useRef, useTransition } from 'react';
 
-import type {
-  CountryCode,
-  FilmProcess,
-  Lab,
-  StillFilmFormat,
-} from '@roll-bound/contracts';
+import type { Lab } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
-import { countryName } from '#/features/labs/constants/labs.constants';
+import { useLabScanners } from '#/features/labs/components/lab-scanner-context';
 import { useLabFormState } from '#/features/labs/hooks/use-lab-form-state';
 import { useLabStatus } from '#/features/labs/hooks/use-lab-status';
 import {
   useLabWorkspace,
   workspaceLabQuery,
 } from '#/features/labs/hooks/use-lab-workspace';
+import { describeLabValue } from '#/features/labs/lib/lab-describe';
 import {
   toLabFields,
   toLabFormValues,
@@ -41,6 +37,8 @@ export function useEditLabForm(lab: Lab) {
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: workspace.queryKey }),
   });
+  const { scanners } = useLabScanners();
+  const latestScanners = useRef(lab.scanners);
   const state = useLabFormState(toLabFormValues(lab));
   const { form, setMessage } = state;
   const { isDirty, isSubmitting } = form.formState;
@@ -58,32 +56,24 @@ export function useEditLabForm(lab: Lab) {
         status: item.status,
         expectedVersion: item.version,
       }),
-    fetchLatest: (id) =>
-      queryClient.fetchQuery(workspaceLabQuery(workspace, id)),
-    groupsOf: () => [],
-    describe: (field, value) => {
-      if (Array.isArray(value)) {
-        const label =
-          field === 'filmFormats'
-            ? (code: string) => labels.stillFormat(code as StillFilmFormat)
-            : (code: string) => labels.process(code as FilmProcess);
-        return value.map(label).join(', ') || translate('notRecorded');
-      }
-      const text = String(value);
-      if (!text) return translate('notRecorded');
-      if (field === 'country') return countryName(text as CountryCode, locale);
-      if (field === 'operatingStatus')
-        return translate(`operating.${text as Lab['operatingStatus']}`);
-      if (field === 'pushPull' || field === 'scanning') {
-        const answers = {
-          yes: translate('answerYes'),
-          no: translate('answerNo'),
-          unknown: translate('answerUnknown'),
-        };
-        return answers[text as keyof typeof answers];
-      }
-      return text;
+    fetchLatest: async (id) => {
+      const latest = await queryClient.fetchQuery(
+        workspaceLabQuery(workspace, id)
+      );
+      latestScanners.current = latest.scanners;
+      return latest;
     },
+    groupsOf: () => [],
+    describe: (field, value) =>
+      describeLabValue({
+        field,
+        value,
+        locale,
+        labels,
+        translate,
+        // The other device may have added a scanner this screen has not loaded.
+        scanners: [...latestScanners.current, ...scanners],
+      }),
     onSaved: (saved) => {
       toast.add({ title: translate('saved'), type: 'success' });
       startTransition(() => router.replace(workspace.savedPath(saved.id)));

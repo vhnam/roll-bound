@@ -27,6 +27,7 @@ import {
   useLabText,
   useLabWorkspace,
 } from '#/features/labs/hooks/use-lab-workspace';
+import { labAnswerLabels } from '#/features/labs/lib/lab-describe';
 import type { LabFormValues } from '#/features/labs/schema/lab-form.schema';
 
 import { SignInLink } from '#/shared/components/auth/sign-in-link';
@@ -99,11 +100,7 @@ export function LabForm({
       label: countryName(code, locale),
     })).sort((left, right) => left.label.localeCompare(right.label, locale)),
   ];
-  const answerLabels = {
-    yes: translate('answerYes'),
-    no: translate('answerNo'),
-    unknown: translate('answerUnknown'),
-  };
+  const answerLabels = labAnswerLabels(translate);
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const accountId = useAccountId();
