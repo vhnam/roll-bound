@@ -1,4 +1,3 @@
-// cspell:disable -- Vietnamese text, which the en-US dictionary cannot check.
 import vi from '#/i18n/messages/vi.json' with { type: 'json' };
 
 import { signInTo } from '../gear/lens-actions';
@@ -19,35 +18,39 @@ test('the reset email follows the saved language over the browser language', asy
 
   // A signed-out browser that asks for English.
   const context = await browser.newContext({ locale: 'en-US' });
-  const other = await context.newPage();
-  await other.goto(new URL('/auth/forgot-password', page.url()).href);
-  await other.getByLabel('Email').fill(user.email);
-  await other.getByRole('button', { name: 'Send reset link' }).click();
+  const signedOut = await context.newPage();
+  await signedOut.goto(new URL('/auth/forgot-password', page.url()).href);
+  await signedOut.getByLabel('Email').fill(user.email);
+  await signedOut.getByRole('button', { name: 'Send reset link' }).click();
 
   expect(await readSubjectFromMail(request, user.email)).toBe(
+    // cspell:disable-next-line -- Vietnamese subject
     'Đặt lại mật khẩu Rollbound'
   );
   await context.close();
 });
 
-test('the saved language stays with its account and reaches the Admin Workspace', async ({
+test('the saved language reaches the user and admin workspaces and stays with its account', async ({
   browser,
   page,
   registeredUser: user,
-  otherRegisteredUser: other,
+  otherRegisteredUser: otherUser,
 }) => {
   setRole(user.email, 'admin');
   await signInTo(page, user);
   await setAccountLanguage(page, 'vi');
+  await page.goto('/film/rolls');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page).toHaveTitle(`${vi.meta.filmRolls} · Rollbound`);
   await page.goto('/admin/mounts');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page).toHaveTitle(`${vi.adminMeta.mounts} · Rollbound`);
 
   // Another account on a browser asking for English is not affected.
   const context = await browser.newContext({ locale: 'en-US' });
-  const device = await context.newPage();
-  await signIn(device, other.email, other.password);
-  await expect(device).toHaveURL('/');
-  await expect(device.locator('html')).toHaveAttribute('lang', 'en');
+  const otherPage = await context.newPage();
+  await signIn(otherPage, otherUser.email, otherUser.password);
+  await expect(otherPage).toHaveURL('/');
+  await expect(otherPage.locator('html')).toHaveAttribute('lang', 'en');
   await context.close();
 });

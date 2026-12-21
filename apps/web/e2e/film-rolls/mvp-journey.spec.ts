@@ -1,17 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Page } from '@playwright/test';
+import type { FilmRoll } from '@roll-bound/contracts';
 
 import en from '#/i18n/messages/en.json' with { type: 'json' };
 import vi from '#/i18n/messages/vi.json' with { type: 'json' };
 
 import { expect, test } from '../auth/auth-fixtures';
-import { write } from '../support/api';
+import { read, write } from '../support/api';
 
 // Release check (MVP 14): one photographer's first roll, from signup to scan history, in each language.
-const read = async <Result>(page: Page, path: string) =>
-  (await (await page.request.get(path)).json()) as Result;
-
 for (const [language, text] of Object.entries({ en, vi })) {
   test.describe(`first roll journey in ${language}`, () => {
     // The browser's own language, with no saved choice yet.
@@ -31,22 +28,33 @@ for (const [language, text] of Object.entries({ en, vi })) {
 
       // The same roll on Home (counts), in inventory (row) and in details.
       let rollId = '';
-      const saved = () =>
-        read<{ status: string; scans: unknown[] }>(
-          page,
-          `/api/film-rolls/${rollId}`
-        );
-      const seenEverywhere = async (label: string, onHome: boolean) => {
+      const saved = () => read<FilmRoll>(page, `/api/film-rolls/${rollId}`);
+      // `where`: the camera or lab that Home's group and the inventory row show.
+      const seenEverywhere = async (label: string, where?: string) => {
         await page.goto('/');
-        const home = page
-          .getByRole('main')
-          .getByRole('link', { name: `${label} 1` });
-        if (onHome) await expect(home).toBeVisible();
-        else await expect(home).toHaveCount(0);
+        const counts = (name: string) =>
+          page.getByRole('main').getByRole('link', { name });
+        if (label === status.developed) {
+          // Developed is no active group: Home still renders, with every count at 0.
+          for (const active of [
+            status.inStock,
+            status.loaded,
+            status.exposed,
+            status.sentToLab,
+          ])
+            await expect(counts(`${active} 0`)).toBeVisible();
+        } else {
+          await expect(counts(`${label} 1`)).toBeVisible();
+          if (where)
+            await expect(
+              page.getByRole('region', { name: label, exact: true })
+            ).toContainText(where);
+        }
         await page.goto('/film/rolls?status=all');
         const row = page.getByRole('row').filter({ hasText: stock });
         await expect(row).toHaveCount(1);
         await expect(row).toContainText(label);
+        if (where) await expect(row).toContainText(where);
         await row.getByRole('link', { name: new RegExp(stock) }).click();
         await expect(page).toHaveURL(new RegExp(`/film/rolls/${rollId}$`));
       };
@@ -76,7 +84,7 @@ for (const [language, text] of Object.entries({ en, vi })) {
       await page.getByRole('link', { name: /Kodak Portra 400/ }).click();
       await expect(page).toHaveURL(/\/film\/rolls\/[0-9a-f-]{36}$/);
       rollId = page.url().split('/').at(-1)!;
-      await seenEverywhere(status.inStock, true);
+      await seenEverywhere(status.inStock);
 
       // Add the camera, with a mount, from the loading draft.
       await button(rolls.loading.load).click();
@@ -99,7 +107,7 @@ for (const [language, text] of Object.entries({ en, vi })) {
       ).toContainText('Pentax K1000');
       await button(rolls.loading.saveLoading).click();
       await expect.poll(async () => (await saved()).status).toBe('loaded');
-      await seenEverywhere(status.loaded, true);
+      await seenEverywhere(status.loaded, 'Pentax K1000');
       await expect(page.getByText('Pentax K1000').first()).toBeVisible();
 
       // Unload, send to a lab, scan.
@@ -107,7 +115,7 @@ for (const [language, text] of Object.entries({ en, vi })) {
       await page.getByLabel(rolls.loading.exposedFrames).fill('36');
       await button(rolls.loading.saveUnloading).click();
       await expect.poll(async () => (await saved()).status).toBe('exposed');
-      await seenEverywhere(status.exposed, true);
+      await seenEverywhere(status.exposed);
 
       await write(page, '/api/labs', { id: randomUUID(), name: 'Journey lab' });
       await page.reload();
@@ -117,7 +125,7 @@ for (const [language, text] of Object.entries({ en, vi })) {
       await page.getByRole('option', { name: /Journey lab/ }).click();
       await button(rolls.development.saveAsSent).click();
       await expect.poll(async () => (await saved()).status).toBe('sentToLab');
-      await seenEverywhere(status.sentToLab, true);
+      await seenEverywhere(status.sentToLab, 'Journey lab');
       await expect(page.getByText('Journey lab').first()).toBeVisible();
 
       await button(rolls.scans.add).click();
@@ -131,7 +139,7 @@ for (const [language, text] of Object.entries({ en, vi })) {
       await choose(rolls.form.process, text.labels.process['C-41']);
       await button(rolls.development.saveAsDeveloped).click();
       await expect.poll(async () => (await saved()).status).toBe('developed');
-      await seenEverywhere(status.developed, false);
+      await seenEverywhere(status.developed);
       await expect(page.getByText(rolls.details.scans).first()).toBeVisible();
       await page.reload();
       expect(await saved()).toMatchObject({

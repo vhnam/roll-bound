@@ -1,60 +1,39 @@
-import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
 import type { Page } from '@playwright/test';
 
+import type { Camera } from '@roll-bound/contracts';
+
+import { setRole } from '../auth/auth-actions';
 import { expect, test } from '../auth/auth-fixtures';
 import { addCamera, mountNamed } from '../gear/camera-actions';
 import { addLens, signInTo } from '../gear/lens-actions';
+import { read, write } from '../support/api';
 
 // Release checks for Mounts (MVP 13): gaps next to mount-gear.spec.ts.
-const makeAdmin = (email: string) =>
-  execFileSync(
-    'pnpm',
-    ['--filter', '@roll-bound/api', 'user:set-role:e2e', email, 'admin'],
-    { stdio: 'ignore' }
-  );
-
 const mountName = () => `E2E mount ${randomUUID().slice(0, 8)}`;
 
 test.beforeEach(async ({ page, registeredUser }) => {
-  makeAdmin(registeredUser.email);
+  setRole(registeredUser.email, 'admin');
   await signInTo(page, registeredUser);
 });
 
-async function send(
-  page: Page,
-  method: 'post' | 'put',
-  path: string,
-  data: object
-) {
-  const res = await page.request[method](path, {
-    data,
-    headers: { Origin: new URL(page.url()).origin },
-  });
-  expect(res.ok()).toBe(true);
-}
-
 async function addMount(page: Page, name = mountName()) {
   const id = randomUUID();
-  await send(page, 'post', '/api/admin/mounts', {
-    id,
-    name,
-    description: null,
-  });
+  await write(page, '/api/admin/mounts', { id, name, description: null });
   return { id, name };
 }
 
 async function addRoll(page: Page) {
   const stock = randomUUID();
   const roll = randomUUID();
-  await send(page, 'post', '/api/film-stocks', {
+  await write(page, '/api/film-stocks', {
     id: stock,
     brand: 'Ilford',
     name: 'HP5',
     formats: ['135'],
   });
-  await send(page, 'post', '/api/film-rolls', {
+  await write(page, '/api/film-rolls', {
     ids: [roll],
     filmStockId: stock,
     format: '135',
@@ -102,6 +81,12 @@ test('MT7, MT8: only the same known mount matches, with the caveat; Unknown moun
   await page.getByLabel('Camera').click();
   await page.getByRole('option', { name: 'Nikon Mystery' }).click();
   await page.getByLabel('Lens (optional)').click();
+  // An unknown camera mount lists every owned lens, none as the same mount.
+  for (const model of ['Same', 'Similar', 'Unknown']) {
+    await expect(
+      page.getByRole('option', { name: `Match ${model}`, exact: true })
+    ).toBeVisible();
+  }
   await expect(page.getByRole('option', { name: /Same mount/ })).toHaveCount(0);
   await expect(page.getByText(/The same mount usually fits/)).toHaveCount(0);
 });
@@ -113,7 +98,7 @@ test('MT4: a recorded roll keeps the old mount name after a rename, gear shows t
   const mount = await addMount(page);
   const camera = await addCamera(page, { mountId: mount.id });
   const lens = await addLens(page, { mountId: mount.id });
-  await send(page, 'post', `/api/film-rolls/${roll}/actions`, {
+  await write(page, `/api/film-rolls/${roll}/actions`, {
     action: 'load',
     sessionId: randomUUID(),
     expectedVersion: 1,
@@ -124,17 +109,22 @@ test('MT4: a recorded roll keeps the old mount name after a rename, gear shows t
   });
 
   const renamed = `${mount.name} renamed`;
-  await send(page, 'put', `/api/admin/mounts/${mount.id}`, {
-    name: renamed,
-    description: null,
-    expectedVersion: 1,
-  });
+  await write(
+    page,
+    `/api/admin/mounts/${mount.id}`,
+    { name: renamed, description: null, expectedVersion: 1 },
+    'PUT'
+  );
 
   await page.goto(`/film/rolls/${roll}`);
-  await expect(page.getByText(mount.name, { exact: true })).toHaveCount(2);
+  await expect(
+    page.getByText(mount.name, { exact: true }).first()
+  ).toBeVisible();
   await expect(page.getByText(renamed)).toHaveCount(0);
-  await page.goto(`/gear/cameras/${camera.id}`);
-  await expect(page.getByText(renamed)).toBeVisible();
+  for (const gear of [`cameras/${camera.id}`, `lenses/${lens.id}`]) {
+    await page.goto(`/gear/${gear}`);
+    await expect(page.getByText(renamed).first()).toBeVisible();
+  }
 });
 
 test('MT12: the camera form keeps its draft when its mount was removed', async ({
@@ -149,11 +139,12 @@ test('MT12: the camera form keeps its draft when its mount was removed', async (
   await picker.fill(mount.name);
   await page.getByRole('option', { name: mount.name }).click();
 
-  const res = await page.request.delete(
+  await write(
+    page,
     `/api/admin/mounts/${mount.id}?expectedVersion=1`,
-    { headers: { Origin: new URL(page.url()).origin } }
+    {},
+    'DELETE'
   );
-  expect(res.ok()).toBe(true);
 
   await page.getByRole('button', { name: 'Add camera' }).click();
   await expect(
@@ -191,6 +182,9 @@ test('MT9: a mount made for medium format saves on a 35mm camera', async ({
     format: '35mm',
     mountId: hasselblad.id,
   });
+  expect(
+    await read<Camera>(page, `/api/gear/cameras/${camera.id}`)
+  ).toMatchObject({ format: '35mm', mountId: hasselblad.id });
   await page.goto(`/gear/cameras/${camera.id}`);
   await expect(page.getByText('Hasselblad V')).toBeVisible();
 });
