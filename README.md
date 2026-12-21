@@ -16,17 +16,17 @@ A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a Ne
 
 The table shows priority. Independent tickets can run in parallel. Ticket numbers belong to the named spec.
 
-| Phase | Work                                                                | Status      | Outcome                                                                                                                         |
-| ----- | ------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | [Language](docs/specs/spec-language.md) 01–06                       | IN-PROGRESS | Support English and Vietnamese across accounts, gear and administration.                                                        |
-| 2     | [Web Bundle Size](docs/specs/spec-web-bundle-size.md) 03–04         | DONE        | Finish camera reset (03) before MVP 07. Prefer the shared roll query cleanup (04) before MVP 03, which can start independently. |
-| 2     | [Web Bundle Size](docs/specs/spec-web-bundle-size.md) 05–08         | DONE        | Restrict server imports and check browser bundles in the web and landing apps. Only 06 depends on 05.                           |
-| 3     | [MVP Release](docs/specs/spec-mvp-release.md) 01–08                 | DONE        | Deliver the starter catalog, inventory, Home, onboarding and camera creation during loading.                                    |
-| 4     | [MVP Release](docs/specs/spec-mvp-release.md) 09–12                 | TODO        | Complete English and Vietnamese support for film workflows and Home.                                                            |
-| 5     | [MVP Release](docs/specs/spec-mvp-release.md) 14                    | TODO        | Verify both languages, recovery and release readiness before inviting public beta users.                                        |
-| 6     | [Web Bundle Size](docs/specs/spec-web-bundle-size.md) 01–02         | TODO        | After beta launch, check and reduce the JavaScript shipped by each route.                                                       |
-| 7     | [Web Roll Form Split](docs/specs/spec-web-roll-form-split.md) 01–04 | TODO        | Split Add and Edit after the shared query cleanup and MVP roll localization.                                                    |
-| Later | [Lab Receipts](docs/specs/spec-lab-receipts.md)                     | TODO        | Track service spending separately from the MVP.                                                                                 |
+| Phase | Work                                                                | Status | Outcome                                                                                                                         |
+| ----- | ------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | [Language](docs/specs/spec-language.md) 01–06                       | DONE   | Support English and Vietnamese across accounts, gear and administration.                                                        |
+| 2     | [Web Bundle Size](docs/specs/spec-web-bundle-size.md) 03–04         | DONE   | Finish camera reset (03) before MVP 07. Prefer the shared roll query cleanup (04) before MVP 03, which can start independently. |
+| 2     | [Web Bundle Size](docs/specs/spec-web-bundle-size.md) 05–08         | DONE   | Restrict server imports and check browser bundles in the web and landing apps. Only 06 depends on 05.                           |
+| 3     | [MVP Release](docs/specs/spec-mvp-release.md) 01–08                 | DONE   | Deliver the starter catalog, inventory, Home, onboarding and camera creation during loading.                                    |
+| 4     | [MVP Release](docs/specs/spec-mvp-release.md) 09–12                 | DONE   | Complete English and Vietnamese support for film workflows and Home.                                                            |
+| 5     | [MVP Release](docs/specs/spec-mvp-release.md) 14                    | TODO   | Verify both languages, recovery and release readiness before inviting public beta users.                                        |
+| 6     | [Web Bundle Size](docs/specs/spec-web-bundle-size.md) 01–02         | TODO   | After beta launch, check and reduce the JavaScript shipped by each route.                                                       |
+| 7     | [Web Roll Form Split](docs/specs/spec-web-roll-form-split.md) 01–04 | TODO   | Split Add and Edit after the shared query cleanup and MVP roll localization.                                                    |
+| Later | [Lab Receipts](docs/specs/spec-lab-receipts.md)                     | TODO   | Track service spending separately from the MVP.                                                                                 |
 
 Done: [Gears Management](docs/specs/spec-gears-management.md), [Workspaces and Roles](docs/specs/spec-workspaces.md), [Film Stocks](docs/specs/spec-film-stocks.md), [Film Rolls](docs/specs/spec-film-rolls.md), [Labs](docs/specs/spec-labs.md), [Mounts](docs/specs/spec-mounts.md), [Scanners](docs/specs/spec-scanners.md), [Account Management](docs/specs/spec-account-management.md), [Landing Page](docs/specs/spec-landing-page.md).
 
