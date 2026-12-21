@@ -3,11 +3,13 @@ import Link from 'next/link';
 
 import type { FilmRoll } from '@roll-bound/contracts';
 
+import { useLabels } from '#/shared/hooks/use-labels';
 import { expiryLabel, groupExpiringSoon } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 export function ExpiringFilm({ rolls }: { rolls: FilmRoll[] }) {
   const translate = useTranslations('home');
+  const labels = useLabels();
   const groups = groupExpiringSoon(rolls);
   if (groups.length === 0) return null;
   return (
@@ -26,7 +28,7 @@ export function ExpiringFilm({ rolls }: { rolls: FilmRoll[] }) {
               })}`}
               className="flex justify-between gap-4 p-4 outline-none hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <span className="font-medium">{filmRollTitle(roll)}</span>{' '}
+              <span className="font-medium">{filmRollTitle(roll, labels)}</span>{' '}
               <span className="text-muted-foreground">
                 {translate('expiringGroup', {
                   count,

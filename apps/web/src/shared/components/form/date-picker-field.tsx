@@ -4,6 +4,8 @@ import { type FieldValues, useController } from 'react-hook-form';
 import { Field, FieldError, FieldLabel } from '@roll-bound/ui/components/field';
 import { DatePicker } from '@roll-bound/ui/composed/date-picker';
 
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
+
 import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
 
@@ -25,24 +27,26 @@ export function DatePickerField<Values extends FieldValues, Output>({
   onValueChange,
 }: DatePickerFieldProps<Values, Output>) {
   const { field, fieldState } = useController({ control, name });
+  const fieldMessage = useFieldMessage();
+  const message = fieldMessage(fieldState.error?.message);
 
   return (
-    <Field data-invalid={!!fieldState.error}>
+    <Field data-invalid={!!message}>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <DatePicker
         id={name}
         buttonRef={field.ref}
         value={field.value}
         maxDate={maxDate}
-        isInvalid={!!fieldState.error}
-        errorId={fieldState.error ? `${name}-error` : undefined}
+        isInvalid={!!message}
+        errorId={message ? `${name}-error` : undefined}
         onChange={(value) => {
           field.onChange(value);
           onValueChange?.();
         }}
       />
       <FieldNote name={name} />
-      <FieldError id={`${name}-error`} errors={[fieldState.error]} />
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }

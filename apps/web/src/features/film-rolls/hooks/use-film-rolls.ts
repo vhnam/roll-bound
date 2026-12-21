@@ -36,12 +36,14 @@ import {
 } from '#/shared/hooks/use-confirmed-action';
 import { useEditSave, useSaveMessages } from '#/shared/hooks/use-edit-save';
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
+import { useLabels } from '#/shared/hooks/use-labels';
 import {
   apiRequest,
   ApiError,
   isNotFound,
   isRefusal,
 } from '#/shared/lib/api-client';
+import { filmRollTitle } from '#/shared/lib/film-roll-title';
 import { addScreenUrl, saveReturnDraft } from '#/shared/lib/form/return-draft';
 import { useReturnDraft } from '#/shared/lib/form/use-return-draft';
 import { rollsQuery } from '#/shared/lib/rolls-query';
@@ -857,6 +859,7 @@ export function useRollForm(existing?: FilmRoll, filmStockId?: string) {
 
 export function useRollDelete(roll: FilmRoll, leaveAfter: boolean) {
   const translate = useTranslations('filmRolls');
+  const labels = useLabels();
   const errorMessage = useErrorMessage();
   const router = useRouter();
   const client = useQueryClient();
@@ -887,7 +890,7 @@ export function useRollDelete(roll: FilmRoll, leaveAfter: boolean) {
       !confirmed &&
       !window.confirm(
         translate('deleteConfirm', {
-          title: `${target.stock.brand} ${target.stock.name} · ${target.format}`,
+          title: filmRollTitle(target, labels),
         })
       )
     )

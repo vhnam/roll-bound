@@ -317,7 +317,9 @@ export function FilmRollList() {
                       className="w-full justify-start"
                       label={translate('format')}
                       triggerLabel={
-                        format === 'all' ? translate('all') : format
+                        format === 'all'
+                          ? translate('all')
+                          : labels.rollFormat(format)
                       }
                       title={translate('formatTitle')}
                       searchLabel={translate('formatSearch')}
@@ -325,7 +327,7 @@ export function FilmRollList() {
                         { value: 'all', label: translate('all') },
                         ...formats.map((value) => ({
                           value,
-                          label: value,
+                          label: labels.rollFormat(value),
                         })),
                       ]}
                       value={format}

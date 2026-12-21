@@ -17,6 +17,7 @@ import { Button } from '@roll-bound/ui/components/button';
 
 import { useRollDelete } from '#/features/film-rolls/hooks/use-film-rolls';
 
+import { useLabels } from '#/shared/hooks/use-labels';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 export function FilmRollDelete({
@@ -27,6 +28,7 @@ export function FilmRollDelete({
   leaveAfter?: boolean;
 }) {
   const translate = useTranslations('filmRolls.delete');
+  const labels = useLabels();
   const deletion = useRollDelete(roll, leaveAfter);
   const [open, setOpen] = useState(false);
   return (
@@ -48,7 +50,7 @@ export function FilmRollDelete({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {translate('title', { title: filmRollTitle(roll) })}
+              {translate('title', { title: filmRollTitle(roll, labels) })}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {translate('description')}

@@ -7,11 +7,13 @@ import { useOwnRolls } from '#/features/labs/hooks/use-own-rolls';
 import { rollsAtLab } from '#/features/labs/lib/lab-rolls';
 
 import { DetailsCard } from '#/shared/components/details-card';
+import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 export function LabRollsCard({ labId }: { labId: string }) {
   const translate = useTranslations('labDetails.rolls');
+  const labels = useLabels();
   const statusLabels = useRollStatusLabels();
   const rolls = useOwnRolls();
   const entries = rollsAtLab(rolls.data ?? [], labId);
@@ -35,7 +37,7 @@ export function LabRollsCard({ labId }: { labId: string }) {
                 href={`/film/rolls/${roll.id}`}
                 className="underline underline-offset-4"
               >
-                {filmRollTitle(roll)} ({roll.shortId})
+                {filmRollTitle(roll, labels)} ({roll.shortId})
               </Link>
               <span>{statusLabels[roll.status]}</span>
               <span className="text-muted-foreground">

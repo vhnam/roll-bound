@@ -28,12 +28,14 @@ import {
 import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 import { useRollDelete } from '#/features/film-rolls/hooks/use-film-rolls';
 
+import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 import { expiryLabel, expiryStatus } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
 function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
   const translate = useTranslations('filmRolls.table');
+  const labels = useLabels();
   const statusLabels = useRollStatusLabels();
   const deletion = useRollDelete(roll, false);
   return (
@@ -43,7 +45,7 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
           href={`/film/rolls/${roll.id}`}
           className="font-medium underline-offset-4 hover:underline focus-visible:underline"
         >
-          {filmRollTitle(roll)}
+          {filmRollTitle(roll, labels)}
         </Link>
         <p className="font-mono text-xs text-muted-foreground">
           {roll.shortId}
@@ -108,7 +110,7 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
                 size="icon"
                 className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
                 aria-label={translate('actionsFor', {
-                  title: `${filmRollTitle(roll)} ${roll.shortId}`,
+                  title: `${filmRollTitle(roll, labels)} ${roll.shortId}`,
                 })}
               />
             }

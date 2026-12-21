@@ -15,6 +15,7 @@ import { CheckboxField } from '#/shared/components/form/checkbox-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
+import { useLabels } from '#/shared/hooks/use-labels';
 
 type LoadingState = ReturnType<typeof useFilmRollLoading>;
 
@@ -46,6 +47,7 @@ export function FilmRollLoadingForm({
   loading: LoadingState;
 }) {
   const translate = useTranslations('filmRolls.loading');
+  const labels = useLabels();
   const [today] = useState(todayIsoDate);
   if (roll.status !== 'inStock' && roll.status !== 'loaded') return null;
   if (!loading.editing) return null;
@@ -130,7 +132,9 @@ export function FilmRollLoadingForm({
             <CheckboxField
               control={loading.form.control}
               name="backFormatConfirmed"
-              label={translate('backConfirmed', { format: roll.format })}
+              label={translate('backConfirmed', {
+                format: labels.rollFormat(roll.format),
+              })}
             />
           )}
           <DatePickerField

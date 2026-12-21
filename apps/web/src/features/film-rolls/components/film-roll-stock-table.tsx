@@ -16,6 +16,7 @@ import {
 
 import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 
+import { useLabels } from '#/shared/hooks/use-labels';
 import { expiryLabel, type groupRolls } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
 
@@ -27,6 +28,7 @@ export function FilmRollStockTable({
   hrefFor: (roll: FilmRoll) => string;
 }) {
   const translate = useTranslations('filmRolls.table');
+  const labels = useLabels();
   return (
     <Table>
       <TableCaption className="sr-only">
@@ -51,7 +53,7 @@ export function FilmRollStockTable({
                 href={hrefFor(group.roll)}
                 className="font-medium underline-offset-4 hover:underline focus-visible:underline"
               >
-                {filmRollTitle(group.roll)}
+                {filmRollTitle(group.roll, labels)}
               </Link>
               <ArchivedStockBadge stock={group.roll.stock} className="ml-2" />
             </TableCell>

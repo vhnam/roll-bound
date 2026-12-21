@@ -1,13 +1,14 @@
 import { useTranslations } from 'next-intl';
 
-import type {
-  COLOR_BALANCES,
-  FILM_PRODUCTION_STATUSES,
-  FILM_PROCESSES,
-  FILM_TYPES,
-  MotionPictureFilmFormat,
-  SCAN_METHODS,
-  StillFilmFormat,
+import {
+  type COLOR_BALANCES,
+  type FILM_PRODUCTION_STATUSES,
+  type FILM_PROCESSES,
+  type FILM_TYPES,
+  MOTION_PICTURE_FILM_FORMATS,
+  type MotionPictureFilmFormat,
+  type SCAN_METHODS,
+  type StillFilmFormat,
 } from '@roll-bound/contracts';
 
 /** The people-facing names of the film and scan codes, in the person's language (the `labels` messages). */
@@ -25,6 +26,13 @@ export function createLabels(
     stillFormat: (code: StillFilmFormat) => label('stillFormat', code),
     motionFormat: (code: MotionPictureFilmFormat) =>
       label('motionFormat', code),
+    /** A roll's format as its title shows it: 135, 120, 110 and 127 are already names. */
+    rollFormat: (code: string) => {
+      if (code === 'sheet') return label('stillFormat', code);
+      return (MOTION_PICTURE_FILM_FORMATS as readonly string[]).includes(code)
+        ? label('motionFormat', code)
+        : code;
+    },
     /** "Still: 120" and "Cine: 16 mm", where a still and a motion-picture format share a list. */
     stillFormatTagged: (code: StillFilmFormat) =>
       translate('stillTagged', { format: label('stillFormat', code) }),

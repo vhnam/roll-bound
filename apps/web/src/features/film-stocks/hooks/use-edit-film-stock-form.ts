@@ -1,4 +1,4 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
@@ -10,7 +10,9 @@ import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-
 import {
   useFilmStockWorkspace,
   workspaceStockQuery,
+  workspaceStocksQuery,
 } from '#/features/film-stocks/hooks/use-film-stock-workspace';
+import { describeFilmStockValue } from '#/features/film-stocks/lib/film-stock-describe';
 import {
   type FilmStock,
   useUpdateFilmStockMutation,
@@ -21,6 +23,7 @@ import {
 } from '#/features/film-stocks/schema/film-stock-form.schema';
 
 import { useEditSave } from '#/shared/hooks/use-edit-save';
+import { useLabels } from '#/shared/hooks/use-labels';
 
 const FORMAT_GROUPS = [['formatFamily', 'formats', 'motionPictureFormats']];
 
@@ -30,6 +33,8 @@ export function useEditFilmStockForm(stock: FilmStock) {
   const queryClient = useQueryClient();
   const workspace = useFilmStockWorkspace();
   const statusActions = useFilmStockStatus();
+  const labels = useLabels();
+  const { data: stocks = [] } = useQuery(workspaceStocksQuery(workspace));
   const isStatusPending = statusActions.isPending(stock.id);
   const [navigating, startTransition] = useTransition();
   const { mutateAsync: update } = useUpdateFilmStockMutation(
@@ -55,10 +60,16 @@ export function useEditFilmStockForm(stock: FilmStock) {
     fetchLatest: (id) =>
       queryClient.fetchQuery(workspaceStockQuery(workspace, id)),
     groupsOf: () => FORMAT_GROUPS,
-    describe: (_field, value) =>
-      typeof value === 'string'
-        ? value || translate('notSet')
-        : JSON.stringify(value),
+    describe: (field, value) =>
+      describeFilmStockValue({
+        field,
+        value,
+        labels,
+        translate,
+        originals: stock.originalStock
+          ? [...stocks, stock.originalStock]
+          : stocks,
+      }),
     onSaved: (saved) => {
       toast.add({ title: translate('saved'), type: 'success' });
       startTransition(() => router.replace(workspace.afterEditPath(saved.id)));

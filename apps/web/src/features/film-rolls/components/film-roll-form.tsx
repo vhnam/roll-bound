@@ -216,10 +216,11 @@ export function FilmRollForm({
                       options={[
                         ...formats.map((format) => ({
                           value: format,
+                          // The one format whose full name adds something.
                           label:
                             format === '135'
                               ? labels.stillFormat('135')
-                              : format,
+                              : labels.rollFormat(format),
                         })),
                         ...(existing &&
                         selected?.id === existing.filmStockId &&
@@ -229,7 +230,7 @@ export function FilmRollForm({
                           ? [
                               {
                                 value: existing.format,
-                                label: existing.format,
+                                label: labels.rollFormat(existing.format),
                                 hidden: true,
                               },
                             ]
@@ -321,7 +322,7 @@ export function FilmRollForm({
                         { value: null, label: translate('notRecorded') },
                         ...FILM_PROCESSES.map((value) => ({
                           value,
-                          label: value,
+                          label: labels.process(value),
                         })),
                       ]}
                     />

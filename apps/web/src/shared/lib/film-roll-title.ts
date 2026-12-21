@@ -1,4 +1,6 @@
 import type { FilmRoll } from '@roll-bound/contracts';
 
-export const filmRollTitle = (roll: FilmRoll) =>
-  `${roll.stock.brand} ${roll.stock.name} · ${roll.format}`;
+import type { Labels } from '#/shared/hooks/use-labels';
+
+export const filmRollTitle = (roll: FilmRoll, labels: Labels) =>
+  `${roll.stock.brand} ${roll.stock.name} · ${labels.rollFormat(roll.format)}`;
