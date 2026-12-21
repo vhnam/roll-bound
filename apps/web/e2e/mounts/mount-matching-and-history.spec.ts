@@ -10,7 +10,7 @@ import { addCamera, mountNamed } from '../gear/camera-actions';
 import { addLens, signInTo } from '../gear/lens-actions';
 import { read, write } from '../support/api';
 
-// Release checks for Mounts (MVP 13): gaps next to mount-gear.spec.ts.
+// Mount matching, draft recovery and history, next to mount-gear.spec.ts.
 const mountName = () => `E2E mount ${randomUUID().slice(0, 8)}`;
 
 test.beforeEach(async ({ page, registeredUser }) => {

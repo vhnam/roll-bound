@@ -8,7 +8,7 @@ import vi from '#/i18n/messages/vi.json' with { type: 'json' };
 import { expect, test } from '../auth/auth-fixtures';
 import { read, write } from '../support/api';
 
-// Release check (MVP 14): one photographer's first roll, from signup to scan history, in each language.
+// One photographer's first roll, from signup to scan history, in each language.
 for (const [language, text] of Object.entries({ en, vi })) {
   test.describe(`first roll journey in ${language}`, () => {
     // The browser's own language, with no saved choice yet.

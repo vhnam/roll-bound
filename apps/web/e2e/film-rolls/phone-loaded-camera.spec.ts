@@ -8,7 +8,7 @@ import { signInTo } from '../gear/lens-actions';
 import { addRolls, addStock } from '../home/home-actions';
 import { read } from '../support/api';
 
-// Release check (MVP 14): phone emulation, not a real device.
+// Phone emulation, not a real device.
 test.use({ ...devices['Pixel 7'] });
 
 test('a phone finds the loaded camera and records an unload', async ({
