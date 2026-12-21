@@ -1,5 +1,6 @@
 import vi from '#/i18n/messages/vi.json' with { type: 'json' };
 
+import { setAccountLanguage } from '../support/api';
 import { readLinkFromMail, readSubjectFromMail } from '../support/mailpit';
 import { signIn } from './auth-actions';
 import { expect, test } from './auth-fixtures';
@@ -59,6 +60,30 @@ test('the reset email follows the language of the browser', async ({
   await page
     .getByRole('button', { name: vi.auth.forgotPassword.submit })
     .click();
+
+  expect(await readSubjectFromMail(request, user.email)).toBe(
+    // cspell:disable-next-line
+    'Đặt lại mật khẩu Rollbound'
+  );
+  await context.close();
+});
+
+test('the reset email follows the saved language over the browser language', async ({
+  browser,
+  page,
+  request,
+  registeredUser: user,
+}) => {
+  await signIn(page, user.email, user.password);
+  await expect(page).toHaveURL('/');
+  await setAccountLanguage(page, 'vi');
+
+  // A signed-out browser that asks for English.
+  const context = await browser.newContext({ locale: 'en-US' });
+  const signedOut = await context.newPage();
+  await signedOut.goto(new URL('/auth/forgot-password', page.url()).href);
+  await signedOut.getByLabel('Email').fill(user.email);
+  await signedOut.getByRole('button', { name: 'Send reset link' }).click();
 
   expect(await readSubjectFromMail(request, user.email)).toBe(
     // cspell:disable-next-line

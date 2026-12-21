@@ -1,3 +1,6 @@
+import vi from '#/i18n/messages/vi.json' with { type: 'json' };
+
+import { setAccountLanguage } from '../support/api';
 import { sessionEmail, setRole, signIn } from './auth-actions';
 import { expect, test } from './auth-fixtures';
 
@@ -158,5 +161,31 @@ test('follows the browser language until a choice is made', async ({
   const page = await context.newPage();
   await page.goto('/auth/sign-in');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await context.close();
+});
+
+test('the saved language reaches the user and admin workspaces and stays with its account', async ({
+  browser,
+  page,
+  registeredUser: user,
+  otherRegisteredUser: otherUser,
+}) => {
+  setRole(user.email, 'admin');
+  await signIn(page, user.email, user.password);
+  await expect(page).toHaveURL('/');
+  await setAccountLanguage(page, 'vi');
+  await page.goto('/film/rolls');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page).toHaveTitle(`${vi.meta.filmRolls} · Rollbound`);
+  await page.goto('/admin/mounts');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page).toHaveTitle(`${vi.adminMeta.mounts} · Rollbound`);
+
+  // Another account on a browser asking for English is not affected.
+  const context = await browser.newContext({ locale: 'en-US' });
+  const otherPage = await context.newPage();
+  await signIn(otherPage, otherUser.email, otherUser.password);
+  await expect(otherPage).toHaveURL('/');
+  await expect(otherPage.locator('html')).toHaveAttribute('lang', 'en');
   await context.close();
 });
