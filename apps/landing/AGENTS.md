@@ -9,7 +9,7 @@ The root `AGENTS.md` rules apply here too.
 
 ## Layout
 
-A single public page, organized like `apps/web`. Import across folders with `#/`, which points at `src/`. Imports go one way: `app/` → `features/` → `shared/`.
+A public landing page with privacy and support pages, organized like `apps/web`. Import across folders with `#/`, which points at `src/`. Imports go one way: `app/` → `features/` → `shared/`.
 
 | Folder                    | Holds                                |
 | ------------------------- | ------------------------------------ |
