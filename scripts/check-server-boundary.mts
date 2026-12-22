@@ -13,7 +13,12 @@ const apps = {
       WEB_URL: 'http://localhost:3999',
     },
   },
-  landing: { env: { NEXT_PUBLIC_WEB_URL: 'http://localhost:3999' } },
+  landing: {
+    env: {
+      NEXT_PUBLIC_WEB_URL: 'http://localhost:3999',
+      NEXT_PUBLIC_SUPPORT_EMAIL: 'support@example.com',
+    },
+  },
 };
 const name = process.argv[2] as keyof typeof apps;
 if (!apps[name]) {

@@ -133,6 +133,6 @@ The first release targets photographers managing several cameras or rolls. The p
 
 Run Mounts verification (MVP 13) alongside Language 01–06. MVP 14 verifies release readiness. Schedule the bundle check and size reduction (Web Bundle Size 01–02) and [Web Roll Form Split](spec-web-roll-form-split.md) after public beta launch.
 
-Before inviting beta users, verify the full desktop journey in English and Vietnamese. Check phone usability for looking up a loaded camera and updating a roll. Test production email delivery, password recovery and backup restoration in an isolated environment. Publish privacy and support information and provide a feedback channel.
+Before inviting beta users, verify the full desktop journey in English and Vietnamese. Test production email delivery, password recovery and backup restoration in an isolated environment. Publish privacy and support information and provide a feedback channel.
 
 For a proposed beta of 20–30 photographers, observe first use without coaching. Record how many save a roll, load one and return to record their next roll within 60 days. Report counts alongside percentages. Use feedback to prioritize follow-up work.

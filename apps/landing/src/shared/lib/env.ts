@@ -10,12 +10,14 @@ export const env = createEnv({
   clientPrefix: 'NEXT_PUBLIC_',
   client: {
     NEXT_PUBLIC_WEB_URL: z.url(),
+    NEXT_PUBLIC_SUPPORT_EMAIL: z.email(),
   },
   // Next.js inlines a NEXT_PUBLIC_ value only where the code names it in full, so list every variable here.
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
     NEXT_DIST_DIR: process.env.NEXT_DIST_DIR,
     NEXT_PUBLIC_WEB_URL: process.env.NEXT_PUBLIC_WEB_URL,
+    NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
   },
   emptyStringAsUndefined: true,
 });

@@ -1,10 +1,9 @@
 import { cn } from 'cn';
 import type { PropsWithChildren } from 'react';
 
-// Film details, all decoration: hidden from assistive technology.
+import { SPROCKETS } from '#/shared/components/sprocket';
 
-const SPROCKETS =
-  'bg-[repeating-linear-gradient(90deg,transparent_0_6px,var(--color-stone-400)_6px_14px,transparent_14px_20px)]';
+// Film details, all decoration: hidden from assistive technology.
 
 const FRAMES = [
   'from-stone-300 to-stone-500',
@@ -14,10 +13,6 @@ const FRAMES = [
   'from-stone-600 to-stone-800',
   'from-stone-300 to-stone-600',
 ];
-
-export function SprocketDivider() {
-  return <div aria-hidden className={cn('h-2 w-full opacity-60', SPROCKETS)} />;
-}
 
 export function ContactSheet() {
   return (
