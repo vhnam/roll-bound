@@ -12,6 +12,7 @@ import {
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
+import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
 import { FilmRollForm } from '#/features/film-rolls/components/film-roll-form';
 import { useEditRollForm } from '#/features/film-rolls/hooks/use-edit-roll-form';
 import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
@@ -23,8 +24,18 @@ function LoadedRollForm({
   roll,
   ...slots
 }: { roll: FilmRoll } & RollFormSlots) {
+  const translate = useTranslations('filmRolls.form');
   const controller = useEditRollForm(roll);
-  return <FilmRollForm existing={roll} controller={controller} {...slots} />;
+  return (
+    <FilmRollForm
+      heading={translate('editTitle')}
+      submitLabel={translate('saveChanges')}
+      controller={controller}
+      cancelHref={`/film/rolls/${roll.id}`}
+      actions={<FilmRollDelete roll={roll} leaveAfter />}
+      {...slots}
+    />
+  );
 }
 
 export function EditFilmRollForm({

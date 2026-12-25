@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type BaseSyntheticEvent, useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 
 import {
   updateFilmRollSchema,
@@ -18,6 +18,7 @@ import {
   type RollFormValues,
   rollsPath,
   scanFields,
+  sectionsFor,
   stocksQuery,
   useRollFields,
 } from '#/features/film-rolls/hooks/use-roll-fields';
@@ -127,6 +128,7 @@ export function useEditRollForm(existing: FilmRoll) {
     setError,
   });
   const { selected, formats } = fields;
+  const status = useWatch({ control: form.control, name: 'status' });
   // Keeps the format valid for the chosen stock; the roll's own always is.
   useEffect(() => {
     if (!selected) return;
@@ -241,5 +243,26 @@ export function useEditRollForm(existing: FilmRoll) {
     edit,
     unconfirmed: edit.isUnconfirmed,
     saving: edit.isSending,
+    roll: existing,
+    statusLabel: translate('form.statusCorrection'),
+    statusHelp: translate('form.statusCorrectionHelp'),
+    // The roll keeps its own stock and format, archived or not.
+    stockChoices: fields.stocks.data.filter(
+      (stock) => stock.status === 'active' || stock.id === existing.filmStockId
+    ),
+    hiddenFormat:
+      selected?.id === existing.filmStockId &&
+      !(formats as readonly string[]).includes(existing.format)
+        ? existing.format
+        : undefined,
+    takesQuantity: false,
+    hasSavedLoading: !!existing.loading,
+    sections: {
+      shooting: !!existing.loading || sectionsFor(status).shooting,
+      processing: true,
+      scan: true,
+    },
+    isLocked: edit.isSending || edit.isBlocked,
+    isSubmitBlocked: edit.isBlocked,
   };
 }
