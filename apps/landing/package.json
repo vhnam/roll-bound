@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@roll-bound/typescript-config": "workspace:*",
-    "@tailwindcss/postcss": "catalog:",
+    "@tailwindcss/turbopack": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

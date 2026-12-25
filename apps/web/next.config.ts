@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // The e2e run sets it: Next allows one dev server per build folder.
   distDir: env.NEXT_DIST_DIR,
   devIndicators: false,
+  turbopack: {
+    rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } },
+  },
   poweredByHeader: false,
 };
 
