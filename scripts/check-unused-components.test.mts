@@ -22,6 +22,8 @@ function check(files: Record<string, string>) {
   created.push(dir);
   for (const [path, content] of Object.entries({
     'next.config.mjs': 'export default {};\n',
+    // Without its own, a fixture inherits the web app's `sideEffects` and the barrel is tree-shaken.
+    'package.json': '{ "private": true, "type": "module" }\n',
     'app/layout.js': `export default function Layout({ children }) {\n  return <html><body>{children}</body></html>;\n}\n`,
     'feature/index.js': `export { Shown } from './shown.js';\nexport { Extra } from './extra.js';\n`,
     'feature/shown.js': component('Shown'),
