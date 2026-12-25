@@ -2,15 +2,15 @@
 
 A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a NestJS API, the API contract they share, a shared shadcn/ui component package and a Storybook for it.
 
-| Path                         | Package                         | What it is                                   |
-| ---------------------------- | ------------------------------- | -------------------------------------------- |
-| `apps/web`                   | `@roll-bound/web`               | Next.js app                                  |
-| `apps/landing`               | `@roll-bound/landing`           | Next.js landing page                         |
-| `apps/api`                   | `@roll-bound/api`               | NestJS API                                   |
-| `apps/storybook`             | `@roll-bound/storybook`         | Storybook for the UI components              |
-| `packages/contracts`         | `@roll-bound/contracts`         | API contract: zod schemas, types, codes      |
-| `packages/ui`                | `@roll-bound/ui`                | shadcn/ui components, `globals.css`, PostCSS |
-| `packages/typescript-config` | `@roll-bound/typescript-config` | Shared `tsconfig` presets                    |
+| Path                         | Package                         | What it is                              |
+| ---------------------------- | ------------------------------- | --------------------------------------- |
+| `apps/web`                   | `@roll-bound/web`               | Next.js app                             |
+| `apps/landing`               | `@roll-bound/landing`           | Next.js landing page                    |
+| `apps/api`                   | `@roll-bound/api`               | NestJS API                              |
+| `apps/storybook`             | `@roll-bound/storybook`         | Storybook for the UI components         |
+| `packages/contracts`         | `@roll-bound/contracts`         | API contract: zod schemas, types, codes |
+| `packages/ui`                | `@roll-bound/ui`                | shadcn/ui components, `globals.css`     |
+| `packages/typescript-config` | `@roll-bound/typescript-config` | Shared `tsconfig` presets               |
 
 ## TODO
 
@@ -24,8 +24,8 @@ The table shows priority. Independent tickets can run in parallel. Ticket number
 | 3     | [MVP Release](docs/specs/spec-mvp-release.md) 01–08                 | DONE        | Deliver the starter catalog, inventory, Home, onboarding and camera creation during loading.                                                                                                       |
 | 4     | [MVP Release](docs/specs/spec-mvp-release.md) 09–12                 | DONE        | Complete English and Vietnamese support for film workflows and Home.                                                                                                                               |
 | 5     | [MVP Release](docs/specs/spec-mvp-release.md) 13–14                 | IN-PROGRESS | Mounts (13) and the automated release checks (14) pass. Still open before beta: production email and password recovery, publishing the privacy and support pages, and a production backup restore. |
-| 6     | [Web Bundle Size](docs/specs/spec-web-bundle-size.md) 01–02         | TODO        | After beta launch, check and reduce the JavaScript shipped by each route.                                                                                                                          |
-| 7     | [Web Roll Form Split](docs/specs/spec-web-roll-form-split.md) 01–04 | TODO        | Split Add and Edit after the shared query cleanup and MVP roll localization.                                                                                                                       |
+| 6     | [Web Bundle Size](docs/specs/spec-web-bundle-size.md) 01–02         | DONE        | Check and reduce the JavaScript shipped by each route.                                                                                                                                             |
+| 7     | [Web Roll Form Split](docs/specs/spec-web-roll-form-split.md) 01–04 | DONE        | Split Add and Edit after the shared query cleanup and MVP roll localization.                                                                                                                       |
 | Later | [Lab Receipts](docs/specs/spec-lab-receipts.md)                     | TODO        | Track service spending separately from the MVP.                                                                                                                                                    |
 
 Done: [Gears Management](docs/specs/spec-gears-management.md), [Workspaces and Roles](docs/specs/spec-workspaces.md), [Film Stocks](docs/specs/spec-film-stocks.md), [Film Rolls](docs/specs/spec-film-rolls.md), [Labs](docs/specs/spec-labs.md), [Mounts](docs/specs/spec-mounts.md), [Scanners](docs/specs/spec-scanners.md), [Account Management](docs/specs/spec-account-management.md), [Landing Page](docs/specs/spec-landing-page.md).

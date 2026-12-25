@@ -29,6 +29,7 @@ import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import {
   CatalogListContent,
   CatalogResultsLine,
+  catalogListState,
 } from '#/shared/components/list/catalog-results';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
 import { ListFrame } from '#/shared/components/list/list-frame';
@@ -173,11 +174,14 @@ export function LabList() {
               <CatalogListContent
                 icon={icon}
                 noun={noun}
-                isArchivedEmpty={showsArchived && list.sourceLabs.length === 0}
+                state={catalogListState({
+                  isArchivedEmpty:
+                    showsArchived && list.sourceLabs.length === 0,
+                  total: list.labs.length,
+                  shown: list.rows.length,
+                })}
                 archivedDescription={translate('archivedDescription')}
-                isEmpty={list.labs.length === 0}
                 emptyDescription={text.emptyDescription}
-                hasRows={list.rows.length > 0}
                 onClear={clear}
               >
                 <LabTable

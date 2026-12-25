@@ -2,29 +2,22 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { useWatch } from 'react-hook-form';
 
-import {
-  FILM_PROCESSES,
-  FILM_ROLL_STATUSES,
-  type FilmRoll,
-} from '@roll-bound/contracts';
+import { FILM_PROCESSES, FILM_ROLL_STATUSES } from '@roll-bound/contracts';
 import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldDescription, FieldGroup } from '@roll-bound/ui/components/field';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
-import { FilmRollDelete } from '#/features/film-rolls/components/film-roll-delete';
 import {
   ProcessingFields,
   ShootingFields,
 } from '#/features/film-rolls/components/film-roll-history-fields';
-import {
-  type RollFormSlots,
-  sectionsFor,
-  useRollForm,
-} from '#/features/film-rolls/hooks/use-film-rolls';
+import type { useAddRollForm } from '#/features/film-rolls/hooks/use-add-roll-form';
+import type { useEditRollForm } from '#/features/film-rolls/hooks/use-edit-roll-form';
+import type { RollFormSlots } from '#/features/film-rolls/hooks/use-roll-fields';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
@@ -41,15 +34,40 @@ import { SubmitButton } from '#/shared/components/form/submit-button';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 
+/** What useAddRollForm and useEditRollForm both return. */
+export type RollFormController = Omit<
+  ReturnType<typeof useAddRollForm>,
+  'batch'
+> & {
+  /** What only adding rolls can need. */
+  batch?: ReturnType<typeof useAddRollForm>['batch'];
+} & Partial<
+    Pick<
+      ReturnType<typeof useEditRollForm>,
+      'edit' | 'roll' | 'statusHelp' | 'hiddenFormat'
+    >
+  >;
+
+type RollFormProps = {
+  heading: string;
+  submitLabel: string;
+  controller: RollFormController;
+  /** Where Cancel goes; no Cancel button without it. */
+  cancelHref?: string;
+  /** Buttons ahead of Cancel. */
+  actions?: ReactNode;
+} & RollFormSlots;
+
+/** The Add rolls and Edit roll screens: the same form, saved differently. */
 export function FilmRollForm({
-  existing,
-  filmStockId,
+  heading,
+  submitLabel,
+  controller,
+  cancelHref,
+  actions,
   Scans,
   LabField,
-}: {
-  existing?: FilmRoll;
-  filmStockId?: string;
-} & RollFormSlots) {
+}: RollFormProps) {
   const {
     form,
     addFilmStock,
@@ -59,6 +77,7 @@ export function FilmRollForm({
     newCamera,
     addCamera,
     stocks,
+    stockChoices,
     selected,
     formats,
     submit,
@@ -67,11 +86,17 @@ export function FilmRollForm({
     unconfirmed,
     saving,
     markIsoEdited,
-    idConflict,
-    resetIds,
-    recoveryIds,
-    startNewBatch,
-  } = useRollForm(existing, filmStockId);
+    batch,
+    roll,
+    statusLabel,
+    statusHelp,
+    hiddenFormat,
+    takesQuantity,
+    hasSavedLoading,
+    sections,
+    isLocked,
+    isSubmitBlocked,
+  } = controller;
   const translate = useTranslations('filmRolls.form');
   const labels = useLabels();
   const statusLabels = useRollStatusLabels();
@@ -93,46 +118,33 @@ export function FilmRollForm({
       <form onSubmit={submit} className="flex flex-col" noValidate>
         <div className="sticky top-12 z-10 flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b bg-background px-8 py-1">
           <h1 className="min-w-0 flex-1 truncate font-heading text-2xl">
-            {existing ? translate('editTitle') : translate('addTitle')}
+            {heading}
           </h1>
           <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-3">
-            {existing && <FilmRollDelete roll={existing} leaveAfter />}
-            <Link
-              href={existing ? `/film/rolls/${existing.id}` : '/film/rolls'}
-              className={buttonVariants({ variant: 'outline' })}
-            >
-              {translate('cancel')}
-            </Link>
+            {actions}
+            {cancelHref && (
+              <Link
+                href={cancelHref}
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                {translate('cancel')}
+              </Link>
+            )}
             <SubmitButton
-              label={
-                unconfirmed && !existing
-                  ? translate('checkSave')
-                  : existing
-                    ? translate('saveChanges')
-                    : translate('addTitle')
-              }
+              label={submitLabel}
               isSaving={saving}
-              disabled={
-                stocks.isPending || idConflict || (!!existing && edit.isBlocked)
-              }
+              disabled={stocks.isPending || isSubmitBlocked}
             />
           </div>
         </div>
         <div className="space-y-6 p-8 [&_button]:scroll-mt-28 [&_input]:scroll-mt-28 [&_textarea]:scroll-mt-28 **:[[contenteditable=true]]:scroll-mt-28">
-          {existing && <SaveConflictNotice edit={edit} />}
+          {edit && <SaveConflictNotice edit={edit} />}
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
-          <fieldset
-            disabled={
-              (!existing && unconfirmed) ||
-              saving ||
-              (!!existing && edit.isBlocked)
-            }
-            className="space-y-6"
-          >
+          <fieldset disabled={isLocked} className="space-y-6">
             <Card className="pt-0">
               <h2 className="border-b border-l-2 border-l-primary bg-primary/10 px-4 py-3 font-heading text-sm font-medium">
                 {translate('identification')}
@@ -142,19 +154,13 @@ export function FilmRollForm({
                   <SelectField
                     control={form.control}
                     name="status"
-                    label={
-                      existing
-                        ? translate('statusCorrection')
-                        : translate('status')
-                    }
-                    description={
-                      existing ? translate('statusCorrectionHelp') : undefined
-                    }
+                    label={statusLabel}
+                    description={statusHelp}
                     options={selectOptions(FILM_ROLL_STATUSES, statusLabels)}
                     onValueChange={() => {
                       if (
                         form.getValues('status') === 'loaded' &&
-                        !existing?.loading &&
+                        !hasSavedLoading &&
                         !form.getValues('loadedDate')
                       )
                         form.setValue('loadedDate', todayIsoDate());
@@ -169,23 +175,17 @@ export function FilmRollForm({
                       noMatchText={translate('noMatchingStocks')}
                       required
                       options={[
-                        ...(stocks.data ?? [])
-                          .filter(
-                            (stock) =>
-                              stock.status === 'active' ||
-                              stock.id === existing?.filmStockId
-                          )
-                          .map((stock) => ({
-                            value: stock.id,
-                            label: `${stock.brand} ${stock.name}${[
-                              stock.scope === 'personal' && translate('mine'),
-                              stock.status === 'archived' &&
-                                translate('archived'),
-                            ]
-                              .filter(Boolean)
-                              .join(', ')
-                              .replace(/^(.+)$/, ' ($1)')}`,
-                          })),
+                        ...stockChoices.map((stock) => ({
+                          value: stock.id,
+                          label: `${stock.brand} ${stock.name}${[
+                            stock.scope === 'personal' && translate('mine'),
+                            stock.status === 'archived' &&
+                              translate('archived'),
+                          ]
+                            .filter(Boolean)
+                            .join(', ')
+                            .replace(/^(.+)$/, ' ($1)')}`,
+                        })),
                         {
                           value: 'add-new-film-stock',
                           label: translate('addStock'),
@@ -222,15 +222,11 @@ export function FilmRollForm({
                               ? labels.stillFormat('135')
                               : labels.rollFormat(format),
                         })),
-                        ...(existing &&
-                        selected?.id === existing.filmStockId &&
-                        !(formats as readonly string[]).includes(
-                          existing.format
-                        )
+                        ...(hiddenFormat
                           ? [
                               {
-                                value: existing.format,
-                                label: labels.rollFormat(existing.format),
+                                value: hiddenFormat,
+                                label: labels.rollFormat(hiddenFormat),
                                 hidden: true,
                               },
                             ]
@@ -240,9 +236,9 @@ export function FilmRollForm({
                   </div>
                   <div
                     className={
-                      existing
-                        ? 'grid gap-4'
-                        : 'grid grid-cols-2 items-start gap-4'
+                      takesQuantity
+                        ? 'grid grid-cols-2 items-start gap-4'
+                        : 'grid gap-4'
                     }
                   >
                     <InputField
@@ -301,7 +297,7 @@ export function FilmRollForm({
                         </div>
                       )}
                     </InputField>
-                    {!existing && status !== 'loaded' && (
+                    {takesQuantity && status !== 'loaded' && (
                       <InputField
                         control={form.control}
                         name="quantity"
@@ -415,37 +411,37 @@ export function FilmRollForm({
                 </FieldGroup>
               </CardContent>
             </Card>
-            {(existing?.loading || sectionsFor(status).shooting) && (
+            {sections.shooting && (
               <ShootingFields
                 form={form}
-                roll={existing}
+                roll={roll}
                 cameraOptions={cameraChoices}
                 newCamera={newCamera}
                 onAddCamera={addCamera}
               />
             )}
-            {(existing || sectionsFor(status).processing) && (
+            {sections.processing && (
               <ProcessingFields
                 form={form}
-                roll={existing}
+                roll={roll}
                 saveDraft={saveLabDraft}
                 LabField={LabField}
               />
             )}
-            {(existing || sectionsFor(status).scan) && (
-              <Scans form={form} roll={existing} saveDraft={saveScanDraft} />
+            {sections.scan && (
+              <Scans form={form} roll={roll} saveDraft={saveScanDraft} />
             )}
           </fieldset>
-          {idConflict && (
-            <Button type="button" variant="outline" onClick={resetIds}>
+          {batch?.idConflict && (
+            <Button type="button" variant="outline" onClick={batch.resetIds}>
               {translate('generateIds')}
             </Button>
           )}
-          {recoveryIds.length > 0 && (
+          {batch && batch.recoveryIds.length > 0 && (
             <div>
               <p>{translate('checkRolls')}</p>
               <ul>
-                {recoveryIds.map((id) => (
+                {batch.recoveryIds.map((id) => (
                   <li key={id}>
                     <Link href={`/film/rolls/${id}`} target="_blank">
                       {id}
@@ -453,7 +449,11 @@ export function FilmRollForm({
                   </li>
                 ))}
               </ul>
-              <Button type="button" variant="outline" onClick={startNewBatch}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={batch.startNewBatch}
+              >
                 {translate('newBatch')}
               </Button>
             </div>
