@@ -5,30 +5,30 @@ packages:
 saveExact: true
 
 catalog:
-  '@playwright/test': 1.66.0
+  '@playwright/test': 1.66.1
   '@swc/cli': '0.8.2'
-  '@swc/core': 1.16.31
+  '@swc/core': 1.16.32
   '@t3-oss/env-core': '0.13.11'
-  '@tabler/icons-react': 3.59.0
-  '@tailwindcss/postcss': '4.3.5'
+  '@tabler/icons-react': 3.61.0
+  '@tailwindcss/turbopack': '4.3.5'
   '@tailwindcss/vite': '4.3.5'
   '@types/node': 26.6.12
   '@types/react-dom': '19.3.0'
   '@types/react': 19.3.4
   '@vitest/browser-playwright': '5.1.2'
   '@vitest/coverage-v8': '5.1.2'
-  'better-auth': '1.7.30'
+  'better-auth': '1.7.32'
   'cn': '0.5.2'
   'dotenv-cli': '11.1.0'
   'next-themes': '0.4.6'
   'next': 16.5.3
-  'oxlint': 1.98.0
-  'playwright': 1.66.0
+  'oxlint': 1.99.0
+  'playwright': 1.66.1
   'react-dom': '19.3.1'
   'react': '19.3.1'
   'tailwindcss': '4.3.5'
   'typescript': '6.0.3'
-  'vite': 8.4.4
+  'vite': 8.4.6
   'vitest': '5.1.2'
   'zod': '4.6.7'
 
@@ -41,7 +41,7 @@ allowBuilds:
 
 # @hookform/resolvers declares react-hook-form ^7 only; v8 beta keeps the same Resolver type.
 overrides:
-  '@hookform/resolvers>react-hook-form:peer': '8.0.0-beta.5'
+  '@hookform/resolvers>react-hook-form:peer': '8.0.0-beta.6'
 
 minimumReleaseAgeExclude:
   - nodemailer@10.6.5

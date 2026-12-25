@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   // The server boundary check builds into its own folder.
   distDir: env.NEXT_DIST_DIR,
   devIndicators: false,
+  turbopack: {
+    rules: { '*.css': { loaders: ['@tailwindcss/turbopack'], as: '*.css' } },
+  },
 };
 
 export default nextConfig;
