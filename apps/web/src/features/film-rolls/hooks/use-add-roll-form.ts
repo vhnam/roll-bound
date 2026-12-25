@@ -14,17 +14,19 @@ import {
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import {
+  invalidateRollLists,
+  rollsPath,
+  useRollFields,
+} from '#/features/film-rolls/hooks/use-roll-fields';
+import {
   blank,
   loadingFields,
   rollFields,
-  rollFormSchema,
   type RollFormValues,
-  rollsPath,
   scanFields,
   sectionsFor,
-  useRollFields,
-} from '#/features/film-rolls/hooks/use-roll-fields';
-import { camerasQuery } from '#/features/gear/cameras/queries';
+} from '#/features/film-rolls/lib/roll-values';
+import { rollFormSchema } from '#/features/film-rolls/schema/roll-form.schema';
 
 import { useSaveMessages } from '#/shared/hooks/use-edit-save';
 import {
@@ -71,10 +73,7 @@ export function useAddRollForm(filmStockId?: string) {
   const [unconfirmed, setUnconfirmed] = useState(false);
   const [idConflict, setIdConflict] = useState(false);
   const [recoveryIds, setRecoveryIds] = useState<string[]>([]);
-  const pending = useRef<{
-    values: RollFormValues;
-    body: ReturnType<typeof newRollFields>;
-  } | null>(null);
+  const pending = useRef<ReturnType<typeof newRollFields> | null>(null);
   const [schema] = useState(() =>
     rollFormSchema({
       hasSavedLoading: false,
@@ -144,7 +143,7 @@ export function useAddRollForm(filmStockId?: string) {
       });
       if (!parsed.success) throw new Error('fields');
       const { ids: _ids, ...normalized } = parsed.data;
-      pending.current = { values, body: normalized };
+      pending.current = normalized;
       return apiRequest<FilmRoll[]>(rollsPath, {
         method: 'POST',
         body: parsed.data,
@@ -154,9 +153,7 @@ export function useAddRollForm(filmStockId?: string) {
   async function finish(saved: FilmRoll[], values: RollFormValues) {
     pending.current = null;
     setUnconfirmed(false);
-    await queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
-    void queryClient.invalidateQueries({ queryKey: camerasQuery.queryKey });
-    void queryClient.invalidateQueries({ queryKey: ['camera-sessions'] });
+    await invalidateRollLists(queryClient);
     form.reset(values);
     // Open the tab that holds the new rolls.
     router.push(
@@ -202,7 +199,7 @@ export function useAddRollForm(filmStockId?: string) {
           const saved = results.map(
             (result) => (result as PromiseFulfilledResult<FilmRoll>).value
           );
-          const wanted = pending.current?.body ?? newRollFields(values);
+          const wanted = pending.current ?? newRollFields(values);
           const same = (first: unknown, second: unknown) =>
             JSON.stringify(first) === JSON.stringify(second);
           // The server adds ids and camera details to the loading record and scans.
@@ -256,21 +253,23 @@ export function useAddRollForm(filmStockId?: string) {
     sections: sectionsFor(status),
     isLocked: unconfirmed || mutation.isPending,
     isSubmitBlocked: idConflict,
-    idConflict,
-    recoveryIds,
-    startNewBatch: () => {
-      if (!window.confirm(translate('newBatchConfirm'))) return;
-      ids.current = [];
-      pending.current = null;
-      setUnconfirmed(false);
-      setRecoveryIds([]);
-      setError('');
-    },
-    resetIds: () => {
-      ids.current = [];
-      pending.current = null;
-      setIdConflict(false);
-      setError('');
+    batch: {
+      idConflict,
+      recoveryIds,
+      startNewBatch: () => {
+        if (!window.confirm(translate('newBatchConfirm'))) return;
+        ids.current = [];
+        pending.current = null;
+        setUnconfirmed(false);
+        setRecoveryIds([]);
+        setError('');
+      },
+      resetIds: () => {
+        ids.current = [];
+        pending.current = null;
+        setIdConflict(false);
+        setError('');
+      },
     },
     saving: mutation.isPending,
   };

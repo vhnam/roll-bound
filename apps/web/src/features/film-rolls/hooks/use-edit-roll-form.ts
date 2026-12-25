@@ -1,28 +1,25 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { type BaseSyntheticEvent, useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import {
-  updateFilmRollSchema,
-  type FilmRoll,
-  type FilmStock,
-} from '@roll-bound/contracts';
+import { updateFilmRollSchema, type FilmRoll } from '@roll-bound/contracts';
 
+import {
+  invalidateRollLists,
+  rollsPath,
+  useRollFields,
+} from '#/features/film-rolls/hooks/use-roll-fields';
 import {
   loadingFields,
   rollFields,
-  rollFormSchema,
   type RollFormValues,
-  rollsPath,
   scanFields,
   sectionsFor,
-  stocksQuery,
-  useRollFields,
-} from '#/features/film-rolls/hooks/use-roll-fields';
-import { camerasQuery } from '#/features/gear/cameras/queries';
+} from '#/features/film-rolls/lib/roll-values';
+import { rollFormSchema } from '#/features/film-rolls/schema/roll-form.schema';
 
 import { useEditSave, useSaveMessages } from '#/shared/hooks/use-edit-save';
 import { apiRequest } from '#/shared/lib/api-client';
@@ -89,15 +86,6 @@ export function useEditRollForm(existing: FilmRoll) {
   const saveMessages = useSaveMessages();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const stocks = useQuery(stocksQuery);
-  const archivedStock = useQuery({
-    queryKey: ['film-stock', existing.filmStockId],
-    queryFn: () =>
-      apiRequest<FilmStock>(`/api/film-stocks/${existing.filmStockId}`),
-    enabled:
-      !!stocks.data &&
-      !stocks.data.some((stock) => stock.id === existing.filmStockId),
-  });
   const [error, setError] = useState('');
   const schema = useMemo(
     () =>
@@ -123,7 +111,7 @@ export function useEditRollForm(existing: FilmRoll) {
     form,
     rollPath: `/film/rolls/${existing.id}/edit`,
     rollId: existing.id,
-    archivedStock: archivedStock.data,
+    savedStockId: existing.filmStockId,
     hasSavedCamera: !!existing.loading,
     setError,
   });
@@ -219,9 +207,7 @@ export function useEditRollForm(existing: FilmRoll) {
         ? value || translate('notRecorded')
         : JSON.stringify(value),
     onSaved: (saved) => {
-      void queryClient.invalidateQueries({ queryKey: ['film-rolls'] });
-      void queryClient.invalidateQueries({ queryKey: camerasQuery.queryKey });
-      void queryClient.invalidateQueries({ queryKey: ['camera-sessions'] });
+      void invalidateRollLists(queryClient);
       router.push(`/film/rolls/${saved.id}`);
     },
     onRefused: fields.showRefusal,

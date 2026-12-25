@@ -34,15 +34,14 @@ import { SubmitButton } from '#/shared/components/form/submit-button';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 
-/** What only adding rolls can need. */
-type AddOnly = 'idConflict' | 'resetIds' | 'recoveryIds' | 'startNewBatch';
 /** What useAddRollForm and useEditRollForm both return. */
 export type RollFormController = Omit<
   ReturnType<typeof useAddRollForm>,
-  AddOnly
-> &
-  Partial<Pick<ReturnType<typeof useAddRollForm>, AddOnly>> &
-  Partial<
+  'batch'
+> & {
+  /** What only adding rolls can need. */
+  batch?: ReturnType<typeof useAddRollForm>['batch'];
+} & Partial<
     Pick<
       ReturnType<typeof useEditRollForm>,
       'edit' | 'roll' | 'statusHelp' | 'hiddenFormat'
@@ -87,10 +86,7 @@ export function FilmRollForm({
     unconfirmed,
     saving,
     markIsoEdited,
-    idConflict,
-    resetIds,
-    recoveryIds = [],
-    startNewBatch,
+    batch,
     roll,
     statusLabel,
     statusHelp,
@@ -436,16 +432,16 @@ export function FilmRollForm({
               <Scans form={form} roll={roll} saveDraft={saveScanDraft} />
             )}
           </fieldset>
-          {idConflict && (
-            <Button type="button" variant="outline" onClick={resetIds}>
+          {batch?.idConflict && (
+            <Button type="button" variant="outline" onClick={batch.resetIds}>
               {translate('generateIds')}
             </Button>
           )}
-          {recoveryIds.length > 0 && (
+          {batch && batch.recoveryIds.length > 0 && (
             <div>
               <p>{translate('checkRolls')}</p>
               <ul>
-                {recoveryIds.map((id) => (
+                {batch.recoveryIds.map((id) => (
                   <li key={id}>
                     <Link href={`/film/rolls/${id}`} target="_blank">
                       {id}
@@ -453,7 +449,11 @@ export function FilmRollForm({
                   </li>
                 ))}
               </ul>
-              <Button type="button" variant="outline" onClick={startNewBatch}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={batch.startNewBatch}
+              >
                 {translate('newBatch')}
               </Button>
             </div>
