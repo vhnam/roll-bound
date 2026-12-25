@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 
 import {
   FILM_STOCKS_PATH,
@@ -54,8 +54,7 @@ export const FilmStockWorkspaceContext = createContext<FilmStockWorkspace>({
   updateStock: updateFilmStock,
 });
 
-export const useFilmStockWorkspace = () =>
-  useContext(FilmStockWorkspaceContext);
+export const useFilmStockWorkspace = () => use(FilmStockWorkspaceContext);
 
 /** The workspace's own wording: the list title, the add action, and whether the catalog's visibility note shows. */
 export function useFilmStockText() {
