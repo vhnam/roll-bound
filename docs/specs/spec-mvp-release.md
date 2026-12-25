@@ -1,6 +1,6 @@
 # Rollbound MVP — Track the first roll and find it again
 
-Status: ready-for-agent
+Status: ready-for-human
 
 ## Problem Statement
 
