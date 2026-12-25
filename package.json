@@ -12,7 +12,7 @@
     "check:server-boundary": "node scripts/check-server-boundary.mts web && node scripts/check-server-boundary.mts landing",
     "spell": "cspell --no-progress --show-suggestions .",
     "type-check": "turbo type-check",
-    "test:bundle-check": "node --test scripts/check-browser-bundles.test.mts",
+    "test:bundle-check": "node --test scripts/check-browser-bundles.test.mts scripts/check-unused-components.test.mts",
     "test:e2e": "pnpm --filter @roll-bound/api test:e2e && pnpm --filter @roll-bound/web test:e2e --workers=1"
   },
   "devDependencies": {
