@@ -4,9 +4,15 @@
 // Run it from an environment that has the app's variables: the build validates them.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { parseArgs } from 'node:util';
+
+import {
+  IncompleteScan,
+  parseAppArgs,
+  runCheck,
+  workspaceRoot,
+} from './check-shared.mts';
 
 type Module = {
   ident: string;
@@ -20,23 +26,9 @@ type Output = {
   coverage: string;
 };
 
-class IncompleteScan extends Error {}
-
-const { values } = parseArgs({
-  options: {
-    app: { type: 'string', default: '.' },
-    protect: { type: 'string', multiple: true },
-  },
+const { values, appDir } = parseAppArgs({
+  protect: { type: 'string', multiple: true },
 });
-const appDir = resolve(values.app);
-
-function workspaceRoot(from: string) {
-  for (let dir = from; ; dir = dirname(dir)) {
-    if (existsSync(join(dir, 'pnpm-workspace.yaml'))) return dir;
-    if (dirname(dir) === dir)
-      throw new IncompleteScan('No pnpm-workspace.yaml above the app.');
-  }
-}
 
 function nextBin() {
   const bin = join(appDir, 'node_modules/.bin/next');
@@ -150,7 +142,7 @@ async function scan(protect: string[]) {
   return [...findings.values()];
 }
 
-try {
+await runCheck(async () => {
   if (!values.protect?.length)
     throw new IncompleteScan('Pass at least one --protect path.');
   const findings = await scan(values.protect);
@@ -162,8 +154,4 @@ try {
   }
   if (findings.length > 0) process.exit(1);
   console.log('No protected module reached a browser chunk.');
-} catch (error) {
-  if (!(error instanceof IncompleteScan)) throw error;
-  console.error(`Scan incomplete, so it does not pass: ${error.message}`);
-  process.exit(1);
-}
+});
