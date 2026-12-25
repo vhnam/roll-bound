@@ -20,11 +20,12 @@ import {
   ProcessingFields,
   ShootingFields,
 } from '#/features/film-rolls/components/film-roll-history-fields';
+import type { useEditRollForm } from '#/features/film-rolls/hooks/use-edit-roll-form';
+import type { useRollForm } from '#/features/film-rolls/hooks/use-film-rolls';
 import {
   type RollFormSlots,
   sectionsFor,
-  useRollForm,
-} from '#/features/film-rolls/hooks/use-film-rolls';
+} from '#/features/film-rolls/hooks/use-roll-fields';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
@@ -41,14 +42,22 @@ import { SubmitButton } from '#/shared/components/form/submit-button';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 
+/** What only adding rolls can need. */
+type AddOnly = 'idConflict' | 'resetIds' | 'recoveryIds' | 'startNewBatch';
+/** What useRollForm and useEditRollForm both return. */
+export type RollFormController = Omit<ReturnType<typeof useRollForm>, AddOnly> &
+  Partial<Pick<ReturnType<typeof useRollForm>, AddOnly>> & {
+    edit?: ReturnType<typeof useEditRollForm>['edit'];
+  };
+
 export function FilmRollForm({
   existing,
-  filmStockId,
+  controller,
   Scans,
   LabField,
 }: {
   existing?: FilmRoll;
-  filmStockId?: string;
+  controller: RollFormController;
 } & RollFormSlots) {
   const {
     form,
@@ -69,9 +78,9 @@ export function FilmRollForm({
     markIsoEdited,
     idConflict,
     resetIds,
-    recoveryIds,
+    recoveryIds = [],
     startNewBatch,
-  } = useRollForm(existing, filmStockId);
+  } = controller;
   const translate = useTranslations('filmRolls.form');
   const labels = useLabels();
   const statusLabels = useRollStatusLabels();
@@ -112,25 +121,19 @@ export function FilmRollForm({
                     : translate('addTitle')
               }
               isSaving={saving}
-              disabled={
-                stocks.isPending || idConflict || (!!existing && edit.isBlocked)
-              }
+              disabled={stocks.isPending || idConflict || edit?.isBlocked}
             />
           </div>
         </div>
         <div className="space-y-6 p-8 [&_button]:scroll-mt-28 [&_input]:scroll-mt-28 [&_textarea]:scroll-mt-28 **:[[contenteditable=true]]:scroll-mt-28">
-          {existing && <SaveConflictNotice edit={edit} />}
+          {edit && <SaveConflictNotice edit={edit} />}
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
           <fieldset
-            disabled={
-              (!existing && unconfirmed) ||
-              saving ||
-              (!!existing && edit.isBlocked)
-            }
+            disabled={(!existing && unconfirmed) || saving || edit?.isBlocked}
             className="space-y-6"
           >
             <Card className="pt-0">

@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
+import type { FilmRoll } from '@roll-bound/contracts';
 import {
   Alert,
   AlertAction,
@@ -12,16 +13,24 @@ import { Button, buttonVariants } from '@roll-bound/ui/components/button';
 import { Skeleton } from '@roll-bound/ui/components/skeleton';
 
 import { FilmRollForm } from '#/features/film-rolls/components/film-roll-form';
-import {
-  type RollFormSlots,
-  useRoll,
-} from '#/features/film-rolls/hooks/use-film-rolls';
+import { useEditRollForm } from '#/features/film-rolls/hooks/use-edit-roll-form';
+import { useRoll } from '#/features/film-rolls/hooks/use-film-rolls';
+import type { RollFormSlots } from '#/features/film-rolls/hooks/use-roll-fields';
 
 import { isNotFound } from '#/shared/lib/api-client';
 
+function LoadedRollForm({
+  roll,
+  ...slots
+}: { roll: FilmRoll } & RollFormSlots) {
+  const controller = useEditRollForm(roll);
+  return <FilmRollForm existing={roll} controller={controller} {...slots} />;
+}
+
 export function EditFilmRollForm({
   id,
-  ...props
+  Scans,
+  LabField,
 }: {
   id: string;
   filmStockId?: string;
@@ -29,7 +38,9 @@ export function EditFilmRollForm({
   const translate = useTranslations('filmRolls.details');
   const query = useRoll(id);
   if (query.data) {
-    return <FilmRollForm existing={query.data} {...props} />;
+    return (
+      <LoadedRollForm roll={query.data} Scans={Scans} LabField={LabField} />
+    );
   }
   if (query.isPending) {
     return (

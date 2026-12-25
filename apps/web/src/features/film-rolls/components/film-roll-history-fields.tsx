@@ -11,11 +11,11 @@ import { FieldGroup } from '@roll-bound/ui/components/field';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
 import { NewCameraNotice } from '#/features/film-rolls/components/new-camera-notice';
+import type { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
 import type {
   RollFormSlots,
   RollFormValues,
-} from '#/features/film-rolls/hooks/use-film-rolls';
-import type { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
+} from '#/features/film-rolls/hooks/use-roll-fields';
 import { addCameraOption } from '#/features/film-rolls/lib/add-camera-option';
 
 import { CurrencyField } from '#/shared/components/form/currency-field';
