@@ -56,33 +56,45 @@ export function CatalogResultsLine({
   );
 }
 
+type CatalogListState = 'archivedEmpty' | 'empty' | 'noMatch' | 'rows';
+
+/** Which state wins when more than one is true. */
+export function catalogListState({
+  isArchivedEmpty,
+  total,
+  shown,
+}: {
+  /** The Archived tab is open and holds nothing. */
+  isArchivedEmpty: boolean;
+  total: number;
+  shown: number;
+}): CatalogListState {
+  if (isArchivedEmpty) return 'archivedEmpty';
+  if (total === 0) return 'empty';
+  return shown > 0 ? 'rows' : 'noMatch';
+}
+
 /** Inside a catalog list's frame: the table, or why there are no rows. */
 export function CatalogListContent({
   icon,
   noun,
-  isArchivedEmpty,
+  state,
   archivedDescription,
-  isEmpty,
   emptyDescription,
-  hasRows,
   onClear,
   children,
 }: {
   icon: ReactNode;
   noun: Noun;
-  /** The Archived tab is open and holds nothing. */
-  isArchivedEmpty: boolean;
+  state: CatalogListState;
   archivedDescription: string;
-  /** Nothing in the list at all. */
-  isEmpty: boolean;
   emptyDescription: string;
-  hasRows: boolean;
   onClear: () => void;
   /** The table. */
   children: ReactNode;
 }) {
   const translate = useTranslations('catalog');
-  if (isArchivedEmpty) {
+  if (state === 'archivedEmpty') {
     return (
       <EmptyList
         icon={icon}
@@ -91,7 +103,7 @@ export function CatalogListContent({
       />
     );
   }
-  if (isEmpty) {
+  if (state === 'empty') {
     return (
       <EmptyList
         icon={icon}
@@ -100,7 +112,7 @@ export function CatalogListContent({
       />
     );
   }
-  if (hasRows) return children;
+  if (state === 'rows') return children;
   return (
     <Empty>
       <EmptyHeader>

@@ -23,6 +23,7 @@ import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import {
   CatalogListContent,
   CatalogResultsLine,
+  catalogListState,
 } from '#/shared/components/list/catalog-results';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
 import { ListFilter } from '#/shared/components/list/list-filter';
@@ -158,13 +159,14 @@ export function FilmStockList() {
               <CatalogListContent
                 icon={<IconCamera aria-hidden />}
                 noun={noun}
-                isArchivedEmpty={
-                  showsArchived && list.sourceStocks.length === 0
-                }
+                state={catalogListState({
+                  isArchivedEmpty:
+                    showsArchived && list.sourceStocks.length === 0,
+                  total: list.stocks.length,
+                  shown: list.rows.length,
+                })}
                 archivedDescription={translate('archivedDescription')}
-                isEmpty={list.stocks.length === 0}
                 emptyDescription={text.emptyDescription}
-                hasRows={list.rows.length > 0}
                 onClear={clear}
               >
                 <FilmStockTable stocks={list.rows} actions={rowActions} />

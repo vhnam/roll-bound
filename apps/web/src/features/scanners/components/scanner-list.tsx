@@ -36,6 +36,7 @@ import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import {
   CatalogListContent,
   CatalogResultsLine,
+  catalogListState,
 } from '#/shared/components/list/catalog-results';
 import { CatalogTabs } from '#/shared/components/list/catalog-tabs';
 import { ListFrame } from '#/shared/components/list/list-frame';
@@ -176,14 +177,17 @@ export function ScannerList() {
               <CatalogListContent
                 icon={<IconCamera aria-hidden />}
                 noun={noun}
-                isArchivedEmpty={
-                  archived &&
-                  !scanners.some((scanner) => rules.isInScope(scanner, filters))
-                }
+                state={catalogListState({
+                  isArchivedEmpty:
+                    archived &&
+                    !scanners.some((scanner) =>
+                      rules.isInScope(scanner, filters)
+                    ),
+                  total: scanners.length,
+                  shown: rows.length,
+                })}
                 archivedDescription={translate('archivedDescription')}
-                isEmpty={scanners.length === 0}
                 emptyDescription={translate('emptyDescription')}
-                hasRows={rows.length > 0}
                 onClear={clear}
               >
                 <Table>
