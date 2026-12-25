@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 
 import type { AdminLab } from '@roll-bound/contracts';
 
@@ -68,7 +68,7 @@ export const personalLabWorkspace: LabWorkspace = {
 
 export const LabWorkspaceContext = createContext(personalLabWorkspace);
 
-export const useLabWorkspace = () => useContext(LabWorkspaceContext);
+export const useLabWorkspace = () => use(LabWorkspaceContext);
 
 /** The workspace's own wording: the list title, the add action, and whether the catalog's visibility note shows. */
 export function useLabText() {

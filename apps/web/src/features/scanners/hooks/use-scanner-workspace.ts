@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 
 import type { AdminScanner, Scanner } from '@roll-bound/contracts';
 
@@ -46,7 +46,7 @@ const personal: ScannerWorkspace = {
 
 export const ScannerWorkspaceContext = createContext(personal);
 
-export const useScannerWorkspace = () => useContext(ScannerWorkspaceContext);
+export const useScannerWorkspace = () => use(ScannerWorkspaceContext);
 
 /** The workspace's own wording: the list title, the add action, and whether the catalog's visibility note shows. */
 export function useScannerText() {

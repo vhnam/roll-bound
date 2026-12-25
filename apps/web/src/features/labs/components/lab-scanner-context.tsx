@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  createContext,
-  useContext,
-  type ComponentType,
-  type ReactNode,
-} from 'react';
+import { createContext, use, type ComponentType, type ReactNode } from 'react';
 import type { Control } from 'react-hook-form';
 
 import type { Scanner } from '@roll-bound/contracts';
@@ -32,7 +27,7 @@ export function LabScannerProvider({
   return <Context value={value}>{children}</Context>;
 }
 export function useLabScanners() {
-  const value = useContext(Context);
+  const value = use(Context);
   if (!value) throw new Error('Lab scanner integration is missing');
   return value;
 }

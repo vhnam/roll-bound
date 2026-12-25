@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, type PropsWithChildren, useContext } from 'react';
+import { createContext, type PropsWithChildren, use } from 'react';
 
 const AccountContext = createContext<string | null>(null);
 
@@ -13,7 +13,7 @@ export function AccountProvider({
 }
 
 export function useAccountId() {
-  const accountId = useContext(AccountContext);
+  const accountId = use(AccountContext);
   if (!accountId) throw new Error('AccountProvider is missing.');
   return accountId;
 }
