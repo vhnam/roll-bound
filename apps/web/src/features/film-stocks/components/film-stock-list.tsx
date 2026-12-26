@@ -1,6 +1,6 @@
 'use client';
 
-import { IconCamera } from '@tabler/icons-react';
+import { IconPackages } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
@@ -157,7 +157,7 @@ export function FilmStockList() {
               }
             >
               <CatalogListContent
-                icon={<IconCamera aria-hidden />}
+                icon={<IconPackages aria-hidden />}
                 noun={noun}
                 state={catalogListState({
                   isArchivedEmpty:

@@ -1,5 +1,5 @@
 'use client';
-import { IconCamera, IconDots } from '@tabler/icons-react';
+import { IconScan, IconDots } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -175,7 +175,7 @@ export function ScannerList() {
               }
             >
               <CatalogListContent
-                icon={<IconCamera aria-hidden />}
+                icon={<IconScan aria-hidden />}
                 noun={noun}
                 state={catalogListState({
                   isArchivedEmpty:
