@@ -2,7 +2,7 @@
 
 A **receipt** records an amount spent on film services and links it to the rolls involved. It supports a single total, separate receipts for smaller orders, and an itemized record. Lab practices and the amount of detail a photographer wants to keep can differ.
 
-This specification depends on [Film Rolls](spec-film-rolls.md) and [Labs](spec-labs.md). It does not block them or [Scanners](spec-scanners.md). It is not built yet.
+This specification depends on [Film Rolls](spec-film-rolls.md) and [Labs](spec-labs.md). It does not block them or [Scanners](spec-scanners.md).
 
 **Desktop first.** As in the rest of the app, phone layouts are deferred.
 

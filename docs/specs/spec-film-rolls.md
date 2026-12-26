@@ -77,7 +77,7 @@ All fields in this section are optional. On Add rolls, show “Price per roll”
 | Processing cost      | No       | Amount and currency, with the same rules as the purchase price.                                                                                            |
 
 - When **Development by** is Self-developed, Submission date and Lab negative code are not needed. If either field already has a value, keep it visible and editable so the photographer can review or clear it. Changing Development by never silently erases either field.
-- Processing cost is for development. If a lab gives only one combined price for development and scanning, leave both individual cost fields empty; do not enter the same amount twice. Receipt tracking is a later feature.
+- Processing cost is for development. If a lab gives only one combined price for development and scanning, leave both individual cost fields empty; do not enter the same amount twice. A combined price can be recorded on a receipt ([Lab Receipts](spec-lab-receipts.md)).
 
 ### Scans
 
@@ -344,4 +344,4 @@ This section is a recommendation for the plan, not a requirement.
 
 Lab accounts and integration, lab orders and batches, frame-level exposures, a lens on a past roll or a history correction, adding a lens from the load form, negative archives, scan files and digital assets, galleries, expiry notifications, purchase suggestions, cost analytics, bulk film loading and respooling, reloading a roll after unloading, an audit log of changes, and more than one roll loaded in a camera with interchangeable backs.
 
-Future receipt tracking and its relationship to roll and scan costs are outlined in [Lab Receipts](spec-lab-receipts.md). They do not block this specification.
+Receipt tracking and its relationship to roll and scan costs are specified in [Lab Receipts](spec-lab-receipts.md).
