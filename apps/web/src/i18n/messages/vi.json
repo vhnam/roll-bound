@@ -80,6 +80,7 @@
     "CAMERA_IN_USE": "Máy ảnh này đang được sử dụng.",
     "INVALID_STATUS": "Không thể thực hiện thao tác này ở trạng thái hiện tại.",
     "GEAR_UNAVAILABLE": "Không truy cập được thiết bị của bạn. Hãy thử lại.",
+    "RECEIPT_UNAVAILABLE": "Không truy cập được biên lai của bạn. Hãy thử lại.",
     "MOUNT_NAME_IN_USE": "Đã có ngàm với tên này.",
     "MOUNT_IN_USE": "Không thể xóa vì vẫn có máy ảnh hoặc ống kính dùng ngàm này."
   },

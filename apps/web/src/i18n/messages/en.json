@@ -80,6 +80,7 @@
     "CAMERA_IN_USE": "This camera is in use.",
     "INVALID_STATUS": "This change is not allowed in the current status.",
     "GEAR_UNAVAILABLE": "Your gear could not be reached. Try again.",
+    "RECEIPT_UNAVAILABLE": "Your receipts could not be reached. Try again.",
     "MOUNT_NAME_IN_USE": "A mount with this name already exists.",
     "MOUNT_IN_USE": "Gear uses this mount, so it cannot be deleted."
   },

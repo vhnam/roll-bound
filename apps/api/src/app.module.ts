@@ -8,6 +8,7 @@ import { FilmRollsModule } from '#/modules/film-rolls/film-rolls.module';
 import { FilmStocksModule } from '#/modules/film-stocks/film-stocks.module';
 import { GearModule } from '#/modules/gear/gear.module';
 import { HealthModule } from '#/modules/health/health.module';
+import { LabReceiptsModule } from '#/modules/lab-receipts/lab-receipts.module';
 import { LabsModule } from '#/modules/labs/labs.module';
 import { ScannersModule } from '#/modules/scanners/scanners.module';
 
@@ -22,6 +23,7 @@ import { ScannersModule } from '#/modules/scanners/scanners.module';
     FilmStocksModule,
     FilmRollsModule,
     LabsModule,
+    LabReceiptsModule,
     ScannersModule,
   ],
 })
