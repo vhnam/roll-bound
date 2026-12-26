@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T11:33:42.338059+00:00",
+  "title": "Design System: Rollbound",
+  "extensions": {
+    "colorMeta": {
+      "safelight-orange": {
+        "role": "safelight-orange",
+        "displayName": "Safelight Orange",
+        "canonical": "oklch(0.553 0.195 38.402)",
+        "tonalRamp": [
+          "oklch(0.408 0.123 38.172)",
+          "oklch(0.47 0.157 37.304)",
+          "oklch(0.553 0.195 38.402)",
+          "oklch(0.646 0.222 41.116)",
+          "oklch(0.705 0.213 47.604)",
+          "oklch(0.75 0.183 55.934)",
+          "oklch(0.837 0.128 66.29)",
+          "oklch(0.954 0.038 75.164)"
+        ]
+      },
+      "safelight-wash": {
+        "role": "safelight-wash",
+        "displayName": "Safelight Wash",
+        "canonical": "oklch(0.98 0.016 73.684)",
+        "tonalRamp": [
+          "oklch(0.408 0.123 38.172)",
+          "oklch(0.47 0.157 37.304)",
+          "oklch(0.553 0.195 38.402)",
+          "oklch(0.646 0.222 41.116)",
+          "oklch(0.705 0.213 47.604)",
+          "oklch(0.75 0.183 55.934)",
+          "oklch(0.837 0.128 66.29)",
+          "oklch(0.954 0.038 75.164)"
+        ]
+      },
+      "paper": {
+        "role": "paper",
+        "displayName": "Paper",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.147 0.004 49.3)",
+          "oklch(0.214 0.009 43.1)",
+          "oklch(0.268 0.011 36.5)",
+          "oklch(0.438 0.017 39.3)",
+          "oklch(0.547 0.021 43.1)",
+          "oklch(0.714 0.014 41.2)",
+          "oklch(0.922 0.005 34.3)",
+          "oklch(0.986 0.002 67.8)"
+        ]
+      },
+      "print-cream": {
+        "role": "print-cream",
+        "displayName": "Print Cream",
+        "canonical": "oklch(0.987 0.022 95.277)",
+        "tonalRamp": [
+          "oklch(0.279 0.077 45.635)",
+          "oklch(0.414 0.112 45.904)",
+          "oklch(0.555 0.163 48.998)",
+          "oklch(0.666 0.179 58.318)",
+          "oklch(0.769 0.188 70.08)",
+          "oklch(0.879 0.169 91.605)",
+          "oklch(0.962 0.059 95.617)",
+          "oklch(0.987 0.022 95.277)"
+        ]
+      },
+      "ink": {
+        "role": "ink",
+        "displayName": "Ink",
+        "canonical": "oklch(0.147 0.004 49.3)",
+        "tonalRamp": [
+          "oklch(0.147 0.004 49.3)",
+          "oklch(0.214 0.009 43.1)",
+          "oklch(0.268 0.011 36.5)",
+          "oklch(0.438 0.017 39.3)",
+          "oklch(0.547 0.021 43.1)",
+          "oklch(0.714 0.014 41.2)",
+          "oklch(0.922 0.005 34.3)",
+          "oklch(0.986 0.002 67.8)"
+        ]
+      },
+      "pencil": {
+        "role": "pencil",
+        "displayName": "Pencil",
+        "canonical": "oklch(0.547 0.021 43.1)",
+        "tonalRamp": [
+          "oklch(0.147 0.004 49.3)",
+          "oklch(0.214 0.009 43.1)",
+          "oklch(0.268 0.011 36.5)",
+          "oklch(0.438 0.017 39.3)",
+          "oklch(0.547 0.021 43.1)",
+          "oklch(0.714 0.014 41.2)",
+          "oklch(0.922 0.005 34.3)",
+          "oklch(0.986 0.002 67.8)"
+        ]
+      },
+      "tray-grey": {
+        "role": "tray-grey",
+        "displayName": "Tray Grey",
+        "canonical": "oklch(0.96 0.002 17.2)",
+        "tonalRamp": [
+          "oklch(0.147 0.004 49.3)",
+          "oklch(0.214 0.009 43.1)",
+          "oklch(0.268 0.011 36.5)",
+          "oklch(0.438 0.017 39.3)",
+          "oklch(0.547 0.021 43.1)",
+          "oklch(0.714 0.014 41.2)",
+          "oklch(0.922 0.005 34.3)",
+          "oklch(0.986 0.002 67.8)"
+        ]
+      },
+      "rule-line": {
+        "role": "rule-line",
+        "displayName": "Rule Line",
+        "canonical": "oklch(0.922 0.005 34.3)",
+        "tonalRamp": [
+          "oklch(0.147 0.004 49.3)",
+          "oklch(0.214 0.009 43.1)",
+          "oklch(0.268 0.011 36.5)",
+          "oklch(0.438 0.017 39.3)",
+          "oklch(0.547 0.021 43.1)",
+          "oklch(0.714 0.014 41.2)",
+          "oklch(0.922 0.005 34.3)",
+          "oklch(0.986 0.002 67.8)"
+        ]
+      },
+      "film-base": {
+        "role": "film-base",
+        "displayName": "Film Base",
+        "canonical": "oklch(0.216 0.006 56.043)",
+        "tonalRamp": [
+          "oklch(0.147 0.004 49.25)",
+          "oklch(0.216 0.006 56.043)",
+          "oklch(0.268 0.007 34.298)",
+          "oklch(0.444 0.011 73.639)",
+          "oklch(0.553 0.013 58.071)",
+          "oklch(0.709 0.01 56.259)",
+          "oklch(0.869 0.005 56.366)",
+          "oklch(0.97 0.001 106.424)"
+        ]
+      },
+      "reject-red": {
+        "role": "reject-red",
+        "displayName": "Reject Red",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.396 0.141 25.723)",
+          "oklch(0.444 0.177 26.899)",
+          "oklch(0.505 0.213 27.518)",
+          "oklch(0.577 0.245 27.325)",
+          "oklch(0.637 0.237 25.331)",
+          "oklch(0.704 0.191 22.216)",
+          "oklch(0.808 0.114 19.571)",
+          "oklch(0.936 0.032 17.717)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Add and edit screen titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "List screen titles."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Section and card headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "App text, tables, fields."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons and badges."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popup",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "Select and menu popups."
+      }
+    ],
+    "motion": [
+      {
+        "name": "popup-enter",
+        "value": "100ms fade and 95% zoom",
+        "purpose": "Popups."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "description": "Primary Button action.",
+      "html": "<button class=\"ds-btn-primary\">Add camera</button>",
+      "css": ".ds-btn-primary{font:500 12px 'Geist Mono',monospace;border-radius:0;height:32px;padding:0 10px;cursor:pointer;background:oklch(0.553 0.195 38.402);color:oklch(0.98 0.016 73.684);border:1px solid transparent}.ds-btn-primary:hover{opacity:.8}.ds-btn-primary:focus-visible{outline:1px solid oklch(0.547 0.021 43.1)}.ds-btn-primary:active{transform:translateY(1px)}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "description": "Outline Button action.",
+      "html": "<button class=\"ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn-outline{font:500 12px 'Geist Mono',monospace;border-radius:0;height:32px;padding:0 10px;cursor:pointer;background:oklch(1 0 0);color:oklch(0.147 0.004 49.3);border:1px solid oklch(0.922 0.005 34.3)}.ds-btn-outline:hover{background:oklch(0.96 0.002 17.2)}.ds-btn-outline:focus-visible{outline:1px solid oklch(0.547 0.021 43.1)}.ds-btn-outline:active{transform:translateY(1px)}",
+      "refersTo": "button-outline"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "description": "Destructive Button action.",
+      "html": "<button class=\"ds-btn-destructive\">Delete</button>",
+      "css": ".ds-btn-destructive{font:500 12px 'Geist Mono',monospace;border-radius:0;height:32px;padding:0 10px;cursor:pointer;background:color-mix(in oklch,oklch(0.577 0.245 27.325) 10%,transparent);color:oklch(0.577 0.245 27.325);border:1px solid transparent}.ds-btn-destructive:hover{filter:brightness(.95)}.ds-btn-destructive:focus-visible{outline:1px solid oklch(0.547 0.021 43.1)}.ds-btn-destructive:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Text field.",
+      "html": "<input class=\"ds-input\" placeholder=\"Search labs\" aria-label=\"Search labs\">",
+      "css": ".ds-input{font:400 12px 'Geist Mono',monospace;height:32px;padding:4px 10px;border:1px solid oklch(0.922 0.005 34.3);border-radius:0;background:transparent;color:oklch(0.147 0.004 49.3)}.ds-input:focus-visible{outline:1px solid oklch(0.547 0.021 43.1);border-color:oklch(0.547 0.021 43.1)}"
+    },
+    {
+      "name": "Count Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Square count or status.",
+      "html": "<span class=\"ds-badge\">12</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;height:20px;padding:2px 8px;font:500 12px 'Geist Mono',monospace;background:oklch(0.553 0.195 38.402);color:oklch(0.98 0.016 73.684)}"
+    },
+    {
+      "name": "Section Header",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Form section card with its orange-edged band.",
+      "html": "<div class=\"ds-card\"><h2 class=\"ds-card-head\">Lab details</h2><div class=\"ds-card-body\">Name</div></div>",
+      "css": ".ds-card{background:oklch(1 0 0);color:oklch(0.147 0.004 49.3);box-shadow:0 0 0 1px color-mix(in oklch,oklch(0.147 0.004 49.3) 10%,transparent)}.ds-card-head{margin:0;padding:12px 16px;font:500 14px 'Space Grotesk',sans-serif;border-bottom:1px solid oklch(0.922 0.005 34.3);border-left:2px solid oklch(0.553 0.195 38.402);background:color-mix(in oklch,oklch(0.553 0.195 38.402) 10%,transparent)}.ds-card-body{padding:16px;font:400 12px 'Geist Mono',monospace}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Darkroom Logbook",
+    "overview": "A ruled, typed record kept beside the enlarger. Monospace entries, hairline rules and square corners make the app read as a log, and one safelight orange marks what you can act on and where a section begins. The intended character is warm and nostalgic.\n\nToday the warmth comes from the orange, the faintly brown neutrals and the film details on the landing and sign-in pages: sprocket holes, frame numbers, a contact sheet and a stamp. The signed-in app is still a plain white tool. Treat paper tones and film character inside the app as a direction to take on purpose, not as something already built.\n\nThis system is not gradient-heavy marketing and not rounded, soft SaaS.",
+    "keyCharacteristics": [
+      "Square corners everywhere.",
+      "Small monospace body text with geometric sans headings.",
+      "One accent, used sparingly.",
+      "Flat surfaces divided by rules.",
+      "Film details as decoration on public pages."
+    ],
+    "rules": [
+      {
+        "name": "The Safelight Rule",
+        "body": "Orange marks an action or the start of a section. It is never a large fill or a background wash beyond the 10% header tint.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token Rule",
+        "body": "In the app, use theme tokens. Raw palette steps are only for film objects that must stay the same in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Small Type Rule",
+        "body": "The app runs at 0.75rem. Below that only decorative film edge print (10px).",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Page Rule",
+        "body": "Nothing resting on the page has a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep corners square.",
+      "**Do** separate content with 1px rules and tints.",
+      "**Do** use `border-l-2 border-l-primary bg-primary/10` for form section headers and filter bars.",
+      "**Do** check every screen in light and dark.",
+      "**Do** respect reduced motion."
+    ],
+    "donts": [
+      "**Don't** use gradient text, glows or glass panels.",
+      "**Don't** use pill buttons, large radii or floating shadowed cards.",
+      "**Don't** write raw color values in the app.",
+      "**Don't** signal status by color alone."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "d0b602b055c1c3cad06ae6bf98be85b36f13fb2cf21c16de153c6caeef10cd0f"
+  }
+}
