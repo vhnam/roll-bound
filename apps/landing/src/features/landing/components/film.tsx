@@ -56,7 +56,7 @@ export function NumberedFrame({
   children,
 }: PropsWithChildren<{ number?: string }>) {
   return (
-    <div className="w-full bg-stone-900 px-2 text-[10px] text-stone-300">
+    <div className="flow-root w-full bg-stone-900 px-2 text-[10px] text-stone-300">
       <div aria-hidden className={cn('my-2 h-1.5', SPROCKETS)} />
       {/* A pale print in both themes, so a drawing's dark lines stay visible. */}
       <div className="bg-stone-100 p-4">{children}</div>

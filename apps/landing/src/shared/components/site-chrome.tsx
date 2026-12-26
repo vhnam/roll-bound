@@ -6,12 +6,13 @@ import { Brand } from '#/shared/components/brand';
 import { SprocketDivider } from '#/shared/components/sprocket';
 import { ThemeToggle } from '#/shared/components/theme-toggle';
 import { env } from '#/shared/lib/env';
+import { focusClass } from '#/shared/lib/focus';
 
 export const signUpUrl = new URL('/auth/sign-up', env.NEXT_PUBLIC_WEB_URL).href;
 const signInUrl = new URL('/auth/sign-in', env.NEXT_PUBLIC_WEB_URL).href;
 
 export const buttonClass = (options?: Parameters<typeof buttonVariants>[0]) =>
-  cn(buttonVariants(options), 'motion-reduce:transition-none');
+  cn(buttonVariants(options), focusClass, 'motion-reduce:transition-none');
 
 const FOOTER_LINKS = [
   { label: 'Sign in', href: signInUrl },
@@ -20,14 +21,17 @@ const FOOTER_LINKS = [
   { label: 'Support', href: '/support' },
 ];
 
-const footerLinkClass =
-  'inline-block py-3 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-foreground';
+const footerLinkClass = cn(
+  'inline-block py-3 underline-offset-4 hover:underline',
+  focusClass
+);
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex max-w-5xl items-center justify-between gap-2 p-4">
-      <a href="/">
-        <Brand />
+    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 p-4">
+      <a href="/" className={cn('max-sm:py-1.5', focusClass)}>
+        {/* The name would run into the buttons on the narrowest phones. */}
+        <Brand nameClassName="max-[22.5rem]:sr-only" />
       </a>
       <div className="flex items-center gap-1 sm:gap-2">
         <ThemeToggle />
@@ -45,20 +49,24 @@ export function SiteHeader() {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ currentPath }: { currentPath?: string }) {
   return (
     <>
       <SprocketDivider />
-      <footer className="mx-auto flex max-w-5xl flex-col items-center gap-2 px-4 py-12 text-center text-sm">
+      <footer className="mx-auto flex w-full max-w-5xl flex-col items-center gap-2 px-4 py-12 text-center text-sm">
         <Brand />
-        <p className="text-muted-foreground">
+        <p className="text-balance text-muted-foreground">
           Your film logbook, from shelf to scans.
         </p>
         <nav aria-label="Footer" className="mt-4">
-          <ul className="flex flex-wrap justify-center gap-x-6 sm:gap-x-8">
+          <ul className="flex flex-wrap justify-center gap-x-4 sm:gap-x-8">
             {FOOTER_LINKS.map(({ label, href }) => (
               <li key={href}>
-                <a href={href} className={footerLinkClass}>
+                <a
+                  href={href}
+                  aria-current={href === currentPath ? 'page' : undefined}
+                  className={cn(footerLinkClass, 'aria-[current]:underline')}
+                >
                   {label}
                 </a>
               </li>

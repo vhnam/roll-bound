@@ -52,7 +52,7 @@ export function LandingPage() {
           {/* Film grain */}
           <svg
             aria-hidden
-            className="pointer-events-none absolute inset-0 size-full opacity-[0.07]"
+            className="pointer-events-none absolute inset-0 size-full mask-t-from-[calc(100%-6rem)] opacity-[0.07]"
           >
             <filter id="grain">
               <feTurbulence type="fractalNoise" baseFrequency="0.8" />
@@ -60,7 +60,7 @@ export function LandingPage() {
             </filter>
             <rect width="100%" height="100%" filter="url(#grain)" />
           </svg>
-          <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 py-16 text-center">
+          <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 py-16 text-center">
             <p className="text-sm text-muted-foreground">
               A logbook for film photographers
             </p>
@@ -70,10 +70,12 @@ export function LandingPage() {
             <p className="max-w-xl text-sm/loose">
               Track every camera, lens and roll.
             </p>
-            <a href={signUpUrl} className={ctaClass}>
+            <a href={signUpUrl} className={cn(ctaClass, 'mt-4')}>
               Track your first roll
             </a>
-            <ContactSheet />
+            <div className="mt-8 w-full">
+              <ContactSheet />
+            </div>
           </div>
         </section>
 
@@ -82,19 +84,16 @@ export function LandingPage() {
             <SprocketDivider />
             <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-16 md:grid-cols-2">
               <div
-                className={cn(
-                  'space-y-4',
-                  // Frames alternate sides.
-                  number === '02' && 'md:order-last'
-                )}
+                // Frames alternate sides.
+                className={cn(number === '02' && 'md:order-last')}
               >
                 <p className="text-xs font-bold tracking-widest uppercase">
                   {number} · {label}
                 </p>
-                <h2 className="text-2xl font-bold text-balance sm:text-3xl">
+                <h2 className="mt-2 text-2xl font-bold text-balance sm:text-3xl">
                   {headline}
                 </h2>
-                <p className="text-sm/loose text-pretty">{text}</p>
+                <p className="mt-4 text-sm/loose text-pretty">{text}</p>
               </div>
               <NumberedFrame number={number}>
                 <Drawing name={drawing} />
@@ -104,7 +103,7 @@ export function LandingPage() {
         ))}
 
         <SprocketDivider />
-        <section className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 py-20 text-center">
+        <section className="mx-auto flex max-w-3xl flex-col items-center gap-4 px-4 py-20 text-center">
           <Stamp>Your turn</Stamp>
           <h2 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
             Your next roll starts here.
@@ -112,14 +111,14 @@ export function LandingPage() {
           <p className="text-sm/loose text-pretty">
             Add a camera and a film, then load your first roll.
           </p>
-          <a href={signUpUrl} className={cn(ctaClass, 'group/cta')}>
+          <a href={signUpUrl} className={cn(ctaClass, 'group/cta mt-4')}>
             Get started
             <IconArrowRight
               aria-hidden
               className="transition-transform group-hover/cta:translate-x-1 group-focus-visible/cta:translate-x-1 motion-reduce:transition-none"
             />
           </a>
-          <div className="mt-6 w-full max-w-lg">
+          <div className="mt-8 w-full max-w-lg">
             <NumberedFrame>
               <Drawing name="landscape-photographer" />
             </NumberedFrame>

@@ -2,7 +2,7 @@ import { EmailLink, InfoPage } from './info-page';
 
 export function SupportPage() {
   return (
-    <InfoPage title="Support">
+    <InfoPage title="Support" path="/support">
       <p>
         Questions, problems and feedback are all welcome. Email <EmailLink />.
       </p>
