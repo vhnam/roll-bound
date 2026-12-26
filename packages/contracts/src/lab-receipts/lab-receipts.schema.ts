@@ -11,6 +11,7 @@ import {
   updateKey,
   type WriteMode,
 } from '#/common/write.schema';
+import { LAB_STATUSES } from '#/labs/labs.constants';
 
 export const LAB_RECEIPT_LINE_TYPES = [
   'development',
@@ -74,7 +75,7 @@ export const labReceiptSchema = z.strictObject({
   ...writableFields('update'),
   id: z.uuid(),
   labName: z.string().nullable(),
-  labStatus: z.enum(['active', 'archived']).nullable(),
+  labStatus: z.enum(LAB_STATUSES).nullable(),
   version: z.int().positive(),
   createdAt: z.iso.datetime(),
 });

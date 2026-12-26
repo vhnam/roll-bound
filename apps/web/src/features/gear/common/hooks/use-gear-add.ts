@@ -6,7 +6,6 @@ import { ERROR_CODES } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
 import type { GearNoun } from '#/features/gear/common/constants/gear.constants';
-import { handAddOver } from '#/features/gear/common/lib/add-handoff';
 import {
   type FormValues,
   isSameForm,
@@ -19,32 +18,16 @@ import {
 } from '#/shared/hooks/use-edit-save';
 import { useSending } from '#/shared/hooks/use-sending';
 import { ApiError } from '#/shared/lib/api-client';
+import {
+  type AddAttempt,
+  decideAdd,
+  handAddOver,
+} from '#/shared/lib/form/add-handoff';
 import { rememberReturn } from '#/shared/lib/list/list-return';
 
-/** What was sent, and how the api gives the same values back. */
-export type AddAttempt = { raw: FormValues; saved: FormValues };
+export { decideAdd };
 
 type Titled = { brand: string; model: string; nickname?: string | null };
-
-/**
- * What to do with an item found by the draft's ID. It exists, so the add
- * succeeded; the Edit screen shows the item when the form has changed since, or
- * when no attempt matches what was found (spec: AC24).
- */
-export function decideAdd(
-  found: FormValues,
-  attempts: AddAttempt[],
-  draft: FormValues
-) {
-  const match = attempts.find((attempt) => isSameForm(found, attempt.saved));
-  if (match && isSameForm(draft, match.raw))
-    return { outcome: 'added' } as const;
-  return {
-    outcome: 'handOver',
-    sent: (match ?? attempts.at(-1)!).raw,
-    isChangedElsewhere: !match,
-  } as const;
-}
 
 /**
  * The Add screen of a gear type: a client-made ID, every unconfirmed attempt, and

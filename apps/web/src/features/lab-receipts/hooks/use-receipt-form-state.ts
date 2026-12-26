@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 
+import { readKnownRollIds } from '#/features/lab-receipts/queries/known-roll-ids';
 import {
   receiptFieldErrors,
   receiptFormSchema,
@@ -33,6 +34,6 @@ export function useReceiptFormState(defaultValues: ReceiptFormValues) {
     ...message,
     showRefusal,
     rolls,
-    knownRollIds: rolls.data && new Set(rolls.data.map((roll) => roll.id)),
+    readKnownRollIds: (ids: string[]) => readKnownRollIds(queryClient, ids),
   };
 }

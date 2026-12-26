@@ -5,11 +5,15 @@ import type {
 } from '@roll-bound/contracts';
 
 import { apiRequest } from '#/shared/lib/api-client';
-import { labReceiptsQuery } from '#/shared/lib/lab-receipts-query';
 
 export const LAB_RECEIPTS_PATH = '/film/receipts';
 export const editReceiptPath = (id: string) =>
   `${LAB_RECEIPTS_PATH}/${id}/edit`;
+
+export const labReceiptsQuery = {
+  queryKey: ['lab-receipts'],
+  queryFn: () => apiRequest<LabReceipt[]>('/api/lab-receipts'),
+};
 
 const receiptApiPath = (id: string) =>
   `/api/lab-receipts/${encodeURIComponent(id)}`;

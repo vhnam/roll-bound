@@ -14,11 +14,11 @@ test.beforeEach(async ({ page, registeredUser }) => {
 
 const receipts = (page: Page) => read<LabReceipt[]>(page, '/api/lab-receipts');
 
-async function addRolls(page: Page, capacities: number[]) {
+async function addRolls(page: Page, capacities: number[], name = 'Pan') {
   const stock = await write<FilmStock>(page, '/api/film-stocks', {
     id: randomUUID(),
     brand: 'Acme',
-    name: 'Pan',
+    name,
   });
   const rolls: FilmRoll[] = [];
   for (const exposureCapacity of capacities) {
@@ -80,12 +80,14 @@ test('LR1: add a receipt with only a total, then delete it from the list', async
 test('LR2: link rolls later; saved lines stay, without a removed roll', async ({
   page,
 }) => {
-  const [first, second, third] = await addRolls(page, [24, 36, 36]);
+  const [first, second] = await addRolls(page, [24, 36]);
+  const [third] = await addRolls(page, [36], 'Chrome');
+  const [fourth] = await addRolls(page, [12], 'Ortho');
   const id = randomUUID();
   await write(page, '/api/lab-receipts', {
     id,
     total: { amount: '30', currency: 'EUR' },
-    rollIds: [first!.id, second!.id],
+    rollIds: [first!.id, second!.id, third!.id],
     lines: [
       { type: 'discount', amount: '2', rollIds: [first!.id] },
       { type: 'scanning', amount: '9', rollIds: [] },
@@ -93,20 +95,27 @@ test('LR2: link rolls later; saved lines stay, without a removed roll', async ({
   });
 
   await page.goto(`/film/receipts/${id}/edit`);
-  await expect(chosen(page)).toHaveCount(2);
-  await chooseRoll(page, third!);
+  await expect(chosen(page)).toHaveCount(3);
+  await chooseRoll(page, fourth!);
+  await expect(chosen(page)).toContainText([
+    `Acme Pan · 135 · ${first!.shortId} · 24 exposures`,
+    `Acme Pan · 135 · ${second!.shortId} · 36 exposures`,
+    `Acme Chrome · 135 · ${third!.shortId} · 36 exposures`,
+    `Acme Ortho · 135 · ${fourth!.shortId} · 12 exposures`,
+  ]);
   await page
     .getByRole('button', { name: new RegExp(`Remove .*${first!.shortId}`) })
     .click();
   await expect(chosen(page)).toContainText([
     `${second!.shortId} · 36 exposures`,
     `${third!.shortId} · 36 exposures`,
+    `${fourth!.shortId} · 12 exposures`,
   ]);
   await page.getByRole('button', { name: 'Save changes' }).click();
   await expect(page).toHaveURL(/\/film\/receipts$/);
   expect(await receipts(page)).toMatchObject([
     {
-      rollIds: [second!.id, third!.id],
+      rollIds: [second!.id, third!.id, fourth!.id],
       lines: [
         { type: 'discount', amount: '2', rollIds: [] },
         { type: 'scanning', amount: '9', rollIds: [] },
@@ -277,4 +286,33 @@ test('LR14: a lost create response, retried, leaves one receipt', async ({
   await page.getByRole('button', { name: 'Add receipt' }).click();
   await expect(page).toHaveURL(/\/film\/receipts$/);
   expect(await receipts(page)).toHaveLength(1);
+});
+
+test('LR14: an add found to exist is not sent again, later changes stay', async ({
+  page,
+}) => {
+  await page.goto('/film/receipts/new');
+  await page.getByLabel('Total').fill('5');
+  await page.getByRole('combobox', { name: 'Currency' }).fill('EUR');
+  await page.getByRole('option', { name: 'EUR' }).click();
+  await page.route(
+    '**/api/lab-receipts',
+    async (route) => {
+      if (route.request().method() !== 'POST') return route.fallback();
+      await route.fetch();
+      await route.abort();
+    },
+    { times: 1 }
+  );
+  await page.route('**/api/lab-receipts/*', (route) => route.abort());
+  await page.getByRole('button', { name: 'Add receipt' }).click();
+  await expect(page.getByRole('status')).toContainText("Couldn't confirm", {
+    timeout: 15_000,
+  });
+  await page.unroute('**/api/lab-receipts/*');
+  await page.getByLabel('Total').fill('6');
+  await page.getByRole('button', { name: 'Add receipt' }).click();
+  await expect(page).toHaveURL(/\/film\/receipts\/[\w-]+\/edit$/);
+  await expect(page.getByLabel('Total')).toHaveValue('6');
+  expect(await receipts(page)).toMatchObject([{ total: { amount: '5' } }]);
 });

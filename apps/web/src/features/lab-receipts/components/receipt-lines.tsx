@@ -10,7 +10,7 @@ import {
 import { Button } from '@roll-bound/ui/components/button';
 
 import type { useReceiptFormState } from '#/features/lab-receipts/hooks/use-receipt-form-state';
-import { useRollName } from '#/features/lab-receipts/hooks/use-roll-name';
+import { useRollOptions } from '#/features/lab-receipts/hooks/use-roll-name';
 import type { ReceiptFormValues } from '#/features/lab-receipts/schema/receipt-form.schema';
 
 import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
@@ -29,15 +29,11 @@ export function ReceiptLines({
   onValueChange: () => void;
 }) {
   const translate = useTranslations('labReceipts');
-  const rollName = useRollName();
   const { control } = form;
   const { fields, append, remove } = useFieldArray({ control, name: 'lines' });
   const lines = useWatch({ control, name: 'lines' });
   const rollIds = useWatch({ control, name: 'rollIds' });
-  const rollOptions = rollIds.flatMap((id) => {
-    const roll = rolls.data?.find((item) => item.id === id);
-    return roll ? [{ value: id, label: rollName(roll) }] : [];
-  });
+  const rollOptions = useRollOptions(rolls.data)(rollIds);
   const typeOptions = LAB_RECEIPT_LINE_TYPES.map((type) => ({
     value: type,
     label: translate(`lineTypes.${type}`),

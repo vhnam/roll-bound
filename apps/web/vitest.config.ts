@@ -11,6 +11,9 @@ export default defineConfig({
       '#/common': fileURLToPath(
         new URL('../../packages/contracts/src/common', import.meta.url)
       ),
+      '#/labs': fileURLToPath(
+        new URL('../../packages/contracts/src/labs', import.meta.url)
+      ),
       '#/scanners': fileURLToPath(
         new URL('../../packages/contracts/src/scanners', import.meta.url)
       ),

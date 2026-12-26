@@ -1,18 +1,19 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useRef, useTransition } from 'react';
+import { type BaseSyntheticEvent, useRef, useTransition } from 'react';
 
 import type { LabReceipt } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
 import { useLineSummary } from '#/features/lab-receipts/hooks/use-line-summary';
 import { useReceiptFormState } from '#/features/lab-receipts/hooks/use-receipt-form-state';
-import { useRollName } from '#/features/lab-receipts/hooks/use-roll-name';
+import { useRollOptions } from '#/features/lab-receipts/hooks/use-roll-name';
 import {
   LAB_RECEIPTS_PATH,
   receiptQuery,
   updateReceipt,
+  labReceiptsQuery,
 } from '#/features/lab-receipts/queries/lab-receipts.apis';
 import {
   type ReceiptFormValues,
@@ -22,13 +23,12 @@ import {
 
 import { useFormatDate } from '#/shared/components/details-card';
 import { useEditSave } from '#/shared/hooks/use-edit-save';
-import { labReceiptsQuery } from '#/shared/lib/lab-receipts-query';
+import { dropAddHandoff, peekAddHandoff } from '#/shared/lib/form/add-handoff';
 import { rollsQuery } from '#/shared/lib/rolls-query';
 
 export function useEditReceiptForm(receipt: LabReceipt) {
   const translate = useTranslations('labReceipts');
   const formatDate = useFormatDate();
-  const rollName = useRollName();
   const lineSummary = useLineSummary();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -40,17 +40,21 @@ export function useEditReceiptForm(receipt: LabReceipt) {
   });
   const latestReceipt = useRef(receipt);
   const state = useReceiptFormState(toReceiptFormValues(receipt));
-  const { form, setMessage, knownRollIds, rolls } = state;
+  const { form, setMessage, rolls } = state;
+  const rollOptions = useRollOptions(rolls.data);
+  const knownRollIds = useRef<ReadonlySet<string>>(undefined);
   const { isDirty, isSubmitting } = form.formState;
   const edit = useEditSave({
     item: receipt,
     noun: translate('noun'),
     title: () => translate('thisReceipt'),
+    readHandoff: peekAddHandoff,
+    dropHandoff: dropAddHandoff,
     form,
     toValues: toReceiptFormValues,
     toItem: (base, values) => ({
       ...base,
-      ...toReceiptFields(values, knownRollIds),
+      ...toReceiptFields(values, knownRollIds.current),
     }),
     update: (item) =>
       update({
@@ -61,7 +65,7 @@ export function useEditReceiptForm(receipt: LabReceipt) {
     fetchLatest: async (id) => {
       const [latest] = await Promise.all([
         queryClient.fetchQuery({ ...receiptQuery(id), staleTime: 0 }),
-        // Another device may have linked a new roll: a stale list would drop it.
+        // Another device may have linked a new roll: a stale list would hide it.
         queryClient.prefetchQuery({ ...rollsQuery, staleTime: 0 }),
       ]);
       latestReceipt.current = latest;
@@ -70,11 +74,8 @@ export function useEditReceiptForm(receipt: LabReceipt) {
     groupsOf: () => [['amount', 'currency']],
     describe: (field, value) => {
       const namesOf = (ids: string[]) =>
-        ids
-          .flatMap((id) => {
-            const roll = rolls.data?.find((item) => item.id === id);
-            return roll ? [rollName(roll)] : [];
-          })
+        rollOptions(ids)
+          .map((option) => option.label)
           .join(', ');
       if (field === 'rollIds')
         return namesOf(value as string[]) || translate('none');
@@ -98,10 +99,13 @@ export function useEditReceiptForm(receipt: LabReceipt) {
     onRefused: state.showRefusal,
     setMessage,
   });
-  const onSubmit = form.handleSubmit(async (values) => {
-    setMessage(null);
-    await edit.save(values);
-  }, state.onInvalid);
+  // Built on submit: the handler writes a ref, which a render must not reach.
+  const onSubmit = (event?: BaseSyntheticEvent) =>
+    form.handleSubmit(async (values) => {
+      setMessage(null);
+      knownRollIds.current = await state.readKnownRollIds(values.rollIds);
+      await edit.save(values);
+    }, state.onInvalid)(event);
 
   return {
     ...state,

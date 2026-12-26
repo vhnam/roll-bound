@@ -22,3 +22,13 @@ export function useRollName() {
         });
   };
 }
+
+/** The named rolls that are in the list, in the order named, as choices. */
+export function useRollOptions(rolls: FilmRoll[] | undefined) {
+  const rollName = useRollName();
+  return (ids: string[]) =>
+    ids.flatMap((id) => {
+      const roll = rolls?.find((item) => item.id === id);
+      return roll ? [{ value: id, label: rollName(roll) }] : [];
+    });
+}

@@ -31,6 +31,7 @@ import { ReceiptDeleteDialog } from '#/features/lab-receipts/components/receipt-
 import {
   editReceiptPath,
   LAB_RECEIPTS_PATH,
+  labReceiptsQuery,
 } from '#/features/lab-receipts/queries/lab-receipts.apis';
 
 import {
@@ -44,7 +45,6 @@ import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListPagination } from '#/shared/components/list/list-pagination';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
-import { labReceiptsQuery } from '#/shared/lib/lab-receipts-query';
 import {
   paginate,
   type PagingView,
@@ -149,10 +149,22 @@ function ReceiptTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {receipts.map((receipt) => {
-          const name = formatPrice(receipt.total);
+        {receipts.map((receipt, index) => {
+          const total = formatPrice(receipt.total);
+          // Told apart from a receipt with the same total.
+          const name = [
+            total,
+            receipt.date && formatDate(receipt.date),
+            receipt.labName,
+            receipt.orderCode,
+          ]
+            .filter(Boolean)
+            .join(', ');
           return (
-            <TableRow key={receipt.id} className="even:bg-muted/50">
+            <TableRow
+              key={receipt.id}
+              className="even:bg-muted/50 focus-within:bg-primary/5 hover:bg-primary/5"
+            >
               <TableCell className="w-36">
                 <Link
                   href={editReceiptPath(receipt.id)}
@@ -172,7 +184,7 @@ function ReceiptTable({
               <TableCell className="wrap-break-word whitespace-normal">
                 {receipt.orderCode ?? '—'}
               </TableCell>
-              <TableCell className="w-36 tabular-nums">{name}</TableCell>
+              <TableCell className="w-36 tabular-nums">{total}</TableCell>
               <TableCell className="w-24 tabular-nums">
                 {receipt.rollIds.length}
               </TableCell>
@@ -184,7 +196,10 @@ function ReceiptTable({
                         variant="ghost"
                         size="icon"
                         className="size-11 text-muted-foreground hover:text-foreground aria-expanded:text-foreground"
-                        aria-label={translate('actionsFor', { name })}
+                        aria-label={translate('actionsFor', {
+                          number: index + 1,
+                          name,
+                        })}
                       />
                     }
                   >

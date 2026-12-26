@@ -28,7 +28,6 @@ export const receiptFormSchema = z
         rollIds: z.array(z.string()),
       })
     ),
-    rollChoice: z.string(),
   })
   .superRefine((values, context) => {
     const issue = (field: string, message: string) =>
@@ -66,7 +65,6 @@ export const EMPTY_RECEIPT_FORM: ReceiptFormValues = {
   orderCode: '',
   rollIds: [],
   lines: [],
-  rollChoice: '',
 };
 
 // Keys in a fixed order: the database returns JSON keys in its own, and saves are compared.
@@ -97,7 +95,6 @@ export const toReceiptFormValues = (
   orderCode: receipt.orderCode ?? '',
   rollIds: receipt.rollIds,
   lines: receipt.lines.map(toLine),
-  rollChoice: '',
 });
 
 /** `knownRollIds` is the photographer's roll list; undefined while it is not loaded. */

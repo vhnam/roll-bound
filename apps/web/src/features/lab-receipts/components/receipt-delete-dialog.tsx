@@ -1,6 +1,7 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -15,10 +16,12 @@ import {
   AlertDialogTitle,
 } from '@roll-bound/ui/components/alert-dialog';
 import { Button } from '@roll-bound/ui/components/button';
+import { Spinner } from '@roll-bound/ui/components/spinner';
 
 import {
   deleteReceipt,
   receiptQuery,
+  labReceiptsQuery,
 } from '#/features/lab-receipts/queries/lab-receipts.apis';
 
 import {
@@ -26,7 +29,6 @@ import {
   useConfirmedAction,
 } from '#/shared/hooks/use-confirmed-action';
 import { useErrorMessage } from '#/shared/hooks/use-error-message';
-import { labReceiptsQuery } from '#/shared/lib/lab-receipts-query';
 
 /** Asks before a receipt is deleted. Mount it while it is open. */
 export function ReceiptDeleteDialog({
@@ -103,11 +105,29 @@ export function ReceiptDeleteDialog({
             <Button
               variant="destructive"
               disabled={action.pending}
+              aria-label={action.pending ? translate('deleting') : undefined}
               onClick={async () =>
                 void conclude(await action.run(() => deleteReceipt(target)))
               }
             >
-              {translate(action.pending ? 'deleting' : 'delete')}
+              {/* Both share one cell, so the width holds. */}
+              <span className="grid justify-items-center">
+                <span
+                  className={cn(
+                    'col-start-1 row-start-1',
+                    action.pending && 'invisible'
+                  )}
+                >
+                  {translate('delete')}
+                </span>
+                <Spinner
+                  aria-hidden
+                  className={cn(
+                    'col-start-1 row-start-1 self-center',
+                    !action.pending && 'invisible'
+                  )}
+                />
+              </span>
             </Button>
           )}
         </AlertDialogFooter>

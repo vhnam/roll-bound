@@ -1677,17 +1677,6 @@
       "cancel": "Cancel"
     }
   },
-  "rollReceipts": {
-    "title": "Receipts",
-    "loadFailed": "Your receipts could not be loaded.",
-    "retry": "Try again",
-    "date": "Date",
-    "lab": "Lab",
-    "archived": "Archived",
-    "orderCode": "Order code",
-    "total": "Receipt total",
-    "edit": "Edit receipt"
-  },
   "labDetails": {
     "notFound": "Lab not found. This lab is unavailable or the link is wrong.",
     "catalog": "Catalog",
@@ -1809,7 +1798,7 @@
     "none": "Not recorded",
     "archived": "Archived",
     "actions": "Actions",
-    "actionsFor": "Actions for the {name} receipt",
+    "actionsFor": "Actions for receipt {number}: {name}",
     "editAction": "Edit",
     "count": "{count, plural, one {# receipt} other {# receipts}}",
     "emptyTitle": "No receipts yet",
@@ -1859,6 +1848,7 @@
       "scanning": "Scanning",
       "surcharge": "Surcharge",
       "discount": "Discount"
-    }
+    },
+    "receiptTotal": "Receipt total"
   }
 }

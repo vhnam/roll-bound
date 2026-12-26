@@ -8,25 +8,31 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
 
 import {
+  editReceiptPath,
+  labReceiptsQuery,
+} from '#/features/lab-receipts/queries/lab-receipts.apis';
+
+import {
   DetailsCard,
   DetailsList,
   useFormatDate,
   useFormatPrice,
 } from '#/shared/components/details-card';
-import { labReceiptsQuery } from '#/shared/lib/lab-receipts-query';
 
 export function RollReceiptsCard({ roll }: { roll: FilmRoll }) {
-  const translate = useTranslations('rollReceipts');
+  const translate = useTranslations('labReceipts');
   const formatDate = useFormatDate();
   const formatPrice = useFormatPrice();
   const query = useQuery(labReceiptsQuery);
   const receipts = (query.data ?? []).filter((receipt) =>
     receipt.rollIds.includes(roll.id)
   );
-  if (!query.isError && receipts.length === 0) return null;
+  // Without any list, the roll may have receipts: say that they did not load.
+  const loadFailed = query.isError && !query.data;
+  if (!loadFailed && receipts.length === 0) return null;
   return (
     <DetailsCard title={translate('title')}>
-      {query.isError && (
+      {loadFailed && (
         <p role="alert">
           {translate('loadFailed')}{' '}
           <Button variant="link" onClick={() => void query.refetch()}>
@@ -52,7 +58,7 @@ export function RollReceiptsCard({ roll }: { roll: FilmRoll }) {
                 ],
                 [translate('orderCode'), receipt.orderCode],
                 [
-                  translate('total'),
+                  translate('receiptTotal'),
                   <span key="total" className="font-mono">
                     {formatPrice(receipt.total)}
                   </span>,
@@ -60,7 +66,7 @@ export function RollReceiptsCard({ roll }: { roll: FilmRoll }) {
               ]}
             />
             <Link
-              href={`/film/receipts/${receipt.id}/edit`}
+              href={editReceiptPath(receipt.id)}
               className="underline underline-offset-4"
             >
               {translate('edit')}
