@@ -71,7 +71,7 @@ One public page with a vintage "contact sheet / darkroom log" look built from th
 
 ## Out of Scope
 
-- Lab receipts and any other feature that is not built yet.
+- Lab receipts, and any feature that is not built yet.
 - Building the mobile app, store links and a waiting list.
 - Pricing, testimonials, blog, newsletter, contact form, analytics.
 - Vietnamese content.

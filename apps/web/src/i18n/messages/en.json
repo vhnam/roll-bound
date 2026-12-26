@@ -21,7 +21,10 @@
     "filmRolls": "Film rolls",
     "addRolls": "Add rolls",
     "filmRoll": "Film roll",
-    "editRoll": "Edit roll"
+    "editRoll": "Edit roll",
+    "receipts": "Receipts",
+    "addReceipt": "Add receipt",
+    "editReceipt": "Edit receipt"
   },
   "notFound": {
     "title": "Page not found",
@@ -80,6 +83,7 @@
     "CAMERA_IN_USE": "This camera is in use.",
     "INVALID_STATUS": "This change is not allowed in the current status.",
     "GEAR_UNAVAILABLE": "Your gear could not be reached. Try again.",
+    "RECEIPT_UNAVAILABLE": "Your receipts could not be reached. Try again.",
     "MOUNT_NAME_IN_USE": "A mount with this name already exists.",
     "MOUNT_IN_USE": "Gear uses this mount, so it cannot be deleted."
   },
@@ -105,7 +109,8 @@
       "scanners": "Scanners",
       "adminHome": "Admin home",
       "mounts": "Mounts",
-      "filmStocks": "Film stocks"
+      "filmStocks": "Film stocks",
+      "receipts": "Receipts"
     },
     "crumbs": {
       "addCamera": "Add camera",
@@ -125,7 +130,9 @@
       "editCatalogStock": "Edit catalog stock",
       "addCatalogLab": "Add catalog lab",
       "editCatalogLab": "Edit catalog lab",
-      "addMount": "Add mount"
+      "addMount": "Add mount",
+      "addReceipt": "Add receipt",
+      "editReceipt": "Edit receipt"
     },
     "workspace": {
       "tagline": "Analog Film Tracker",
@@ -1766,5 +1773,82 @@
     "daysAtLab": "{days, plural, one {# day} other {# days}} since submission",
     "expiringTitle": "Shoot first",
     "expiringGroup": "{count, plural, one {# roll} other {# rolls}} · earliest expiry {date}"
+  },
+  "labReceipts": {
+    "title": "Receipts",
+    "add": "Add receipt",
+    "edit": "Edit receipt",
+    "saveChanges": "Save changes",
+    "cancel": "Cancel",
+    "total": "Total",
+    "date": "Date",
+    "lab": "Lab",
+    "noLab": "Not recorded",
+    "orderCode": "Order code",
+    "rolls": "Rolls",
+    "searchRolls": "Search by title or Roll ID",
+    "noRollMatch": "No matching rolls.",
+    "chosenRolls": "Chosen rolls",
+    "rollName": "{title} · {rollId}",
+    "rollNameWithCapacity": "{title} · {rollId} · {capacity} exposures",
+    "remove": "Remove",
+    "removeRoll": "Remove {roll}",
+    "rollsLoadFailed": "Couldn't load your rolls.",
+    "retry": "Retry",
+    "none": "Not recorded",
+    "archived": "Archived",
+    "actions": "Actions",
+    "actionsFor": "Actions for receipt {number}: {name}",
+    "editAction": "Edit",
+    "count": "{count, plural, one {# receipt} other {# receipts}}",
+    "emptyTitle": "No receipts yet",
+    "emptyDescription": "Record what you paid for developing and scanning.",
+    "loading": "Loading receipts",
+    "loadFailed": "Couldn't load your receipts.",
+    "loadingOne": "Loading receipt",
+    "loadOneFailed": "Couldn't load this receipt.",
+    "notFound": "This receipt does not exist.",
+    "back": "Back to receipts",
+    "noun": "receipt",
+    "thisReceipt": "this receipt",
+    "added": "Receipt added",
+    "saved": "Changes saved",
+    "idTaken": "Not saved. Reload this page, then add the receipt again.",
+    "addUnconfirmed": "Couldn't confirm whether the receipt was saved. Press Add receipt again.",
+    "validation": {
+      "totalRequired": "Enter the total.",
+      "rollsMax": "Link at most 100 rolls.",
+      "lineTypeRequired": "Choose the type.",
+      "lineAmountRequired": "Enter the amount."
+    },
+    "delete": {
+      "delete": "Delete",
+      "title": "Delete this receipt?",
+      "description": "This permanently deletes the receipt. Its rolls do not change.",
+      "cancel": "Cancel",
+      "close": "Close",
+      "checkAgain": "Check again",
+      "deleting": "Deleting…",
+      "changed": "This receipt changed. Delete it again to confirm.",
+      "unconfirmed": "Couldn't confirm whether the receipt was deleted."
+    },
+    "lines": "Lines",
+    "addLine": "Add line",
+    "lineNumber": "Line {number}",
+    "removeLine": "Remove line {number}",
+    "lineType": "Type",
+    "amount": "Amount",
+    "discountAmount": "Amount off",
+    "lineRolls": "Rolls",
+    "lineSummary": "{type} {amount}",
+    "discountSummary": "{type} −{amount}",
+    "lineWithRolls": "{line} ({rolls})",
+    "lineTypes": {
+      "development": "Development",
+      "scanning": "Scanning",
+      "surcharge": "Surcharge",
+      "discount": "Discount"
+    },
+    "receiptTotal": "Receipt total"
   }
 }

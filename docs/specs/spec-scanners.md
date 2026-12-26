@@ -53,9 +53,9 @@ A **scan record** describes one time a roll's negatives were digitized. It can r
 | Cost    | No       | Amount and currency, with the same rules as the purchase price.                       |
 | Notes   | No       | Plain text, up to 1,000 characters, such as resolution or file format.                |
 
-Per-scan cost is expected to be uncommon. Revisit it alongside receipt tracking in [Lab Receipts](spec-lab-receipts.md); it remains part of this specification for now.
+Per-scan cost is expected to be uncommon. It stays, independent of the receipts in [Lab Receipts](spec-lab-receipts.md).
 
-Scan cost is for this scan only. If the photographer knows only a combined development and scanning price, leave the individual costs empty. Receipt tracking is a later feature.
+Scan cost is for this scan only. If the photographer knows only a combined development and scanning price, leave the individual costs empty and record the price on a receipt.
 
 ### Choosing who scanned and which scanner was used
 

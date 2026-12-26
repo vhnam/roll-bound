@@ -18,6 +18,7 @@ export * from './gear/lenses.schema';
 export * from './gear/mounts.schema';
 export * from './gear/optics.schema';
 export * from './gear/owned-gear.schema';
+export * from './lab-receipts/lab-receipts.schema';
 export * from './labs/labs.constants';
 export * from './labs/labs.schema';
 export * from './film-rolls/film-roll-formats';

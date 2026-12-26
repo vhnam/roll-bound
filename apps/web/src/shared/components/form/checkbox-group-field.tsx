@@ -5,8 +5,11 @@ import { Checkbox } from '@roll-bound/ui/components/checkbox';
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldLabel,
 } from '@roll-bound/ui/components/field';
+
+import { useFieldMessage } from '#/shared/hooks/use-field-message';
 
 import { FieldNote } from './field-note';
 import type { FieldControlProps } from './field-props';
@@ -28,15 +31,18 @@ export function CheckboxGroupField<Values extends FieldValues, Output>({
   options,
   description,
 }: CheckboxGroupFieldProps<Values, Output>) {
-  const { field } = useController({ control, name });
+  const { field, fieldState } = useController({ control, name });
+  const fieldMessage = useFieldMessage();
+  const message = fieldMessage(fieldState.error?.message);
   const selected = field.value as string[];
 
   return (
-    <Field>
+    <Field data-invalid={!!message}>
       <FieldLabel>{label}</FieldLabel>
       <div
         role="group"
         aria-label={label}
+        aria-describedby={message ? `${name}-error` : undefined}
         data-slot="checkbox-group"
         className="flex flex-wrap gap-x-5 gap-y-2"
       >
@@ -50,6 +56,7 @@ export function CheckboxGroupField<Values extends FieldValues, Output>({
               id={`${name}-${option.value}`}
               inputRef={field.ref}
               checked={selected.includes(option.value)}
+              aria-invalid={!!message}
               onBlur={field.onBlur}
               onCheckedChange={(checked) => {
                 field.onChange(
@@ -65,6 +72,7 @@ export function CheckboxGroupField<Values extends FieldValues, Output>({
       </div>
       {description && <FieldDescription>{description}</FieldDescription>}
       <FieldNote name={name} />
+      {message && <FieldError id={`${name}-error`}>{message}</FieldError>}
     </Field>
   );
 }
