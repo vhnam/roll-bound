@@ -97,7 +97,6 @@ export function DatePicker({
               type="button"
               variant="ghost"
               size="sm"
-              className="ml-auto"
               onClick={() => {
                 onChange('');
                 setIsOpen(false);
@@ -110,6 +109,7 @@ export function DatePicker({
             type="button"
             variant="ghost"
             size="sm"
+            className="ml-auto"
             disabled={
               (earliest && today < earliest) || (latest && today > latest)
             }
