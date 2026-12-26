@@ -9,6 +9,7 @@ import type { FilmRoll } from '@roll-bound/contracts';
 import { Badge } from '@roll-bound/ui/components/badge';
 import { Button } from '@roll-bound/ui/components/button';
 
+import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { camerasQuery } from '#/shared/lib/cameras-query';
 
@@ -63,49 +64,55 @@ export function SetupGuidance({ rolls }: { rolls: FilmRoll[] }) {
   ];
 
   return (
-    <section
-      aria-labelledby="setup-title"
-      className="flex flex-col gap-3 rounded-lg border p-4"
-    >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 id="setup-title" className="font-heading">
-            {translate('setup.title')}
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {translate('setup.description')}
-          </p>
-        </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            dismissedThisVisit = true;
-            setDismissed(true);
-          }}
-        >
-          {translate('setup.dismiss')}
-        </Button>
-      </div>
-      <ol className="flex flex-col divide-y">
-        {steps.map(({ title, done, action }) => (
-          <li key={title} className="flex h-12 items-center justify-between">
-            <span>{title}</span>
-            {done ? (
-              <Badge variant="secondary">{translate('setup.done')}</Badge>
-            ) : (
-              <Button
-                variant="outline"
-                size="sm"
-                nativeButton={false}
-                render={<Link href={action.href} />}
-              >
-                {action.label}
-              </Button>
-            )}
-          </li>
-        ))}
-      </ol>
+    <section aria-labelledby="setup-title">
+      <ListFrame
+        toolbar={
+          <>
+            <h2
+              id="setup-title"
+              className="px-2 py-1 font-heading text-sm font-medium"
+            >
+              {translate('setup.title')}
+            </h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                dismissedThisVisit = true;
+                setDismissed(true);
+              }}
+            >
+              {translate('setup.dismiss')}
+            </Button>
+          </>
+        }
+      >
+        <p className="border-b px-4 py-3 text-muted-foreground">
+          {translate('setup.description')}
+        </p>
+        <ol className="flex flex-col divide-y">
+          {steps.map(({ title, done, action }) => (
+            <li
+              key={title}
+              className="flex min-h-12 items-center justify-between gap-4 px-4"
+            >
+              <span>{title}</span>
+              {done ? (
+                <Badge variant="secondary">{translate('setup.done')}</Badge>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  nativeButton={false}
+                  render={<Link href={action.href} />}
+                >
+                  {action.label}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ol>
+      </ListFrame>
     </section>
   );
 }
