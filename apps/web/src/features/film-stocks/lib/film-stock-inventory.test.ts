@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { filmStockSchema } from '@roll-bound/contracts';
 
+import type { FilmStock } from '#/features/film-stocks/queries';
+
 import { createLabels } from '#/shared/hooks/use-labels';
 
 import en from '#/i18n/messages/en.json';
@@ -14,6 +16,7 @@ import {
   hasActiveFilters,
   readFilmStockFilters,
   writeFilmStockFilters,
+  groupByBrand,
 } from './film-stock-inventory';
 import { catalogRules } from './film-stock-scope';
 
@@ -216,5 +219,25 @@ describe('film stock inventory', () => {
     expect(
       hasActiveFilters({ ...DEFAULT_FILM_STOCK_FILTERS, process: 'C-41' })
     ).toBe(true);
+  });
+});
+
+describe('groupByBrand', () => {
+  const stock = (brand: string, name: string, manufacturer: string | null) =>
+    ({ brand, name, manufacturer }) as FilmStock;
+
+  it('keeps the sorted order and names a maker only when all share it', () => {
+    const groups = groupByBrand([
+      stock('Foma', '100', 'Foma Bohemia'),
+      stock('Kodak', 'Gold', null),
+      stock('foma', '200', 'Foma Bohemia'),
+      stock('Kodak', 'Portra', 'Eastman'),
+    ]);
+    expect(groups.map(({ brand }) => brand)).toEqual(['Foma', 'Kodak']);
+    expect(groups[0]!.stocks.map(({ name }) => name)).toEqual(['100', '200']);
+    expect(groups.map(({ manufacturer }) => manufacturer)).toEqual([
+      'Foma Bohemia',
+      null,
+    ]);
   });
 });

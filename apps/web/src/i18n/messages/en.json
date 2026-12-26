@@ -1056,8 +1056,6 @@
     "columnType": "Type",
     "columnIso": "ISO",
     "columnFormats": "Formats",
-    "columnProcess": "Process",
-    "columnProduction": "Production status",
     "columnActions": "Actions",
     "mine": "Mine",
     "catalog": "Catalog",

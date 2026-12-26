@@ -300,3 +300,27 @@ export function writeFilmStockFilters(filters: FilmStockFilters) {
     if (filters.sort !== 'title') params.set('sort', filters.sort);
   });
 }
+
+/** Brand groups in the order the sorted list first meets them; the sort holds inside each. */
+export function groupByBrand(stocks: FilmStock[]) {
+  const groups = new Map<string, FilmStock[]>();
+  for (const stock of stocks) {
+    const key = stock.brand.toLocaleLowerCase();
+    const group = groups.get(key);
+    if (group) group.push(stock);
+    else groups.set(key, [stock]);
+  }
+  return [...groups].map(([key, items]) => {
+    const { brand, manufacturer } = items[0]!;
+    // Named once by the brand when every stock in it has the same maker.
+    const isShared =
+      manufacturer !== brand &&
+      items.every((item) => item.manufacturer === manufacturer);
+    return {
+      key,
+      brand,
+      manufacturer: isShared ? manufacturer : null,
+      stocks: items,
+    };
+  });
+}

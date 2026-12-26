@@ -88,8 +88,10 @@ The sidebar has a **Film** group with **Rolls**, **Stocks**, **Labs** and **Scan
 
 - It follows the gear list frame: the header row with the title “Film stocks” and **Add film stock**, search on its own row, the results line with Clear, then one frame.
 - The frame header holds **Source** tabs at the left, with their counts: All, Catalog, Mine and Archived. All starts selected. At the right are the filters and the Sort menu.
+- Rows are grouped by brand. A group appears where the sorted list first meets its brand, and the sort holds inside it. The group heading names the manufacturer when every stock in it has the same one that differs from the brand.
+- The list pages like the gear lists: 10 stocks by default, with 20 and 50 to choose. The page and size are in the address, and a changed search, filter or sort goes back to the first page. A brand split across pages has its heading on each.
 - Each row shows the source, so a public and a personal stock with the same name can be told apart: a “Mine” badge on personal stocks.
-- Columns: Stock (title, with the manufacturer below it when it differs from the brand), Type, ISO, Formats (labelled Still or Cine), Process, Production status.
+- Columns: Stock (name, with a “Discontinued” badge when it applies), ISO, Type, Formats. Formats are labelled Still or Cine only when the stock has motion-picture formats. Process and production status are on the stock’s details, and stay as a filter and a sort.
 - Process shows process names when there are one or two recommendations. With more than two, it shows each process with its recommended ISO when set, in the form “C-41 · ISO 200”.
 - Discontinued stocks show “Discontinued” in Production status and are otherwise listed like any other.
 - The list keeps its search, Source, filters and order in the query string, as the gear lists do.
