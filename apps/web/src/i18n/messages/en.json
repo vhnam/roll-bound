@@ -1671,6 +1671,17 @@
       "cancel": "Cancel"
     }
   },
+  "rollReceipts": {
+    "title": "Receipts",
+    "loadFailed": "Your receipts could not be loaded.",
+    "retry": "Try again",
+    "date": "Date",
+    "lab": "Lab",
+    "archived": "Archived",
+    "orderCode": "Order code",
+    "total": "Receipt total",
+    "edit": "Edit receipt"
+  },
   "labDetails": {
     "notFound": "Lab not found. This lab is unavailable or the link is wrong.",
     "catalog": "Catalog",

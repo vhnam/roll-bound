@@ -1671,6 +1671,17 @@
       "cancel": "Hủy"
     }
   },
+  "rollReceipts": {
+    "title": "Biên lai",
+    "loadFailed": "Không tải được biên lai của bạn.",
+    "retry": "Thử lại",
+    "date": "Ngày",
+    "lab": "Lab",
+    "archived": "Đã lưu trữ",
+    "orderCode": "Mã đơn hàng",
+    "total": "Tổng biên lai",
+    "edit": "Sửa biên lai"
+  },
   "labDetails": {
     "notFound": "Không tìm thấy lab. Lab này không còn hoặc đường dẫn sai.",
     "catalog": "Danh mục",

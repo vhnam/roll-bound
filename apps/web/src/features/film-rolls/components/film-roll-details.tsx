@@ -55,9 +55,11 @@ const STATUS_VARIANTS = {
 export function FilmRollDetails({
   id,
   Development,
+  Receipts,
 }: {
   id: string;
   Development?: ComponentType<{ roll: FilmRoll }>;
+  Receipts?: ComponentType<{ roll: FilmRoll }>;
 }) {
   const translate = useTranslations('filmRolls.details');
   const labels = useLabels();
@@ -111,17 +113,26 @@ export function FilmRollDetails({
     );
   }
 
-  return <LoadedFilmRoll id={id} roll={roll} Development={Development} />;
+  return (
+    <LoadedFilmRoll
+      id={id}
+      roll={roll}
+      Development={Development}
+      Receipts={Receipts}
+    />
+  );
 }
 
 function LoadedFilmRoll({
   id,
   roll,
   Development,
+  Receipts,
 }: {
   id: string;
   roll: FilmRoll;
   Development?: ComponentType<{ roll: FilmRoll }>;
+  Receipts?: ComponentType<{ roll: FilmRoll }>;
 }) {
   const translate = useTranslations('filmRolls.details');
   const labels = useLabels();
@@ -251,6 +262,7 @@ function LoadedFilmRoll({
             />
           </DetailsCard>
         ))}
+        {Receipts && <Receipts roll={roll} />}
         <DetailsCard title={translate('purchase')}>
           <DetailsList
             rows={[
