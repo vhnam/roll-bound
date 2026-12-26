@@ -373,4 +373,34 @@ describe('/api/lab-receipts', () => {
     ).expect(200);
     await write('post', '/api/lab-receipts', body).expect(409);
   });
+
+  it('accepts the largest receipt: every roll on the receipt and on every line', async () => {
+    const ids = Array.from({ length: 100 }, () => randomUUID());
+    await write('post', '/api/film-rolls', {
+      ids,
+      filmStockId: stockId,
+      format: '135',
+    }).expect(201);
+    const lines = Array.from({ length: 50 }, () => ({
+      type: 'scanning',
+      amount: '1',
+      rollIds: ids,
+    }));
+    const receipt = await addReceipt({ rollIds: ids, lines });
+    await write('put', `/api/lab-receipts/${receipt.id}`, {
+      ...fields,
+      rollIds: ids,
+      lines,
+      expectedVersion: 1,
+    }).expect(200);
+  });
+
+  it('answers ID_IN_USE to a retried create whose lab was since archived (LR14)', async () => {
+    const lab = await addLab();
+    const body = { id: randomUUID(), total, labId: lab.id };
+    await write('post', '/api/lab-receipts', body).expect(201);
+    await archive(lab);
+    const retried = await write('post', '/api/lab-receipts', body).expect(409);
+    expect(retried.body.code).toBe('ID_IN_USE');
+  });
 });

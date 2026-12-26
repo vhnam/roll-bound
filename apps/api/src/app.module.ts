@@ -16,6 +16,8 @@ import { ScannersModule } from '#/modules/scanners/scanners.module';
   imports: [
     DatabaseModule,
     MailModule,
+    // Before AuthModule: its body limit must win over the global parser.
+    LabReceiptsModule,
     AuthModule,
     AccountModule,
     HealthModule,
@@ -23,7 +25,6 @@ import { ScannersModule } from '#/modules/scanners/scanners.module';
     FilmStocksModule,
     FilmRollsModule,
     LabsModule,
-    LabReceiptsModule,
     ScannersModule,
   ],
 })

@@ -120,8 +120,16 @@ export class LabReceiptsService {
 
   async create(ownerId: string, input: CreateLabReceipt) {
     await this.db.transaction(async (transaction) => {
+      // The ID first: a retried create answers ID_IN_USE even if a choice it
+      // names has gone since. A deleted receipt keeps its row and its ID.
+      const [used] = await transaction
+        .select({ id: labReceipts.id })
+        .from(labReceipts)
+        .where(
+          and(eq(labReceipts.ownerId, ownerId), eq(labReceipts.id, input.id))
+        );
+      if (used) throw idInUse('receipt');
       await this.assertChoices(transaction, ownerId, input);
-      // A deleted receipt keeps its row, so its ID stays used.
       const inserted = await transaction
         .insert(labReceipts)
         .values({ ...input, ownerId })
