@@ -20,6 +20,8 @@ export type LabChoiceFieldProps<
   currentLabId?: string | null;
   /** Keeps the record's draft before Add lab opens; false stays here. */
   onAddLab?: () => boolean | void;
+  /** Offers this "no lab" choice in place of Add lab. */
+  noneLabel?: string;
   disabled?: boolean;
   required?: boolean;
   onValueChange?: () => void;
@@ -37,6 +39,7 @@ export function LabChoiceField<Values extends FieldValues, Output>({
   label,
   currentLabId,
   onAddLab,
+  noneLabel,
   ...props
 }: LabChoiceFieldProps<Values, Output>) {
   const translate = useTranslations('labDetails.choice');
@@ -52,18 +55,20 @@ export function LabChoiceField<Values extends FieldValues, Output>({
       noMatchText={translate('noMatch')}
       options={[
         ...options,
-        {
-          value: ADD_LAB,
-          label: translate('add'),
-          content: (
-            <span className="flex w-full items-center justify-center border border-input px-3 py-2 font-medium text-popover-foreground group-data-highlighted/action:bg-accent group-data-highlighted/action:text-accent-foreground">
-              {translate('add')}
-            </span>
-          ),
-          pinned: true,
-          action: true,
-          onSelect: addLab,
-        },
+        noneLabel
+          ? { value: '', label: noneLabel, pinned: true }
+          : {
+              value: ADD_LAB,
+              label: translate('add'),
+              content: (
+                <span className="flex w-full items-center justify-center border border-input px-3 py-2 font-medium text-popover-foreground group-data-highlighted/action:bg-accent group-data-highlighted/action:text-accent-foreground">
+                  {translate('add')}
+                </span>
+              ),
+              pinned: true,
+              action: true,
+              onSelect: addLab,
+            },
       ]}
     />
   );

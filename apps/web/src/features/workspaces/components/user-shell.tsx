@@ -5,6 +5,7 @@ import {
   IconBuildingStore,
   IconCamera,
   IconHome,
+  IconReceipt,
 } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import type { PropsWithChildren, ReactNode } from 'react';
@@ -63,6 +64,12 @@ const navGroups = (translate: Translate): NavGroup[] => [
         icon: IconCamera,
         focusHeading: true,
       },
+      {
+        title: translate('nav.receipts'),
+        href: '/film/receipts',
+        icon: IconReceipt,
+        focusHeading: true,
+      },
     ],
   },
 ];
@@ -105,6 +112,15 @@ const breadcrumbs = (translate: Translate): Record<string, Crumb[]> => ({
     { title: translate('nav.film') },
     { title: translate('nav.scanners'), href: '/film/scanners' },
     { title: translate('crumbs.addScanner') },
+  ],
+  '/film/receipts': [
+    { title: translate('nav.film') },
+    { title: translate('nav.receipts') },
+  ],
+  '/film/receipts/new': [
+    { title: translate('nav.film') },
+    { title: translate('nav.receipts'), href: '/film/receipts' },
+    { title: translate('crumbs.addReceipt') },
   ],
   '/film/labs': [
     { title: translate('nav.film') },
@@ -166,6 +182,12 @@ function crumbsFor(
       { title: translate('nav.film') },
       { title: translate('nav.scanners'), href: '/film/scanners' },
       { title: translate('crumbs.editScanner') },
+    ];
+  if (/^\/film\/receipts\/[^/]+\/edit$/.test(pathname))
+    return [
+      { title: translate('nav.film') },
+      { title: translate('nav.receipts'), href: '/film/receipts' },
+      { title: translate('crumbs.editReceipt') },
     ];
   const filmRollMatch = FILM_ROLL_PATH.exec(pathname);
   if (filmRollMatch) {

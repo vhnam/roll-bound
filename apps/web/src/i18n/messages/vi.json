@@ -21,7 +21,10 @@
     "filmRolls": "Cuộn phim",
     "addRolls": "Thêm cuộn phim",
     "filmRoll": "Cuộn phim",
-    "editRoll": "Sửa cuộn phim"
+    "editRoll": "Sửa cuộn phim",
+    "receipts": "Biên lai",
+    "addReceipt": "Thêm biên lai",
+    "editReceipt": "Sửa biên lai"
   },
   "notFound": {
     "title": "Không tìm thấy trang",
@@ -106,7 +109,8 @@
       "scanners": "Máy scan",
       "adminHome": "Trang quản trị",
       "mounts": "Ngàm",
-      "filmStocks": "Loại phim"
+      "filmStocks": "Loại phim",
+      "receipts": "Biên lai"
     },
     "crumbs": {
       "addCamera": "Thêm máy ảnh",
@@ -126,7 +130,9 @@
       "editCatalogStock": "Sửa loại phim trong danh mục",
       "addCatalogLab": "Thêm lab vào danh mục",
       "editCatalogLab": "Sửa lab trong danh mục",
-      "addMount": "Thêm ngàm"
+      "addMount": "Thêm ngàm",
+      "addReceipt": "Thêm biên lai",
+      "editReceipt": "Sửa biên lai"
     },
     "workspace": {
       "tagline": "Nhật ký chụp phim",
@@ -1767,5 +1773,62 @@
     "daysAtLab": "Đã gửi {days, number} ngày",
     "expiringTitle": "Nên chụp trước",
     "expiringGroup": "{count, number} cuộn · hạn sớm nhất {date}"
+  },
+  "labReceipts": {
+    "title": "Biên lai",
+    "add": "Thêm biên lai",
+    "edit": "Sửa biên lai",
+    "saveChanges": "Lưu thay đổi",
+    "cancel": "Hủy",
+    "total": "Tổng tiền",
+    "date": "Ngày",
+    "lab": "Lab",
+    "noLab": "Chưa ghi",
+    "orderCode": "Mã đơn",
+    "rolls": "Cuộn phim",
+    "searchRolls": "Tìm theo tên hoặc Roll ID",
+    "noRollMatch": "Không có cuộn phim phù hợp.",
+    "chosenRolls": "Cuộn phim đã chọn",
+    "rollName": "{title} · {rollId}",
+    "rollNameWithCapacity": "{title} · {rollId} · {capacity} kiểu",
+    "remove": "Bỏ",
+    "removeRoll": "Bỏ {roll}",
+    "rollsLoadFailed": "Không tải được cuộn phim của bạn.",
+    "retry": "Thử lại",
+    "none": "Chưa ghi",
+    "archived": "Đã lưu trữ",
+    "actions": "Thao tác",
+    "actionsFor": "Thao tác với biên lai {name}",
+    "editAction": "Sửa",
+    "count": "{count} biên lai",
+    "emptyTitle": "Chưa có biên lai",
+    "emptyDescription": "Ghi lại số tiền bạn đã trả cho việc tráng và quét phim.",
+    "loading": "Đang tải biên lai",
+    "loadFailed": "Không tải được biên lai của bạn.",
+    "loadingOne": "Đang tải biên lai",
+    "loadOneFailed": "Không tải được biên lai này.",
+    "notFound": "Biên lai này không tồn tại.",
+    "back": "Về danh sách biên lai",
+    "noun": "biên lai",
+    "thisReceipt": "biên lai này",
+    "added": "Đã thêm biên lai",
+    "saved": "Đã lưu thay đổi",
+    "idTaken": "Chưa lưu. Tải lại trang, rồi thêm biên lai lần nữa.",
+    "addUnconfirmed": "Không xác nhận được biên lai đã lưu chưa. Hãy nhấn Thêm biên lai lần nữa.",
+    "validation": {
+      "totalRequired": "Nhập tổng tiền.",
+      "rollsMax": "Liên kết tối đa 100 cuộn phim."
+    },
+    "delete": {
+      "delete": "Xóa",
+      "title": "Xóa biên lai này?",
+      "description": "Biên lai sẽ bị xóa vĩnh viễn. Các cuộn phim không thay đổi.",
+      "cancel": "Hủy",
+      "close": "Đóng",
+      "checkAgain": "Kiểm tra lại",
+      "deleting": "Đang xóa…",
+      "changed": "Biên lai này đã thay đổi. Hãy xóa lại để xác nhận.",
+      "unconfirmed": "Không xác nhận được biên lai đã xóa chưa."
+    }
   }
 }
