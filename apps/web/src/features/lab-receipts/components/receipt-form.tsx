@@ -11,6 +11,7 @@ import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { ReceiptLines } from '#/features/lab-receipts/components/receipt-lines';
 import { ReceiptRollChoice } from '#/features/lab-receipts/components/receipt-roll-choice';
 import type { useAddReceiptForm } from '#/features/lab-receipts/hooks/use-add-receipt-form';
 import { LAB_RECEIPTS_PATH } from '#/features/lab-receipts/queries/lab-receipts.apis';
@@ -137,6 +138,11 @@ export function ReceiptForm({
                   label={translate('orderCode')}
                 />
                 <ReceiptRollChoice
+                  form={form}
+                  rolls={controller.rolls}
+                  onValueChange={onChange}
+                />
+                <ReceiptLines
                   form={form}
                   rolls={controller.rolls}
                   onValueChange={onChange}

@@ -1828,7 +1828,9 @@
     "addUnconfirmed": "Không xác nhận được biên lai đã lưu chưa. Hãy nhấn Thêm biên lai lần nữa.",
     "validation": {
       "totalRequired": "Nhập tổng tiền.",
-      "rollsMax": "Liên kết tối đa 100 cuộn phim."
+      "rollsMax": "Liên kết tối đa 100 cuộn phim.",
+      "lineTypeRequired": "Chọn loại.",
+      "lineAmountRequired": "Nhập số tiền."
     },
     "delete": {
       "delete": "Xóa",
@@ -1840,6 +1842,23 @@
       "deleting": "Đang xóa…",
       "changed": "Biên lai này đã thay đổi. Hãy xóa lại để xác nhận.",
       "unconfirmed": "Không xác nhận được biên lai đã xóa chưa."
+    },
+    "lines": "Các khoản",
+    "addLine": "Thêm khoản",
+    "lineNumber": "Khoản {number}",
+    "removeLine": "Xóa khoản {number}",
+    "lineType": "Loại",
+    "amount": "Số tiền",
+    "discountAmount": "Số tiền được giảm",
+    "lineRolls": "Cuộn phim",
+    "lineSummary": "{type} {amount}",
+    "discountSummary": "{type} −{amount}",
+    "lineWithRolls": "{line} ({rolls})",
+    "lineTypes": {
+      "development": "Tráng phim",
+      "scanning": "Quét phim",
+      "surcharge": "Phụ phí",
+      "discount": "Giảm giá"
     }
   }
 }

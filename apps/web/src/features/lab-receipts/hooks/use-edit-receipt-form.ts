@@ -6,6 +6,7 @@ import { useRef, useTransition } from 'react';
 import type { LabReceipt } from '@roll-bound/contracts';
 import { toast } from '@roll-bound/ui/components/toast';
 
+import { useLineSummary } from '#/features/lab-receipts/hooks/use-line-summary';
 import { useReceiptFormState } from '#/features/lab-receipts/hooks/use-receipt-form-state';
 import { useRollName } from '#/features/lab-receipts/hooks/use-roll-name';
 import {
@@ -14,6 +15,7 @@ import {
   updateReceipt,
 } from '#/features/lab-receipts/queries/lab-receipts.apis';
 import {
+  type ReceiptFormValues,
   toReceiptFields,
   toReceiptFormValues,
 } from '#/features/lab-receipts/schema/receipt-form.schema';
@@ -27,6 +29,7 @@ export function useEditReceiptForm(receipt: LabReceipt) {
   const translate = useTranslations('labReceipts');
   const formatDate = useFormatDate();
   const rollName = useRollName();
+  const lineSummary = useLineSummary();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [navigating, startTransition] = useTransition();
@@ -66,14 +69,20 @@ export function useEditReceiptForm(receipt: LabReceipt) {
     },
     groupsOf: () => [['amount', 'currency']],
     describe: (field, value) => {
+      const namesOf = (ids: string[]) =>
+        ids
+          .flatMap((id) => {
+            const roll = rolls.data?.find((item) => item.id === id);
+            return roll ? [rollName(roll)] : [];
+          })
+          .join(', ');
       if (field === 'rollIds')
+        return namesOf(value as string[]) || translate('none');
+      if (field === 'lines')
         return (
-          (value as string[])
-            .flatMap((id) => {
-              const roll = rolls.data?.find((item) => item.id === id);
-              return roll ? [rollName(roll)] : [];
-            })
-            .join(', ') || translate('none')
+          (value as ReceiptFormValues['lines'])
+            .map((line) => lineSummary(line, namesOf(line.rollIds)))
+            .join('; ') || translate('none')
         );
       if (field === 'labId')
         return value

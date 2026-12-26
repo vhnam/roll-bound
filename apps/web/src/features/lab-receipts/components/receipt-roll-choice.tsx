@@ -9,7 +9,10 @@ import { FieldError } from '@roll-bound/ui/components/field';
 
 import type { useReceiptFormState } from '#/features/lab-receipts/hooks/use-receipt-form-state';
 import { useRollName } from '#/features/lab-receipts/hooks/use-roll-name';
-import type { ReceiptFormValues } from '#/features/lab-receipts/schema/receipt-form.schema';
+import {
+  type ReceiptFormValues,
+  withoutRoll,
+} from '#/features/lab-receipts/schema/receipt-form.schema';
 
 import { FieldNote } from '#/shared/components/form/field-note';
 import { SearchSelectField } from '#/shared/components/form/search-select-field';
@@ -84,6 +87,11 @@ export function ReceiptRollChoice({
                 aria-label={translate('removeRoll', { roll: rollName(roll) })}
                 onClick={() => {
                   field.onChange(field.value.filter((id) => id !== roll.id));
+                  form.setValue(
+                    'lines',
+                    withoutRoll(form.getValues('lines'), roll.id),
+                    { shouldDirty: true }
+                  );
                   onValueChange();
                 }}
               >

@@ -1828,7 +1828,9 @@
     "addUnconfirmed": "Couldn't confirm whether the receipt was saved. Press Add receipt again.",
     "validation": {
       "totalRequired": "Enter the total.",
-      "rollsMax": "Link at most 100 rolls."
+      "rollsMax": "Link at most 100 rolls.",
+      "lineTypeRequired": "Choose the type.",
+      "lineAmountRequired": "Enter the amount."
     },
     "delete": {
       "delete": "Delete",
@@ -1840,6 +1842,23 @@
       "deleting": "Deleting…",
       "changed": "This receipt changed. Delete it again to confirm.",
       "unconfirmed": "Couldn't confirm whether the receipt was deleted."
+    },
+    "lines": "Lines",
+    "addLine": "Add line",
+    "lineNumber": "Line {number}",
+    "removeLine": "Remove line {number}",
+    "lineType": "Type",
+    "amount": "Amount",
+    "discountAmount": "Amount off",
+    "lineRolls": "Rolls",
+    "lineSummary": "{type} {amount}",
+    "discountSummary": "{type} −{amount}",
+    "lineWithRolls": "{line} ({rolls})",
+    "lineTypes": {
+      "development": "Development",
+      "scanning": "Scanning",
+      "surcharge": "Surcharge",
+      "discount": "Discount"
     }
   }
 }
