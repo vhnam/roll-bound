@@ -5,6 +5,8 @@ import type { PropsWithChildren } from 'react';
 import { fontVariables } from '@roll-bound/ui/lib/fonts';
 import { ThemeProvider } from '@roll-bound/ui/providers/theme-provider';
 
+import { env } from '#/shared/lib/env';
+
 import '@roll-bound/ui/globals.css';
 
 const title = 'Rollbound · Know where every roll is';
@@ -12,6 +14,9 @@ const description =
   'A logbook for film photographers: your cameras, lenses and film, the roll in each camera, and the lab that has your film.';
 
 export const metadata: Metadata = {
+  metadataBase: env.NEXT_PUBLIC_SITE_URL
+    ? new URL(env.NEXT_PUBLIC_SITE_URL)
+    : undefined,
   title,
   description,
   icons: {

@@ -34,13 +34,14 @@ It is placed in `packages/ui/src/components`. Import it as `@roll-bound/ui/compo
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local` and fill in every value. `src/shared/lib/env.ts` validates them, and the app stops on a missing or invalid one.
+Copy `.env.example` to `.env.local` and fill in every value; only `NEXT_PUBLIC_SITE_URL` may stay empty. `src/shared/lib/env.ts` validates them, and the app stops on a missing or invalid one.
 
 | Variable                    | Holds                                                           |
 | --------------------------- | --------------------------------------------------------------- |
 | `PORT`                      | Port of the landing page                                        |
 | `NODE_ENV`                  | `development`, `test` or `production`                           |
 | `NEXT_DIST_DIR`             | Next.js build folder, `.next` (the boundary check uses its own) |
+| `NEXT_PUBLIC_SITE_URL`      | Origin of this site, for the share image (optional)             |
 | `NEXT_PUBLIC_WEB_URL`       | Origin of the web app, such as http://localhost:3000            |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | Address shown on the privacy and support pages                  |
 
