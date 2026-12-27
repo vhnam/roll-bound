@@ -5,7 +5,10 @@ import {
   IconBuildingStore,
   IconCamera,
   IconHome,
+  IconMovie,
+  IconPackages,
   IconReceipt,
+  IconScan,
 } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import type { PropsWithChildren, ReactNode } from 'react';
@@ -43,13 +46,13 @@ const navGroups = (translate: Translate): NavGroup[] => [
       {
         title: translate('nav.rolls'),
         href: '/film/rolls',
-        icon: IconCamera,
+        icon: IconMovie,
         focusHeading: true,
       },
       {
         title: translate('nav.stocks'),
         href: '/film/stocks',
-        icon: IconCamera,
+        icon: IconPackages,
         focusHeading: true,
       },
       {
@@ -61,7 +64,7 @@ const navGroups = (translate: Translate): NavGroup[] => [
       {
         title: translate('nav.scanners'),
         href: '/film/scanners',
-        icon: IconCamera,
+        icon: IconScan,
         focusHeading: true,
       },
       {

@@ -326,7 +326,9 @@ function RichTextEditor({
                 </Button>
               );
             })}
-            <Separator orientation="vertical" className="mx-0.5" />
+            {!isNotes && (
+              <Separator orientation="vertical" className="mx-0.5" />
+            )}
           </Fragment>
         ))}
         {!isNotes && (

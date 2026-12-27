@@ -24,7 +24,9 @@ async function addStock(
   await page.getByLabel('Name').fill(values.name);
   await page.getByLabel('Box ISO (optional)').fill(values.boxIso);
   await page.getByLabel('Film type (optional)').click();
-  await page.getByRole('option', { name: values.filmType }).click();
+  await page
+    .getByRole('option', { name: values.filmType, exact: true })
+    .click();
   await page
     .getByRole('checkbox', { name: values.format, exact: true })
     .check();
@@ -44,7 +46,7 @@ test('creates, views, edits and searches a personal film stock', async ({
     brand: 'Lomography',
     name: 'LomoChrome Purple',
     boxIso: '100-400',
-    filmType: 'Color negative',
+    filmType: 'Color',
     format: '120',
     process: 'C-41',
   });
@@ -72,7 +74,7 @@ test('source, search and combined stock filters survive browser navigation', asy
     brand: 'Lomography',
     name: 'LomoChrome Purple',
     boxIso: '100-400',
-    filmType: 'Color negative',
+    filmType: 'Color',
     format: '120',
     process: 'C-41',
   });
@@ -80,7 +82,7 @@ test('source, search and combined stock filters survive browser navigation', asy
     brand: 'Ilford',
     name: 'HP5 Plus',
     boxIso: '400',
-    filmType: 'Black-and-white negative',
+    filmType: 'B&W',
     format: '135 (35 mm)',
     process: 'Black-and-white',
   });
@@ -89,7 +91,7 @@ test('source, search and combined stock filters survive browser navigation', asy
   await page.getByRole('button', { name: /^Mine/ }).click();
   await expect(page.getByRole('table').getByRole('link')).toHaveCount(2);
   await page.getByRole('combobox', { name: 'Type: All' }).click();
-  await page.getByRole('option', { name: 'Type: Color negative' }).click();
+  await page.getByRole('option', { name: 'Type: Color', exact: true }).click();
   await expect(page).toHaveURL(/type=colorNegative/);
   await page.getByRole('combobox', { name: 'Format: All' }).click();
   await page.getByRole('option', { name: 'Format: Still: 120' }).click();

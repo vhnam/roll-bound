@@ -5,7 +5,7 @@ export function Brand() {
     <span className="flex items-center gap-2 font-heading font-bold">
       {/* Decorative: the name is beside it. */}
       <Image src="/logo.png" alt="" width={32} height={32} />
-      Rollbound
+      <span>Rollbound</span>
     </span>
   );
 }

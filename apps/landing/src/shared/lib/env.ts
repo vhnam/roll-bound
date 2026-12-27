@@ -9,6 +9,8 @@ export const env = createEnv({
   },
   clientPrefix: 'NEXT_PUBLIC_',
   client: {
+    // Origin of this site, for the share image's address.
+    NEXT_PUBLIC_SITE_URL: z.url().optional(),
     NEXT_PUBLIC_WEB_URL: z.url(),
     NEXT_PUBLIC_SUPPORT_EMAIL: z.email(),
   },
@@ -16,6 +18,7 @@ export const env = createEnv({
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
     NEXT_DIST_DIR: process.env.NEXT_DIST_DIR,
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
     NEXT_PUBLIC_WEB_URL: process.env.NEXT_PUBLIC_WEB_URL,
     NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
   },

@@ -110,12 +110,14 @@ words:
   - fkey
   - healthcheck
   - isready
+  - oklch
   - opclass
   - pkey
   - xact
   - smtps
   # Code terms
   - extensionless
+  - donts
   - frontmost
   - inlines
   - keymap

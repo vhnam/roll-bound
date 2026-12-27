@@ -23,10 +23,10 @@ export function ContactSheet() {
       {[0, 1, 2].map((strip) => (
         <div key={strip} className="space-y-1">
           <div className={cn('h-1.5', SPROCKETS)} />
-          <div className="grid grid-cols-4 gap-1 sm:grid-cols-6">
+          <div className="grid grid-cols-3 gap-1 sm:grid-cols-6">
             {[...FRAMES.slice(strip * 2), ...FRAMES.slice(0, strip * 2)].map(
               (tone, index) => (
-                <div key={tone} className="max-sm:nth-[n+5]:hidden">
+                <div key={tone}>
                   <div
                     className={cn(
                       'relative aspect-3/2 overflow-hidden bg-linear-to-b',
@@ -56,22 +56,14 @@ export function NumberedFrame({
   children,
 }: PropsWithChildren<{ number?: string }>) {
   return (
-    <div className="w-full bg-stone-900 px-2 text-[10px] text-stone-300">
+    <div className="flow-root w-full bg-stone-900 px-2 text-[10px] text-stone-300">
       <div aria-hidden className={cn('my-2 h-1.5', SPROCKETS)} />
       {/* A pale print in both themes, so a drawing's dark lines stay visible. */}
-      <div className="bg-stone-100 p-4">{children}</div>
+      <div className="bg-stone-100 p-4 dark:bg-stone-300">{children}</div>
       <p aria-hidden className="flex justify-between py-1 select-none">
         <span>▸{number && ` ${number}`}</span>
         <span>ROLLBOUND 400</span>
       </p>
     </div>
-  );
-}
-
-export function Stamp({ children }: PropsWithChildren) {
-  return (
-    <p className="-rotate-2 border-2 border-dashed border-primary px-3 py-1 text-xs font-bold tracking-widest uppercase">
-      {children}
-    </p>
   );
 }

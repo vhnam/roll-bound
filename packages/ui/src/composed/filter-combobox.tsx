@@ -56,7 +56,7 @@ export function FilterCombobox({
         <span className="truncate">{triggerLabel}</span>
       </ComboboxTrigger>
       <ComboboxContent align="end" aria-label={title} className="w-72">
-        <div className="px-3 pt-3 text-sm font-medium">{title}</div>
+        <div className="px-2 pt-2 text-sm font-medium">{title}</div>
         <ComboboxInput
           aria-label={searchLabel}
           placeholder={searchLabel}

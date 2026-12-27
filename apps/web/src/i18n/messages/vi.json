@@ -992,9 +992,9 @@
       "unknown": "Không rõ"
     },
     "filmType": {
-      "colorNegative": "Âm bản màu",
-      "blackAndWhiteNegative": "Âm bản đen trắng",
-      "colorReversal": "Slide màu",
+      "colorNegative": "Màu",
+      "blackAndWhiteNegative": "Đen trắng",
+      "colorReversal": "Slide",
       "blackAndWhiteReversal": "Slide đen trắng",
       "other": "Khác"
     },
@@ -1056,8 +1056,6 @@
     "columnType": "Loại",
     "columnIso": "ISO",
     "columnFormats": "Khổ phim",
-    "columnProcess": "Quy trình",
-    "columnProduction": "Tình trạng sản xuất",
     "columnActions": "Thao tác",
     "mine": "Của tôi",
     "catalog": "Danh mục",

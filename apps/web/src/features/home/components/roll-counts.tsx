@@ -17,17 +17,17 @@ export function RollCounts({ rolls }: { rolls: FilmRoll[] }) {
   const statusLabels = useRollStatusLabels();
   const format = useFormatter();
   return (
-    <ul className="grid grid-cols-4 gap-4">
+    <ul className="grid grid-cols-4 divide-x border bg-card">
       {ACTIVE_TABS.map(({ status, href }) => (
         <li key={status}>
           <Link
             href={href}
-            className="flex flex-col gap-1 rounded-lg border p-4 outline-none hover:bg-primary/5 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex flex-col gap-1 p-4 outline-none hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           >
-            <span className="text-sm text-muted-foreground">
+            <span className="text-muted-foreground">
               {statusLabels[status]}
             </span>{' '}
-            <span className="font-heading text-2xl">
+            <span className="font-heading text-2xl tabular-nums">
               {format.number(
                 rolls.filter((roll) => roll.status === status).length
               )}

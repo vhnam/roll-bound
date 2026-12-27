@@ -38,7 +38,7 @@ One public page with a vintage "contact sheet / darkroom log" look built from th
 
 - Only the landing app changes. No API, database or contract change.
 - `/privacy` and `/support` are static English pages linked from the footer, as the [MVP Release](spec-mvp-release.md) requires. Their contact address is a public environment variable.
-- Sections, in order: header (name, theme toggle, Sign in, Sign up); hero (headline "Know where every roll is.", one line of explanation, Track your first roll, a contact sheet); three job groups; closing call to action (heading "Your next roll starts here.", button "Get started"); footer.
+- Sections, in order: header (name, theme toggle, Sign in, Sign up); hero (headline "Know where every roll is.", one line of explanation, Track your first roll, on phones a note that the logbook works best on a computer, a contact sheet); three job groups; closing call to action (heading "Your next roll starts here.", button "Track your first roll", one line on privacy); footer.
 - The job groups, numbered as film frames:
 
   | Frame and headline        | The photographer's job                        | Features it covers                                   |
@@ -47,19 +47,19 @@ One public page with a vintage "contact sheet / darkroom log" look built from th
   | 02 · Shoot                | Know which roll is in which camera            | Loading a roll, Loaded and Exposed                   |
   | 03 · After the last frame | Know where the film and its scans are         | Labs, sending a roll, Developed, scans, scanners     |
 
-- Each group has a small label naming the job, a short headline, one or two sentences and one illustration. Feature names appear only in the sentences, never as headings or cards.
+- Each group has a short headline, one or two sentences and one illustration. Feature names appear only in the sentences, never as headings or cards.
 - Until the mobile app is built, each group's illustration is an unDraw drawing: “Moments Captured” (01), “Photographer” (02) and “Photo album” (03). There are no phone frames or app screens. Screenshots of the mobile app replace the drawings later. The page does not mention the mobile app, and there are no store links.
-- The hero is centered: a one-line description of the product above a large headline, then one sentence, Track your first roll and the contact sheet.
+- The hero is centered: a large headline, one sentence, Track your first roll and the contact sheet.
 - The groups are stacked sections that are all visible, not tabs or a carousel.
 - Colors are theme tokens; `primary` is the safelight accent. A warm paper background, if used, is a Tailwind palette step scoped to the landing app, not an invented value and not a change to the shared theme.
 - Fonts stay as they are: Space Grotesk headings, Geist Mono body. Film edge lettering uses the existing fonts.
-- Vintage details are CSS or inline SVG: sprocket-hole dividers, film frames around the illustrations (numbered for the three job groups), ink-stamp status badges, faint grain in the hero only. Decoration is hidden from assistive technology. No VHS effects, light leaks or filters over screenshots.
+- Vintage details are CSS or inline SVG: sprocket-hole dividers, film frames around the illustrations (numbered for the three job groups), faint grain in the hero only. Decoration is hidden from assistive technology. No VHS effects, light leaks or filters over screenshots.
 - unDraw's license allows free commercial use without attribution. “Landscape photographer” goes below the closing call to action. The files are downloaded by hand, because the license forbids automated downloading, and committed to the landing app. Their accent color uses the `primary` token and their cool greys become warm palette steps, they are checked in both themes, and they are hidden from assistive technology.
-- Film details, such as sprocket holes and stamps, stay as SVG drawn for this page.
+- Film details, such as sprocket holes, stay as SVG drawn for this page.
 - Shared UI components come from the UI package. Film-themed pieces stay in the landing app.
 - The page is static and rendered on the server. No new dependency, no animation library.
-- One new public environment variable holds the web app's origin, validated with the others and added to the example env file. “Sign up”, “Track your first roll” and “Get started” link to the web app's sign-up screen, and “Sign in” to its sign-in screen. The links read “Sign up” and “Sign in”, matching the web app and its URLs.
-- The theme follows the device until the visitor uses the header toggle, which switches between light and dark and is remembered in that browser. It uses the existing theme provider and its cross-fade, which is skipped under reduced motion. The toggle is an icon button with an accessible name that says what it will do, and it keeps its size before and after the page loads.
+- A public environment variable holds the web app's origin, validated with the others and added to the example env file. An optional one holds the landing page's own origin, for the share image. “Sign up” and “Track your first roll” link to the web app's sign-up screen, and “Sign in” to its sign-in screen. The links read “Sign up” and “Sign in”, matching the web app and its URLs.
+- The theme follows the device until the visitor uses the header toggle, which switches between light and dark and is remembered in that browser; switching back to the device's theme follows the device again. It uses the existing theme provider and its cross-fade, which is skipped under reduced motion. The toggle is an icon button with an accessible name that says what it will do, and it keeps its size before and after the page loads.
 - The landing page and the web app keep their theme choices separately when they are on different origins.
 - Content is in English. Translating the landing page is out of scope in the Language spec.
 - The drawings are inlined into the page at build time, which lets their accent take the `primary` token. They are sized by their frames, so the page does not jump. The page does not wait for the mobile app to be released.

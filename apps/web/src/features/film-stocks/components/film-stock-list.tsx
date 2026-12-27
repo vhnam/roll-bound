@@ -1,6 +1,6 @@
 'use client';
 
-import { IconCamera } from '@tabler/icons-react';
+import { IconPackages } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
@@ -30,6 +30,7 @@ import { ListFilter } from '#/shared/components/list/list-filter';
 import { ListFrame } from '#/shared/components/list/list-frame';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
+import { ListPagination } from '#/shared/components/list/list-pagination';
 import { ListSearch } from '#/shared/components/list/list-search';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
@@ -47,7 +48,7 @@ export function FilmStockList() {
   const rowActions = useRestoreFocus({
     enabled: showsArchived,
     items: list.stocks,
-    rows: list.rows,
+    rows: list.paging.pageRows,
     actions,
     tabId: filmStockTabId,
     restoreButtonId,
@@ -157,7 +158,7 @@ export function FilmStockList() {
               }
             >
               <CatalogListContent
-                icon={<IconCamera aria-hidden />}
+                icon={<IconPackages aria-hidden />}
                 noun={noun}
                 state={catalogListState({
                   isArchivedEmpty:
@@ -169,7 +170,11 @@ export function FilmStockList() {
                 emptyDescription={text.emptyDescription}
                 onClear={clear}
               >
-                <FilmStockTable stocks={list.rows} actions={rowActions} />
+                <FilmStockTable
+                  stocks={list.paging.pageRows}
+                  actions={rowActions}
+                />
+                <ListPagination paging={list.paging} />
               </CatalogListContent>
             </ListFrame>
           </div>

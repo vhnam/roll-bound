@@ -1,6 +1,6 @@
 'use client';
 
-import { IconCamera } from '@tabler/icons-react';
+import { IconPackages } from '@tabler/icons-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -279,7 +279,7 @@ function EmptyStock({
   return (
     <div className="p-8">
       <Alert>
-        <IconCamera aria-hidden />
+        <IconPackages aria-hidden />
         <AlertDescription>
           {title}. {description}
         </AlertDescription>

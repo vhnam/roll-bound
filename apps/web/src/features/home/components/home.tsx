@@ -9,7 +9,6 @@ import { RollCounts } from '#/features/home/components/roll-counts';
 import { SetupGuidance } from '#/features/home/components/setup-guidance';
 import { useHome } from '#/features/home/hooks/use-home';
 
-import { AddLinkButton } from '#/shared/components/list/add-link-button';
 import { EmptyList } from '#/shared/components/list/empty-list';
 import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
@@ -21,17 +20,8 @@ export function Home() {
   const { data, isPending, isError, isRefetching, refetch } = useHome();
   return (
     <div className="flex flex-col">
-      <ListHeader title={shell('home')}>
-        <div className="flex gap-2">
-          <AddLinkButton
-            href="/gear/cameras/new"
-            label={translate('addCamera')}
-            variant="outline"
-          />
-          <AddLinkButton href="/film/rolls/new" label={translate('addRolls')} />
-        </div>
-      </ListHeader>
-      <div className="flex flex-col gap-6 p-6">
+      <ListHeader title={shell('home')} />
+      <div className="flex flex-col gap-6 p-6 text-xs">
         {isPending && <ListSkeleton label={translate('loading')} />}
         {isError && (
           <ListLoadError

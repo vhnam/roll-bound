@@ -2,8 +2,10 @@ import { EmailLink, InfoPage } from './info-page';
 
 export function PrivacyPage() {
   return (
-    <InfoPage title="Privacy">
-      <p>Last updated: December 22, 2026</p>
+    <InfoPage title="Privacy" path="/privacy">
+      <p className="text-muted-foreground">
+        Last updated: <time dateTime="2026-12-22">December 22, 2026</time>
+      </p>
       <p>
         Rollbound is a logbook for film photographers. This page says what it
         stores about you and what you can do about it.

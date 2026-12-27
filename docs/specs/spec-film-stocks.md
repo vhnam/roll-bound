@@ -40,7 +40,7 @@ Only brand and name are required, so a stock with unknown specifications can sti
 | Name                    | Yes      | Text, up to 200 characters, such as “Portra 400”.                                                                                                                                                                                        |
 | Manufacturer            | No       | Text, up to 200 characters. Who actually made the film, when known. Kept apart from brand, for rebranded and respooled film, such as ORWO NC500 made by InovisCoat GmbH.                                                                 |
 | Original stock          | No       | Link to the film stock this product was repackaged or respooled from, when known, such as Cinestill 800T to Kodak Vision3 500T.                                                                                                          |
-| Film type               | No       | Color negative, black-and-white negative, color reversal, black-and-white reversal, or other. Starts at color negative when adding a stock.                                                                                              |
+| Film type               | No       | Color, B&W, Slide, B&W slide, or Other: color and black-and-white negative, then the two reversal types. Starts at Color when adding a stock.                                                                                            |
 | Box ISO                 | No       | Numeric low and high values from 1 to 25,600, plus the printed label, such as `320D` or `100-400`. For a single value, both endpoints are equal.                                                                                         |
 | Formats                 | No       | Choose one family: Still (135, 120, 110, 127 or sheet) or Motion-picture (8mm, Super 8, 16mm, Super 16, 35mm, Super 35 or 65mm). A stock cannot use both families. The form starts at Still and shows only that family's format choices. |
 | Process recommendations | No       | Zero or more process and shooting ISO pairs. Each process appears once; the shooting ISO is optional. Starts with C-41; its ISO follows Box ISO or the midpoint of a range.                                                              |
@@ -59,7 +59,7 @@ Only brand and name are required, so a stock with unknown specifications can sti
 - Production status and status are independent. A discontinued stock stays active and can be chosen for new rolls, because photographers still own and buy discontinued film. Only archiving removes a stock from new rolls.
 - A stock uses one format family: still or motion-picture. “Depends on the film back” and “Other” remain camera-only formats.
 - The form presents a single Still or Motion-picture choice. It shows only the selected family's format choices. Changing family clears selected formats from the previous family.
-- Film type starts at Color negative. Process recommendations start with C-41 and no recommended ISO until Box ISO is entered. The C-41 ISO then defaults to the single Box ISO value or the geometric midpoint of a range; the photographer can edit it.
+- Film type starts at Color. Process recommendations start with C-41 and no recommended ISO until Box ISO is entered. The C-41 ISO then defaults to the single Box ISO value or the geometric midpoint of a range; the photographer can edit it.
 - A stock's title is brand and name, such as “Kodak Portra 400”.
 
 ### Product images
@@ -88,8 +88,10 @@ The sidebar has a **Film** group with **Rolls**, **Stocks**, **Labs** and **Scan
 
 - It follows the gear list frame: the header row with the title “Film stocks” and **Add film stock**, search on its own row, the results line with Clear, then one frame.
 - The frame header holds **Source** tabs at the left, with their counts: All, Catalog, Mine and Archived. All starts selected. At the right are the filters and the Sort menu.
+- Rows are grouped by brand. A group appears where the sorted list first meets its brand, and the sort holds inside it. The group heading names the manufacturer when every stock in it has the same one that differs from the brand.
+- The list pages like the gear lists: 10 stocks by default, with 20 and 50 to choose. The page and size are in the address, and a changed search, filter or sort goes back to the first page. A brand split across pages has its heading on each.
 - Each row shows the source, so a public and a personal stock with the same name can be told apart: a “Mine” badge on personal stocks.
-- Columns: Stock (title, with the manufacturer below it when it differs from the brand), Type, ISO, Formats (labelled Still or Cine), Process, Production status.
+- Columns: Stock (name, with a “Discontinued” badge when it applies), ISO, Type, Formats. Formats are labelled Still or Cine only when the stock has motion-picture formats. Process and production status are on the stock’s details, and stay as a filter and a sort.
 - Process shows process names when there are one or two recommendations. With more than two, it shows each process with its recommended ISO when set, in the form “C-41 · ISO 200”.
 - Discontinued stocks show “Discontinued” in Production status and are otherwise listed like any other.
 - The list keeps its search, Source, filters and order in the query string, as the gear lists do.

@@ -992,10 +992,10 @@
       "unknown": "Unknown"
     },
     "filmType": {
-      "colorNegative": "Color negative",
-      "blackAndWhiteNegative": "Black-and-white negative",
-      "colorReversal": "Color reversal",
-      "blackAndWhiteReversal": "Black-and-white reversal",
+      "colorNegative": "Color",
+      "blackAndWhiteNegative": "B&W",
+      "colorReversal": "Slide",
+      "blackAndWhiteReversal": "B&W slide",
       "other": "Other"
     },
     "colorBalance": {
@@ -1056,8 +1056,6 @@
     "columnType": "Type",
     "columnIso": "ISO",
     "columnFormats": "Formats",
-    "columnProcess": "Process",
-    "columnProduction": "Production status",
     "columnActions": "Actions",
     "mine": "Mine",
     "catalog": "Catalog",
