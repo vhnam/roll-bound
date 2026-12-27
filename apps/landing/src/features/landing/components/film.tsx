@@ -67,11 +67,3 @@ export function NumberedFrame({
     </div>
   );
 }
-
-export function Stamp({ children }: PropsWithChildren) {
-  return (
-    <p className="-rotate-2 border-2 border-dashed border-primary px-3 py-1 text-xs font-bold tracking-widest uppercase">
-      {children}
-    </p>
-  );
-}

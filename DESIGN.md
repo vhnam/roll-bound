@@ -90,7 +90,7 @@ components:
 
 A ruled, typed record kept beside the enlarger. Monospace entries, hairline rules and square corners make the app read as a log, and one safelight orange marks what you can act on and where a section begins. The intended character is warm and nostalgic.
 
-Today the warmth comes from the orange, the faintly brown neutrals and the film details on the landing and sign-in pages: sprocket holes, frame numbers, a contact sheet and a stamp. The signed-in app is still a plain white tool. Treat paper tones and film character inside the app as a direction to take on purpose, not as something already built.
+Today the warmth comes from the orange, the faintly brown neutrals and the film details on the landing and sign-in pages: sprocket holes, frame numbers and a contact sheet. The signed-in app is still a plain white tool. Treat paper tones and film character inside the app as a direction to take on purpose, not as something already built.
 
 This system is not gradient-heavy marketing and not rounded, soft SaaS.
 
@@ -210,7 +210,7 @@ Left sidebar with Tabler icons, collapsible to icons. The brand is the logo with
 
 ### Film Details (signature)
 
-Contact sheet, numbered frame and dashed stamp on the landing page; a film strip with `ISO 400 · 36 EXP` on sign-in. All hidden from assistive technology except the stamp's text. Illustrations are unDraw drawings recolored with the accent and warm greys.
+Contact sheet and numbered frame on the landing page; a film strip with `ISO 400 · 36 EXP` on sign-in. All hidden from assistive technology. Illustrations are unDraw drawings recolored with the accent and warm greys.
 
 ## Do's and Don'ts
 
