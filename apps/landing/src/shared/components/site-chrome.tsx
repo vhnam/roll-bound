@@ -28,20 +28,29 @@ const footerLinkClass = cn(
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 p-4">
-      <a href="/" className={cn('max-sm:py-1.5', focusClass)}>
-        {/* The name would run into the buttons on the narrowest phones. */}
-        <Brand nameClassName="max-[22.5rem]:sr-only" />
+    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 p-4 max-[22.5rem]:px-2">
+      <a
+        href="/"
+        // The smaller logo keeps the name in view on the narrowest phones.
+        className={cn('max-sm:py-1.5 max-[22.5rem]:[&_img]:size-6', focusClass)}
+      >
+        <Brand />
       </a>
       <div className="flex items-center gap-1 sm:gap-2">
         <ThemeToggle />
         <a
           href={signInUrl}
-          className={cn(buttonClass({ variant: 'ghost' }), 'max-sm:h-11')}
+          className={cn(
+            buttonClass({ variant: 'ghost' }),
+            'max-sm:h-11 max-[22.5rem]:px-2'
+          )}
         >
           Sign in
         </a>
-        <a href={signUpUrl} className={cn(buttonClass(), 'max-sm:h-11')}>
+        <a
+          href={signUpUrl}
+          className={cn(buttonClass(), 'max-sm:h-11 max-[22.5rem]:px-2')}
+        >
           Sign up
         </a>
       </div>
