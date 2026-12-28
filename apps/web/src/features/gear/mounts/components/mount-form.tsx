@@ -25,7 +25,7 @@ type MountFormProps = {
   /** What the submit button does: "Add mount" or "Save changes". */
   submitLabel: string;
   controller: MountFormController;
-  /** Edit only: Delete, in its own area below the form. */
+  /** Edit only: Delete, in the header, beside Cancel and Save. */
   onDelete?: () => void;
 };
 
@@ -63,6 +63,11 @@ export function MountForm({
               >
                 {status.text}
               </Badge>
+            )}
+            {onDelete && (
+              <Button type="button" variant="destructive" onClick={onDelete}>
+                {translate('deleteMount')}
+              </Button>
             )}
             <Link
               href={ADMIN_MOUNTS_PATH}
@@ -103,21 +108,6 @@ export function MountForm({
           </Card>
         </div>
       </form>
-
-      {onDelete && (
-        <div className="px-8 pb-8">
-          <Card>
-            <CardContent className="flex items-center justify-between gap-4">
-              <p className="text-sm text-muted-foreground">
-                {translate('deleteHint')}
-              </p>
-              <Button variant="destructive" onClick={onDelete}>
-                {translate('deleteMount')}
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-      )}
 
       <LeaveGuard when={hasUnsavedChanges} />
     </div>
