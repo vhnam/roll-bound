@@ -25,14 +25,14 @@ export function mountOptions(
         // Searched in full; only the excerpt is shown.
         detail: markdownPlainText(mount.description),
         content: (
-          <>
+          <span className="flex w-full items-baseline">
             <span className="font-mono">{mount.name}</span>
             {excerpt && (
               <span className="ml-auto truncate pl-4 text-muted-foreground">
                 {excerpt}
               </span>
             )}
-          </>
+          </span>
         ),
       };
     }),
@@ -41,12 +41,12 @@ export function mountOptions(
       label: text.unknown,
       pinned: true,
       content: (
-        <>
+        <span className="flex w-full items-baseline">
           {text.unknown}
           <span className="ml-auto pl-4 text-muted-foreground">
             {text.notListed}
           </span>
-        </>
+        </span>
       ),
     },
   ];
