@@ -17,7 +17,7 @@ export function CatalogStatusBadge({
   const translate = useTranslations('catalog');
   return (
     <Badge
-      variant={status === 'active' ? 'default' : 'secondary'}
+      variant={status === 'active' ? 'success' : 'secondary'}
       className={className}
     >
       {translate(status === 'active' ? 'active' : 'archived')}

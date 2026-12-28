@@ -216,7 +216,7 @@ export function ScannerList() {
                               </Badge>
                             )}
                             {scanner.status === 'archived' && (
-                              <Badge variant="outline">
+                              <Badge variant="secondary">
                                 {translate('archived')}
                               </Badge>
                             )}

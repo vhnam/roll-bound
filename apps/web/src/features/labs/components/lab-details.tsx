@@ -141,7 +141,7 @@ function LoadedLabDetails({ lab }: { lab: ListedLab }) {
             {isPersonal ? labsText('mine') : translate('catalog')}
           </Badge>
           {lab.operatingStatus === 'permanentlyClosed' && (
-            <Badge variant="outline">
+            <Badge variant="destructive">
               {labsText('operating.permanentlyClosed')}
             </Badge>
           )}

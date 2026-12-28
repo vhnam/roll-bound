@@ -36,6 +36,7 @@ import { ListHeader } from '#/shared/components/list/list-header';
 import { ListLoadError } from '#/shared/components/list/list-load-error';
 import { ListSkeleton } from '#/shared/components/list/list-skeleton';
 import { ListSortMenu } from '#/shared/components/list/list-sort-menu';
+import { ROLL_STATUS_VARIANTS } from '#/shared/constants/roll-status-variants';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 
@@ -123,7 +124,7 @@ export function FilmRollList() {
     { value: 'developed', label: statusLabels.developed },
     { value: 'discarded', label: statusLabels.discarded },
     { value: 'all', label: translate('all') },
-  ];
+  ] as const;
   const {
     rows: rolls,
     groups,
@@ -222,7 +223,11 @@ export function FilmRollList() {
                           {tab.label}{' '}
                           <Badge
                             variant={
-                              status === tab.value ? 'default' : 'secondary'
+                              tab.value === 'all'
+                                ? status === tab.value
+                                  ? 'default'
+                                  : 'secondary'
+                                : ROLL_STATUS_VARIANTS[tab.value]
                             }
                           >
                             {statusCounts[tab.value] ?? 0}

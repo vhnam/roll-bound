@@ -104,7 +104,13 @@ export function LabTable({
                 )}
                 {lab.operatingStatus !== 'open' &&
                   lab.operatingStatus !== 'unknown' && (
-                    <Badge variant="outline">
+                    <Badge
+                      variant={
+                        lab.operatingStatus === 'permanentlyClosed'
+                          ? 'destructive'
+                          : 'warning'
+                      }
+                    >
                       {translate(`operating.${lab.operatingStatus}`)}
                     </Badge>
                   )}

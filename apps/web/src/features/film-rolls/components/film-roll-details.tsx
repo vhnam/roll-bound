@@ -35,6 +35,7 @@ import {
   useFormatDate,
 } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
+import { ROLL_STATUS_VARIANTS } from '#/shared/constants/roll-status-variants';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
 import { useFilmFormatLabels } from '#/shared/hooks/use-film-format-labels';
 import { useLabels } from '#/shared/hooks/use-labels';
@@ -42,15 +43,6 @@ import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 import { isNotFound } from '#/shared/lib/api-client';
 import { expiryLabel, expiryStatus } from '#/shared/lib/film-roll-expiry';
 import { filmRollTitle } from '#/shared/lib/film-roll-title';
-
-const STATUS_VARIANTS = {
-  inStock: 'secondary',
-  loaded: 'default',
-  exposed: 'default',
-  sentToLab: 'secondary',
-  developed: 'outline',
-  discarded: 'destructive',
-} as const;
 
 export function FilmRollDetails({
   id,
@@ -156,7 +148,7 @@ function LoadedFilmRoll({
             <h1 className="truncate font-heading text-2xl">
               {filmRollTitle(roll, labels)}
             </h1>
-            <Badge variant={STATUS_VARIANTS[roll.status]}>
+            <Badge variant={ROLL_STATUS_VARIANTS[roll.status]}>
               {statusLabels[roll.status]}
             </Badge>
             <ArchivedStockBadge stock={roll.stock} />
