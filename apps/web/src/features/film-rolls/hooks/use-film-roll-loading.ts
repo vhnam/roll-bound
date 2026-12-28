@@ -42,7 +42,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const lenses = useQuery(lensesQuery);
   const defaultValues = {
     cameraId: '',
-    lensId: '',
+    lensIds: [] as string[],
     showOtherMounts: false,
     backFormatConfirmed: false,
     loadedDate: '',
@@ -56,11 +56,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
   const selectedCamera = cameras.data?.find((camera) => camera.id === cameraId);
   const needsBackConfirmation =
     selectedCamera?.format === 'perBack' || selectedCamera?.format === 'other';
-  // Set only when the checkbox changes: the select clears its value if the list
-  // shrinks as a lens is picked.
-  const [kept, setKept] = useState({ cameraId: '', lensId: '' });
-  const keepChosenLens = () =>
-    setKept({ cameraId, lensId: form.getValues('lensId') });
+  const lensIds = useWatch({ control: form.control, name: 'lensIds' });
   const showOtherMounts = useWatch({
     control: form.control,
     name: 'showOtherMounts',
@@ -73,7 +69,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
           selectedCamera,
           showOtherMounts,
           optionText.lens,
-          kept.cameraId === cameraId ? kept.lensId : ''
+          lensIds
         )
       : null;
   const options = cameraOptions(
@@ -92,7 +88,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
     newCamera.forgetNewCamera();
     if (form.getValues('cameraId') === previous) return;
     form.setValue('backFormatConfirmed', false);
-    form.setValue('lensId', '');
+    form.setValue('lensIds', []);
     form.setValue('showOtherMounts', false);
   }
   // Add camera and back: the form is kept under this roll's path.
@@ -103,19 +99,17 @@ export function useFilmRollLoading(roll: FilmRoll) {
     try {
       saveReturnDraft(accountId, rollPath, {
         values: form.getValues(),
-        kept,
       });
       router.push(addScreenUrl(NEW_CAMERA_PATH, rollPath));
     } catch {
       setError(translate('draftStorageFailed'));
     }
   }
-  useReturnDraft<{ values: typeof defaultValues; kept: typeof kept }>(
+  useReturnDraft<{ values: typeof defaultValues }>(
     rollPath,
     (draft, added) => {
       if (roll.status !== 'inStock') return;
       form.reset(draft.values, { keepDefaultValues: true });
-      setKept(draft.kept);
       setEditing(true);
       newCamera.expectCamera(added.get('cameraId') ?? '');
     },
@@ -154,9 +148,9 @@ export function useFilmRollLoading(roll: FilmRoll) {
       setError(translate('changed'));
     } else if (result.outcome === 'refused') {
       const fields = Object.entries(result.error.fields ?? {});
-      // The refused lens may be gone, so the next list must not keep it chosen.
-      if (fields.some(([name]) => name === 'lensId')) {
-        form.setValue('lensId', '');
+      // A refused lens may be gone, so the next list must not keep it chosen.
+      if (fields.some(([name]) => name === 'lensIds')) {
+        form.setValue('lensIds', []);
         await refreshGear();
       }
       for (const [name] of fields)
@@ -192,7 +186,7 @@ export function useFilmRollLoading(roll: FilmRoll) {
               sessionId: (sessionId.current ??= crypto.randomUUID()),
               expectedVersion: roll.version,
               cameraId: values.cameraId,
-              lensId: lensChoice ? values.lensId || null : null,
+              lensIds: lensChoice ? values.lensIds : [],
               loadedDate: values.loadedDate || null,
               shootingIso: values.shootingIso
                 ? Number(values.shootingIso)
@@ -238,7 +232,6 @@ export function useFilmRollLoading(roll: FilmRoll) {
     options,
     lensChoice,
     lenses,
-    keepChosenLens,
     changeCamera,
     addCamera,
     unavailableCamera: newCamera.unavailableCamera,

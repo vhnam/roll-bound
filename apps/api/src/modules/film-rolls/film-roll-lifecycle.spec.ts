@@ -113,6 +113,24 @@ describe('planAction', () => {
     ).toThrow();
   });
 
+  it('changes the lens only while loaded', () => {
+    const change = {
+      action: 'changeLenses' as const,
+      expectedVersion: 1,
+      lensIds: [],
+    };
+    expect(
+      planAction(
+        facts({
+          roll: { status: 'loaded', format: '135', notes: null },
+          session: { loadedDate: null },
+        }),
+        change
+      )
+    ).toEqual({ status: 'loaded' });
+    expect(() => planAction(facts(), change)).toThrow(/not available/);
+  });
+
   it('returns a discarded roll to stock', () => {
     expect(
       planAction(

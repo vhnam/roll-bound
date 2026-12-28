@@ -12,6 +12,7 @@ import { useFilmRollLoading } from '#/features/film-rolls/hooks/use-film-roll-lo
 import { addCameraOption } from '#/features/film-rolls/lib/add-camera-option';
 
 import { CheckboxField } from '#/shared/components/form/checkbox-field';
+import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
 import { SelectField } from '#/shared/components/form/select-field';
@@ -78,24 +79,24 @@ export function FilmRollLoadingForm({
           />
           {loading.lensChoice && (
             <>
-              <SelectField
-                control={loading.form.control}
-                name="lensId"
-                label={translate('lens')}
-                options={[
-                  { value: null, label: translate('noLens') },
-                  ...loading.lensChoice.options,
-                ]}
-                placeholder={
-                  loading.lenses.isPending
-                    ? translate('loadingLenses')
-                    : translate('noLens')
-                }
-                disabled={!loading.lenses.data}
-                description={
-                  loading.lensChoice.matches > 0 && translate('mountHelp')
-                }
-              />
+              {loading.lensChoice.options.length > 0 && (
+                <CheckboxGroupField
+                  control={loading.form.control}
+                  name="lensIds"
+                  label={translate('lens')}
+                  options={loading.lensChoice.options}
+                  description={
+                    loading.lensChoice.matches > 0
+                      ? translate('mountHelp')
+                      : undefined
+                  }
+                />
+              )}
+              {loading.lenses.isPending && (
+                <p className="text-xs text-muted-foreground">
+                  {translate('loadingLenses')}
+                </p>
+              )}
               {loading.lenses.isError && !loading.lenses.data && (
                 <div role="alert" className="flex items-center gap-2 text-xs">
                   {translate('lensesFailed')}
@@ -123,7 +124,6 @@ export function FilmRollLoadingForm({
                     control={loading.form.control}
                     name="showOtherMounts"
                     label={translate('showOtherMounts')}
-                    onValueChange={loading.keepChosenLens}
                   />
                 )}
             </>

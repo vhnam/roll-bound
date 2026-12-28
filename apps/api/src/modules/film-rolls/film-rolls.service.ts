@@ -78,9 +78,7 @@ export class FilmRollsService {
         cameraTitle: session.cameraTitle,
         cameraFormat: session.cameraFormat,
         cameraMountName: session.cameraMountName,
-        lensId: session.lensId,
-        lensTitle: session.lensTitle,
-        lensMountName: session.lensMountName,
+        lenses: session.lenses,
         loadedDate: session.loadedDate,
         unloadedDate: session.unloadedDate,
         exposedFrames: session.exposedFrames,
@@ -318,6 +316,31 @@ export class FilmRollsService {
       .where(and(eq(mounts.id, id), isNull(mounts.deletedAt)));
     return mount?.name ?? null;
   }
+  /** The lenses of a loading record, as they are named now. */
+  private async captureLenses(
+    transaction: Transaction,
+    ownerId: string,
+    camera: { lensType: string },
+    lensIds: string[]
+  ) {
+    const recorded = [];
+    for (const lensId of lensIds) {
+      const lens = await this.lenses.captureForRoll(
+        transaction,
+        ownerId,
+        lensId
+      );
+      if (camera.lensType !== 'interchangeable' || lens?.ownership !== 'owned')
+        throw invalidInput({ lensIds: 'Choose owned lenses.' });
+      await this.lenses.markUsedOnRoll(transaction, ownerId, lens.id);
+      recorded.push({
+        id: lens.id,
+        title: lens.nickname ?? `${lens.brand} ${lens.model}`,
+        mountName: await this.mountName(transaction, lens.mountId),
+      });
+    }
+    return recorded;
+  }
   private async addSession(
     transaction: Transaction,
     ownerId: string,
@@ -333,19 +356,19 @@ export class FilmRollsService {
       | 'cameraTitle'
       | 'cameraFormat'
       | 'cameraMountName'
+      | 'lenses'
       | 'lensId'
       | 'lensTitle'
       | 'lensMountName'
     >,
-    lensId?: string | null
+    lensIds: string[] = []
   ) {
-    let lens;
-    if (lensId) {
-      lens = await this.lenses.captureForRoll(transaction, ownerId, lensId);
-      if (camera.lensType !== 'interchangeable' || lens?.ownership !== 'owned')
-        throw invalidInput({ lensId: 'Choose an owned lens.' });
-      await this.lenses.markUsedOnRoll(transaction, ownerId, lens.id);
-    }
+    const lenses = await this.captureLenses(
+      transaction,
+      ownerId,
+      camera,
+      lensIds
+    );
     await this.cameras.markUsedOnRoll(transaction, ownerId, camera.id);
     const inserted = await transaction
       .insert(filmRollSessions)
@@ -357,10 +380,7 @@ export class FilmRollsService {
         cameraTitle: camera.nickname ?? `${camera.brand} ${camera.model}`,
         cameraFormat: camera.format,
         cameraMountName: await this.mountName(transaction, camera.mountId),
-        lensId: lens?.id,
-        lensTitle: lens && (lens.nickname ?? `${lens.brand} ${lens.model}`),
-        lensMountName:
-          lens && (await this.mountName(transaction, lens.mountId)),
+        lenses,
       })
       .onConflictDoNothing()
       .returning({ id: filmRollSessions.id });
@@ -676,6 +696,30 @@ export class FilmRollsService {
             )
           );
       }
+      if (input.action === 'changeLenses' && session) {
+        const loaded = await this.cameras.captureForRoll(
+          transaction,
+          ownerId,
+          session.cameraId
+        );
+        await transaction
+          .update(filmRollSessions)
+          .set({
+            lenses: await this.captureLenses(
+              transaction,
+              ownerId,
+              loaded!,
+              input.lensIds
+            ),
+          })
+          .where(
+            and(
+              eq(filmRollSessions.ownerId, ownerId),
+              eq(filmRollSessions.id, session.id),
+              isNull(filmRollSessions.deletedAt)
+            )
+          );
+      }
       if (input.action === 'load' && camera)
         await this.addSession(
           transaction,
@@ -683,7 +727,7 @@ export class FilmRollsService {
           id,
           camera,
           { id: input.sessionId, loadedDate: input.loadedDate, open: true },
-          input.lensId
+          input.lensIds
         );
       if (input.action === 'addScan') {
         await this.validateScan(

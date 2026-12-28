@@ -75,6 +75,11 @@ export const filmRollSessions = pgTable(
     cameraFormat: text('camera_format').notNull(),
     // Names as recorded: no join, so a rename or a deletion leaves them alone.
     cameraMountName: text('camera_mount_name'),
+    lenses: jsonb('lenses')
+      .$type<{ id: string; title: string; mountName: string | null }[]>()
+      .notNull()
+      .default([]),
+    // shortcut: the single-lens columns are no longer read or written; drop them in a later release.
     lensId: uuid('lens_id'),
     lensTitle: text('lens_title'),
     lensMountName: text('lens_mount_name'),

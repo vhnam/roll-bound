@@ -9,14 +9,14 @@ export type LensOptionText = {
 /**
  * The owned lenses for a roll in an interchangeable camera: the same mount first,
  * then favorites. Other mounts are listed on request, or when the camera's mount
- * is unknown. Unknown mount matches nothing. The chosen lens stays listed.
+ * is unknown. Unknown mount matches nothing. Chosen lenses stay listed.
  */
 export function lensOptions(
   lenses: Lens[],
   camera: Camera,
   showOtherMounts: boolean,
   text: LensOptionText,
-  selectedId = ''
+  selectedIds: readonly string[] = []
 ) {
   const isSameMount = (lens: Lens) =>
     camera.mountId !== null && lens.mountId === camera.mountId;
@@ -28,7 +28,7 @@ export function lensOptions(
         showOtherMounts ||
         camera.mountId === null ||
         isSameMount(lens) ||
-        lens.id === selectedId
+        selectedIds.includes(lens.id)
     )
     // The api lists lenses by brand, model and ID, which breaks the ties.
     .sort(

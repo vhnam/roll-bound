@@ -66,28 +66,27 @@ test('MT7, MT8: only the same known mount matches, with the caveat; Unknown moun
   await page.getByRole('button', { name: 'Load roll' }).click();
   await page.getByLabel('Camera').click();
   await page.getByRole('option', { name: 'Nikon Known' }).click();
-  await page.getByLabel('Lens (optional)').click();
   await expect(
-    page.getByRole('option', {
+    page.getByRole('checkbox', {
       name: `${matching.brand} ${matching.model} — Same mount`,
     })
   ).toBeVisible();
   await expect(
-    page.getByRole('option', { name: /Similar|Unknown/ })
+    page.getByRole('checkbox', { name: /Similar|Unknown/ })
   ).toHaveCount(0);
   await expect(page.getByText(/The same mount usually fits/)).toBeVisible();
-  await page.keyboard.press('Escape');
 
   await page.getByLabel('Camera').click();
   await page.getByRole('option', { name: 'Nikon Mystery' }).click();
-  await page.getByLabel('Lens (optional)').click();
   // An unknown camera mount lists every owned lens, none as the same mount.
   for (const model of ['Same', 'Similar', 'Unknown']) {
     await expect(
-      page.getByRole('option', { name: `Match ${model}`, exact: true })
+      page.getByRole('checkbox', { name: `Match ${model}`, exact: true })
     ).toBeVisible();
   }
-  await expect(page.getByRole('option', { name: /Same mount/ })).toHaveCount(0);
+  await expect(page.getByRole('checkbox', { name: /Same mount/ })).toHaveCount(
+    0
+  );
   await expect(page.getByText(/The same mount usually fits/)).toHaveCount(0);
 });
 
@@ -103,7 +102,7 @@ test('MT4: a recorded roll keeps the old mount name after a rename, gear shows t
     sessionId: randomUUID(),
     expectedVersion: 1,
     cameraId: camera.id,
-    lensId: lens.id,
+    lensIds: [lens.id],
     loadedDate: null,
     shootingIso: null,
   });

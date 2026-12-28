@@ -110,8 +110,9 @@ A roll has at most one loading record: the camera used, dates and shooting detai
 - A loading record is **open** while the roll is Loaded, and closed once it is unloaded. A camera has at most one open loading record.
 - The loading record captures the camera's title and format when it is created. The roll shows these recorded values, so a later rename of the camera, or marking it no longer owned, does not change the roll's history (AC27 of the gear spec).
 - The roll shows its exposed frames against its exposure capacity, such as “24 of 36”, when both are recorded.
-- Loading a roll into an interchangeable camera offers an optional **Lens**: owned lenses with the camera's mount, favorites first and marked “Same mount”, with the note from [Mounts](spec-mounts.md). **Show lenses with other mounts** adds the rest. A camera with Unknown mount lists every owned lens. A fixed camera has no choice.
-- The loading record keeps the lens name and the camera and lens mount names as they were, so a later rename does not change them. A past roll and a history correction do not record a lens yet.
+- Loading a roll into an interchangeable camera offers optional **Lenses**, any number up to 20 (changed 2026-12-28): owned lenses with the camera's mount, favorites first and marked “Same mount”, with the note from [Mounts](spec-mounts.md). **Show lenses with other mounts** adds the rest. A camera with Unknown mount lists every owned lens. A fixed camera has no choice.
+- The loading record keeps each lens name and the camera and lens mount names as they were, so a later rename does not change them. A past roll and a history correction do not record lenses yet.
+- **Change lenses** on a loaded roll in an interchangeable camera replaces the list of its open loading record, with the same choices as loading (added 2026-12-28). The record does not say which frames a lens took. It cannot be changed after unloading.
 
 ### Camera rules
 
@@ -342,6 +343,6 @@ This section is a recommendation for the plan, not a requirement.
 
 ## Out of scope
 
-Lab accounts and integration, lab orders and batches, frame-level exposures, a lens on a past roll or a history correction, adding a lens from the load form, negative archives, scan files and digital assets, galleries, expiry notifications, purchase suggestions, cost analytics, bulk film loading and respooling, reloading a roll after unloading, an audit log of changes, and more than one roll loaded in a camera with interchangeable backs.
+Lab accounts and integration, lab orders and batches, frame-level exposures, lenses on a past roll or a history correction, which frames each lens took, adding a lens from the load form, negative archives, scan files and digital assets, galleries, expiry notifications, purchase suggestions, cost analytics, bulk film loading and respooling, reloading a roll after unloading, an audit log of changes, and more than one roll loaded in a camera with interchangeable backs.
 
 Receipt tracking and its relationship to roll and scan costs are specified in [Lab Receipts](spec-lab-receipts.md).

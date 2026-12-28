@@ -92,6 +92,11 @@ export function planAction(
     return { status: roll.status };
   }
 
+  if (input.action === 'changeLenses') {
+    if (!session) throw new Error('Loaded roll has no open session.');
+    return { status: 'loaded' };
+  }
+
   if (input.action === 'unload') {
     if (roll.status !== 'loaded') throw notAvailable();
     if (!session) throw new Error('Loaded roll has no open session.');

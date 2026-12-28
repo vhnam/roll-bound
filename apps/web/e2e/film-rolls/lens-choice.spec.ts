@@ -49,32 +49,29 @@ test('MT7: loads a same-mount lens from another brand, and keeps a chosen lens',
   await page.getByRole('button', { name: 'Load roll' }).click();
   await page.getByLabel('Camera').click();
   await page.getByRole('option', { name: 'Nikon S2' }).click();
-  const lens = page.getByLabel('Lens (optional)');
-  await lens.click();
-  await expect(
-    page.getByRole('option', { name: 'Zeiss Sonnar — Same mount' })
-  ).toBeVisible();
-  await expect(page.getByRole('option', { name: /Canon/ })).toHaveCount(0);
-  await page.keyboard.press('Escape');
+  const zeiss = page.getByRole('checkbox', {
+    name: 'Zeiss Sonnar — Same mount',
+  });
+  const canon = page.getByRole('checkbox', { name: 'Canon FD 50' });
+  await expect(zeiss).toBeVisible();
+  await expect(canon).toHaveCount(0);
 
   const others = page.getByLabel('Show lenses with other mounts');
   await others.check();
-  await lens.click();
-  await page.getByRole('option', { name: 'Canon FD 50' }).click();
+  await canon.check();
   await others.uncheck();
-  await expect(lens).toContainText('Canon FD 50');
+  // A chosen lens of another mount stays listed.
+  await expect(canon).toBeChecked();
 
-  await lens.click();
-  await page.getByRole('option', { name: 'Zeiss Sonnar — Same mount' }).click();
-  await expect(lens).toContainText('Zeiss Sonnar');
+  await zeiss.check();
   await page.getByRole('button', { name: 'Save loading' }).click();
   await expect
     .poll(
       async () =>
         (await (await page.request.get(`/api/film-rolls/${roll}`)).json())
-          .loading?.lensId
+          .loading?.lenses.length
     )
-    .toBe(sameMount);
+    .toBe(2);
 });
 
 test('picking a different camera clears the lens, back confirmation and other-mount toggle', async ({
@@ -124,18 +121,17 @@ test('picking a different camera clears the lens, back confirmation and other-mo
   await page.getByRole('option', { name: 'Nikon S2' }).click();
   const others = page.getByLabel('Show lenses with other mounts');
   await others.check();
-  const lens = page.getByLabel('Lens (optional)');
-  await lens.click();
-  await page.getByRole('option', { name: 'Canon FD 50' }).click();
+  const lens = page.getByRole('checkbox', { name: 'Canon FD 50' });
+  await lens.check();
   const back = page.getByRole('checkbox', { name: /back/i });
   await back.check();
-  await expect(lens).toContainText('Canon FD 50');
+  await expect(lens).toBeChecked();
   await expect(back).toBeChecked();
   await expect(others).toBeChecked();
 
   await page.getByRole('combobox', { name: 'Camera' }).click();
   await page.getByRole('option', { name: 'Nikon S3' }).click();
-  await expect(lens).not.toContainText('Canon FD 50');
+  await expect(lens).toHaveCount(0);
   await expect(others).not.toBeChecked();
   await expect(back).not.toBeChecked();
 });

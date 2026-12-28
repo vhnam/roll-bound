@@ -20,6 +20,7 @@ import {
   FilmRollDiscardButton,
   FilmRollDiscardPanel,
 } from '#/features/film-rolls/components/film-roll-discard';
+import { FilmRollLenses } from '#/features/film-rolls/components/film-roll-lens';
 import {
   FilmRollLoadingButton,
   FilmRollLoadingForm,
@@ -311,17 +312,31 @@ function LoadedFilmRoll({
                 [translate('cameraMount'), roll.loading.cameraMountName],
                 [
                   translate('lens'),
-                  roll.loading.lensId && (
-                    <Link
-                      key="lens"
-                      className="underline"
-                      href={`/gear/lenses/${roll.loading.lensId}`}
-                    >
-                      {roll.loading.lensTitle}
-                    </Link>
+                  roll.loading.lenses.length > 0 && (
+                    <ul key="lenses">
+                      {roll.loading.lenses.map((lens) => (
+                        <li key={lens.id}>
+                          <Link
+                            className="underline"
+                            href={`/gear/lenses/${lens.id}`}
+                          >
+                            {lens.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
                   ),
                 ],
-                [translate('lensMount'), roll.loading.lensMountName],
+                [
+                  translate('lensMount'),
+                  [
+                    ...new Set(
+                      roll.loading.lenses.flatMap(
+                        (lens) => lens.mountName ?? []
+                      )
+                    ),
+                  ].join(', '),
+                ],
                 [
                   translate('cameraFormat'),
                   formatLabels[roll.loading.cameraFormat as FilmFormat] ??
@@ -351,6 +366,10 @@ function LoadedFilmRoll({
                 [translate('shootingNotes'), roll.loading.shootingNotes],
               ]}
             />
+            {roll.status === 'loaded' &&
+              camera?.lensType === 'interchangeable' && (
+                <FilmRollLenses roll={roll} camera={camera} />
+              )}
           </DetailsCard>
         )}
       </div>

@@ -981,7 +981,7 @@ describe('/api/film-rolls', () => {
     );
   });
 
-  it('loads a lens with a roll and keeps the mount names as recorded', async () => {
+  it('loads lenses with a roll and keeps the mount names as recorded', async () => {
     const http = request(app.getHttpServer());
     const post = (path: string, body: object) =>
       http.post(path).set('Origin', origin).set('Cookie', owner).send(body);
@@ -1032,7 +1032,7 @@ describe('/api/film-rolls', () => {
         sessionId: randomUUID(),
         expectedVersion: 1,
         cameraId,
-        lensId: chosen,
+        lensIds: [chosen],
         loadedDate: null,
         shootingIso: null,
       });
@@ -1048,15 +1048,41 @@ describe('/api/film-rolls', () => {
       .expect(200);
     expect(roll.body.loading).toMatchObject({
       cameraMountName: mountName,
-      lensId,
-      lensTitle: 'Voigtlander Nokton',
-      lensMountName: mountName,
+      lenses: [{ id: lensId, title: 'Voigtlander Nokton', mountName }],
     });
     const lens = await http
       .get(`/api/gear/lenses/${lensId}`)
       .set('Cookie', owner)
       .expect(200);
     expect(lens.body.canDelete).toBe(false);
+    const secondId = randomUUID();
+    await post('/api/gear/lenses', {
+      id: secondId,
+      brand: 'Zeiss',
+      model: 'Planar',
+      nickname: null,
+      mountId,
+      focalMinMm: 28,
+      focalMaxMm: 28,
+      maxApertureWide: 2.8,
+      maxApertureTele: null,
+    }).expect(201);
+    const change = (chosen: string[], expectedVersion: number) =>
+      post(`/api/film-rolls/${rollId}/actions`, {
+        action: 'changeLenses',
+        expectedVersion,
+        lensIds: chosen,
+      });
+    await change([randomUUID()], 2).expect(400);
+    await change([lensId, lensId], 2).expect(400);
+    const without = await change([], 2).expect(200);
+    expect(without.body.loading.lenses).toEqual([]);
+    await change([lensId], 2).expect(409);
+    const both = await change([lensId, secondId], 3).expect(200);
+    expect(both.body.status).toBe('loaded');
+    expect(
+      both.body.loading.lenses.map((item: { id: string }) => item.id)
+    ).toEqual([lensId, secondId]);
   });
   it('records a past roll and corrects it without losing its loading record', async () => {
     const http = request(app.getHttpServer());
