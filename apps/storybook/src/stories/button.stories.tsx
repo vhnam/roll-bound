@@ -10,6 +10,9 @@ const variants = [
   'secondary',
   'ghost',
   'destructive',
+  'success',
+  'warning',
+  'info',
   'link',
 ] as const;
 const textSizes = ['xs', 'sm', 'default', 'lg'] as const;
