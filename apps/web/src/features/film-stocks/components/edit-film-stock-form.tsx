@@ -102,11 +102,11 @@ function LoadedFilmStockForm({
       submitLabel={translate('saveChanges')}
       controller={controller}
       headerActions={
-        renderActions ? (
-          renderActions(stock, controller)
-        ) : (
-          <CatalogStatusBadge status={stock.status} />
-        )
+        renderActions
+          ? renderActions(stock, controller)
+          : stock.status === 'archived' && (
+              <CatalogStatusBadge status={stock.status} />
+            )
       }
       currentStockId={stock.id}
       currentOriginalStock={stock.originalStock}

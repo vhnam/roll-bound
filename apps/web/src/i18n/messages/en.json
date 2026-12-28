@@ -1126,6 +1126,7 @@
     "youArchivedNote": "You archived this film stock.",
     "manufacturerRow": "Manufacturer",
     "originalRow": "Original film stock",
+    "derivedRow": "Based on this stock",
     "filmTypeRow": "Film type",
     "boxIsoRow": "Box ISO",
     "stillFormatsRow": "Still formats",
