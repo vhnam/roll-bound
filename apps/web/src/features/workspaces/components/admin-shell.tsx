@@ -27,11 +27,21 @@ const navGroups = (translate: Translate): NavGroup[] => [
         icon: IconHome,
         exact: true,
       },
+    ],
+  },
+  {
+    label: translate('nav.gear'),
+    items: [
       {
         title: translate('nav.mounts'),
         href: '/admin/mounts',
         icon: IconPlugConnected,
       },
+    ],
+  },
+  {
+    label: translate('nav.film'),
+    items: [
       {
         title: translate('nav.filmStocks'),
         href: '/admin/film-stocks',
@@ -118,6 +128,7 @@ export function AdminShell(props: AdminShellProps) {
     <AppShell
       navGroups={navGroups(translate)}
       crumbsFor={(pathname) => crumbsFor(translate, pathname)}
+      headerClassName="border-l-2 border-l-primary bg-primary/10 group-data-[collapsible=icon]:px-0.5"
       {...props}
     />
   );
