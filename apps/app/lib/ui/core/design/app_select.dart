@@ -47,8 +47,6 @@ class _AppSelectState<T> extends State<AppSelect<T>> {
     itemHeight: widget.itemHeight,
     iconSize: iconSize,
     borderRadius: BorderRadius.zero,
-    // The muted color: the page and the fields are the background color.
-    dropdownColor: Theme.of(context).colorScheme.surfaceContainerHighest,
     decoration: widget.decoration,
     validator: widget.validator,
     // The closed field shows the item without its check.

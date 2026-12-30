@@ -137,6 +137,8 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
   );
   return base.copyWith(
     extensions: [status],
+    // Menus and suggestions, which must stand out from the page and the fields.
+    canvasColor: colors.surfaceContainerHighest,
     textTheme: base.textTheme.copyWith(
       headlineSmall: role(titleStyle),
       titleLarge: role(titleStyle),
