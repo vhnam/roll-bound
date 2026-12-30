@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/labeled.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/features/auth/view_models/sign_in_view_model.dart';
@@ -64,27 +65,31 @@ class _SignInScreenState extends State<SignInScreen> {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
-                TextFormField(
-                  key: const Key('email'),
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  autocorrect: false,
-                  autofillHints: const [AutofillHints.email],
-                  textInputAction: TextInputAction.next,
-                  decoration: InputDecoration(labelText: text.email),
-                  validator: (value) =>
-                      value!.trim().isEmpty ? text.emailRequired : null,
+                Labeled(
+                  label: text.email,
+                  child: TextFormField(
+                    key: const Key('email'),
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.next,
+                    validator: (value) =>
+                        value!.trim().isEmpty ? text.emailRequired : null,
+                  ),
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
-                  key: const Key('password'),
-                  controller: _password,
-                  obscureText: true,
-                  autofillHints: const [AutofillHints.password],
-                  onFieldSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(labelText: text.password),
-                  validator: (value) =>
-                      value!.isEmpty ? text.passwordRequired : null,
+                Labeled(
+                  label: text.password,
+                  child: TextFormField(
+                    key: const Key('password'),
+                    controller: _password,
+                    obscureText: true,
+                    autofillHints: const [AutofillHints.password],
+                    onFieldSubmitted: (_) => _submit(),
+                    validator: (value) =>
+                        value!.isEmpty ? text.passwordRequired : null,
+                  ),
                 ),
                 const SizedBox(height: 24),
                 if (failure != null) ...[

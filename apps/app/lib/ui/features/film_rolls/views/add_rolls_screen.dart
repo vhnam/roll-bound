@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/labeled.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
@@ -124,24 +125,24 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
         // A new stock starts the field again, with its own formats.
         KeyedSubtree(
           key: ValueKey(_stock?.id),
-          child: DropdownButtonFormField<String>(
-            key: const Key('format'),
-            initialValue: _format,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: text.format,
-              errorText: errorFor('format'),
+          child: Labeled(
+            label: text.format,
+            child: DropdownButtonFormField<String>(
+              key: const Key('format'),
+              initialValue: _format,
+              isExpanded: true,
+              decoration: InputDecoration(errorText: errorFor('format')),
+              validator: (value) => value == null ? text.chooseFormat : null,
+              items: [
+                for (final format in _stock?.formats ?? const <String>[])
+                  DropdownMenuItem(
+                    key: Key('format-$format'),
+                    value: format,
+                    child: Text(formatLabel(text, format)),
+                  ),
+              ],
+              onChanged: (format) => setState(() => _format = format),
             ),
-            validator: (value) => value == null ? text.chooseFormat : null,
-            items: [
-              for (final format in _stock?.formats ?? const <String>[])
-                DropdownMenuItem(
-                  key: Key('format-$format'),
-                  value: format,
-                  child: Text(formatLabel(text, format)),
-                ),
-            ],
-            onChanged: (format) => setState(() => _format = format),
           ),
         ),
         NumberField(
@@ -184,37 +185,37 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
           max: 9999,
           errorText: errorFor('expiryYear'),
         ),
-        DropdownButtonFormField<int?>(
-          key: const Key('expiryMonth'),
-          initialValue: _month,
-          decoration: InputDecoration(
-            labelText: text.expiryMonth,
-            errorText: errorFor('expiryMonth'),
-          ),
-          validator: (month) => month != null && _year.text.trim().isEmpty
-              ? text.expiryYearRequired
-              : null,
-          items: [
-            DropdownMenuItem(
-              key: const Key('month-none'),
-              child: Text(text.notRecorded),
-            ),
-            for (var month = 1; month <= 12; month++)
+        Labeled(
+          label: text.expiryMonth,
+          child: DropdownButtonFormField<int?>(
+            key: const Key('expiryMonth'),
+            initialValue: _month,
+            decoration: InputDecoration(errorText: errorFor('expiryMonth')),
+            validator: (month) => month != null && _year.text.trim().isEmpty
+                ? text.expiryYearRequired
+                : null,
+            items: [
               DropdownMenuItem(
-                key: Key('month-$month'),
-                value: month,
-                child: Text(months.format(DateTime(2000, month))),
+                key: const Key('month-none'),
+                child: Text(text.notRecorded),
               ),
-          ],
-          onChanged: (month) => setState(() => _month = month),
+              for (var month = 1; month <= 12; month++)
+                DropdownMenuItem(
+                  key: Key('month-$month'),
+                  value: month,
+                  child: Text(months.format(DateTime(2000, month))),
+                ),
+            ],
+            onChanged: (month) => setState(() => _month = month),
+          ),
         ),
-        TextFormField(
-          key: const Key('source'),
-          controller: _source,
-          maxLength: 200,
-          decoration: InputDecoration(
-            labelText: text.source,
-            errorText: errorFor('source'),
+        Labeled(
+          label: text.source,
+          child: TextFormField(
+            key: const Key('source'),
+            controller: _source,
+            maxLength: 200,
+            decoration: InputDecoration(errorText: errorFor('source')),
           ),
         ),
         MoneyFields(
@@ -267,24 +268,27 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
       },
       onSelected: _choose,
       fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
-          TextFormField(
-            key: const Key('stock'),
-            controller: controller,
-            focusNode: focusNode,
-            autocorrect: false,
-            decoration: InputDecoration(
-              labelText: text.filmStock,
-              prefixIcon: const Icon(Icons.search),
-              errorText: refused,
+          Labeled(
+            label: text.filmStock,
+            child: TextFormField(
+              key: const Key('stock'),
+              controller: controller,
+              focusNode: focusNode,
+              autocorrect: false,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                errorText: refused,
+              ),
+              // Edited text is no longer the chosen stock.
+              onChanged: (value) {
+                if (_stock case final stock?
+                    when value != _label(text, stock)) {
+                  _choose(null);
+                }
+              },
+              onFieldSubmitted: (_) => onSubmitted(),
+              validator: (_) => _stock == null ? text.chooseStock : null,
             ),
-            // Edited text is no longer the chosen stock.
-            onChanged: (value) {
-              if (_stock case final stock? when value != _label(text, stock)) {
-                _choose(null);
-              }
-            },
-            onFieldSubmitted: (_) => onSubmitted(),
-            validator: (_) => _stock == null ? text.chooseStock : null,
           ),
     );
     // Not a helper text, which an error would replace.
