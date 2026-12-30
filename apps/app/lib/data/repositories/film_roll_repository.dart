@@ -4,7 +4,6 @@ import 'package:http/http.dart' as http;
 
 import 'package:rollbound/data/models/camera_json.dart';
 import 'package:rollbound/data/models/film_roll_json.dart';
-import 'package:rollbound/data/models/film_stock_json.dart';
 import 'package:rollbound/data/models/lab_json.dart';
 import 'package:rollbound/data/models/lens_json.dart';
 import 'package:rollbound/data/models/new_rolls_json.dart';
@@ -13,7 +12,6 @@ import 'package:rollbound/data/models/scanner_json.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
-import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/lab.dart';
 import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
@@ -21,7 +19,7 @@ import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/domain/models/scanner.dart';
 
 /// The account's film rolls on the server, and the cameras, lenses, labs and
-/// film stocks that their forms choose from.
+/// scanners that their forms choose from.
 class FilmRollRepository {
   FilmRollRepository(this._api);
 
@@ -43,21 +41,6 @@ class FilmRollRepository {
   /// Active public labs and all of the account's own. Throws when they cannot
   /// be read.
   Future<List<Lab>> fetchLabs() => _fetchList('/api/labs', labFromJson);
-
-  /// Every stock the account sees, archived ones too. Throws when they cannot
-  /// be read.
-  Future<List<FilmStock>> fetchStocks() =>
-      _fetchList('/api/film-stocks', filmStockFromJson);
-
-  /// One stock, archived catalog ones too. Throws when it cannot be read.
-  Future<FilmStock> fetchStock(String id) async {
-    final path = '/api/film-stocks/$id';
-    final response = await _api.get(path);
-    if (response.statusCode != 200) throw http.ClientException(path);
-    return filmStockFromJson(
-      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
-    );
-  }
 
   /// Public scanner models and the account's own, archived ones too. Throws
   /// when they cannot be read.

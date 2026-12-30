@@ -1,5 +1,6 @@
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
+import 'package:rollbound/data/repositories/film_stock_repository.dart';
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/features/auth/view_models/sign_in_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
@@ -14,6 +15,8 @@ import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/data/services/google_auth.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
 import 'package:rollbound/ui/core/design/theme.dart';
+import 'package:rollbound/ui/core/stock_link.dart';
+import 'package:rollbound/ui/features/film_stocks/views/stock_screen.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({
@@ -42,6 +45,7 @@ class _MainAppState extends State<MainApp> {
     client: widget.client,
   );
   late final _session = SessionRepository(api: _api, google: widget.google);
+  late final _stocks = FilmStockRepository(_api);
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -67,44 +71,49 @@ class _MainAppState extends State<MainApp> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _session,
-      builder: (context, _) => MaterialApp(
-        // Signing out must also close the screens opened on top.
-        key: ValueKey(_session.status == SessionStatus.signedIn),
-        title: 'Rollbound',
-        theme: lightTheme,
-        darkTheme: darkTheme,
-        // Null follows the phone, and English when it has neither language.
-        locale: _session.language == null ? null : Locale(_session.language!),
-        supportedLocales: const [Locale('en'), Locale('vi')],
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        home: switch (_session.status) {
-          SessionStatus.starting => const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          ),
-          SessionStatus.unreachable => UnreachableScreen(
-            onRetry: _session.refresh,
-          ),
-          SessionStatus.signedOut => SignInScreen(
-            createViewModel: () => SignInViewModel(_session),
-          ),
-          SessionStatus.signedIn => SignedInScreen(
-            createViewModel: () => RollsViewModel(
-              repository: FilmRollRepository(_api),
-              session: _session,
-              now: widget.now,
+      builder: (context, _) => StockLink(
+        // A view model of its own: the details read the stock by its ID.
+        open: (context, id) =>
+            openStock(context, StocksViewModel(repository: _stocks), id),
+        child: MaterialApp(
+          // Signing out must also close the screens opened on top.
+          key: ValueKey(_session.status == SessionStatus.signedIn),
+          title: 'Rollbound',
+          theme: lightTheme,
+          darkTheme: darkTheme,
+          // Null follows the phone, and English when it has neither language.
+          locale: _session.language == null ? null : Locale(_session.language!),
+          supportedLocales: const [Locale('en'), Locale('vi')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          home: switch (_session.status) {
+            SessionStatus.starting => const Scaffold(
+              body: Center(child: CircularProgressIndicator()),
             ),
-            createStocksViewModel: () =>
-                StocksViewModel(repository: FilmRollRepository(_api)),
-            account: (_) => AccountScreen(
-              email: _session.email,
-              onLanguage: _session.setLanguage,
-              onSignOut: _session.signOut,
+            SessionStatus.unreachable => UnreachableScreen(
+              onRetry: _session.refresh,
             ),
-          ),
-        },
+            SessionStatus.signedOut => SignInScreen(
+              createViewModel: () => SignInViewModel(_session),
+            ),
+            SessionStatus.signedIn => SignedInScreen(
+              createViewModel: () => RollsViewModel(
+                repository: FilmRollRepository(_api),
+                stockRepository: _stocks,
+                session: _session,
+                now: widget.now,
+              ),
+              createStocksViewModel: () => StocksViewModel(repository: _stocks),
+              account: (_) => AccountScreen(
+                email: _session.email,
+                onLanguage: _session.setLanguage,
+                onSignOut: _session.signOut,
+              ),
+            ),
+          },
+        ),
       ),
     );
   }

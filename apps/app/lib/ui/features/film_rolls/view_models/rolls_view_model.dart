@@ -1,6 +1,7 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
+import 'package:rollbound/data/repositories/film_stock_repository.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
@@ -22,17 +23,15 @@ class _Choices<T> {
 class RollsViewModel extends ChangeNotifier {
   RollsViewModel({
     required this._repository,
+    required this._stockRepository,
     required this._session,
     required this._now,
   });
 
   final FilmRollRepository _repository;
+  final FilmStockRepository _stockRepository;
   final SessionRepository _session;
   final DateTime Function() _now;
-
-  /// Opens a film stock's details. The root wiring sets it, as features do not
-  /// import each other.
-  void Function(BuildContext context, String stockId)? openStock;
   List<FilmRoll>? _all;
   List<Camera>? _cameras;
   Future<List<Camera>>? _camerasRead;
@@ -126,7 +125,7 @@ class RollsViewModel extends ChangeNotifier {
 
   Future<void> loadLabs() => _load(_labs, _repository.fetchLabs);
   Future<void> loadLenses() => _load(_lenses, _repository.fetchLenses);
-  Future<void> loadStocks() => _load(_stocks, _repository.fetchStocks);
+  Future<void> loadStocks() => _load(_stocks, _stockRepository.fetchAll);
 
   Future<void> loadScanners() => _load(_scanners, _repository.fetchScanners);
 

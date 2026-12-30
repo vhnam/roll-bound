@@ -5,7 +5,6 @@ import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.da
 import 'package:rollbound/ui/features/film_rolls/views/home_screen.dart';
 import 'package:rollbound/ui/features/film_rolls/views/rolls_screen.dart';
 import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.dart';
-import 'package:rollbound/ui/features/film_stocks/views/stock_screen.dart';
 import 'package:rollbound/ui/features/film_stocks/views/stocks_screen.dart';
 
 /// Home and Film rolls, over one read of the rolls, and Stocks behind the
@@ -35,7 +34,6 @@ class _SignedInScreenState extends State<SignedInScreen> {
   @override
   void initState() {
     super.initState();
-    _rolls.openStock = (context, id) => openStock(context, _stocks, id);
     _search.addListener(() => _rolls.search = _search.text);
     _rolls.load();
   }

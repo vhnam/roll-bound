@@ -10,6 +10,7 @@ import 'package:rollbound/ui/features/film_rolls/views/action_screens.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 import 'package:rollbound/ui/core/format.dart';
+import 'package:rollbound/ui/core/stock_link.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 /// Everything recorded about one roll, in the web's sections.
@@ -121,7 +122,8 @@ class RollScreen extends StatelessWidget {
           ),
       _Section(
         links: {
-          'filmStock': () => rolls.openStock?.call(context, roll.filmStockId),
+          'filmStock': () =>
+              StockLink.of(context).open(context, roll.filmStockId),
         },
         text.roll,
         [
