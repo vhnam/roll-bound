@@ -14,6 +14,10 @@ import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 const _cookie = 'better-auth.session_token=secret';
 
+final _uuid = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+);
+
 class FakeGoogle implements GoogleAuth {
   String? token = 'google-token';
   bool signedOut = false;
@@ -101,6 +105,22 @@ Map<String, Object?> loading(String camera) => {
   'open': true,
 };
 
+/// A camera with the fields the app reads of `cameraSchema`.
+Map<String, Object?> camera(
+  String id,
+  String nickname, [
+  Map<String, Object?> fields = const {},
+]) => {
+  'id': id,
+  'ownership': 'owned',
+  'nickname': nickname,
+  'brand': 'Brand',
+  'model': 'Model',
+  'format': '120',
+  'favorite': false,
+  ...fields,
+};
+
 /// The API's routes, as far as the app sees them.
 class FakeServer {
   bool online = true;
@@ -110,9 +130,7 @@ class FakeServer {
   bool refusesLink = false;
   final requests = <http.Request>[];
   var rolls = <Map<String, Object?>>[];
-  var cameras = <Map<String, Object?>>[
-    {'id': 'camera-1', 'ownership': 'owned'},
-  ];
+  var cameras = <Map<String, Object?>>[camera('camera-1', 'Mamiya 7')];
   bool rollsFail = false;
   bool camerasFail = false;
 
@@ -174,9 +192,77 @@ class FakeServer {
         await heldCameras?.future;
         return http.Response(body, 200);
       default:
+        final path = request.url.pathSegments;
+        if (path.length == 4 && path.last == 'actions') {
+          return _act(path[2], jsonDecode(request.body));
+        }
         return http.Response('{}', 404);
     }
   });
+
+  /// The bodies of the actions sent.
+  List<Map<String, dynamic>> get actions => [
+    for (final request in requests)
+      if (request.url.path.endsWith('/actions'))
+        jsonDecode(request.body) as Map<String, dynamic>,
+  ];
+
+  /// Loses the request, before or after the server has applied it.
+  bool loseNext = false;
+  bool loseNextAnswer = false;
+
+  /// Answers the next action with this instead.
+  http.Response? refusal;
+
+  /// `POST /api/film-rolls/{id}/actions`, as far as the app relies on it: the
+  /// version is checked first, and nothing is applied twice.
+  http.Response _act(String id, Map<String, dynamic> body) {
+    if (loseNext) {
+      loseNext = false;
+      throw http.ClientException('lost');
+    }
+    if (refusal case final answer?) {
+      refusal = null;
+      return answer;
+    }
+    final index = rolls.indexWhere((roll) => roll['id'] == id);
+    final found = rolls[index];
+    if (found['version'] != body['expectedVersion']) {
+      return http.Response('{"code":"STALE_VERSION","message":"Stale."}', 409);
+    }
+    rolls[index] = {
+      ...found,
+      'version': (found['version'] as int) + 1,
+      ...switch (body['action']) {
+        'load' => {
+          'status': 'loaded',
+          'shootingIso': body['shootingIso'],
+          'loading': {
+            ...loading('Mamiya 7'),
+            'id': body['sessionId'],
+            'cameraId': body['cameraId'],
+            'loadedDate': body['loadedDate'],
+          },
+        },
+        'unload' => {
+          'status': 'exposed',
+          'loading': {
+            ...found['loading'] as Map<String, Object?>,
+            'unloadedDate': body['unloadedDate'],
+            'exposedFrames': body['exposedFrames'],
+            'shootingNotes': body['shootingNotes'],
+            'open': false,
+          },
+        },
+        _ => throw StateError('action ${body['action']}'),
+      },
+    };
+    if (loseNextAnswer) {
+      loseNextAnswer = false;
+      throw http.ClientException('lost');
+    }
+    return http.Response('{}', 200);
+  }
 }
 
 void main() {
@@ -832,14 +918,12 @@ void main() {
       ) async {
         final notice = find.byKey(const Key('no-camera'));
         server.cameras = [
-          {'id': 'camera-9', 'ownership': 'previouslyOwned'},
+          camera('camera-9', 'Sold', {'ownership': 'previouslyOwned'}),
         ];
         await openHome(tester);
         expect(notice, findsOneWidget);
 
-        server.cameras = [
-          {'id': 'camera-1', 'ownership': 'owned'},
-        ];
+        server.cameras = [camera('camera-1', 'Mamiya 7')];
         await pull(tester, 'home');
         expect(notice, findsNothing);
       });
@@ -869,9 +953,7 @@ void main() {
         await openHome(tester);
 
         server.heldCameras = null;
-        server.cameras = [
-          {'id': 'camera-1', 'ownership': 'owned'},
-        ];
+        server.cameras = [camera('camera-1', 'Mamiya 7')];
         await pull(tester, 'home');
         first.complete();
         await tester.pumpAndSettle();
@@ -902,6 +984,300 @@ void main() {
         server.rolls = [roll('AAAAA1')];
         await pull(tester, 'home');
         expect(find.byKey(const Key('home-empty')), findsNothing);
+      });
+    });
+  }
+
+  for (final language in ['en', 'vi']) {
+    group('actions in $language', () {
+      setUp(() => server.language = language);
+      final text = lookupAppLocalizations(Locale(language));
+
+      Finder byKey(String key) => find.byKey(Key(key));
+
+      /// The details of the one roll the server has.
+      Future<void> openDetails(WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await open(tester);
+        await signIn(tester);
+        expect(locale(tester), language);
+        await tap(tester, 'nav-rolls');
+        await tester.ensureVisible(byKey('tab-all'));
+        await tap(tester, 'tab-all');
+        await tap(tester, 'roll-id-AAAAA1');
+      }
+
+      Future<void> openLoad(WidgetTester tester) async {
+        await openDetails(tester);
+        await tap(tester, 'action-load');
+      }
+
+      Future<void> enter(WidgetTester tester, String key, String value) async {
+        await tester.enterText(byKey(key), value);
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('offers only the actions that the status allows', (
+        tester,
+      ) async {
+        for (final (status, offered) in [
+          ('inStock', ['load']),
+          ('loaded', ['unload']),
+          ('exposed', <String>[]),
+          ('discarded', <String>[]),
+        ]) {
+          server.rolls = [
+            roll('AAAAA1', {'status': status}),
+          ];
+          FlutterSecureStorage.setMockInitialValues({});
+          await openDetails(tester);
+          for (final action in ['load', 'unload']) {
+            expect(
+              byKey('action-$action'),
+              offered.contains(action) ? findsOneWidget : findsNothing,
+              reason: '$status $action',
+            );
+          }
+        }
+      });
+
+      testWidgets('loads a roll into a camera chosen from the usable ones', (
+        tester,
+      ) async {
+        server.rolls = [
+          roll('AAAAA1', {'shootingIso': 400}),
+          roll('BUSY00', {
+            'status': 'loaded',
+            'loading': {...loading('Busy'), 'cameraId': 'busy'},
+          }),
+        ];
+        server.cameras = [
+          camera('busy', 'Busy', {'favorite': true}),
+          camera('sold', 'Sold', {'ownership': 'previouslyOwned'}),
+          camera('small', 'Small', {'format': '35mm'}),
+          camera('plain', 'Plain'),
+          camera('loved', 'Loved', {'favorite': true}),
+        ];
+        await openLoad(tester);
+
+        final tiles = tester
+            .widgetList<RadioListTile<String>>(
+              find.byType(RadioListTile<String>),
+            )
+            .toList();
+        expect(
+          [for (final tile in tiles) (tile.value, tile.enabled)],
+          [('loved', true), ('plain', true), ('busy', false), ('sold', false)],
+        );
+        expect(
+          shows(byKey('camera-busy'), text.cameraHasLoaded('Kodak Portra 400')),
+          findsOneWidget,
+        );
+        expect(
+          shows(byKey('camera-sold'), text.previouslyOwned),
+          findsOneWidget,
+        );
+        expect(find.textContaining(text.lenses), findsNothing);
+        expect(
+          shows(byKey('loadedDate'), formatDate('2026-06-30', language)),
+          findsOneWidget,
+        );
+
+        await tap(tester, 'save');
+        expect(server.actions, isEmpty, reason: 'no camera chosen');
+
+        await tap(tester, 'camera-loved');
+        await enter(tester, 'shootingIso', '800');
+        await tap(tester, 'save');
+
+        final sent = server.actions.single;
+        expect(sent.remove('sessionId'), matches(_uuid));
+        expect(sent, {
+          'action': 'load',
+          'expectedVersion': 1,
+          'cameraId': 'loved',
+          'loadedDate': '2026-06-30',
+          'shootingIso': 800,
+        });
+        // Back on the details, which show the new state.
+        expect(byKey('action-unload'), findsOneWidget);
+      });
+
+      String value(WidgetTester tester, String key) => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: byKey(key),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+
+      Map<String, Object?> loaded() =>
+          roll('AAAAA1', {'status': 'loaded', 'loading': loading('Mamiya 7')});
+
+      testWidgets('unloads with the date, frames and notes', (tester) async {
+        server.rolls = [loaded()];
+        await openDetails(tester);
+        await tap(tester, 'action-unload');
+
+        await enter(tester, 'exposedFrames', '1000');
+        await tap(tester, 'save');
+        expect(server.actions, isEmpty, reason: 'out of range');
+
+        await enter(tester, 'exposedFrames', '10');
+        await enter(tester, 'shootingNotes', ' Harbor at dusk ');
+        await tap(tester, 'unloadedDate');
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        await tap(tester, 'save');
+
+        expect(server.actions.single, {
+          'action': 'unload',
+          'expectedVersion': 1,
+          'unloadedDate': '2026-06-30',
+          'exposedFrames': 10,
+          'shootingNotes': 'Harbor at dusk',
+        });
+        expect(shows(byKey('field-exposedFrames'), '10'), findsOneWidget);
+        expect(byKey('action-unload'), findsNothing);
+      });
+
+      testWidgets('keeps the entries of a failed save and retries it', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        await enter(tester, 'shootingIso', '800');
+        server.loseNext = true;
+        await tap(tester, 'save');
+
+        expect(byKey('failure-unconfirmed'), findsOneWidget);
+        expect(value(tester, 'shootingIso'), '800');
+
+        await tap(tester, 'save');
+        expect(server.actions.map((sent) => sent['sessionId']).toSet(), {
+          server.actions.first['sessionId'],
+        });
+        expect(server.actions, hasLength(2));
+        expect(server.rolls.single['version'], 2);
+        expect(byKey('action-unload'), findsOneWidget);
+      });
+
+      testWidgets('records a step once when only the answer was lost', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        // The roll cannot be read back either, so the person retries.
+        server.loseNextAnswer = true;
+        server.rollsFail = true;
+        await tap(tester, 'save');
+        expect(byKey('failure-unconfirmed'), findsOneWidget);
+
+        server.rollsFail = false;
+        await tap(tester, 'save');
+        expect(byKey('failure-changed'), findsNothing);
+        expect(byKey('action-unload'), findsOneWidget);
+        expect(server.rolls.single['version'], 2);
+      });
+
+      testWidgets('takes a roll read back as recorded for saved', (
+        tester,
+      ) async {
+        server.rolls = [loaded()];
+        await openDetails(tester);
+        await tap(tester, 'action-unload');
+        server.loseNextAnswer = true;
+        await tap(tester, 'save');
+
+        expect(byKey('save'), findsNothing);
+        expect(server.actions, hasLength(1));
+        expect(byKey('action-unload'), findsNothing);
+      });
+
+      testWidgets('says that the roll changed and keeps the entries', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        await enter(tester, 'shootingIso', '800');
+        server.rolls = [
+          roll('AAAAA1', {'version': 2}),
+        ];
+        await tap(tester, 'save');
+
+        expect(byKey('failure-changed'), findsOneWidget);
+        expect(value(tester, 'shootingIso'), '800');
+
+        await tap(tester, 'save');
+        expect(server.actions.last['expectedVersion'], 2);
+        expect(byKey('action-unload'), findsOneWidget);
+      });
+
+      testWidgets('does not save over a roll that no longer allows it', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        server.rolls = [
+          roll('AAAAA1', {'status': 'discarded', 'version': 2}),
+        ];
+        await tap(tester, 'save');
+
+        expect(byKey('failure-changed'), findsOneWidget);
+        expect(tester.widget<FilledButton>(byKey('save')).onPressed, isNull);
+      });
+
+      testWidgets('shows what the server refuses', (tester) async {
+        server.rolls = [roll('AAAAA1')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        server.refusal = http.Response('{"code":"CAMERA_IN_USE"}', 409);
+        await tap(tester, 'save');
+        expect(byKey('failure-cameraInUse'), findsOneWidget);
+
+        server.refusal = http.Response(
+          '{"code":"INVALID_INPUT","fields":{"loadedDate":"Too late."}}',
+          400,
+        );
+        await tap(tester, 'save');
+        expect(byKey('failure-invalid'), findsOneWidget);
+        expect(shows(byKey('loadedDate'), text.invalidValue), findsOneWidget);
+      });
+
+      testWidgets('asks to confirm the back of a camera', (tester) async {
+        server.rolls = [roll('AAAAA1')];
+        server.cameras = [
+          camera('backs', 'RB67', {'format': 'perBack'}),
+        ];
+        await openLoad(tester);
+        await tap(tester, 'camera-backs');
+        await tap(tester, 'save');
+        expect(server.actions, isEmpty);
+
+        await tap(tester, 'back-confirmed');
+        await tap(tester, 'save');
+        expect(server.actions.single['cameraId'], 'backs');
+      });
+
+      testWidgets('offers a retry when the cameras cannot be read', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        server.camerasFail = true;
+        await openLoad(tester);
+        expect(byKey('camera-camera-1'), findsNothing);
+
+        server.camerasFail = false;
+        await tap(tester, 'retry');
+        expect(byKey('camera-camera-1'), findsOneWidget);
       });
     });
   }

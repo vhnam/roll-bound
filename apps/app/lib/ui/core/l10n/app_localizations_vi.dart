@@ -312,4 +312,78 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get noRollsYet => 'Chưa có cuộn phim nào';
+
+  @override
+  String get loadRoll => 'Lắp phim';
+
+  @override
+  String get unloadRoll => 'Tháo phim';
+
+  @override
+  String get saveLoading => 'Lưu thông tin lắp phim';
+
+  @override
+  String get saveUnloading => 'Lưu thông tin tháo phim';
+
+  @override
+  String get rollLoaded => 'Đã lắp cuộn phim.';
+
+  @override
+  String get rollUnloaded => 'Đã tháo cuộn phim.';
+
+  @override
+  String get chooseCamera => 'Hãy chọn máy ảnh.';
+
+  @override
+  String get noCompatibleCamera =>
+      'Không có máy ảnh nào dùng được khổ phim này. Hãy thêm trên trang web.';
+
+  @override
+  String get camerasFailed => 'Không tải được các máy ảnh của bạn.';
+
+  @override
+  String get previouslyOwned => 'Từng sở hữu';
+
+  @override
+  String cameraHasLoaded(String title) {
+    return 'Đang lắp $title';
+  }
+
+  @override
+  String backConfirmed(String format) {
+    return 'Tôi đã kiểm tra và xác nhận lưng phim dùng được phim khổ $format';
+  }
+
+  @override
+  String get confirmBack =>
+      'Hãy xác nhận lưng phim của máy phù hợp với khổ phim này.';
+
+  @override
+  String get clearDate => 'Xóa ngày';
+
+  @override
+  String numberBetween(int min, int max) {
+    return 'Nhập số nguyên từ $min đến $max.';
+  }
+
+  @override
+  String get saveFailed =>
+      'Chưa rõ thay đổi đã được lưu hay chưa. Thông tin đã nhập vẫn được giữ. Hãy thử lại.';
+
+  @override
+  String get rollChanged =>
+      'Thông tin cuộn phim đã thay đổi. Hãy kiểm tra trước khi thử lại.';
+
+  @override
+  String get cameraInUse => 'Máy ảnh này đang lắp một cuộn phim khác.';
+
+  @override
+  String get actionNotAllowed => 'Không thể thực hiện thao tác này.';
+
+  @override
+  String get checkFields =>
+      'Máy chủ từ chối. Hãy kiểm tra các trường được đánh dấu.';
+
+  @override
+  String get invalidValue => 'Hãy kiểm tra giá trị này.';
 }

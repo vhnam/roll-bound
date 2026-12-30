@@ -14,6 +14,7 @@ FilmRoll filmRollFromJson(Map<String, dynamic> json) => FilmRoll(
   shortId: json['shortId'] as String,
   createdAt: json['createdAt'] as String,
   status: json['status'] as String,
+  version: json['version'] as int,
   format: json['format'] as String,
   filmStockId: json['filmStockId'] as String,
   stockBrand: json['stock']['brand'] as String,
@@ -47,6 +48,9 @@ FilmRoll filmRollFromJson(Map<String, dynamic> json) => FilmRoll(
 );
 
 Loading _loading(Map<String, dynamic> json) => Loading(
+  id: json['id'] as String,
+  cameraId: json['cameraId'] as String,
+  open: json['open'] as bool,
   cameraTitle: json['cameraTitle'] as String,
   cameraFormat: json['cameraFormat'] as String,
   cameraMountName: json['cameraMountName'] as String?,

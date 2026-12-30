@@ -146,5 +146,50 @@
     }
   },
   "noCamera": "Add a camera on the web before you can load film.",
-  "noRollsYet": "No film rolls yet"
+  "noRollsYet": "No film rolls yet",
+  "loadRoll": "Load roll",
+  "unloadRoll": "Unload roll",
+  "saveLoading": "Save loading",
+  "saveUnloading": "Save unloading",
+  "rollLoaded": "Roll loaded.",
+  "rollUnloaded": "Roll unloaded.",
+  "chooseCamera": "Choose a camera.",
+  "noCompatibleCamera": "No camera takes this format. Add one on the web.",
+  "camerasFailed": "Couldn't load your cameras.",
+  "previouslyOwned": "Previously owned",
+  "cameraHasLoaded": "Has {title} loaded",
+  "@cameraHasLoaded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "backConfirmed": "I confirmed the camera back accepts {format} film",
+  "@backConfirmed": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmBack": "Confirm that the camera back matches the roll format.",
+  "clearDate": "Clear date",
+  "numberBetween": "Enter a whole number from {min} to {max}.",
+  "@numberBetween": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "saveFailed": "Couldn't confirm the save. Your entries are kept. Try again.",
+  "rollChanged": "This roll changed elsewhere. Review it before trying again.",
+  "cameraInUse": "This camera already has a roll loaded.",
+  "actionNotAllowed": "This action is not available.",
+  "checkFields": "The server refused this. Check the marked fields.",
+  "invalidValue": "Check this value."
 }

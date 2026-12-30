@@ -81,6 +81,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 - Screens: Sign in, Home, Rolls, Roll detail, one form per action, Add rolls, Account.
 - The actions are Load, Unload, Send to lab, Mark developed, Discard and Return to stock. **Add scan and Change lenses are not offered.**
 - Loading does not offer lenses. Cameras, film stocks and labs are chosen from existing records and never created or edited.
+- As on the web, loading into a camera that depends on its film back, or has another format, needs a confirmation of the back.
 - Home has no statistics and no first-use steps.
 - A roll's recorded camera is not labelled “Previously owned”, because that needs a separate cameras request.
 - Add rolls creates rolls In stock only. It asks for stock, format, quantity, exposure capacity and expiry, with price and source optional.

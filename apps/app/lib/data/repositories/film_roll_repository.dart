@@ -4,8 +4,11 @@ import 'package:http/http.dart' as http;
 
 import 'package:rollbound/data/models/camera_json.dart';
 import 'package:rollbound/data/models/film_roll_json.dart';
+import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/services/api_client.dart';
+import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/roll_action.dart';
 
 /// The account's film rolls on the server, and the cameras that take them.
 class FilmRollRepository {
@@ -23,12 +26,41 @@ class FilmRollRepository {
     ]..sort((first, second) => second.createdAt.compareTo(first.createdAt));
   }
 
-  /// Whether a camera is owned now. Throws when the cameras cannot be read.
-  Future<bool> ownsCamera() async {
+  /// Every camera, previously owned ones too. Throws when they cannot be read.
+  Future<List<Camera>> fetchCameras() async {
     final response = await _api.get('/api/gear/cameras');
     if (response.statusCode != 200) throw http.ClientException('cameras');
-    return (jsonDecode(utf8.decode(response.bodyBytes)) as List).any(
-      (json) => isOwnedCameraFromJson(json as Map<String, dynamic>),
+    return [
+      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
+        cameraFromJson(json as Map<String, dynamic>),
+    ];
+  }
+
+  /// Null when the server recorded the action, else why it refused. Throws when
+  /// there is no answer, so that it may or may not be recorded.
+  Future<ActionFailure?> act(
+    String rollId,
+    int expectedVersion,
+    ActionInput input,
+  ) async {
+    final response = await _api.post(
+      '/api/film-rolls/$rollId/actions',
+      actionToJson(input, expectedVersion),
+    );
+    if (response.statusCode == 200) return null;
+    if (response.statusCode < 400 || response.statusCode >= 500) {
+      throw http.ClientException('action');
+    }
+    final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
+    return (
+      problem: switch (body['code']) {
+        'STALE_VERSION' => ActionProblem.changed,
+        'CAMERA_IN_USE' => ActionProblem.cameraInUse,
+        'INVALID_STATUS' => ActionProblem.notAllowed,
+        'INVALID_INPUT' => ActionProblem.invalid,
+        _ => ActionProblem.unconfirmed,
+      },
+      fields: {...?(body['fields'] as Map?)?.keys.cast<String>()},
     );
   }
 }

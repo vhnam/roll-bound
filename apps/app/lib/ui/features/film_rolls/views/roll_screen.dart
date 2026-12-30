@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/roll_action.dart';
+import 'package:rollbound/ui/features/film_rolls/views/action_screens.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 import 'package:rollbound/ui/core/format.dart';
@@ -83,6 +85,18 @@ class RollScreen extends StatelessWidget {
       Text(roll.shortId, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
       RollBadges(roll: roll, today: rolls.today),
+      for (final action in actionsFor(roll.status))
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: FilledButton(
+            key: Key('action-${action.name}'),
+            onPressed: () => openAction(context, rolls, roll.id, action),
+            child: Text(switch (action) {
+              RollAction.load => text.loadRoll,
+              RollAction.unload => text.unloadRoll,
+            }),
+          ),
+        ),
       _Section(text.roll, [
         ('filmStock', text.filmStock, '${roll.stockBrand} ${roll.stockName}'),
         ('exposureCapacity', text.exposureCapacity, capacity?.toString()),

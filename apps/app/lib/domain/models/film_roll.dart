@@ -37,6 +37,7 @@ class FilmRoll {
     required this.shortId,
     required this.createdAt,
     required this.status,
+    required this.version,
     required this.format,
     required this.filmStockId,
     required this.stockBrand,
@@ -70,6 +71,9 @@ class FilmRoll {
   final String? developmentLabName, submissionDate, negativeCode;
   final String? processingNotes, developedDate;
   final bool stockArchived, selfDeveloped;
+
+  /// Sent with an action, so that a change made elsewhere is not overwritten.
+  final int version;
   final int? exposureCapacity, expiryYear, expiryMonth, shootingIso;
   final int pushPull;
   final Money? purchasePrice, processingCost;
@@ -133,6 +137,9 @@ class FilmRoll {
 
 class Loading {
   Loading({
+    required this.id,
+    required this.cameraId,
+    required this.open,
     required this.cameraTitle,
     required this.cameraFormat,
     required this.cameraMountName,
@@ -143,7 +150,8 @@ class Loading {
     required this.lenses,
   });
 
-  final String cameraTitle, cameraFormat;
+  final String id, cameraId, cameraTitle, cameraFormat;
+  final bool open;
   final String? cameraMountName, loadedDate, unloadedDate, shootingNotes;
   final int? exposedFrames;
   final List<({String title, String? mountName})> lenses;
