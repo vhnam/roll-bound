@@ -154,8 +154,16 @@ class _Components extends StatelessWidget {
               spacing: Space.sm,
               runSpacing: Space.sm,
               children: [
-                for (final tone in BadgeTone.values)
-                  AppBadge(tone.name, tone: tone),
+                for (final (label, tone) in const [
+                  ('In stock', BadgeTone.secondary),
+                  ('Loaded', BadgeTone.primary),
+                  ('Exposed', BadgeTone.warning),
+                  ('Sent to lab', BadgeTone.info),
+                  ('Developed', BadgeTone.success),
+                  ('Discarded', BadgeTone.destructive),
+                  ('Digitized', BadgeTone.outline),
+                ])
+                  AppBadge(label, tone: tone),
               ],
             ),
           ]),

@@ -51,7 +51,13 @@ class AppBadge extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 2),
-        child: Text(label, style: captionStyle.copyWith(color: foreground)),
+        child: Text(
+          label,
+          style: captionStyle.copyWith(
+            color: foreground,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
       ),
     );
   }
