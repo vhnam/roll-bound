@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/features/film_rolls/views/action_screens.dart';
@@ -171,8 +172,7 @@ class RollScreen extends StatelessWidget {
           (
             'cameraFormat',
             text.cameraFormat,
-            // A camera's “35mm” is a roll's “135”.
-            loading.cameraFormat == '35mm'
+            rollFormatOf(loading.cameraFormat) == '135'
                 ? '135 (35 mm)'
                 : text.formatName(selectKey(loading.cameraFormat)),
           ),

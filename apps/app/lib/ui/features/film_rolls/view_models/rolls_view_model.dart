@@ -66,9 +66,9 @@ class RollsViewModel extends ChangeNotifier {
     final cameras = _camerasRead = _repository.fetchCameras();
     _fetchingCameras = true;
     cameras.then(
-      (read) {
+      (list) {
         if (cameras != _camerasRead) return;
-        _cameras = read;
+        _cameras = list;
         _fetchingCameras = false;
         _notify();
       },

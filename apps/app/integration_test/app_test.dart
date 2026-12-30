@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,24 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/data/services/google_auth.dart';
+import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/ui/app/app.dart';
 
 const _server = String.fromEnvironment('SERVER_URL');
-
-/// A version 4 UUID: the API takes the client's IDs.
-String _uuid() {
-  final random = Random.secure();
-  final hex = [
-    for (var index = 0; index < 32; index++)
-      switch (index) {
-        12 => '4',
-        16 => (8 + random.nextInt(4)).toRadixString(16),
-        _ => random.nextInt(16).toRadixString(16),
-      },
-  ].join();
-  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
-      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
-}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -53,7 +38,7 @@ void main() {
     );
 
     // Made up for this run, for an account that is deleted at its end.
-    final password = _uuid();
+    final password = newId();
     final email =
         'app-test-${DateTime.now().millisecondsSinceEpoch}@example.com';
     final signUp = await post('/api/auth/sign-up/email', {
@@ -76,7 +61,7 @@ void main() {
       expect(deleted.statusCode, 200, reason: 'left behind: $email');
     });
 
-    final stockId = _uuid(), rollId = _uuid();
+    final stockId = newId(), rollId = newId();
     final stock = await post('/api/film-stocks', {
       'id': stockId,
       'brand': 'Test',

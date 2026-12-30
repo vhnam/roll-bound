@@ -1,5 +1,9 @@
 import 'package:rollbound/domain/models/film_roll.dart';
 
+/// The roll format of a camera format: a camera's “35mm” is a roll's “135”.
+String rollFormatOf(String cameraFormat) =>
+    cameraFormat == '35mm' ? '135' : cameraFormat;
+
 class Camera {
   Camera({
     required this.id,
@@ -12,12 +16,9 @@ class Camera {
   final String id, title, format;
   final bool favorite, owned;
 
-  /// The contract's `cameraAccepts`: a per-back or other camera takes any roll,
-  /// and a camera's “35mm” is a roll's “135”.
+  /// The contract's `cameraAccepts`: a per-back or other camera takes any roll.
   bool accepts(String rollFormat) =>
-      needsBackConfirmation ||
-      format == rollFormat ||
-      (format == '35mm' && rollFormat == '135');
+      needsBackConfirmation || rollFormatOf(format) == rollFormat;
 
   /// The camera's format does not say what its back takes.
   bool get needsBackConfirmation => format == 'perBack' || format == 'other';

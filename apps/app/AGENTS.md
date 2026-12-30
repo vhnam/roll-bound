@@ -17,7 +17,7 @@ Flutter mobile app for iOS and Android. The root `AGENTS.md` applies, except its
 | `domain/models/`         | Plain models and their rules: no JSON, HTTP or widgets  |
 | `data/services/`         | Wrappers of the API and of plugins                      |
 | `data/repositories/`     | Reads and writes that return domain models              |
-| `data/models/`           | JSON to domain models                                   |
+| `data/models/`           | JSON to domain models, and domain inputs to JSON        |
 | `ui/features/<feature>/` | `views/` and, when a view has state, `view_models/`     |
 | `ui/core/`, `ui/app/`    | Theme, l10n, formatting; the root widget and its wiring |
 | `config/`                | Build settings                                          |
