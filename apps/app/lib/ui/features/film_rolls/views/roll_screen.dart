@@ -95,6 +95,8 @@ class RollScreen extends StatelessWidget {
             child: Text(switch (action) {
               RollAction.load => text.loadRoll,
               RollAction.unload => text.unloadRoll,
+              RollAction.sendToLab => text.sendToLab,
+              RollAction.markDeveloped => text.markDeveloped,
             }),
           ),
         ),

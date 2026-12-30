@@ -7,6 +7,7 @@ import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
+import 'package:rollbound/ui/features/film_rolls/views/development_screen.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 
 void openAction(
@@ -19,6 +20,11 @@ void openAction(
     builder: (_) => switch (action) {
       RollAction.load => _LoadScreen(rolls: rolls, rollId: rollId),
       RollAction.unload => _UnloadScreen(rolls: rolls, rollId: rollId),
+      RollAction.sendToLab || RollAction.markDeveloped => DevelopmentScreen(
+        rolls: rolls,
+        rollId: rollId,
+        action: action,
+      ),
     },
   ),
 );
@@ -93,18 +99,11 @@ class _LoadScreenState extends State<_LoadScreen> {
   ) {
     final cameras = widget.rolls.cameras;
     if (cameras == null) {
-      return widget.rolls.fetchingCameras
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Text(text.camerasFailed),
-                TextButton(
-                  key: const Key('retry'),
-                  onPressed: widget.rolls.load,
-                  child: Text(text.retry),
-                ),
-              ],
-            );
+      return ChoicesUnread(
+        fetching: widget.rolls.fetchingCameras,
+        message: text.camerasFailed,
+        onRetry: widget.rolls.load,
+      );
     }
     final format = widget.rolls.roll(widget.rollId)!.format;
     final choices = cameraChoices(cameras, widget.rolls.all!, format);
@@ -231,8 +230,7 @@ class _UnloadScreenState extends State<_UnloadScreen> {
       input: () => UnloadInput(
         unloadedDate: _unloadedDate,
         exposedFrames: int.tryParse(_frames.text.trim()),
-        // Trimmed as the server stores it, so a retry can recognize it.
-        shootingNotes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+        shootingNotes: trimmedOrNull(_notes),
       ),
       fields: (context, errorFor) => [
         DateField(
@@ -251,17 +249,11 @@ class _UnloadScreenState extends State<_UnloadScreen> {
           max: 999,
           errorText: errorFor('exposedFrames'),
         ),
-        TextFormField(
+        NotesField(
           key: const Key('shootingNotes'),
           controller: _notes,
-          maxLength: 1000,
-          minLines: 3,
-          maxLines: null,
-          textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(
-            labelText: text.shootingNotes,
-            errorText: errorFor('shootingNotes'),
-          ),
+          label: text.shootingNotes,
+          errorText: errorFor('shootingNotes'),
         ),
       ],
     );

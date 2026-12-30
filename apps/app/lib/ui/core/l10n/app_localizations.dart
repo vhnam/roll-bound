@@ -763,6 +763,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check this value.'**
   String get invalidValue;
+
+  /// No description provided for @sendToLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to lab'**
+  String get sendToLab;
+
+  /// No description provided for @markDeveloped.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark developed'**
+  String get markDeveloped;
+
+  /// No description provided for @saveAsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as sent'**
+  String get saveAsSent;
+
+  /// No description provided for @saveAsDeveloped.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as developed'**
+  String get saveAsDeveloped;
+
+  /// No description provided for @rollSentToLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll sent to lab.'**
+  String get rollSentToLab;
+
+  /// No description provided for @rollDeveloped.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll marked developed.'**
+  String get rollDeveloped;
+
+  /// No description provided for @lab.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab'**
+  String get lab;
+
+  /// No description provided for @chooseLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a lab.'**
+  String get chooseLab;
+
+  /// No description provided for @labsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your labs.'**
+  String get labsFailed;
+
+  /// No description provided for @mine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get mine;
+
+  /// No description provided for @permanentlyClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently closed'**
+  String get permanentlyClosed;
+
+  /// No description provided for @labConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed here: {processes}. Push/pull: {pushPull}.'**
+  String labConfirmed(String processes, String pushPull);
+
+  /// No description provided for @developmentNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'development not recorded'**
+  String get developmentNotRecorded;
+
+  /// No description provided for @notConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed at this lab'**
+  String get notConfirmed;
+
+  /// No description provided for @serviceAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, yes{yes} no{no} other{not recorded}}'**
+  String serviceAnswer(String code);
+
+  /// No description provided for @currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get currency;
+
+  /// No description provided for @currencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. USD'**
+  String get currencyHint;
+
+  /// No description provided for @costBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both cost and currency, or leave both empty.'**
+  String get costBoth;
+
+  /// No description provided for @amountFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number such as 12.50.'**
+  String get amountFormat;
+
+  /// No description provided for @currencyFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a three-letter code, such as USD.'**
+  String get currencyFormat;
 }
 
 class _AppLocalizationsDelegate

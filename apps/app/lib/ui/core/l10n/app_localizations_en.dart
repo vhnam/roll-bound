@@ -409,4 +409,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidValue => 'Check this value.';
+
+  @override
+  String get sendToLab => 'Send to lab';
+
+  @override
+  String get markDeveloped => 'Mark developed';
+
+  @override
+  String get saveAsSent => 'Save as sent';
+
+  @override
+  String get saveAsDeveloped => 'Save as developed';
+
+  @override
+  String get rollSentToLab => 'Roll sent to lab.';
+
+  @override
+  String get rollDeveloped => 'Roll marked developed.';
+
+  @override
+  String get lab => 'Lab';
+
+  @override
+  String get chooseLab => 'Choose a lab.';
+
+  @override
+  String get labsFailed => 'Couldn\'t load your labs.';
+
+  @override
+  String get mine => 'Mine';
+
+  @override
+  String get permanentlyClosed => 'Permanently closed';
+
+  @override
+  String labConfirmed(String processes, String pushPull) {
+    return 'Confirmed here: $processes. Push/pull: $pushPull.';
+  }
+
+  @override
+  String get developmentNotRecorded => 'development not recorded';
+
+  @override
+  String get notConfirmed => 'Not confirmed at this lab';
+
+  @override
+  String serviceAnswer(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'yes': 'yes',
+      'no': 'no',
+      'other': 'not recorded',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get currency => 'Currency';
+
+  @override
+  String get currencyHint => 'e.g. USD';
+
+  @override
+  String get costBoth => 'Enter both cost and currency, or leave both empty.';
+
+  @override
+  String get amountFormat => 'Enter a number such as 12.50.';
+
+  @override
+  String get currencyFormat => 'Enter a three-letter code, such as USD.';
 }

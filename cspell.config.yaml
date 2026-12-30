@@ -20,6 +20,8 @@ ignorePaths:
   - apps/web/src/i18n/messages/vi.json
   - apps/app/lib/ui/core/l10n/app_vi.arb
   - apps/app/lib/ui/core/l10n/app_localizations*.dart
+  # Country names in each language of the app.
+  - apps/app/lib/ui/core/countries.dart
 # Percent-encoded characters in URLs, such as %3Ffrom.
 ignoreRegExpList:
   - /%[0-9A-F]{2}/gi

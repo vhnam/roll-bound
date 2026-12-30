@@ -17,5 +17,19 @@ Map<String, Object?> actionToJson(ActionInput input, int expectedVersion) => {
       'exposedFrames': input.exposedFrames,
       'shootingNotes': input.shootingNotes,
     },
+    DevelopmentInput() => {
+      'developmentLabId': input.developmentLabId,
+      'selfDeveloped': input.selfDeveloped,
+      'submissionDate': input.submissionDate,
+      'process': input.process,
+      'pushPull': input.pushPull,
+      'negativeCode': input.negativeCode,
+      'processingNotes': input.processingNotes,
+      'developedDate': input.developedDate,
+      'processingCost': switch (input.processingCost) {
+        final cost? => {'amount': cost.amount, 'currency': cost.currency},
+        null => null,
+      },
+    },
   },
 };
