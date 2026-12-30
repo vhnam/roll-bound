@@ -12,6 +12,8 @@ For setup, see the [README](../README.md). For working rules, see [AGENTS.md](..
 Browser ──> Web app (Next.js) ──> API (NestJS) ──> PostgreSQL
                                        └──> SMTP
 
+Mobile app (Flutter) ──> API
+
 Browser ──> Landing page (Next.js)
 ```
 
@@ -32,7 +34,7 @@ The web app provides a same-origin proxy for approved API routes.
 
 - The API is authoritative for business rules, authorization and stored data.
 - The API checks input, sessions, data ownership and the origin of writes, independently of the web app. Every route needs a session unless it is marked public.
-- In production, only the web app should be able to reach the API.
+- In production, the web app and the mobile app reach the API. The API is therefore public, and each of its routes checks access itself.
 - The web proxy does not duplicate business logic.
 - Session cookies are HttpOnly and host-only. Session tokens never reach browser JavaScript or response bodies that the browser can read.
 - In the web app, dependencies point from `app/` to `features/` to `shared/`, never back. Features do not import each other.
