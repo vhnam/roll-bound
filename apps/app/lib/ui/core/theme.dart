@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 // The web theme, copied from packages/ui: globals.css (oklch there), fonts.ts and
-// the shapes and sizes of its components. Buttons keep a 48 px touch target
-// around their 32 px.
+// the shapes of its components. Sizes are a phone's: 48 px controls and 14 px
+// text, where the web has 32 and 12.
 // shortcut: copied by hand, so a theme change on the web must be copied too;
 // generate this file when that is missed once.
 
@@ -12,11 +12,11 @@ const _headingFont = 'Space Grotesk';
 /// The web's components are `rounded-none`.
 const _shape = RoundedRectangleBorder();
 
-/// The web's `text-xs`, of buttons, labels and fields.
+/// Of buttons, labels and fields.
 const fieldTextStyle = TextStyle(
   fontFamily: _bodyFont,
-  fontSize: 12,
-  height: 4 / 3,
+  fontSize: 14,
+  height: 10 / 7,
   letterSpacing: 0,
 );
 
@@ -111,19 +111,19 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
   final fill = colors.brightness == Brightness.dark
       ? const Color(0x0BFFFFFF)
       : null;
-  // The web's `h-8 px-2.5 text-xs font-medium`, and `disabled:opacity-50`.
+  // The web's `font-medium` and `disabled:opacity-50`, at a phone's size.
   ButtonStyle button({
     required Color foreground,
     Color? background,
     BorderSide? side,
   }) => ButtonStyle(
     shape: const WidgetStatePropertyAll(_shape),
-    minimumSize: const WidgetStatePropertyAll(Size(32, 32)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 10)),
+    minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
     textStyle: WidgetStatePropertyAll(
       fieldTextStyle.copyWith(fontWeight: FontWeight.w500),
     ),
-    iconSize: const WidgetStatePropertyAll(16),
+    iconSize: const WidgetStatePropertyAll(20),
     foregroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)
           ? foreground.withValues(alpha: 0.5)
@@ -182,11 +182,10 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
     ),
     navigationBarTheme: const NavigationBarThemeData(indicatorShape: _shape),
     inputDecorationTheme: InputDecorationThemeData(
-      // The web's `h-8 px-2.5`, and `py-2` of its textarea.
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-      suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      prefixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+      suffixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
       hintStyle: fieldTextStyle.copyWith(color: colors.onSurfaceVariant),
       errorStyle: fieldTextStyle.copyWith(color: colors.error),
       helperStyle: fieldTextStyle.copyWith(color: colors.onSurfaceVariant),
@@ -213,14 +212,8 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
     textButtonTheme: TextButtonThemeData(
       style: button(foreground: colors.onSurface),
     ),
-    // The web's `size-8` icon button.
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(
-        shape: _shape,
-        minimumSize: const Size(32, 32),
-        padding: EdgeInsets.zero,
-        iconSize: 16,
-      ),
+      style: IconButton.styleFrom(shape: _shape),
     ),
   );
 }

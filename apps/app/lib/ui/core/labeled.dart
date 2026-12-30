@@ -32,7 +32,7 @@ class Labeled extends StatelessWidget {
   );
 }
 
-/// The web's text and icon size inside a field, where Material's are larger.
+/// One text style in every field, where Material has two.
 class FieldText extends StatelessWidget {
   const FieldText({super.key, required this.child});
 
@@ -49,19 +49,13 @@ class FieldText extends StatelessWidget {
           bodyLarge: style,
           titleMedium: style,
         ),
-        iconTheme: theme.iconTheme.copyWith(size: 16),
-        // An icon button inside a field must not make it taller than 32.
-        iconButtonTheme: IconButtonThemeData(
-          style: theme.iconButtonTheme.style!.copyWith(
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-        ),
-        // A dropdown is at least 24 tall inside, where a text line is 16.
+        iconTheme: theme.iconTheme.copyWith(size: 20),
+        // A dropdown is at least 24 tall inside, where a text line is 20.
         inputDecorationTheme: child is DropdownButtonFormField
             ? theme.inputDecorationTheme.copyWith(
                 contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
+                  horizontal: 12,
+                  vertical: 12,
                 ),
               )
             : null,

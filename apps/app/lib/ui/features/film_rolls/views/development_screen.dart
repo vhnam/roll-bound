@@ -160,7 +160,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
           Labeled(
             label: text.developmentBy,
             child: DropdownButtonFormField<_Provider>(
-              iconSize: 16,
+              iconSize: 20,
               key: const Key('developmentBy'),
               initialValue: _provider,
               isExpanded: true,
@@ -187,7 +187,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
           Labeled(
             label: text.developmentProcess,
             child: DropdownButtonFormField<String?>(
-              iconSize: 16,
+              iconSize: 20,
               key: const Key('process'),
               initialValue: _process,
               isExpanded: true,
@@ -209,7 +209,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
           Labeled(
             label: text.pushPull,
             child: DropdownButtonFormField<int>(
-              iconSize: 16,
+              iconSize: 20,
               key: const Key('pushPull'),
               initialValue: _pushPull,
               decoration: InputDecoration(
@@ -353,7 +353,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
     return Labeled(
       label: text.lab,
       child: DropdownButtonFormField<String>(
-        iconSize: 16,
+        iconSize: 20,
         key: const Key('developmentLabId'),
         initialValue: chosen,
         isExpanded: true,

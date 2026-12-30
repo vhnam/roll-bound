@@ -83,17 +83,20 @@ class NumberField extends StatelessWidget {
   final bool required;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    keyboardType: TextInputType.number,
-    decoration: InputDecoration(labelText: label, errorText: errorText),
-    validator: (value) {
-      if (value!.trim().isEmpty && !required) return null;
-      final number = int.tryParse(value.trim());
-      return number == null || number < min || number > max
-          ? AppLocalizations.of(context).numberBetween(min, max)
-          : null;
-    },
+  Widget build(BuildContext context) => Labeled(
+    label: label,
+    child: TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(errorText: errorText),
+      validator: (value) {
+        if (value!.trim().isEmpty && !required) return null;
+        final number = int.tryParse(value.trim());
+        return number == null || number < min || number > max
+            ? AppLocalizations.of(context).numberBetween(min, max)
+            : null;
+      },
+    ),
   );
 }
 
