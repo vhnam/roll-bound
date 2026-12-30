@@ -13,3 +13,22 @@ Start a simulator or emulator, or connect a phone, then run this from the reposi
 ```bash
 pnpm dev:app
 ```
+
+If `adb` is not on your `PATH`, it is in `platform-tools/` of the Android SDK (`sdk.dir` in `android/local.properties`).
+
+## Tests
+
+Run these in `apps/app`:
+
+```bash
+flutter analyze
+flutter test
+```
+
+The end-to-end test runs on a phone or emulator against a local API. Start the API, run `adb reverse tcp:4000 tcp:4000`, then:
+
+```bash
+flutter test integration_test --dart-define-from-file=env.json
+```
+
+It creates a throwaway account and deletes it afterwards, and refuses to run when `SERVER_URL` is not a local address. **It removes the app from the device when it finishes.**
