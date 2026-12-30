@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
+import 'package:rollbound/ui/core/countries.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
@@ -256,12 +257,32 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
     );
   }
 
-  DropdownMenuItem<T> _item<T>(String key, T value, String label) =>
-      DropdownMenuItem(
-        key: Key(key),
-        value: value,
-        child: Text(label, overflow: TextOverflow.ellipsis),
-      );
+  DropdownMenuItem<T> _item<T>(
+    String key,
+    T value,
+    String label, [
+    String? detail,
+  ]) {
+    final name = Text(label, overflow: TextOverflow.ellipsis);
+    return DropdownMenuItem(
+      key: Key(key),
+      value: value,
+      child: detail == null || detail.isEmpty
+          ? name
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                name,
+                Text(
+                  detail,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+    );
+  }
 
   Widget _labChoice(
     AppLocalizations text,
@@ -290,6 +311,15 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       );
     }
     final choices = labChoices(labs, _shown.developmentLabId);
+    final countries =
+        countryNames[Localizations.localeOf(context).languageCode]!;
+    final places = {
+      for (final lab in choices)
+        lab.id: [
+          lab.city,
+          countries[lab.country] ?? lab.country,
+        ].nonNulls.join(', '),
+    };
     final labels = {
       for (final lab in choices)
         lab.id: _tagged(lab.name, [
@@ -307,6 +337,9 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       key: const Key('developmentLabId'),
       initialValue: chosen,
       isExpanded: true,
+      // As tall as a name with its place needs.
+      isDense: false,
+      itemHeight: null,
       decoration: InputDecoration(
         labelText: text.lab,
         errorText: errorFor('developmentLabId'),
@@ -314,7 +347,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       validator: (value) => value == null ? text.chooseLab : null,
       items: [
         for (final MapEntry(:key, :value) in labels.entries)
-          _item('lab-$key', key, value),
+          _item('lab-$key', key, value, places[key]),
       ],
       onChanged: (id) => setState(() => _labId = id),
     );

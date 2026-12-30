@@ -11,4 +11,6 @@ Lab labFromJson(Map<String, dynamic> json) => Lab(
   permanentlyClosed: json['operatingStatus'] == 'permanentlyClosed',
   processes: (json['developmentProcesses'] as List?)?.cast<String>(),
   pushPull: json['pushPull'] as String,
+  city: json['city'] as String?,
+  country: json['country'] as String?,
 );

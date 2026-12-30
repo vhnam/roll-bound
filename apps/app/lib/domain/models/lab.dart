@@ -9,9 +9,14 @@ class Lab {
     required this.permanentlyClosed,
     required this.processes,
     required this.pushPull,
+    required this.city,
+    required this.country,
   });
 
   final String id, name;
+
+  /// [country] is an ISO 3166-1 code.
+  final String? city, country;
   final bool personal, favorite, archived, permanentlyClosed;
 
   /// The processes the lab is confirmed to run; null when not recorded.

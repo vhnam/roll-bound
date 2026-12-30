@@ -135,6 +135,8 @@ Map<String, Object?> lab(
   'operatingStatus': 'open',
   'developmentProcesses': null,
   'pushPull': 'unknown',
+  'city': null,
+  'country': null,
   ...fields,
 };
 
@@ -1693,6 +1695,21 @@ void main() {
         });
 
         expect(shows(byKey('pushPull'), '1600'), findsOneWidget);
+      });
+
+      testWidgets('tells same-named labs apart by where they are', (
+        tester,
+      ) async {
+        server.labs = [
+          lab('north', 'Film Lab', {'city': 'Hanoi', 'country': 'VN'}),
+          lab('south', 'Film Lab', {'city': 'Hue'}),
+        ];
+        await openAction(tester, 'sendToLab');
+        await choose(tester, 'developmentBy', 'by-lab');
+        await tap(tester, 'developmentLabId');
+
+        expect(shows(byKey('lab-north'), 'Hanoi'), findsWidgets);
+        expect(shows(byKey('lab-south'), 'Hue'), findsWidgets);
       });
 
       testWidgets('offers a retry when the cameras cannot be read', (
