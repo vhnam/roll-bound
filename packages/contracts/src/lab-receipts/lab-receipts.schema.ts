@@ -6,6 +6,7 @@ import {
 } from '#/common/purchase.schema';
 import {
   createKey,
+  NOTES_MAX_LENGTH,
   omittableOnCreate,
   optionalText,
   updateKey,
@@ -16,6 +17,7 @@ import { LAB_STATUSES } from '#/labs/labs.constants';
 export const LAB_RECEIPT_LINE_TYPES = [
   'development',
   'scanning',
+  'developmentScanning',
   'surcharge',
   'discount',
 ] as const;
@@ -31,6 +33,8 @@ const rollIds = z
 const lineSchema = (mode: WriteMode) =>
   z.strictObject({
     type: z.enum(LAB_RECEIPT_LINE_TYPES),
+    title: omittableOnCreate(mode, optionalText(), null),
+    description: omittableOnCreate(mode, optionalText(NOTES_MAX_LENGTH), null),
     // In the receipt's currency. A discount is positive too.
     amount: purchasePriceSchema.shape.amount,
     rollIds: omittableOnCreate(mode, rollIds, []),

@@ -293,8 +293,10 @@ export function FilmStockForm({
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <h3 className="font-medium">{translate('processes')}</h3>
-                      <p className="text-sm text-muted-foreground">
+                      <h3 className="text-xs font-medium">
+                        {translate('processes')}
+                      </h3>
+                      <p className="text-xs/normal text-muted-foreground">
                         {translate('processesHelp')}
                       </p>
                     </div>

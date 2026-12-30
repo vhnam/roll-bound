@@ -138,9 +138,9 @@ function ReceiptTable({
       <TableCaption className="sr-only">{translate('title')}</TableCaption>
       <TableHeader>
         <TableRow>
+          <TableHead scope="col">{translate('orderCode')}</TableHead>
           <TableHead scope="col">{translate('date')}</TableHead>
           <TableHead scope="col">{translate('lab')}</TableHead>
-          <TableHead scope="col">{translate('orderCode')}</TableHead>
           <TableHead scope="col">{translate('total')}</TableHead>
           <TableHead scope="col">{translate('rolls')}</TableHead>
           <TableHead scope="col">
@@ -165,13 +165,18 @@ function ReceiptTable({
               key={receipt.id}
               className="even:bg-muted/50 focus-within:bg-primary/5 hover:bg-primary/5"
             >
-              <TableCell className="w-36">
+              <TableCell className="w-48 wrap-break-word whitespace-normal">
                 <Link
                   href={editReceiptPath(receipt.id)}
                   className="font-medium underline-offset-4 hover:underline focus-visible:underline"
+                  // A dash alone does not say where the link goes.
+                  aria-label={receipt.orderCode ? undefined : name}
                 >
-                  {receipt.date ? formatDate(receipt.date) : '—'}
+                  {receipt.orderCode ?? '—'}
                 </Link>
+              </TableCell>
+              <TableCell className="w-36">
+                {receipt.date ? formatDate(receipt.date) : '—'}
               </TableCell>
               <TableCell className="whitespace-normal">
                 <div className="flex items-center gap-2">
@@ -180,9 +185,6 @@ function ReceiptTable({
                     <Badge variant="outline">{translate('archived')}</Badge>
                   )}
                 </div>
-              </TableCell>
-              <TableCell className="wrap-break-word whitespace-normal">
-                {receipt.orderCode ?? '—'}
               </TableCell>
               <TableCell className="w-36 tabular-nums">{total}</TableCell>
               <TableCell className="w-24 tabular-nums">

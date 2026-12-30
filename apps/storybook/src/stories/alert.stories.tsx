@@ -15,7 +15,10 @@ const meta = preview.meta({
   component: Alert,
   tags: ['autodocs'],
   argTypes: {
-    variant: { control: 'select', options: ['default', 'destructive'] },
+    variant: {
+      control: 'select',
+      options: ['default', 'destructive', 'success', 'warning', 'info'],
+    },
   },
   render: (args) => (
     <Alert {...args} className="max-w-md">
@@ -54,4 +57,16 @@ export const WithAction = meta.story({
       </AlertAction>
     </Alert>
   ),
+});
+
+export const Success = meta.story({
+  args: { variant: 'success' },
+});
+
+export const Warning = meta.story({
+  args: { variant: 'warning' },
+});
+
+export const Info = meta.story({
+  args: { variant: 'info' },
 });

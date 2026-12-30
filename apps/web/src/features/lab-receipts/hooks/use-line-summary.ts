@@ -8,7 +8,7 @@ import type { ReceiptFormValues } from '#/features/lab-receipts/schema/receipt-f
 export function useLineSummary() {
   const translate = useTranslations('labReceipts');
   return (line: ReceiptFormValues['lines'][number], rolls: string) => {
-    const text = translate(
+    let text = translate(
       line.type === 'discount' ? 'discountSummary' : 'lineSummary',
       {
         type: line.type
@@ -17,6 +17,13 @@ export function useLineSummary() {
         amount: line.amount,
       }
     );
+    if (line.title)
+      text = translate('lineWithTitle', { title: line.title, line: text });
+    if (line.description)
+      text = translate('lineWithDescription', {
+        line: text,
+        description: line.description,
+      });
     return rolls ? translate('lineWithRolls', { line: text, rolls }) : text;
   };
 }

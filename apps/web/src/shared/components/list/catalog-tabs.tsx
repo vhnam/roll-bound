@@ -10,6 +10,12 @@ export type CatalogTab = {
   count: number;
 };
 
+/** A status tab keeps its status color; the other tabs show which one is picked. */
+const STATUS_TAB_VARIANTS: Record<string, 'success' | 'secondary'> = {
+  active: 'success',
+  archived: 'secondary',
+};
+
 /** The Source or Status tab group of a catalog list, each tab with its count. */
 export function CatalogTabs({
   label,
@@ -41,7 +47,13 @@ export function CatalogTabs({
           onClick={() => onSelect(value)}
         >
           {translate(value as 'all')}{' '}
-          <Badge variant={selected ? 'default' : 'secondary'}>{count}</Badge>
+          <Badge
+            variant={
+              STATUS_TAB_VARIANTS[value] ?? (selected ? 'default' : 'secondary')
+            }
+          >
+            {count}
+          </Badge>
         </Button>
       ))}
     </div>

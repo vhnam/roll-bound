@@ -28,7 +28,7 @@
     "auth:migrate": "auth migrate --config src/modules/auth/auth.cli.ts --yes",
     "user:set-role": "node src/modules/auth/set-role.cli.ts",
     "user:set-role:e2e": "node scripts/with-e2e-db.ts node src/modules/auth/set-role.cli.ts",
-    "db:e2e:setup": "node scripts/with-e2e-db.ts --create sh -c 'pnpm auth:migrate && drizzle-kit migrate'",
+    "db:e2e:setup": "node scripts/with-e2e-db.ts --create sh -c 'pnpm auth:migrate && drizzle-kit migrate && node scripts/load-e2e-mounts.ts'",
     "start:e2e": "node scripts/with-e2e-db.ts nest start"
   },
   "dependencies": {

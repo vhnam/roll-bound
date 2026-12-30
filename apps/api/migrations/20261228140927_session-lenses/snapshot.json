@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4b72a85e-4eec-4051-a268-6e4309c51271",
+  "prevIds": [
+    "d4c41749-bb08-47ff-bc1d-7c3707593590"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "film_roll_sessions",
+        "lenses"
+      ],
+      "writes": [
+        "s|col|public.film_roll_sessions.lenses",
+        "n|col|public.film_roll_sessions.lenses",
+        "e|col|public.film_roll_sessions.lenses"
+      ],
+      "reads": [
+        "n|tbl|public.film_roll_sessions",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "film_roll_sessions",
+        "name": "lenses",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

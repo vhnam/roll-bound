@@ -76,9 +76,8 @@ test('cancel keeps every entry; a saved camera is chosen and clears only its own
   await back.check();
   const others = page.getByLabel('Show lenses with other mounts');
   await others.check();
-  const lens = page.getByLabel('Lens (optional)');
-  await lens.click();
-  await page.getByRole('option', { name: 'Canon FD 50' }).click();
+  const lens = page.getByRole('checkbox', { name: 'Canon FD 50' });
+  await lens.check();
   await page.getByLabel('Shooting ISO').fill('800');
 
   // Restoring is not a camera change: the lens and confirmations stay.
@@ -86,7 +85,7 @@ test('cancel keeps every entry; a saved camera is chosen and clears only its own
     await expect(picker(page)).toContainText('Nikon S2');
     await expect(back).toBeChecked();
     await expect(others).toBeChecked();
-    await expect(lens).toContainText('Canon FD 50');
+    await expect(lens).toBeChecked();
     await expect(page.getByLabel('Shooting ISO')).toHaveValue('800');
   }
   await pickCamera(page, 'Add camera');
@@ -101,7 +100,7 @@ test('cancel keeps every entry; a saved camera is chosen and clears only its own
   await saveNewCamera(page, 'F3', { mount: /^S / });
   await expect(picker(page)).toContainText('Nikon F3');
   await expect(back).not.toBeChecked();
-  await expect(lens).not.toContainText('Canon FD 50');
+  await expect(lens).toHaveCount(0);
   await expect(others).not.toBeChecked();
   await expect(page.getByLabel('Shooting ISO')).toHaveValue('800');
   // Nothing is loaded until the photographer confirms.
@@ -127,7 +126,6 @@ test('an incompatible new camera is explained, not chosen; loaded ones stay unav
     sessionId: randomUUID(),
     expectedVersion: 1,
     cameraId: loaded.id,
-    lensId: null,
     loadedDate: null,
     shootingIso: null,
   });

@@ -22,7 +22,7 @@ export const FILM_ROLL_STATUSES = [
 ] as const;
 export const FILM_ROLL_ACTIONS_BY_STATUS = {
   inStock: ['load', 'discard'],
-  loaded: ['unload', 'discard'],
+  loaded: ['unload', 'changeLenses', 'discard'],
   exposed: ['sendToLab', 'markDeveloped', 'discard'],
   sentToLab: ['markDeveloped', 'addScan', 'discard'],
   developed: ['addScan', 'discard'],
@@ -33,6 +33,12 @@ export const FILM_ROLL_FORMATS = [
   ...STILL_FILM_FORMATS,
   ...MOTION_PICTURE_FILM_FORMATS,
 ] as const;
+
+// Standalone lenses, for an interchangeable camera only.
+const lensIds = z
+  .array(z.uuid())
+  .max(20)
+  .refine((ids) => new Set(ids).size === ids.length);
 
 const fields = {
   filmStockId: z.uuid(),
@@ -224,9 +230,14 @@ export const filmRollLoadingSchema = z.strictObject({
   cameraFormat: z.string(),
   // Gear as it was when the roll was loaded: a later rename does not change it.
   cameraMountName: z.string().nullable(),
-  lensId: z.uuid().nullable(),
-  lensTitle: z.string().nullable(),
-  lensMountName: z.string().nullable(),
+  // The standalone lenses used with this loading, as recorded.
+  lenses: z.array(
+    z.object({
+      id: z.uuid(),
+      title: z.string(),
+      mountName: z.string().nullable(),
+    })
+  ),
   loadedDate: z.string().nullable(),
   unloadedDate: z.string().nullable(),
   exposedFrames: z.number().nullable(),
@@ -298,10 +309,15 @@ export const filmRollActionSchema = z
       sessionId: z.uuid(),
       expectedVersion: z.int().positive(),
       cameraId: z.uuid(),
-      // A standalone lens, for an interchangeable camera only.
-      lensId: z.uuid().nullable().optional(),
+      lensIds: lensIds.optional(),
       loadedDate: purchaseDateSchema.nullable(),
       shootingIso: z.int().min(1).max(25600).nullable(),
+    }),
+    z.strictObject({
+      action: z.literal('changeLenses'),
+      expectedVersion: z.int().positive(),
+      // An empty list takes every lens off.
+      lensIds,
     }),
     z.strictObject({
       action: z.literal('unload'),

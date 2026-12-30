@@ -49,7 +49,9 @@ describe('lensOptions', () => {
   });
 
   it('keeps the chosen lens listed when other mounts are hidden', () => {
-    const result = lensOptions(lenses, camera('leicaM'), false, text, 'other');
+    const result = lensOptions(lenses, camera('leicaM'), false, text, [
+      'other',
+    ]);
     expect(ids(result)).toEqual(['favorite', 'plain', 'other']);
   });
 

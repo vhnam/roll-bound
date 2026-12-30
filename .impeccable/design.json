@@ -142,7 +142,7 @@
       "reject-red": {
         "role": "reject-red",
         "displayName": "Reject Red",
-        "canonical": "oklch(0.577 0.245 27.325)",
+        "canonical": "oklch(0.505 0.213 27.518)",
         "tonalRamp": [
           "oklch(0.396 0.141 25.723)",
           "oklch(0.444 0.177 26.899)",
@@ -232,7 +232,7 @@
       "kind": "button",
       "description": "Destructive Button action.",
       "html": "<button class=\"ds-btn-destructive\">Delete</button>",
-      "css": ".ds-btn-destructive{font:500 12px 'Geist Mono',monospace;border-radius:0;height:32px;padding:0 10px;cursor:pointer;background:color-mix(in oklch,oklch(0.577 0.245 27.325) 10%,transparent);color:oklch(0.577 0.245 27.325);border:1px solid transparent}.ds-btn-destructive:hover{filter:brightness(.95)}.ds-btn-destructive:focus-visible{outline:1px solid oklch(0.547 0.021 43.1)}.ds-btn-destructive:active{transform:translateY(1px)}"
+      "css": ".ds-btn-destructive{font:500 12px 'Geist Mono',monospace;border-radius:0;height:32px;padding:0 10px;cursor:pointer;background:color-mix(in oklch,oklch(0.505 0.213 27.518) 10%,transparent);color:oklch(0.505 0.213 27.518);border:1px solid transparent}.ds-btn-destructive:hover{filter:brightness(.95)}.ds-btn-destructive:focus-visible{outline:1px solid oklch(0.547 0.021 43.1)}.ds-btn-destructive:active{transform:translateY(1px)}"
     },
     {
       "name": "Input",

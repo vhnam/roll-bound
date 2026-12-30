@@ -75,6 +75,8 @@ Photographers can choose a shared mount when adding gear and use the entire web 
 
 ### Starter catalog
 
+Changed 2026-12-28: the catalog is no longer seeded. A new environment starts with no mounts or film stocks, and administrators add them. The seeding requirements below no longer apply.
+
 - Check existing catalog coverage before deployment. Target 30–50 common catalog stocks across Kodak, Ilford, Fujifilm, CineStill, Fomapan and Kentmere. Include Kodak Portra 400, Kodak Gold 200 and Ilford HP5 Plus as searchable examples.
 - Verify each product against manufacturer information before inclusion. Keep brand, manufacturer, film type, supported formats, Box ISO and process recommendations distinct. Preserve the existing shooting ISO rules. Exposure capacity belongs to the roll and can vary by packaging or camera.
 - Use a versioned database seed with stable identities. Review existing catalog entries for overlap before inserting missing products. Preserve administrator edits and archived entries on repeat deployment. Never match or modify personal stocks. Do not introduce general duplicate merging or an external sync service.
@@ -82,7 +84,7 @@ Photographers can choose a shared mount when adding gear and use the entire web 
 
 ### Mounts
 
-- Complete the existing Mounts specification before release. Preserve the 22 seeded mounts and existing gear references. Only administrators can create, edit or delete mounts. Show aggregate usage without identifying owners. Refuse deletion while any camera or lens uses a mount.
+- Complete the existing Mounts specification before release. Preserve existing gear references. Only administrators can create, edit or delete mounts. Show aggregate usage without identifying owners. Refuse deletion while any camera or lens uses a mount.
 - Use the same searchable list on camera and lens forms, including camera creation during loading. Allow Unknown mount and keep mount selection independent of film format. If a selected mount disappears, preserve the draft and refresh the choices.
 - Match only identical, known mount records. Explain the limits of same-mount matching. Renames update current gear while recorded rolls retain their original mount names.
 

@@ -90,6 +90,9 @@ export class LabReceiptsService {
       rollIds: receipt.rollIds.filter(exists),
       lines: receipt.lines.map((line) => ({
         ...line,
+        // Lines saved before these fields existed have neither.
+        title: line.title ?? null,
+        description: line.description ?? null,
         rollIds: line.rollIds.filter(exists),
       })),
       labName,

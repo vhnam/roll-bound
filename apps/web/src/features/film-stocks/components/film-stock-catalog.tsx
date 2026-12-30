@@ -93,7 +93,9 @@ function CatalogActions({
   return (
     <>
       <ArchiveStockDialog actions={statusActions} />
-      <CatalogStatusBadge status={stock.status} />
+      {stock.status === 'archived' && (
+        <CatalogStatusBadge status={stock.status} />
+      )}
       {hint && (
         <span
           id="catalog-stock-status-note"

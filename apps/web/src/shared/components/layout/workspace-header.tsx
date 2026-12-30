@@ -68,7 +68,8 @@ function Brand({ subtitle, pending = false }: BrandProps) {
         <span className="truncate font-heading text-sm font-bold tracking-wider uppercase">
           {APP_NAME}
         </span>
-        <span className="truncate text-xs font-semibold text-muted-foreground">
+        {/* foreground/70: the muted token is too faint on the Admin header's tint. */}
+        <span className="truncate text-xs font-semibold text-foreground/70">
           {subtitle}
         </span>
       </span>

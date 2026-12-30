@@ -10,7 +10,7 @@ import { AppModule } from '#/app.module';
 import { env } from '#/core/config/env';
 import { PG_POOL } from '#/core/database/database.constants';
 
-// Needs `pnpm db:migrate`: reads the seeded mounts.
+// Needs `pnpm db:e2e:setup`: reads the mounts it loads.
 describe('GET /api/mounts (e2e)', () => {
   let app: INestApplication<App>;
   let cookie: string[];
@@ -49,7 +49,7 @@ describe('GET /api/mounts (e2e)', () => {
       .expect(200)
       .expect('Cache-Control', 'no-store');
 
-    // The 22 seeded mounts, and any that an admin test holds for a moment.
+    // The 22 loaded mounts, and any that an admin test holds for a moment.
     expect(res.body.length).toBeGreaterThanOrEqual(22);
     expect(res.body[0]).toEqual({
       id: expect.any(String),

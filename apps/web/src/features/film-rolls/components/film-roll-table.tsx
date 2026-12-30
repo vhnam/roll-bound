@@ -28,6 +28,7 @@ import {
 import { ArchivedStockBadge } from '#/features/film-rolls/components/archived-stock-badge';
 import { useRollDelete } from '#/features/film-rolls/hooks/use-film-rolls';
 
+import { ROLL_STATUS_VARIANTS } from '#/shared/constants/roll-status-variants';
 import { useLabels } from '#/shared/hooks/use-labels';
 import { useRollStatusLabels } from '#/shared/hooks/use-roll-status-labels';
 import { expiryLabel, expiryStatus } from '#/shared/lib/film-roll-expiry';
@@ -67,7 +68,9 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
         )}
       </TableCell>
       <TableCell>
-        <Badge variant="secondary">{statusLabels[roll.status]}</Badge>
+        <Badge variant={ROLL_STATUS_VARIANTS[roll.status]}>
+          {statusLabels[roll.status]}
+        </Badge>
         {roll.scans.length > 0 && (
           <Badge variant="outline" className="ml-2">
             {translate('digitized')}
@@ -96,7 +99,7 @@ function FilmRollTableRow({ roll, added }: { roll: FilmRoll; added: boolean }) {
           </Badge>
         )}
         {expiryStatus(roll) === 'expiresSoon' && (
-          <Badge variant="secondary" className="ml-2">
+          <Badge variant="warning" className="ml-2">
             {translate('expiresSoon')}
           </Badge>
         )}

@@ -11,7 +11,7 @@ colors:
   tray-grey: 'oklch(0.96 0.002 17.2)'
   rule-line: 'oklch(0.922 0.005 34.3)'
   film-base: 'oklch(0.216 0.006 56.043)'
-  reject-red: 'oklch(0.577 0.245 27.325)'
+  reject-red: 'oklch(0.505 0.213 27.518)'
 typography:
   display:
     fontFamily: 'Space Grotesk, sans-serif'
@@ -124,6 +124,7 @@ One warm orange on near-white paper with brown-tinted greys. Theme tokens live i
 ### Status
 
 - **Reject Red** (`destructive`): errors and destructive actions, as a 10% fill with red text.
+- **Status** (`success`, `warning`, `info`): green, yellow and blue, filled and lettered like `destructive`. Orange stays for actions.
 
 The `chart-1` to `chart-5` teal tokens come from the theme preset; no screen described here uses them.
 

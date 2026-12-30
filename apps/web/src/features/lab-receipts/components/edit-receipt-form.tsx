@@ -106,8 +106,7 @@ function LoadedReceiptForm({
       controller={controller}
       LabField={LabField}
       currentLabId={receipt.labId}
-    >
-      <div>
+      headerActions={
         <Button
           type="button"
           variant="destructive"
@@ -116,7 +115,8 @@ function LoadedReceiptForm({
         >
           {translate('delete.delete')}
         </Button>
-      </div>
+      }
+    >
       {isDeleting && (
         <ReceiptDeleteDialog
           receipt={receipt}

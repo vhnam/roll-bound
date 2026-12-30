@@ -5,9 +5,13 @@ import {
   LAB_RECEIPT_ROLLS_MAX,
   type LabReceipt,
   type LabReceiptLine,
+  NOTES_MAX_LENGTH,
   purchaseDateSchema,
   purchasePriceSchema,
+  TEXT_MAX_LENGTH,
 } from '@roll-bound/contracts';
+
+import { TOO_LONG } from '#/shared/schema/text-form.schema';
 
 // The messages are full message keys: a field shows them translated (useFieldMessage).
 export const receiptFormSchema = z
@@ -16,7 +20,7 @@ export const receiptFormSchema = z
     currency: z.string(),
     date: z.string(),
     labId: z.string(),
-    orderCode: z.string().trim().max(200, 'validation.textMax'),
+    orderCode: z.string().trim().max(TEXT_MAX_LENGTH, TOO_LONG),
     rollIds: z
       .array(z.string())
       .max(LAB_RECEIPT_ROLLS_MAX, 'labReceipts.validation.rollsMax'),
@@ -24,6 +28,11 @@ export const receiptFormSchema = z
       z.object({
         // Empty until chosen.
         type: z.string(),
+        title: z.string().trim().max(TEXT_MAX_LENGTH, TOO_LONG),
+        description: z
+          .string()
+          .trim()
+          .max(NOTES_MAX_LENGTH, 'validation.notesMax'),
         amount: z.string().trim(),
         rollIds: z.array(z.string()),
       })
@@ -68,12 +77,24 @@ export const EMPTY_RECEIPT_FORM: ReceiptFormValues = {
 };
 
 // Keys in a fixed order: the database returns JSON keys in its own, and saves are compared.
-const toLine = <Line extends ReceiptFormValues['lines'][number]>({
+const toLine = <
+  Line extends {
+    type: string;
+    title: string | null;
+    description: string | null;
+    amount: string;
+    rollIds: string[];
+  },
+>({
   type,
+  title,
+  description,
   amount,
   rollIds,
 }: Line) => ({
   type: type as Line['type'],
+  title,
+  description,
   amount,
   rollIds,
 });
@@ -94,7 +115,11 @@ export const toReceiptFormValues = (
   labId: receipt.labId ?? '',
   orderCode: receipt.orderCode ?? '',
   rollIds: receipt.rollIds,
-  lines: receipt.lines.map(toLine),
+  lines: receipt.lines.map((line) => ({
+    ...toLine(line),
+    title: line.title ?? '',
+    description: line.description ?? '',
+  })),
 });
 
 /** `knownRollIds` is the photographer's roll list; undefined while it is not loaded. */
@@ -113,6 +138,8 @@ export function toReceiptFields(
       ...toLine(line),
       // Validated by the schema above.
       type: line.type as LabReceiptLine['type'],
+      title: line.title.trim() || null,
+      description: line.description.trim() || null,
       amount: line.amount.trim(),
       rollIds: line.rollIds.filter((id) => rollIds.includes(id)),
     })),
@@ -129,14 +156,26 @@ const API_FIELDS = {
   rollIds: 'rollIds',
 } as const;
 
+type LineField = keyof ReceiptFormValues['lines'][number];
+
+// A record, so that the compiler asks for a new line field here.
+const LINE_FIELDS: Record<LineField, true> = {
+  type: true,
+  title: true,
+  description: true,
+  amount: true,
+  rollIds: true,
+};
+const LINE_ERROR_PATH = new RegExp(
+  `^lines\\.\\d+\\.(${Object.keys(LINE_FIELDS).join('|')})`
+);
+
 /** The api's field errors, on the form fields that show them. */
 export function receiptFieldErrors(fields: Record<string, string> | undefined) {
   return Object.keys(fields ?? {}).flatMap((path) => {
-    const line = /^lines\.\d+\.(type|amount|rollIds)/.exec(path)?.[0];
+    const line = LINE_ERROR_PATH.exec(path)?.[0];
     const field =
-      (line as
-        | `lines.${number}.${'type' | 'amount' | 'rollIds'}`
-        | undefined) ??
+      (line as `lines.${number}.${LineField}` | undefined) ??
       API_FIELDS[path as keyof typeof API_FIELDS] ??
       (path.startsWith('rollIds.') ? 'rollIds' : undefined);
     // The api's reason is English: the field shows this translated message instead.

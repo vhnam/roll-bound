@@ -1,6 +1,7 @@
 'use client';
 
 import { IconPackages } from '@tabler/icons-react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -22,15 +23,13 @@ import {
 import { useFilmStockDetails } from '#/features/film-stocks/hooks/use-film-stock-details';
 import { useFilmStockStatus } from '#/features/film-stocks/hooks/use-film-stock-status';
 import {
-  boxIsoLabel,
-  filmStockProcessRecommendationsLabel,
-} from '#/features/film-stocks/lib/film-stock-inventory';
+  useFilmStockWorkspace,
+  workspaceStocksQuery,
+} from '#/features/film-stocks/hooks/use-film-stock-workspace';
+import { boxIsoLabel } from '#/features/film-stocks/lib/film-stock-inventory';
 import type { FilmStock } from '#/features/film-stocks/queries';
 
-import {
-  CatalogStatusBadge,
-  CatalogStatusButton,
-} from '#/shared/components/catalog/catalog-status';
+import { CatalogStatusButton } from '#/shared/components/catalog/catalog-status';
 import { DetailsCard, DetailsList } from '#/shared/components/details-card';
 import { LazyRichTextView } from '#/shared/components/lazy-rich-text-view';
 import { useDocumentTitle } from '#/shared/hooks/use-document-title';
@@ -90,6 +89,11 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
   const translate = useTranslations('filmStocks');
   const labels = useLabels();
   const actions = useFilmStockStatus();
+  // The reverse of the original link, from the list; the row stays out until it loads.
+  const { data: stocks = [] } = useQuery(
+    workspaceStocksQuery(useFilmStockWorkspace())
+  );
+  const derived = stocks.filter((other) => other.originalStockId === stock.id);
   const isPending = actions.isPending(stock.id);
   const isPersonal = stock.scope === 'personal';
   const changeArchiveStatus = () => actions.changeStatus(stock);
@@ -104,7 +108,6 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
           <Badge variant={isPersonal ? 'secondary' : 'outline'}>
             {translate(isPersonal ? 'mine' : 'catalog')}
           </Badge>
-          <CatalogStatusBadge status={stock.status} />
         </div>
         <div className="flex shrink-0 gap-2">
           <Link
@@ -129,27 +132,20 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
               {translate('addRolls')}
             </Link>
           )}
-          {isPersonal && stock.status === 'active' && (
-            <>
-              <CatalogStatusButton
-                status={stock.status}
-                isPending={isPending}
-                onClick={changeArchiveStatus}
-              />
-              <Link
-                href={filmStockEditPath(stock.id)}
-                className={buttonVariants()}
-              >
-                {translate('editAction')}
-              </Link>
-            </>
-          )}
-          {isPersonal && stock.status === 'archived' && (
+          {isPersonal && (
             <CatalogStatusButton
               status={stock.status}
               isPending={isPending}
               onClick={changeArchiveStatus}
             />
+          )}
+          {isPersonal && stock.status === 'active' && (
+            <Link
+              href={filmStockEditPath(stock.id)}
+              className={buttonVariants()}
+            >
+              {translate('editAction')}
+            </Link>
           )}
         </div>
       </div>
@@ -189,6 +185,25 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
                     ],
                   ] as [string, ReactNode][])
                 : []),
+              ...(derived.length
+                ? ([
+                    [
+                      translate('derivedRow'),
+                      <ul key="derived-stocks">
+                        {derived.map((other) => (
+                          <li key={other.id}>
+                            <Link
+                              href={filmStockPath(other.id)}
+                              className="underline underline-offset-4"
+                            >
+                              {other.brand} {other.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>,
+                    ],
+                  ] as [string, ReactNode][])
+                : []),
               [
                 translate('filmTypeRow'),
                 stock.filmType
@@ -216,9 +231,25 @@ function LoadedFilmStockDetails({ stock }: { stock: FilmStock }) {
                 : []),
               [
                 translate('processesRow'),
-                filmStockProcessRecommendationsLabel(
-                  stock.processRecommendations,
-                  labels
+                stock.processRecommendations.length ? (
+                  <ul
+                    key="process-recommendations"
+                    className="flex flex-wrap gap-2"
+                  >
+                    {stock.processRecommendations.map(
+                      ({ process, recommendedShootingIso }) => (
+                        <li key={process}>
+                          <Badge variant="outline">
+                            {labels.process(process)}
+                            {recommendedShootingIso !== null &&
+                              ` · ISO ${recommendedShootingIso}`}
+                          </Badge>
+                        </li>
+                      )
+                    )}
+                  </ul>
+                ) : (
+                  labels.notSet
                 ),
               ],
               [

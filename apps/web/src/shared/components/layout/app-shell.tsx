@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -69,6 +70,8 @@ type AppShellProps = PropsWithChildren<{
   crumbsFor: (pathname: string) => Crumb[] | undefined;
   /** Sidebar header: the workspace's name and, for an administrator, the switcher. */
   header: ReactNode;
+  /** Marks the header of a workspace that must not be mistaken for your own. */
+  headerClassName?: string;
   /** Sidebar footer: who is signed in. */
   account: ReactNode;
 }>;
@@ -78,6 +81,7 @@ export function AppShell({
   navGroups,
   crumbsFor,
   header,
+  headerClassName,
   account,
   children,
 }: AppShellProps) {
@@ -86,7 +90,12 @@ export function AppShell({
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <Sidebar collapsible="icon">
-        <SidebarHeader className="h-12 justify-center border-b border-sidebar-border py-0">
+        <SidebarHeader
+          className={cn(
+            'h-12 justify-center border-b border-sidebar-border py-0',
+            headerClassName
+          )}
+        >
           {header}
         </SidebarHeader>
         <SidebarContent>

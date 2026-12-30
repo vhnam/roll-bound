@@ -16,7 +16,7 @@ The decisions behind this specification are recorded in [docs/decisions/mounts.m
 | `admin` | Everything a `user` can, and create, read, update and delete    |
 
 - There are no personal mounts. A photographer cannot add, change or delete a mount, and has no Mounts screen. A mount that is not in the list is recorded as **Unknown mount**, and the photographer can ask an administrator to add it.
-- The 22 mounts seeded by the gear delivery are the first mounts in the list.
+- No mounts are seeded: administrators add them (changed 2026-12-28).
 
 ## Fields
 

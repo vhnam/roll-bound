@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { asc, eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import type { Pool, PoolClient } from 'pg';
 
@@ -10,7 +10,7 @@ import { gearIdReservations } from '#/modules/gear/common/gear-id-reservations.t
 import { lenses } from '#/modules/gear/lenses/lenses.table';
 import { mounts } from '#/modules/gear/mounts/mounts.table';
 
-// Needs `pnpm db:migrate`. Each test runs in a transaction that is rolled back.
+// Needs `pnpm db:e2e:setup`. Each test runs in a transaction that is rolled back.
 describe('Gear tables (e2e)', () => {
   let pool: Pool;
   let client: PoolClient;
@@ -64,18 +64,6 @@ describe('Gear tables (e2e)', () => {
   afterEach(async () => {
     await client.query('ROLLBACK');
     client.release();
-  });
-
-  it('seeds the 22 approved mounts, ordered by name', async () => {
-    const rows = await db
-      .select({ name: mounts.name })
-      .from(mounts)
-      .orderBy(asc(sql`lower(${mounts.name})`));
-
-    expect(rows.length).toBeGreaterThanOrEqual(22);
-    expect(rows.map((row) => row.name)).toEqual(
-      expect.arrayContaining(['M', 'LTM', 'Hasselblad V', 'Bronica SQ'])
-    );
   });
 
   it('refuses a name that another mount has, ignoring case and spacing', async () => {

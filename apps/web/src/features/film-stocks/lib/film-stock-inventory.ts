@@ -52,22 +52,6 @@ export const boxIsoKey = (stock: FilmStock) => stock.boxIso?.label ?? '';
 export const boxIsoLabel = (stock: FilmStock, labels: Labels) =>
   stock.boxIso ? stock.boxIso.label : labels.notSet;
 
-export function filmStockProcessRecommendationsLabel(
-  recommendations: FilmStock['processRecommendations'],
-  labels: Labels
-) {
-  if (recommendations.length === 0) return labels.notSet;
-  const showIso = recommendations.length > 2;
-  return recommendations
-    .map(({ process, recommendedShootingIso }) => {
-      const processLabel = labels.process(process);
-      return showIso && recommendedShootingIso !== null
-        ? `${processLabel} · ISO ${recommendedShootingIso}`
-        : processLabel;
-    })
-    .join(', ');
-}
-
 export function filmStockFormatOptions(stocks: FilmStock[], labels: Labels) {
   const stillFormats = availableValues(
     stocks.flatMap((stock) => stock.formats)

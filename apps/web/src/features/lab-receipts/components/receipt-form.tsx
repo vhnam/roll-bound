@@ -41,12 +41,15 @@ export function ReceiptForm({
   controller,
   LabField,
   currentLabId,
+  headerActions,
   children,
 }: {
   heading: string;
   submitLabel: string;
   LabField: ReceiptLabField;
   currentLabId?: string | null;
+  /** In the header, beside Cancel and Save. */
+  headerActions?: ReactNode;
   /** Below the form. */
   children?: ReactNode;
   controller: ReturnType<typeof useAddReceiptForm> & {
@@ -83,6 +86,7 @@ export function ReceiptForm({
                 {message.text}
               </Badge>
             )}
+            {headerActions}
             <Link
               href={LAB_RECEIPTS_PATH}
               className={buttonVariants({ variant: 'outline' })}
