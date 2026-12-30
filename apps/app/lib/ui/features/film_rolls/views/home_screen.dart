@@ -34,16 +34,7 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 if (rolls.restored)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                    child: Card(
-                      key: const Key('restored'),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(text.restored),
-                      ),
-                    ),
-                  ),
+                  _Notice(text.restored, key: const Key('restored'), top: 8),
                 Expanded(
                   child: all == null
                       ? RollsUnread(rolls: rolls)
@@ -70,16 +61,7 @@ class HomeScreen extends StatelessWidget {
     List<FilmRoll> all,
   ) => [
     if (rolls.ownsCamera == false)
-      Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-        child: Card(
-          key: const Key('no-camera'),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(text.noCamera),
-          ),
-        ),
-      ),
+      _Notice(text.noCamera, key: const Key('no-camera'), top: 12),
     if (all.isEmpty)
       Padding(
         key: const Key('home-empty'),
@@ -103,10 +85,7 @@ class HomeScreen extends StatelessWidget {
       context,
       text,
       title: text.rollStatus('loaded'),
-      rows: [
-        for (final roll in all)
-          if (roll.status == 'loaded') roll,
-      ],
+      rows: rolls.inTab('loaded'),
       details: (roll) => [
         Text(roll.loading?.cameraTitle ?? text.cameraNotRecorded),
         Text(
@@ -120,10 +99,7 @@ class HomeScreen extends StatelessWidget {
       context,
       text,
       title: text.rollStatus('sentToLab'),
-      rows: [
-        for (final roll in all)
-          if (roll.status == 'sentToLab') roll,
-      ],
+      rows: rolls.inTab('sentToLab'),
       details: (roll) {
         final days = roll.daysSinceSubmission(rolls.today);
         return [
@@ -194,6 +170,21 @@ class HomeScreen extends StatelessWidget {
         onTap: () => openRoll(context, rolls, roll.id),
       ),
   ];
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice(this.message, {super.key, required this.top});
+
+  final String message;
+  final double top;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(16, top, 16, 0),
+    child: Card(
+      child: Padding(padding: const EdgeInsets.all(16), child: Text(message)),
+    ),
+  );
 }
 
 class _Heading extends StatelessWidget {
