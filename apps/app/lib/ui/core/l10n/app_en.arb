@@ -6,6 +6,7 @@
   "languageFailed": "Could not save the language. Try again.",
   "signOut": "Sign out",
   "account": "Account",
+  "signedInAs": "Signed in as",
   "webAccountHint": "Create your account and reset your password on the web.",
   "emailRequired": "Enter your email.",
   "passwordRequired": "Enter your password.",

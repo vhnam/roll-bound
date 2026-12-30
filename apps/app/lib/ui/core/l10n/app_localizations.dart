@@ -140,6 +140,12 @@ abstract class AppLocalizations {
   /// **'Account'**
   String get account;
 
+  /// No description provided for @signedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as'**
+  String get signedInAs;
+
   /// No description provided for @webAccountHint.
   ///
   /// In en, this message translates to:

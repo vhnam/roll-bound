@@ -31,6 +31,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get account => 'Tài khoản';
 
   @override
+  String get signedInAs => 'Đăng nhập với';
+
+  @override
   String get webAccountHint =>
       'Tạo tài khoản và đặt lại mật khẩu trên trang web.';
 

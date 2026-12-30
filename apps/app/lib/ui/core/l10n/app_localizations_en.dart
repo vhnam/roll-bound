@@ -31,6 +31,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get account => 'Account';
 
   @override
+  String get signedInAs => 'Signed in as';
+
+  @override
   String get webAccountHint =>
       'Create your account and reset your password on the web.';
 

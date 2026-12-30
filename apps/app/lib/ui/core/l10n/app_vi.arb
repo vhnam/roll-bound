@@ -6,6 +6,7 @@
   "languageFailed": "Không thể lưu ngôn ngữ. Hãy thử lại.",
   "signOut": "Đăng xuất",
   "account": "Tài khoản",
+  "signedInAs": "Đăng nhập với",
   "webAccountHint": "Tạo tài khoản và đặt lại mật khẩu trên trang web.",
   "emailRequired": "Nhập email của bạn.",
   "passwordRequired": "Nhập mật khẩu của bạn.",
