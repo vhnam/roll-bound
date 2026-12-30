@@ -13,14 +13,14 @@ class AppDrawer extends StatelessWidget {
     super.key,
     required this.user,
     required this.rolls,
-    required this.onAccount,
+    required this.onSettings,
     required this.onGear,
     required this.onStocks,
   });
 
   final SessionUser user;
   final RollsViewModel rolls;
-  final VoidCallback onAccount, onGear, onStocks;
+  final VoidCallback onSettings, onGear, onStocks;
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +39,6 @@ class AppDrawer extends StatelessWidget {
               children: [
                 _card([
                   ListTile(
-                    key: const Key('account'),
-                    onTap: onAccount,
                     contentPadding: const EdgeInsets.all(Space.lg),
                     leading: UserAvatar(user),
                     title: Text(user.name),
@@ -104,6 +102,13 @@ class AppDrawer extends StatelessWidget {
                     onTap: onStocks,
                   ),
                 ]),
+                const SizedBox(height: Space.lg),
+                OutlinedButton.icon(
+                  key: const Key('settings'),
+                  icon: const Icon(Icons.tune),
+                  label: Text(text.settings),
+                  onPressed: onSettings,
+                ),
               ],
             );
           },

@@ -22,6 +22,11 @@ void main() {
         const String.fromEnvironment('SERVER_URL'),
         release: kReleaseMode,
       ),
+      landingUrl: parseServerUrl(
+        const String.fromEnvironment('LANDING_URL'),
+        release: kReleaseMode,
+        name: 'LANDING_URL',
+      ),
       client: http.Client(),
       google: GoogleAuth(clientId: _googleClientId()),
     ),

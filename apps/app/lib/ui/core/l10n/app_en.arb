@@ -426,5 +426,15 @@
   "@camerasStat": {"placeholders": {"count": {"type": "int"}}},
   "cameraCount": "{count, plural, one {{count} camera} other {{count} cameras}}",
   "@cameraCount": {"placeholders": {"count": {"type": "int"}}},
-  "account": "Account"
+  "settings": "Settings",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "legal": "Legal",
+  "termsOfService": "Terms of Service",
+  "privacyPolicy": "Privacy Policy",
+  "notAvailableYet": "Not available yet",
+  "linkFailed": "Couldn't open the page."
 }

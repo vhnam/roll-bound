@@ -446,10 +446,12 @@ class FakeServer {
 void main() {
   late FakeServer server;
   late FakeGoogle google;
+  late List<Uri> opened;
 
   setUp(() {
     server = FakeServer();
     google = FakeGoogle();
+    opened = [];
     FlutterSecureStorage.setMockInitialValues({});
   });
 
@@ -461,6 +463,11 @@ void main() {
         serverUrl: Uri.parse('https://roll.example'),
         client: server.client,
         google: google,
+        landingUrl: Uri.parse('https://site.example'),
+        openUrl: (url) async {
+          opened.add(url);
+          return true;
+        },
         // Rolls that expire this month or in three months sit on the edge.
         now: () => DateTime(2026, 6, 30, 23),
       ),
@@ -485,7 +492,13 @@ void main() {
 
   Future<void> signOut(WidgetTester tester) async {
     await tap(tester, 'menu');
-    await tap(tester, 'account');
+    await tap(tester, 'settings');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('sign-out')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     await tap(tester, 'sign-out');
   }
 
@@ -621,7 +634,7 @@ void main() {
     await open(tester);
     await signIn(tester);
     await tap(tester, 'menu');
-    await tap(tester, 'account');
+    await tap(tester, 'settings');
     await tap(tester, 'language-vi');
 
     expect(locale(tester), 'vi');
@@ -636,19 +649,61 @@ void main() {
     expect(locale(tester), 'vi');
   });
 
+  testWidgets('keeps the chosen theme, after signing out too', (tester) async {
+    ThemeMode? mode() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode;
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
+    await tap(tester, 'theme-dark');
+    expect(mode(), ThemeMode.dark);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('sign-out')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'sign-out');
+    await open(tester);
+    expect(mode(), ThemeMode.dark);
+  });
+
+  testWidgets("opens the website's privacy policy", (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('privacy')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'privacy');
+
+    expect(opened, [Uri.parse('https://site.example/privacy')]);
+  });
+
   testWidgets('keeps the language and says so when the save fails', (
     tester,
   ) async {
     await open(tester);
     await signIn(tester);
     await tap(tester, 'menu');
-    await tap(tester, 'account');
+    await tap(tester, 'settings');
     for (final fail in [
       () => server.languageFails = true,
       () => server.online = false,
     ]) {
       fail();
       await tap(tester, 'language-vi');
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('language-failed')),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
 
       expect(find.byKey(const Key('language-failed')), findsOneWidget);
       expect(locale(tester), 'en');
@@ -667,7 +722,7 @@ void main() {
     await open(tester);
     await signIn(tester);
     await tap(tester, 'menu');
-    await tap(tester, 'account');
+    await tap(tester, 'settings');
     // Every write throws from here on.
     FlutterSecureStorage.setMockInitialValues(Map.unmodifiable({}));
     await tap(tester, 'language-vi');
@@ -685,7 +740,7 @@ void main() {
     await open(tester);
     await signIn(tester);
     await tap(tester, 'menu');
-    await tap(tester, 'account');
+    await tap(tester, 'settings');
     server.alive = false;
     await tap(tester, 'language-vi');
 
@@ -701,7 +756,7 @@ void main() {
     await open(tester);
     await signIn(tester);
     await tap(tester, 'menu');
-    await tap(tester, 'account');
+    await tap(tester, 'settings');
     server.heldSession = Completer<void>();
     for (final state in [
       AppLifecycleState.inactive,

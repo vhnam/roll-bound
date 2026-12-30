@@ -288,5 +288,15 @@
   "@camerasStat": {"placeholders": {"count": {"type": "int"}}},
   "cameraCount": "{count, plural, other {{count} máy ảnh}}",
   "@cameraCount": {"placeholders": {"count": {"type": "int"}}},
-  "account": "Tài khoản"
+  "settings": "Cài đặt",
+  "appearance": "Giao diện",
+  "theme": "Chủ đề",
+  "themeSystem": "Theo hệ thống",
+  "themeLight": "Sáng",
+  "themeDark": "Tối",
+  "legal": "Pháp lý",
+  "termsOfService": "Điều khoản dịch vụ",
+  "privacyPolicy": "Chính sách quyền riêng tư",
+  "notAvailableYet": "Chưa có",
+  "linkFailed": "Không mở được trang."
 }

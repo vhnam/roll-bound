@@ -1007,5 +1007,35 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get account => 'Account';
+  String get settings => 'Settings';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get legal => 'Legal';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get notAvailableYet => 'Not available yet';
+
+  @override
+  String get linkFailed => 'Couldn\'t open the page.';
 }

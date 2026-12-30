@@ -13,14 +13,14 @@ import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 import 'package:rollbound/ui/features/gear/views/gear_screen.dart';
 
 /// Home and Film rolls, over one read of the rolls, behind the bottom bar.
-/// Account, Gear and Film stocks open from the drawer.
+/// Gear, Film stocks and Settings open from the drawer.
 class SignedInScreen extends StatefulWidget {
   const SignedInScreen({
     super.key,
     required this.createViewModel,
     required this.createStocksViewModel,
     required this.createGearViewModel,
-    required this.account,
+    required this.settings,
     required this.user,
   });
 
@@ -28,7 +28,7 @@ class SignedInScreen extends StatefulWidget {
   final StocksViewModel Function() createStocksViewModel;
   final GearViewModel Function() createGearViewModel;
 
-  final WidgetBuilder account;
+  final WidgetBuilder settings;
   final SessionUser user;
 
   @override
@@ -66,6 +66,8 @@ class _SignedInScreenState extends State<SignedInScreen> {
     setState(() => _screen = 1);
   }
 
+  void _openSettings() => _push(widget.settings);
+
   void _push(WidgetBuilder builder) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
 
@@ -102,7 +104,7 @@ class _SignedInScreenState extends State<SignedInScreen> {
         drawer: AppDrawer(
           user: widget.user,
           rolls: _rolls,
-          onAccount: () => _openFromDrawer(() => _push(widget.account)),
+          onSettings: () => _openFromDrawer(_openSettings),
           onGear: () => _openFromDrawer(_openGear),
           onStocks: () => _openFromDrawer(_openStocks),
         ),

@@ -82,6 +82,7 @@ void main() {
         MainApp(
           serverUrl: server,
           client: client,
+          landingUrl: Uri.parse('https://site.example'),
           google: GoogleAuth(
             clientId: const String.fromEnvironment('GOOGLE_ANDROID_CLIENT_ID'),
           ),
@@ -130,8 +131,14 @@ void main() {
       await tester.pumpAndSettle();
 
       await tap('menu');
-      await tap('account');
-      expect(find.text(email), findsWidgets);
+      expect(find.text(email), findsOneWidget);
+      await tap('settings');
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('sign-out')),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
       await tap('sign-out');
       await waitFor('sign-in');
     },

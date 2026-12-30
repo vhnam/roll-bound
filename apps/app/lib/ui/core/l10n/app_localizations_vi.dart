@@ -992,5 +992,35 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get account => 'Tài khoản';
+  String get settings => 'Cài đặt';
+
+  @override
+  String get appearance => 'Giao diện';
+
+  @override
+  String get theme => 'Chủ đề';
+
+  @override
+  String get themeSystem => 'Theo hệ thống';
+
+  @override
+  String get themeLight => 'Sáng';
+
+  @override
+  String get themeDark => 'Tối';
+
+  @override
+  String get legal => 'Pháp lý';
+
+  @override
+  String get termsOfService => 'Điều khoản dịch vụ';
+
+  @override
+  String get privacyPolicy => 'Chính sách quyền riêng tư';
+
+  @override
+  String get notAvailableYet => 'Chưa có';
+
+  @override
+  String get linkFailed => 'Không mở được trang.';
 }
