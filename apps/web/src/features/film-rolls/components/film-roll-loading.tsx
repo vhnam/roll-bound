@@ -83,6 +83,11 @@ export function FilmRollLoadingForm({
                 <CheckboxGroupField
                   control={loading.form.control}
                   name="lensIds"
+                  search={{
+                    label: translate('searchLenses'),
+                    selected: (count) => translate('lensesSelected', { count }),
+                    empty: translate('noLensFound'),
+                  }}
                   label={translate('lens')}
                   options={loading.lensChoice.options}
                   description={
