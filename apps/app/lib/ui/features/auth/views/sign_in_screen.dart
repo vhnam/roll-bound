@@ -60,6 +60,17 @@ class _SignInScreenState extends State<SignInScreen> {
             child: ListView(
               padding: const EdgeInsets.all(Space.xl),
               children: [
+                if (_viewModel.closed case final closed?) ...[
+                  Notice(
+                    child: Text(
+                      closed == AccountClosed.deleted
+                          ? text.accountDeleted
+                          : text.accountArchived,
+                      key: Key('account-${closed.name}'),
+                    ),
+                  ),
+                  const SizedBox(height: Space.lg),
+                ],
                 Labeled(
                   label: text.email,
                   child: TextFormField(

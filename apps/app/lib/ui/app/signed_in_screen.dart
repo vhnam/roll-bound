@@ -11,7 +11,6 @@ import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.
 import 'package:rollbound/ui/features/film_stocks/views/stocks_screen.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 import 'package:rollbound/ui/features/gear/views/gear_screen.dart';
-import 'package:rollbound/ui/features/profile/views/manage_account_screen.dart';
 import 'package:rollbound/ui/features/profile/views/profile_screen.dart';
 
 /// Home and Film rolls, over one read of the rolls, behind the bottom bar.
@@ -25,6 +24,7 @@ class SignedInScreen extends StatefulWidget {
     required this.settings,
     required this.user,
     required this.onHelp,
+    required this.manageAccount,
   });
 
   final RollsViewModel Function() createViewModel;
@@ -35,6 +35,7 @@ class SignedInScreen extends StatefulWidget {
   final Widget Function(BuildContext context, VoidCallback onProfile) settings;
   final SessionUser user;
   final Future<bool> Function() onHelp;
+  final WidgetBuilder manageAccount;
 
   @override
   State<SignedInScreen> createState() => _SignedInScreenState();
@@ -98,8 +99,7 @@ class _SignedInScreenState extends State<SignedInScreen> {
       user: widget.user,
       onGear: _openGear,
       onStocks: _openStocks,
-      onManageAccount: () =>
-          _push((_) => ManageAccountScreen(user: widget.user)),
+      onManageAccount: () => _push(widget.manageAccount),
       onSettings: _openSettings,
       onHelp: widget.onHelp,
     ),

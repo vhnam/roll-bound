@@ -1049,10 +1049,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manageAccount => 'Manage account';
 
   @override
-  String get manageAccountHint =>
-      'Change your password or close your account on the web.';
-
-  @override
   String get about => 'About';
 
   @override
@@ -1063,4 +1059,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get help => 'Help';
+
+  @override
+  String get closeAccount => 'Close account';
+
+  @override
+  String get archiveHint =>
+      'Archiving keeps your data. Sign in again to restore it.';
+
+  @override
+  String get archiveAccount => 'Archive account';
+
+  @override
+  String get archiveTitle => 'Archive your account?';
+
+  @override
+  String get archiveDescription =>
+      'You are signed out everywhere. Your data is kept.';
+
+  @override
+  String get deleteHint => 'Deleting removes your account and all its data.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteTitle => 'Delete your account?';
+
+  @override
+  String get deleteDescription => 'This cannot be undone.';
+
+  @override
+  String get adminDeleteBlocked => 'Administrator accounts can’t be deleted.';
+
+  @override
+  String get googleOnly =>
+      'You sign in with Google. Create a password to also sign in with your email.';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get currentPasswordPlaceholder => 'Your current password';
+
+  @override
+  String get currentPasswordRequired => 'Enter your current password.';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get newPasswordPlaceholder => 'At least 8 characters';
+
+  @override
+  String get confirmPassword => 'Confirm new password';
+
+  @override
+  String get confirmPasswordPlaceholder => 'Repeat the new password';
+
+  @override
+  String get passwordMin => 'Use at least 8 characters.';
+
+  @override
+  String get passwordMax => 'Use at most 128 characters.';
+
+  @override
+  String get passwordsDiffer => 'Passwords do not match.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get createPassword => 'Create password';
+
+  @override
+  String get passwordChanged => 'Password changed.';
+
+  @override
+  String get passwordCreated => 'Password created.';
+
+  @override
+  String get passwordLoadFailed => 'Couldn\'t load your sign-in methods.';
+
+  @override
+  String get wrongPassword => 'Your password is wrong.';
+
+  @override
+  String get passwordAlreadySet => 'This account already has a password.';
+
+  @override
+  String get signInAgain =>
+      'Sign out, sign in again, then delete your account.';
+
+  @override
+  String get accountArchived =>
+      'Your account is archived. Sign in to restore it.';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
 }

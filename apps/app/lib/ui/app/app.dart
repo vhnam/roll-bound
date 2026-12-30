@@ -11,6 +11,8 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/ui/app/unreachable_screen.dart';
 import 'package:rollbound/ui/features/settings/views/settings_screen.dart';
+import 'package:rollbound/ui/features/profile/view_models/manage_account_view_model.dart';
+import 'package:rollbound/ui/features/profile/views/manage_account_screen.dart';
 import 'package:rollbound/ui/features/auth/views/sign_in_screen.dart';
 import 'package:rollbound/ui/app/signed_in_screen.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -138,6 +140,10 @@ class _MainAppState extends State<MainApp> {
               createGearViewModel: () => GearViewModel(repository: _gear),
               user: _session.user,
               onHelp: () => _openPage('/support'),
+              manageAccount: (_) => ManageAccountScreen(
+                user: _session.user,
+                createViewModel: () => ManageAccountViewModel(_session),
+              ),
               settings: (_, onProfile) => SettingsScreen(
                 onProfile: onProfile,
                 user: _session.user,

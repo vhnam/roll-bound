@@ -189,6 +189,10 @@ class FakeServer {
   String? language;
   bool languageFails = false;
   bool refusesLink = false;
+
+  /// Null for an account made with Google alone.
+  String? password = 'right';
+  String role = 'user';
   final requests = <http.Request>[];
   var rolls = <Map<String, Object?>>[];
   var cameras = <Map<String, Object?>>[camera('camera-1', 'Mamiya 7')];
@@ -249,6 +253,7 @@ class FakeServer {
                       'name': 'Ada Lovelace',
                       'email': 'a@example.com',
                       'language': language,
+                      'role': role,
                     },
                   }
                 : null,
@@ -258,6 +263,33 @@ class FakeServer {
         await heldSession?.future;
         return session;
       case '/api/auth/sign-out':
+        alive = false;
+        return http.Response('{}', 200);
+      case '/api/auth/list-accounts':
+        return http.Response(
+          jsonEncode([
+            {'providerId': 'google'},
+            if (password != null) {'providerId': 'credential'},
+          ]),
+          200,
+        );
+      case '/api/auth/change-password':
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        if (body['currentPassword'] != password) {
+          return http.Response('{"code":"INVALID_PASSWORD"}', 400);
+        }
+        password = body['newPassword'] as String;
+        return http.Response('{}', 200);
+      case '/api/account/password':
+        password = (jsonDecode(request.body) as Map)['newPassword'] as String;
+        return http.Response('', 204);
+      case '/api/account/archive':
+        alive = false;
+        return http.Response('', 204);
+      case '/api/auth/delete-user':
+        if ((jsonDecode(request.body) as Map)['password'] != password) {
+          return http.Response('{"code":"INVALID_PASSWORD"}', 400);
+        }
         alive = false;
         return http.Response('{}', 200);
       case '/api/account/language':
@@ -709,6 +741,93 @@ void main() {
     await tap(tester, 'drawer-help');
 
     expect(opened, [Uri.parse('https://site.example/support')]);
+  });
+
+  group('managing the account', () {
+    Future<void> reach(WidgetTester tester, String key) async {
+      await tester.scrollUntilVisible(
+        find.byKey(Key(key)),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openManage(WidgetTester tester) async {
+      await open(tester);
+      await signIn(tester);
+      await tap(tester, 'menu');
+      await tap(tester, 'profile');
+      await tap(tester, 'manage-account');
+    }
+
+    Future<void> fill(WidgetTester tester, String key, String value) async {
+      await reach(tester, key);
+      await tester.enterText(find.byKey(Key(key)), value);
+    }
+
+    Future<void> save(WidgetTester tester, String next) async {
+      await fill(tester, 'new-password', next);
+      await fill(tester, 'confirm-password', next);
+      await reach(tester, 'save-password');
+      await tap(tester, 'save-password');
+    }
+
+    testWidgets('changes the password only with the current one', (
+      tester,
+    ) async {
+      await openManage(tester);
+      await fill(tester, 'current-password', 'wrong');
+      await save(tester, 'new-password');
+      expect(server.password, 'right');
+      expect(find.byKey(const Key('account-failed')), findsOneWidget);
+
+      await fill(tester, 'current-password', 'right');
+      await save(tester, 'new-password');
+      expect(server.password, 'new-password');
+      expect(find.byKey(const Key('account-failed')), findsNothing);
+    });
+
+    testWidgets('creates a password for a Google account', (tester) async {
+      server.password = null;
+      await openManage(tester);
+      expect(find.byKey(const Key('current-password')), findsNothing);
+
+      await save(tester, 'new-password');
+      expect(server.password, 'new-password');
+      await reach(tester, 'current-password');
+    });
+
+    testWidgets('archives and signs out', (tester) async {
+      await openManage(tester);
+      await reach(tester, 'archive');
+      await tap(tester, 'archive');
+      await tap(tester, 'confirm-close');
+
+      expect(signedOut(), findsOneWidget);
+      expect(find.byKey(const Key('account-archived')), findsOneWidget);
+    });
+
+    testWidgets('deletes only with the password', (tester) async {
+      await openManage(tester);
+      await reach(tester, 'delete');
+      await tap(tester, 'delete');
+      await tap(tester, 'confirm-close');
+      expect(server.alive, isTrue);
+
+      await tester.enterText(find.byKey(const Key('delete-password')), 'right');
+      await tap(tester, 'confirm-close');
+      expect(signedOut(), findsOneWidget);
+      expect(find.byKey(const Key('account-deleted')), findsOneWidget);
+    });
+
+    testWidgets('offers an administrator no delete', (tester) async {
+      server.role = 'admin';
+      await openManage(tester);
+      await reach(tester, 'archive');
+
+      expect(find.byKey(const Key('delete')), findsNothing);
+    });
   });
 
   testWidgets('keeps the language and says so when the save fails', (

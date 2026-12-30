@@ -1034,10 +1034,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get manageAccount => 'Quản lý tài khoản';
 
   @override
-  String get manageAccountHint =>
-      'Đổi mật khẩu hoặc đóng tài khoản trên trang web.';
-
-  @override
   String get about => 'Giới thiệu';
 
   @override
@@ -1048,4 +1044,101 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get help => 'Trợ giúp';
+
+  @override
+  String get closeAccount => 'Đóng tài khoản';
+
+  @override
+  String get archiveHint =>
+      'Lưu trữ giữ lại dữ liệu của bạn. Đăng nhập lại để khôi phục.';
+
+  @override
+  String get archiveAccount => 'Lưu trữ tài khoản';
+
+  @override
+  String get archiveTitle => 'Lưu trữ tài khoản?';
+
+  @override
+  String get archiveDescription =>
+      'Bạn sẽ bị đăng xuất ở mọi nơi. Dữ liệu được giữ lại.';
+
+  @override
+  String get deleteHint => 'Xóa sẽ gỡ tài khoản và toàn bộ dữ liệu.';
+
+  @override
+  String get deleteAccount => 'Xóa tài khoản';
+
+  @override
+  String get deleteTitle => 'Xóa tài khoản?';
+
+  @override
+  String get deleteDescription => 'Không thể hoàn tác.';
+
+  @override
+  String get adminDeleteBlocked => 'Không thể xóa tài khoản quản trị.';
+
+  @override
+  String get googleOnly =>
+      'Bạn đăng nhập bằng Google. Tạo mật khẩu để đăng nhập được cả bằng email.';
+
+  @override
+  String get currentPassword => 'Mật khẩu hiện tại';
+
+  @override
+  String get currentPasswordPlaceholder => 'Mật khẩu hiện tại của bạn';
+
+  @override
+  String get currentPasswordRequired => 'Nhập mật khẩu hiện tại.';
+
+  @override
+  String get newPassword => 'Mật khẩu mới';
+
+  @override
+  String get newPasswordPlaceholder => 'Ít nhất 8 ký tự';
+
+  @override
+  String get confirmPassword => 'Xác nhận mật khẩu mới';
+
+  @override
+  String get confirmPasswordPlaceholder => 'Nhập lại mật khẩu mới';
+
+  @override
+  String get passwordMin => 'Dùng ít nhất 8 ký tự.';
+
+  @override
+  String get passwordMax => 'Dùng tối đa 128 ký tự.';
+
+  @override
+  String get passwordsDiffer => 'Mật khẩu không khớp.';
+
+  @override
+  String get changePassword => 'Đổi mật khẩu';
+
+  @override
+  String get createPassword => 'Tạo mật khẩu';
+
+  @override
+  String get passwordChanged => 'Đã đổi mật khẩu.';
+
+  @override
+  String get passwordCreated => 'Đã tạo mật khẩu.';
+
+  @override
+  String get passwordLoadFailed => 'Không tải được phương thức đăng nhập.';
+
+  @override
+  String get wrongPassword => 'Mật khẩu không đúng.';
+
+  @override
+  String get passwordAlreadySet => 'Tài khoản này đã có mật khẩu.';
+
+  @override
+  String get signInAgain => 'Đăng xuất, đăng nhập lại rồi xóa tài khoản.';
+
+  @override
+  String get accountArchived =>
+      'Tài khoản đã được lưu trữ. Đăng nhập để khôi phục.';
+
+  @override
+  String get accountDeleted => 'Tài khoản của bạn đã bị xóa.';
 }

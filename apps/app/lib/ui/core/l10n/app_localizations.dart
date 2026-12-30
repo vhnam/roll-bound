@@ -1832,12 +1832,6 @@ abstract class AppLocalizations {
   /// **'Manage account'**
   String get manageAccount;
 
-  /// No description provided for @manageAccountHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Change your password or close your account on the web.'**
-  String get manageAccountHint;
-
   /// No description provided for @about.
   ///
   /// In en, this message translates to:
@@ -1861,6 +1855,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help'**
   String get help;
+
+  /// No description provided for @closeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Close account'**
+  String get closeAccount;
+
+  /// No description provided for @archiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Archiving keeps your data. Sign in again to restore it.'**
+  String get archiveHint;
+
+  /// No description provided for @archiveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive account'**
+  String get archiveAccount;
+
+  /// No description provided for @archiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive your account?'**
+  String get archiveTitle;
+
+  /// No description provided for @archiveDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out everywhere. Your data is kept.'**
+  String get archiveDescription;
+
+  /// No description provided for @deleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting removes your account and all its data.'**
+  String get deleteHint;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteTitle;
+
+  /// No description provided for @deleteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get deleteDescription;
+
+  /// No description provided for @adminDeleteBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator accounts can’t be deleted.'**
+  String get adminDeleteBlocked;
+
+  /// No description provided for @googleOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with Google. Create a password to also sign in with your email.'**
+  String get googleOnly;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @currentPasswordPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password'**
+  String get currentPasswordPlaceholder;
+
+  /// No description provided for @currentPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password.'**
+  String get currentPasswordRequired;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @newPasswordPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get newPasswordPlaceholder;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmPassword;
+
+  /// No description provided for @confirmPasswordPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the new password'**
+  String get confirmPasswordPlaceholder;
+
+  /// No description provided for @passwordMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get passwordMin;
+
+  /// No description provided for @passwordMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 128 characters.'**
+  String get passwordMax;
+
+  /// No description provided for @passwordsDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordsDiffer;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @createPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create password'**
+  String get createPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed.'**
+  String get passwordChanged;
+
+  /// No description provided for @passwordCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password created.'**
+  String get passwordCreated;
+
+  /// No description provided for @passwordLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your sign-in methods.'**
+  String get passwordLoadFailed;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is wrong.'**
+  String get wrongPassword;
+
+  /// No description provided for @passwordAlreadySet.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has a password.'**
+  String get passwordAlreadySet;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out, sign in again, then delete your account.'**
+  String get signInAgain;
+
+  /// No description provided for @accountArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is archived. Sign in to restore it.'**
+  String get accountArchived;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeleted;
 }
 
 class _AppLocalizationsDelegate

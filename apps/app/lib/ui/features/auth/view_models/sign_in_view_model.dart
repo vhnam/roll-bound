@@ -7,6 +7,10 @@ class SignInViewModel extends ChangeNotifier {
   SignInViewModel(this._session);
 
   final SessionRepository _session;
+
+  /// What just became of the account that was signed in.
+  AccountClosed? get closed => _session.closed;
+
   SignInFailure? _failure;
   bool _busy = false;
   bool _disposed = false;
