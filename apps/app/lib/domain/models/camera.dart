@@ -11,10 +11,18 @@ class Camera {
     required this.format,
     required this.favorite,
     required this.owned,
+    required this.interchangeable,
+    required this.mountId,
   });
 
   final String id, title, format;
   final bool favorite, owned;
+
+  /// Takes separate lenses, unlike a camera with a fixed one.
+  final bool interchangeable;
+
+  /// Null when unknown, and for a fixed lens.
+  final String? mountId;
 
   /// The contract's `cameraAccepts`: a per-back or other camera takes any roll.
   bool accepts(String rollFormat) =>

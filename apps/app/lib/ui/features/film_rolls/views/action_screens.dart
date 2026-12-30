@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/camera.dart';
+import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/format.dart';
@@ -47,6 +48,14 @@ class _LoadScreenState extends State<_LoadScreen> {
   late String? _loadedDate = isoDate(widget.rolls.today);
   String? _cameraId;
   bool _backConfirmed = false;
+  final _lensIds = <String>{};
+  bool _otherMounts = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.rolls.loadLenses();
+  }
 
   @override
   void dispose() {
@@ -69,9 +78,12 @@ class _LoadScreenState extends State<_LoadScreen> {
         cameraId: _cameraId!,
         loadedDate: _loadedDate,
         shootingIso: int.tryParse(_iso.text.trim()),
+        lensIds: _sentLensIds(),
       ),
       fields: (context, errorFor) => [
         _cameras(context, text, errorFor('cameraId')),
+        if (_camera() case final camera? when camera.interchangeable)
+          _lenses(context, text, camera, errorFor('lensIds')),
         DateField(
           key: const Key('loadedDate'),
           label: text.loadedDate,
@@ -92,6 +104,93 @@ class _LoadScreenState extends State<_LoadScreen> {
     );
   }
 
+  List<CameraChoice> _cameraChoices() => cameraChoices(
+    widget.rolls.cameras ?? const [],
+    widget.rolls.all!,
+    widget.rolls.roll(widget.rollId)!.format,
+  );
+
+  /// A camera that has since been taken is no longer chosen.
+  Camera? _camera() => _cameraChoices()
+      .where((choice) => choice.isUsable && choice.camera.id == _cameraId)
+      .firstOrNull
+      ?.camera;
+
+  /// Without those that are no longer owned or listed, and none for a fixed
+  /// lens.
+  Set<String> _sentLensIds() => _camera()?.interchangeable == true
+      ? {
+          for (final lens in widget.rolls.lenses ?? const <Lens>[])
+            if (lens.owned && _lensIds.contains(lens.id)) lens.id,
+        }
+      : const {};
+
+  Widget _lenses(
+    BuildContext context,
+    AppLocalizations text,
+    Camera camera,
+    String? refused,
+  ) {
+    final theme = Theme.of(context);
+    final lenses = widget.rolls.lenses;
+    final owned = [...?lenses?.where((lens) => lens.owned)];
+    final matches = owned.where((lens) => lens.fits(camera)).length;
+    final full = _sentLensIds().length >= maxLoadedLenses;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(text.lensesOptional, style: theme.textTheme.titleSmall),
+        ),
+        if (lenses == null)
+          ChoicesUnread(
+            fetching: widget.rolls.fetchingLenses,
+            message: text.lensesFailed,
+            onRetry: widget.rolls.loadLenses,
+          )
+        else ...[
+          if (camera.mountId != null && matches == 0) Text(text.noLensForMount),
+          for (final lens in lensChoices(
+            lenses,
+            camera,
+            otherMounts: _otherMounts,
+            chosen: _lensIds,
+          ))
+            CheckboxListTile(
+              key: Key('lens-${lens.id}'),
+              value: _lensIds.contains(lens.id),
+              enabled: _lensIds.contains(lens.id) || !full,
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(lens.title),
+              subtitle: lens.fits(camera) ? Text(text.sameMount) : null,
+              onChanged: (checked) => setState(
+                () =>
+                    checked! ? _lensIds.add(lens.id) : _lensIds.remove(lens.id),
+              ),
+            ),
+          if (matches > 0)
+            Text(text.mountHelp, style: theme.textTheme.bodySmall),
+          if (camera.mountId != null && owned.length > matches)
+            SwitchListTile(
+              key: const Key('other-mounts'),
+              value: _otherMounts,
+              contentPadding: EdgeInsets.zero,
+              title: Text(text.showOtherMounts),
+              onChanged: (show) => setState(() => _otherMounts = show),
+            ),
+        ],
+        if (refused != null)
+          Text(
+            refused,
+            key: const Key('lensIds-error'),
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+      ],
+    );
+  }
+
   Widget _cameras(
     BuildContext context,
     AppLocalizations text,
@@ -106,12 +205,7 @@ class _LoadScreenState extends State<_LoadScreen> {
       );
     }
     final format = widget.rolls.roll(widget.rollId)!.format;
-    final choices = cameraChoices(cameras, widget.rolls.all!, format);
-    // A camera that has since been taken is no longer chosen.
-    Camera? chosen() => choices
-        .where((choice) => choice.isUsable && choice.camera.id == _cameraId)
-        .firstOrNull
-        ?.camera;
+    final choices = _cameraChoices();
     final theme = Theme.of(context);
     Widget error(String message) =>
         Text(message, style: TextStyle(color: theme.colorScheme.error));
@@ -119,7 +213,7 @@ class _LoadScreenState extends State<_LoadScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FormField<String>(
-          validator: (_) => chosen() == null ? text.chooseCamera : null,
+          validator: (_) => _camera() == null ? text.chooseCamera : null,
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -129,11 +223,14 @@ class _LoadScreenState extends State<_LoadScreen> {
               ),
               if (choices.isEmpty) Text(text.noCompatibleCamera),
               RadioGroup<String>(
-                groupValue: chosen()?.id,
+                groupValue: _camera()?.id,
                 onChanged: (id) {
                   setState(() {
                     _cameraId = id;
                     _backConfirmed = false;
+                    // Never keep a lens that the new list would not show.
+                    _lensIds.clear();
+                    _otherMounts = false;
                   });
                   field.didChange(id);
                 },
@@ -167,7 +264,7 @@ class _LoadScreenState extends State<_LoadScreen> {
             ],
           ),
         ),
-        if (chosen()?.needsBackConfirmation == true)
+        if (_camera()?.needsBackConfirmation == true)
           FormField<bool>(
             // A new camera asks again.
             key: ValueKey(_cameraId),

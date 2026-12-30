@@ -206,6 +206,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get lenses => 'Ống kính';
 
   @override
+  String get lensesOptional => 'Ống kính (không bắt buộc)';
+
+  @override
+  String get lensesFailed => 'Không tải được các ống kính của bạn.';
+
+  @override
+  String get noLensForMount => 'Không có ống kính nào cùng ngàm này.';
+
+  @override
+  String get showOtherMounts => 'Hiện các ống kính ngàm khác';
+
+  @override
+  String get mountHelp =>
+      'Ống kính cùng ngàm thường lắp vừa máy. Tuy nhiên, khả năng lấy nét tự động, đo sáng, điều khiển khẩu độ và liên kết với bộ đo xa có thể khác nhau.';
+
+  @override
+  String get sameMount => 'Cùng ngàm';
+
+  @override
   String get lensMounts => 'Ngàm ống kính đã ghi';
 
   @override

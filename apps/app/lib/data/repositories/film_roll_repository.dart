@@ -5,11 +5,13 @@ import 'package:http/http.dart' as http;
 import 'package:rollbound/data/models/camera_json.dart';
 import 'package:rollbound/data/models/film_roll_json.dart';
 import 'package:rollbound/data/models/lab_json.dart';
+import 'package:rollbound/data/models/lens_json.dart';
 import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
+import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 
 /// The account's film rolls on the server, the cameras that take them and the labs
@@ -36,6 +38,16 @@ class FilmRollRepository {
     return [
       for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
         cameraFromJson(json as Map<String, dynamic>),
+    ];
+  }
+
+  /// Every lens, previously owned ones too. Throws when they cannot be read.
+  Future<List<Lens>> fetchLenses() async {
+    final response = await _api.get('/api/gear/lenses');
+    if (response.statusCode != 200) throw http.ClientException('lenses');
+    return [
+      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
+        lensFromJson(json as Map<String, dynamic>),
     ];
   }
 

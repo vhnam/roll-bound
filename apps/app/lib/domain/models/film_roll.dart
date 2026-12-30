@@ -159,7 +159,7 @@ class Loading {
   final bool open;
   final String? cameraMountName, loadedDate, unloadedDate, shootingNotes;
   final int? exposedFrames;
-  final List<({String title, String? mountName})> lenses;
+  final List<({String id, String title, String? mountName})> lenses;
 }
 
 class Scan {

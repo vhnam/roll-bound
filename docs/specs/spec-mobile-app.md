@@ -80,7 +80,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 - The app lives in the existing Flutter app folder, for iOS and Android, phone portrait first.
 - Screens: Sign in, Home, Rolls, Roll detail, one form per action, Add rolls, Account.
 - The actions are Load, Unload, Send to lab, Mark developed, Discard and Return to stock. **Add scan and Change lenses are not offered.**
-- Loading does not offer lenses. Cameras, film stocks and labs are chosen from existing records and never created or edited.
+- Loading into an interchangeable camera offers optional lenses, with the choices of the web. Change lenses is not offered. Cameras, lenses, film stocks and labs are chosen from existing records and never created or edited.
 - As on the web, loading into a camera that depends on its film back, or has another format, needs a confirmation of the back.
 - Home has no statistics and no first-use steps.
 - A roll's recorded camera is not labelled “Previously owned”, because that needs a separate cameras request.
@@ -130,7 +130,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 - Sign-up, password reset and change, account archive and deletion.
 - The Admin Workspace.
 - Creating or editing cameras, lenses, mounts, film stocks, labs and scanners.
-- Scans, lenses, lab receipts and statistics.
+- Scans, changing lenses, lab receipts and statistics.
 - Edit roll, corrections, recording a past roll and deleting a roll.
 - Offline use, notifications, barcode or short ID scanning, widgets, tablet layouts and choosing the theme in the app.
 - Publishing to the app stores and mentioning the app on the landing page.

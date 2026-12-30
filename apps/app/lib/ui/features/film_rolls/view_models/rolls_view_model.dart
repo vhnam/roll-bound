@@ -5,6 +5,7 @@ import 'package:rollbound/data/repositories/session_repository.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
+import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 
 /// The rolls and cameras as last read, the search over the rolls, and the
@@ -26,6 +27,8 @@ class RollsViewModel extends ChangeNotifier {
   bool _fetching = false;
   List<Lab>? _labs;
   bool _fetchingLabs = false;
+  List<Lens>? _lenses;
+  bool _fetchingLenses = false;
   String _search = '';
   bool _disposed = false;
 
@@ -41,6 +44,10 @@ class RollsViewModel extends ChangeNotifier {
   /// Null until the labs are read, which only the processing forms ask for.
   List<Lab>? get labs => _labs;
   bool get fetchingLabs => _fetchingLabs;
+
+  /// Null until the lenses are read, which only the Load form asks for.
+  List<Lens>? get lenses => _lenses;
+  bool get fetchingLenses => _fetchingLenses;
   String get search => _search;
   DateTime get today => _now();
 
@@ -108,6 +115,21 @@ class RollsViewModel extends ChangeNotifier {
       // No connection, or an answer that is not a lab list.
     }
     _fetchingLabs = false;
+    _notify();
+  }
+
+  /// What was read before stays when the lenses cannot be read again.
+  Future<void> loadLenses() async {
+    _fetchingLenses = true;
+    // Told after a gap, as a screen asks while it is being built.
+    await null;
+    _notify();
+    try {
+      _lenses = await _repository.fetchLenses();
+    } catch (_) {
+      // No connection, or an answer that is not a lens list.
+    }
+    _fetchingLenses = false;
     _notify();
   }
 
