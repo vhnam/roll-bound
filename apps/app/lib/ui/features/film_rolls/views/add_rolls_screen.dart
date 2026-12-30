@@ -128,6 +128,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
           child: Labeled(
             label: text.format,
             child: DropdownButtonFormField<String>(
+              iconSize: 16,
               key: const Key('format'),
               initialValue: _format,
               isExpanded: true,
@@ -188,6 +189,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
         Labeled(
           label: text.expiryMonth,
           child: DropdownButtonFormField<int?>(
+            iconSize: 16,
             key: const Key('expiryMonth'),
             initialValue: _month,
             decoration: InputDecoration(errorText: errorFor('expiryMonth')),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/add_rolls_screen.dart';
@@ -99,21 +100,23 @@ class RollsScreen extends StatelessWidget {
 
   Widget _searchField(AppLocalizations text) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-    child: TextField(
-      key: const Key('search'),
-      controller: search,
-      textInputAction: TextInputAction.search,
-      autocorrect: false,
-      decoration: InputDecoration(
-        hintText: text.searchRolls,
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: rolls.search.isEmpty
-            ? null
-            : IconButton(
-                tooltip: text.clearSearch,
-                icon: const Icon(Icons.close),
-                onPressed: search.clear,
-              ),
+    child: FieldText(
+      child: TextField(
+        key: const Key('search'),
+        controller: search,
+        textInputAction: TextInputAction.search,
+        autocorrect: false,
+        decoration: InputDecoration(
+          hintText: text.searchRolls,
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: rolls.search.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: text.clearSearch,
+                  icon: const Icon(Icons.close),
+                  onPressed: search.clear,
+                ),
+        ),
       ),
     ),
   );

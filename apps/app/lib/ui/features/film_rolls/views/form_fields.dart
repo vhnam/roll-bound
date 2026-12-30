@@ -4,6 +4,7 @@ import 'package:rollbound/ui/core/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/core/theme.dart';
 
 /// An optional day up to today, chosen in the platform's calendar.
 class DateField extends StatelessWidget {
@@ -54,7 +55,9 @@ class DateField extends StatelessWidget {
                   ),
           ),
           isEmpty: value == null,
-          child: value == null ? null : Text(formatDate(value!, locale)),
+          child: value == null
+              ? null
+              : Text(formatDate(value!, locale), style: fieldTextStyle),
         ),
       ),
     );

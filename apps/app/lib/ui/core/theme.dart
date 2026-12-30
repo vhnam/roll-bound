@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 // The web theme, copied from packages/ui: globals.css (oklch there), fonts.ts and
-// the square, thin-bordered shapes of its components. Sizes stay the phone's.
+// the shapes and sizes of its components. Buttons keep a 48 px touch target
+// around their 32 px.
 // shortcut: copied by hand, so a theme change on the web must be copied too;
 // generate this file when that is missed once.
 
@@ -10,6 +11,14 @@ const _headingFont = 'Space Grotesk';
 
 /// The web's components are `rounded-none`.
 const _shape = RoundedRectangleBorder();
+
+/// The web's `text-xs`, of buttons, labels and fields.
+const fieldTextStyle = TextStyle(
+  fontFamily: _bodyFont,
+  fontSize: 12,
+  height: 4 / 3,
+  letterSpacing: 0,
+);
 
 /// The web's `--success`, `--warning` and `--info`, which Material has no role for.
 class StatusColors extends ThemeExtension<StatusColors> {
@@ -102,7 +111,33 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
   final fill = colors.brightness == Brightness.dark
       ? const Color(0x0BFFFFFF)
       : null;
-  const buttonSize = Size(64, 48);
+  // The web's `h-8 px-2.5 text-xs font-medium`, and `disabled:opacity-50`.
+  ButtonStyle button({
+    required Color foreground,
+    Color? background,
+    BorderSide? side,
+  }) => ButtonStyle(
+    shape: const WidgetStatePropertyAll(_shape),
+    minimumSize: const WidgetStatePropertyAll(Size(32, 32)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 10)),
+    textStyle: WidgetStatePropertyAll(
+      fieldTextStyle.copyWith(fontWeight: FontWeight.w500),
+    ),
+    iconSize: const WidgetStatePropertyAll(16),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? foreground.withValues(alpha: 0.5)
+          : foreground,
+    ),
+    backgroundColor: background == null
+        ? null
+        : WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? background.withValues(alpha: background.a * 0.5)
+                : background,
+          ),
+    side: side == null ? null : WidgetStatePropertyAll(side),
+  );
   OutlineInputBorder field(Color color, [double width = 1]) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.zero,
@@ -147,6 +182,14 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
     ),
     navigationBarTheme: const NavigationBarThemeData(indicatorShape: _shape),
     inputDecorationTheme: InputDecorationThemeData(
+      // The web's `h-8 px-2.5`, and `py-2` of its textarea.
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+      hintStyle: fieldTextStyle.copyWith(color: colors.onSurfaceVariant),
+      errorStyle: fieldTextStyle.copyWith(color: colors.error),
+      helperStyle: fieldTextStyle.copyWith(color: colors.onSurfaceVariant),
       filled: fill != null,
       fillColor: fill,
       border: field(colors.outline),
@@ -158,21 +201,25 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
     ),
     textSelectionTheme: TextSelectionThemeData(cursorColor: colors.onSurface),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(shape: _shape, minimumSize: buttonSize),
+      style: button(foreground: colors.onPrimary, background: colors.primary),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: OutlinedButton.styleFrom(
-        shape: _shape,
-        minimumSize: buttonSize,
-        foregroundColor: colors.onSurface,
-        backgroundColor: fill,
+      style: button(
+        foreground: colors.onSurface,
+        background: fill ?? colors.surface,
+        side: BorderSide(color: colors.outline),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
+      style: button(foreground: colors.onSurface),
+    ),
+    // The web's `size-8` icon button.
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(
         shape: _shape,
-        minimumSize: buttonSize,
-        foregroundColor: colors.onSurface,
+        minimumSize: const Size(32, 32),
+        padding: EdgeInsets.zero,
+        iconSize: 16,
       ),
     ),
   );
