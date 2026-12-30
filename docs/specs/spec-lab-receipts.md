@@ -69,7 +69,7 @@ Receipts are independent of a roll's processing cost ([Film Rolls](spec-film-rol
 
 ### Delete
 
-Delete is in the row menu and below the Edit form. It asks for confirmation, saying that the deletion is permanent. It changes no roll.
+Delete is in the row menu and in the Edit screen’s header. It asks for confirmation, saying that the deletion is permanent. It changes no roll.
 
 ### Roll page
 

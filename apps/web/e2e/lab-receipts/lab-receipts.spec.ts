@@ -124,7 +124,7 @@ test('LR2: link rolls later; saved lines stay, without a removed roll', async ({
   ]);
 });
 
-test('LR10: a stale save offers conflict handling; delete below the form', async ({
+test('LR10: a stale save offers conflict handling; delete from the header', async ({
   page,
 }) => {
   const id = randomUUID();
