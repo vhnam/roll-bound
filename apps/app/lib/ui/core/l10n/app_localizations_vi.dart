@@ -746,6 +746,44 @@ class AppLocalizationsVi extends AppLocalizations {
   String get stockSource => 'Nguồn';
 
   @override
+  String get addScan => 'Thêm lần scan';
+
+  @override
+  String get saveScan => 'Lưu thông tin scan';
+
+  @override
+  String get scanAdded => 'Đã thêm lần scan.';
+
+  @override
+  String get scannedBy => 'Người scan';
+
+  @override
+  String get scannerModel => 'Mẫu máy scan';
+
+  @override
+  String get scannerPlaceholder => 'Chọn máy scan';
+
+  @override
+  String get scannersFailed => 'Không tải được danh sách máy scan.';
+
+  @override
+  String get scanKeepsStatus =>
+      'Thêm một lần scan không đánh dấu cuộn phim đã tráng.';
+
+  @override
+  String get scannerNotSaved =>
+      'Máy scan đã chọn sẽ không được lưu với cách scan này.';
+
+  @override
+  String get atThisLab => 'Tại lab này';
+
+  @override
+  String get defaultAtLab => 'Mặc định tại lab này';
+
+  @override
+  String get scanNotesPlaceholder => 'VD: File TIFF độ phân giải cao';
+
+  @override
   String get noStocks => 'Chưa có loại phim nào';
 
   @override

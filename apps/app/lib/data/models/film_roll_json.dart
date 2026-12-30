@@ -70,6 +70,7 @@ Loading _loading(Map<String, dynamic> json) => Loading(
 );
 
 Scan _scan(Map<String, dynamic> json) => Scan(
+  id: json['id'] as String,
   method: json['method'] as String,
   labName: json['labName'] as String?,
   labArchived: json['labStatus'] == 'archived',

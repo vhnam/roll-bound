@@ -13,4 +13,9 @@ Lab labFromJson(Map<String, dynamic> json) => Lab(
   pushPull: json['pushPull'] as String,
   city: json['city'] as String?,
   country: json['country'] as String?,
+  scannerIds: {
+    for (final scanner in json['scanners'] as List? ?? const [])
+      (scanner as Map)['id'] as String,
+  },
+  defaultScannerId: json['defaultScannerId'] as String?,
 );

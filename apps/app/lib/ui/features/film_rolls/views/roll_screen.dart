@@ -62,6 +62,7 @@ class RollScreen extends StatelessWidget {
       RollAction.unload => text.unloadRoll,
       RollAction.sendToLab => text.sendToLab,
       RollAction.markDeveloped => text.markDeveloped,
+      RollAction.addScan => text.addScan,
       RollAction.discard => text.discardRoll,
       RollAction.returnToStock => text.returnToStock,
     });
@@ -113,7 +114,7 @@ class RollScreen extends StatelessWidget {
       RollBadges(roll: roll, today: rolls.today),
       // A developed roll is finished: its Discard waits at the end, quietly.
       for (final action in actionsFor(roll.status))
-        if (roll.status != 'developed')
+        if (roll.status != 'developed' || action != RollAction.discard)
           Padding(
             padding: const EdgeInsets.only(top: Space.md),
             child: _actionButton(context, text, roll.id, action),

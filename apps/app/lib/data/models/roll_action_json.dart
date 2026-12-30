@@ -23,6 +23,21 @@ Map<String, Object?> actionToJson(ActionInput input, int expectedVersion) => {
       'unloadedDate': ?input.unloadedDate,
     },
     ReturnToStockInput() => const <String, Object?>{},
+    ScanInput() => {
+      'scan': {
+        'id': input.scanId,
+        'method': input.method,
+        'labId': input.labId,
+        'selfScanned': input.selfScanned,
+        'scannerId': input.scannerId,
+        'scanDate': input.scanDate,
+        'cost': switch (input.cost) {
+          final cost? => {'amount': cost.amount, 'currency': cost.currency},
+          null => null,
+        },
+        'notes': input.notes,
+      },
+    },
     DevelopmentInput() => {
       'developmentLabId': input.developmentLabId,
       'selfDeveloped': input.selfDeveloped,

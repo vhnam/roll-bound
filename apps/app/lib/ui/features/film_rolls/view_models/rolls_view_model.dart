@@ -9,6 +9,7 @@ import 'package:rollbound/domain/models/lab.dart';
 import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
+import 'package:rollbound/domain/models/scanner.dart';
 
 /// A list that a form chooses from, as last read.
 class _Choices<T> {
@@ -40,6 +41,7 @@ class RollsViewModel extends ChangeNotifier {
   final _labs = _Choices<Lab>();
   final _lenses = _Choices<Lens>();
   final _stocks = _Choices<FilmStock>();
+  final _scanners = _Choices<Scanner>();
   String _search = '';
   bool _disposed = false;
 
@@ -63,6 +65,10 @@ class RollsViewModel extends ChangeNotifier {
   /// Null until the stocks are read, which only Add rolls asks for.
   List<FilmStock>? get stocks => _stocks.list;
   bool get fetchingStocks => _stocks.fetching;
+
+  /// Null until the scanners are read, which only Add scan asks for.
+  List<Scanner>? get scanners => _scanners.list;
+  bool get fetchingScanners => _scanners.fetching;
   String get search => _search;
   DateTime get today => _now();
 
@@ -121,6 +127,8 @@ class RollsViewModel extends ChangeNotifier {
   Future<void> loadLabs() => _load(_labs, _repository.fetchLabs);
   Future<void> loadLenses() => _load(_lenses, _repository.fetchLenses);
   Future<void> loadStocks() => _load(_stocks, _repository.fetchStocks);
+
+  Future<void> loadScanners() => _load(_scanners, _repository.fetchScanners);
 
   /// What was read before stays when the choices cannot be read again.
   Future<void> _load<T>(

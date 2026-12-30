@@ -189,6 +189,7 @@ class FakeServer {
   bool camerasFail = false;
   var labs = <Map<String, Object?>>[lab('lab-1', 'Film Lab')];
   bool labsFail = false;
+  var scanners = <Map<String, Object?>>[];
   var stocks = <Map<String, Object?>>[stock('stock-portra', 'Portra 400')];
   bool stocksFail = false;
 
@@ -259,6 +260,8 @@ class FakeServer {
         if (request.method == 'POST') return _add(jsonDecode(request.body));
         if (rollsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
+      case '/api/scanners':
+        return http.Response.bytes(utf8.encode(jsonEncode(scanners)), 200);
       case '/api/film-stocks':
         if (!alive) return http.Response('{}', 401);
         if (stocksFail) return http.Response('{}', 500);
@@ -411,6 +414,9 @@ class FakeServer {
           'notes': [found['notes'], body['reason']].nonNulls.join('\n\n'),
         },
         'returnToStock' => {'status': 'inStock'},
+        'addScan' => {
+          'scans': [...(found['scans'] as List), scan(body['scan'])],
+        },
         _ => throw StateError('action ${body['action']}'),
       },
     };
@@ -1311,8 +1317,8 @@ void main() {
           ('inStock', ['load', 'discard']),
           ('loaded', ['unload', 'discard']),
           ('exposed', ['sendToLab', 'markDeveloped', 'discard']),
-          ('sentToLab', ['markDeveloped', 'discard']),
-          ('developed', ['discard']),
+          ('sentToLab', ['markDeveloped', 'addScan', 'discard']),
+          ('developed', ['addScan', 'discard']),
           ('discarded', ['returnToStock']),
         ]) {
           server.rolls = [
@@ -1325,6 +1331,7 @@ void main() {
             'unload',
             'sendToLab',
             'markDeveloped',
+            'addScan',
             'discard',
             'returnToStock',
           ]) {
@@ -1335,6 +1342,57 @@ void main() {
             );
           }
         }
+      });
+
+      testWidgets('adds a scan and keeps the status', (tester) async {
+        // Tall enough for every choice of each menu to be on screen.
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        server.rolls = [
+          roll('AAAAA1', {'status': 'developed'}),
+        ];
+        server.labs = [
+          lab('lab-1', 'Film Lab', {
+            'scanners': [
+              {'id': 'noritsu', 'name': 'Noritsu', 'status': 'active'},
+            ],
+            'defaultScannerId': 'noritsu',
+          }),
+        ];
+        server.scanners = [
+          {'id': 'epson', 'name': 'Epson', 'status': 'active'},
+          {'id': 'noritsu', 'name': 'Noritsu', 'status': 'active'},
+          {'id': 'gone', 'name': 'Gone', 'status': 'archived'},
+        ];
+        await openDetails(tester);
+        await tap(tester, 'action-addScan');
+        await tap(tester, 'method');
+        await tap(tester, 'method-scanner');
+        await tap(tester, 'scannedBy');
+        await tap(tester, 'by-lab');
+        await tap(tester, 'labId');
+        await tap(tester, 'lab-lab-1');
+        await tap(tester, 'scannerId');
+        expect(byKey('scanner-gone'), findsNothing);
+        await tap(tester, 'scanner-noritsu');
+        // A camera scan has no scanner model.
+        await tap(tester, 'method');
+        await tap(tester, 'method-camera');
+        expect(byKey('scanner-not-saved'), findsOneWidget);
+        await tap(tester, 'method');
+        await tap(tester, 'method-scanner');
+        await tap(tester, 'save');
+
+        final sent = server.actions.single['scan'] as Map;
+        expect(sent['id'], matches(_uuid));
+        expect(
+          (sent['method'], sent['labId'], sent['selfScanned']),
+          ('scanner', 'lab-1', false),
+        );
+        expect(sent['scannerId'], 'noritsu');
+        expect(server.rolls.single['status'], 'developed');
+        expect(byKey('save'), findsNothing);
       });
 
       testWidgets('loads a roll into a camera chosen from the usable ones', (

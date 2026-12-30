@@ -1364,6 +1364,78 @@ abstract class AppLocalizations {
   /// **'Source'**
   String get stockSource;
 
+  /// No description provided for @addScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add scan'**
+  String get addScan;
+
+  /// No description provided for @saveScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save scan'**
+  String get saveScan;
+
+  /// No description provided for @scanAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan added.'**
+  String get scanAdded;
+
+  /// No description provided for @scannedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned by'**
+  String get scannedBy;
+
+  /// No description provided for @scannerModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner model'**
+  String get scannerModel;
+
+  /// No description provided for @scannerPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a scanner'**
+  String get scannerPlaceholder;
+
+  /// No description provided for @scannersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load scanners.'**
+  String get scannersFailed;
+
+  /// No description provided for @scanKeepsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding a scan does not mark this roll developed.'**
+  String get scanKeepsStatus;
+
+  /// No description provided for @scannerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected scanner will not be saved with this method.'**
+  String get scannerNotSaved;
+
+  /// No description provided for @atThisLab.
+  ///
+  /// In en, this message translates to:
+  /// **'At this lab'**
+  String get atThisLab;
+
+  /// No description provided for @defaultAtLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Default at this lab'**
+  String get defaultAtLab;
+
+  /// No description provided for @scanNotesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. High-resolution TIFF'**
+  String get scanNotesPlaceholder;
+
   /// No description provided for @noStocks.
   ///
   /// In en, this message translates to:

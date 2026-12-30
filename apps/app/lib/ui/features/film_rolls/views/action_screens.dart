@@ -11,6 +11,7 @@ import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.da
 import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
 import 'package:rollbound/ui/features/film_rolls/views/form_fields.dart';
 import 'package:rollbound/ui/features/film_rolls/views/development_screen.dart';
+import 'package:rollbound/ui/features/film_rolls/views/scan_screen.dart';
 
 void openAction(
   BuildContext context,
@@ -27,6 +28,7 @@ void openAction(
         rollId: rollId,
         action: action,
       ),
+      RollAction.addScan => ScanScreen(rolls: rolls, rollId: rollId),
       RollAction.discard => _DiscardScreen(rolls: rolls, rollId: rollId),
       RollAction.returnToStock => _ReturnToStockScreen(
         rolls: rolls,

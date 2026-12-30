@@ -758,6 +758,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stockSource => 'Source';
 
   @override
+  String get addScan => 'Add scan';
+
+  @override
+  String get saveScan => 'Save scan';
+
+  @override
+  String get scanAdded => 'Scan added.';
+
+  @override
+  String get scannedBy => 'Scanned by';
+
+  @override
+  String get scannerModel => 'Scanner model';
+
+  @override
+  String get scannerPlaceholder => 'Choose a scanner';
+
+  @override
+  String get scannersFailed => 'Couldn\'t load scanners.';
+
+  @override
+  String get scanKeepsStatus =>
+      'Adding a scan does not mark this roll developed.';
+
+  @override
+  String get scannerNotSaved =>
+      'The selected scanner will not be saved with this method.';
+
+  @override
+  String get atThisLab => 'At this lab';
+
+  @override
+  String get defaultAtLab => 'Default at this lab';
+
+  @override
+  String get scanNotesPlaceholder => 'e.g. High-resolution TIFF';
+
+  @override
   String get noStocks => 'No film stocks yet';
 
   @override
