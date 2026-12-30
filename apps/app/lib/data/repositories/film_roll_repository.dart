@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'package:rollbound/data/models/camera_json.dart';
 import 'package:rollbound/data/models/film_roll_json.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
@@ -27,7 +28,7 @@ class FilmRollRepository {
     final response = await _api.get('/api/gear/cameras');
     if (response.statusCode != 200) throw http.ClientException('cameras');
     return (jsonDecode(utf8.decode(response.bodyBytes)) as List).any(
-      (camera) => (camera as Map)['ownership'] == 'owned',
+      (json) => isOwnedCameraFromJson(json as Map<String, dynamic>),
     );
   }
 }
