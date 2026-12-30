@@ -176,6 +176,40 @@ describe('/api/lab-receipts', () => {
     });
   });
 
+  it('saves a line title and description, and reads older lines as null (LR15)', async () => {
+    const line = {
+      type: 'developmentScanning',
+      title: 'Roll 1',
+      description: '**Pushed**',
+      amount: '12',
+    };
+    const receipt = await addReceipt({ lines: [line] });
+    const path = `/api/lab-receipts/${receipt.id}`;
+    expect((await get(path).expect(200)).body.lines).toEqual([
+      { ...line, rollIds: [] },
+    ]);
+    // As saved before lines had a title and a description.
+    await pool.query('UPDATE lab_receipts SET lines = $1 WHERE id = $2', [
+      JSON.stringify([{ type: 'scanning', amount: '5', rollIds: [] }]),
+      receipt.id,
+    ]);
+    expect((await get(path).expect(200)).body.lines).toEqual([
+      {
+        type: 'scanning',
+        title: null,
+        description: null,
+        amount: '5',
+        rollIds: [],
+      },
+    ]);
+    const { body } = await get(path).expect(200);
+    await write('put', path, {
+      ...fields,
+      lines: body.lines,
+      expectedVersion: 1,
+    }).expect(200);
+  });
+
   it('removes an unlinked roll from the lines too (LR4)', async () => {
     const kept = await addRoll();
     const removed = await addRoll();
@@ -186,7 +220,15 @@ describe('/api/lab-receipts', () => {
     const update = {
       ...fields,
       rollIds: [kept.id],
-      lines: [{ type: 'scanning', amount: '5', rollIds: [] }],
+      lines: [
+        {
+          type: 'scanning',
+          title: null,
+          description: null,
+          amount: '5',
+          rollIds: [],
+        },
+      ],
       expectedVersion: 1,
     };
     const updated = await write(
@@ -383,6 +425,9 @@ describe('/api/lab-receipts', () => {
     }).expect(201);
     const lines = Array.from({ length: 50 }, () => ({
       type: 'scanning',
+      // Three bytes a character: the widest text a line can hold.
+      title: 'ề'.repeat(200),
+      description: 'ề'.repeat(2000),
       amount: '1',
       rollIds: ids,
     }));

@@ -11,9 +11,9 @@ import { LabReceiptsService } from './lab-receipts.service';
   providers: [LabReceiptsService],
 })
 export class LabReceiptsModule implements NestModule {
-  // The largest receipt (100 rolls on it and on each of 50 lines) is about
-  // 200 KB, over the parser's 100 KB default.
+  // The largest receipt (100 rolls and 50 lines, each with all of them and the
+  // longest text) is about 530 KB, over the parser's 100 KB default.
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(json({ limit: '256kb' })).forRoutes(LabReceiptsController);
+    consumer.apply(json({ limit: '1mb' })).forRoutes(LabReceiptsController);
   }
 }

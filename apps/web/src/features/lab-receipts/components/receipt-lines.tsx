@@ -6,6 +6,7 @@ import { type UseFormReturn, useFieldArray, useWatch } from 'react-hook-form';
 import {
   LAB_RECEIPT_LINE_TYPES,
   LAB_RECEIPT_LINES_MAX,
+  NOTES_MAX_LENGTH,
 } from '@roll-bound/contracts';
 import { Button } from '@roll-bound/ui/components/button';
 
@@ -16,6 +17,7 @@ import type { ReceiptFormValues } from '#/features/lab-receipts/schema/receipt-f
 import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
 import { FieldNote } from '#/shared/components/form/field-note';
 import { InputField } from '#/shared/components/form/input-field';
+import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SelectField } from '#/shared/components/form/select-field';
 
 /** The receipt's line items. A line's rolls are chosen from the receipt's. */
@@ -47,6 +49,11 @@ export function ReceiptLines({
           <legend className="px-1 text-sm">
             {translate('lineNumber', { number: index + 1 })}
           </legend>
+          <InputField
+            control={control}
+            name={`lines.${index}.title`}
+            label={translate('lineTitle')}
+          />
           <div className="grid grid-cols-[1fr_1fr_auto] items-start gap-4">
             <SelectField
               control={control}
@@ -78,6 +85,15 @@ export function ReceiptLines({
               {translate('remove')}
             </Button>
           </div>
+          <RichTextField
+            control={control}
+            name={`lines.${index}.description`}
+            label={translate('lineDescription')}
+            description={translate('lineDescriptionHelp')}
+            maxLength={NOTES_MAX_LENGTH}
+            onValueChange={onValueChange}
+            variant="notes"
+          />
           {rollOptions.length > 0 && (
             <CheckboxGroupField
               control={control}
@@ -95,7 +111,13 @@ export function ReceiptLines({
           variant="outline"
           disabled={fields.length >= LAB_RECEIPT_LINES_MAX}
           onClick={() => {
-            append({ type: '', amount: '', rollIds: [] });
+            append({
+              type: '',
+              title: '',
+              description: '',
+              amount: '',
+              rollIds: [],
+            });
             onValueChange();
           }}
         >

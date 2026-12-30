@@ -30,11 +30,13 @@ This specification depends on [Film Rolls](spec-film-rolls.md) and [Labs](spec-l
 
 ### Line item
 
-| Field  | Required | Values and rules                                                                     |
-| ------ | -------- | ------------------------------------------------------------------------------------ |
-| Type   | Yes      | Development, Scanning, Develop + Scan, Surcharge or Discount.                        |
-| Amount | Yes      | Zero or more, in the receipt's currency. A discount is entered as a positive number. |
-| Rolls  | No       | Any of the receipt's linked rolls, each listed once.                                 |
+| Field       | Required | Values and rules                                                                     |
+| ----------- | -------- | ------------------------------------------------------------------------------------ |
+| Type        | Yes      | Development, Scanning, Develop + Scan, Surcharge or Discount.                        |
+| Title       | No       | Text, up to 200 characters.                                                          |
+| Description | No       | Markdown with bold, italic and lists, up to 2,000 characters.                        |
+| Amount      | Yes      | Zero or more, in the receipt's currency. A discount is entered as a positive number. |
+| Rolls       | No       | Any of the receipt's linked rolls, each listed once.                                 |
 
 - The total is what the photographer entered. It is never calculated from the lines, and the lines need not add up to it.
 - Do not require a total or a shared charge to be divided among rolls. An unknown per-roll cost stays unknown.
@@ -65,7 +67,7 @@ Receipts are independent of a roll's processing cost ([Film Rolls](spec-film-rol
 - There is no separate details screen.
 - The currency starts unset. The lab choice offers no **Add lab** action.
 - The roll choice lists the photographer's rolls by title, Roll ID and exposure capacity, can be searched by title or Roll ID, and shows the chosen rolls.
-- Each line has its type, amount and rolls, chosen from the receipt's rolls, and can be removed. **Add line** adds one.
+- Each line has its title, type, amount, description and rolls, chosen from the receipt's rolls, and can be removed. **Add line** adds one.
 
 ### Delete
 
@@ -100,9 +102,9 @@ A receipt belongs to one account. Only that account can see or change it, admini
 These choices were not part of the confirmed requirements. Change them here if they are wrong.
 
 - The total and currency are required, and every other field is optional.
-- A receipt and its lines have no description or notes field.
+- A receipt has no description or notes field. Only its lines do.
 - A line's rolls must be rolls of the receipt, and lines use the receipt's currency. Line amounts are never negative.
-- The limits of 100 rolls, 50 lines and 200 characters.
+- The limits of 100 rolls, 50 lines, 200 characters and, for a line's description, 2,000 characters.
 - Receipts can be deleted.
 - The list has no search, filters or sort choices, and there is no details screen.
 - The receipt's lab choice has no **Add lab** action, and the roll page has no **Add receipt** action.
@@ -131,8 +133,9 @@ Attachments, spending summaries and reports, currency conversion, dividing a tot
 | LR12 | Open a roll on two receipts, then a roll on none.                                               | The first shows both. The second shows no Receipts section.                                  |
 | LR13 | Record a roll's processing cost and a scan cost, then add a receipt for that roll.              | The three values stay as entered, and no sum appears anywhere.                               |
 | LR14 | Send a create whose response is lost, then retry it.                                            | One receipt exists.                                                                          |
+| LR15 | Save a Develop + Scan line with a title and description, then open a line saved without either. | The first is kept as entered. The second shows both blank and saves.                         |
 
 ## Tests
 
-- **API tests (Vitest):** LR1, LR3, LR5–LR11, LR14.
+- **API tests (Vitest):** LR1, LR3, LR5–LR11, LR14, LR15.
 - **End-to-end tests (Playwright):** LR2, LR4, LR12, and adding, editing and deleting a receipt.

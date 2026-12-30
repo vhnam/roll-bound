@@ -5,6 +5,7 @@ import {
   receiptFieldErrors,
   receiptFormSchema,
   toReceiptFields,
+  toReceiptFormValues,
   withoutRoll,
 } from '#/features/lab-receipts/schema/receipt-form.schema';
 
@@ -15,8 +16,20 @@ const values = {
   orderCode: '  ',
   rollIds: ['kept', 'deleted'],
   lines: [
-    { type: 'scanning' as const, amount: '5', rollIds: ['kept', 'deleted'] },
-    { type: 'discount' as const, amount: '1', rollIds: ['removed'] },
+    {
+      type: 'scanning' as const,
+      title: '',
+      description: '',
+      amount: '5',
+      rollIds: ['kept', 'deleted'],
+    },
+    {
+      type: 'discount' as const,
+      title: '',
+      description: '',
+      amount: '1',
+      rollIds: ['removed'],
+    },
   ],
 };
 
@@ -29,8 +42,20 @@ describe('toReceiptFields', () => {
       orderCode: null,
       rollIds: ['kept'],
       lines: [
-        { type: 'scanning', amount: '5', rollIds: ['kept'] },
-        { type: 'discount', amount: '1', rollIds: [] },
+        {
+          type: 'scanning',
+          title: null,
+          description: null,
+          amount: '5',
+          rollIds: ['kept'],
+        },
+        {
+          type: 'discount',
+          title: null,
+          description: null,
+          amount: '1',
+          rollIds: [],
+        },
       ],
     });
   });
@@ -43,11 +68,60 @@ describe('toReceiptFields', () => {
   });
 });
 
+describe('line title and description', () => {
+  it('trims them and loads them back into the form', () => {
+    const sent = toReceiptFields(
+      {
+        ...values,
+        lines: [
+          {
+            type: 'developmentScanning',
+            title: ' Roll 1 ',
+            description: ' **pushed** ',
+            amount: '5',
+            rollIds: [],
+          },
+        ],
+      },
+      undefined
+    );
+    const loaded = toReceiptFormValues({
+      ...sent,
+      id: 'id',
+      labName: null,
+      labStatus: null,
+      version: 1,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    });
+    expect(loaded.lines).toEqual([
+      {
+        type: 'developmentScanning',
+        title: 'Roll 1',
+        description: '**pushed**',
+        amount: '5',
+        rollIds: [],
+      },
+    ]);
+  });
+});
+
 describe('withoutRoll', () => {
   it('removes a roll from every line and keeps the lines', () => {
     expect(withoutRoll(values.lines, 'kept')).toEqual([
-      { type: 'scanning', amount: '5', rollIds: ['deleted'] },
-      { type: 'discount', amount: '1', rollIds: ['removed'] },
+      {
+        type: 'scanning',
+        title: '',
+        description: '',
+        amount: '5',
+        rollIds: ['deleted'],
+      },
+      {
+        type: 'discount',
+        title: '',
+        description: '',
+        amount: '1',
+        rollIds: ['removed'],
+      },
     ]);
   });
 });
@@ -57,9 +131,21 @@ describe('line errors', () => {
     const result = receiptFormSchema.safeParse({
       ...values,
       lines: [
-        { type: 'discount', amount: '0', rollIds: [] },
-        { type: '', amount: '', rollIds: [] },
-        { type: 'scanning', amount: '-1', rollIds: [] },
+        {
+          type: 'discount',
+          title: '',
+          description: '',
+          amount: '0',
+          rollIds: [],
+        },
+        { type: '', title: '', description: '', amount: '', rollIds: [] },
+        {
+          type: 'scanning',
+          title: '',
+          description: '',
+          amount: '-1',
+          rollIds: [],
+        },
       ],
     });
     expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual([
