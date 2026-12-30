@@ -4,10 +4,10 @@ import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
-import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
+import 'package:rollbound/ui/core/design/search_field.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.dart';
 import 'package:rollbound/ui/features/film_stocks/views/stock_screen.dart';
@@ -118,24 +118,10 @@ class _StocksScreenState extends State<StocksScreen> {
 
   Widget _searchField(AppLocalizations text) => Padding(
     padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-    child: FieldText(
-      child: TextField(
-        key: const Key('stocks-search'),
-        controller: _search,
-        textInputAction: TextInputAction.search,
-        autocorrect: false,
-        decoration: InputDecoration(
-          hintText: text.searchStocks,
-          prefixIcon: const Icon(Icons.search),
-          suffixIcon: stocks.search.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: text.clearSearch,
-                  icon: const Icon(Icons.close),
-                  onPressed: _search.clear,
-                ),
-        ),
-      ),
+    child: SearchField(
+      key: const Key('stocks-search'),
+      controller: _search,
+      hint: text.searchStocks,
     ),
   );
 

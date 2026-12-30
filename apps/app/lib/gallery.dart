@@ -13,6 +13,7 @@ import 'package:rollbound/ui/core/design/date_field.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/search_field.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/theme.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
@@ -240,6 +241,9 @@ class _Components extends StatelessWidget {
                 ),
               ],
             ),
+          ]),
+          section('Search field', [
+            SearchField(controller: TextEditingController(), hint: 'Search'),
           ]),
           section('Empty state', [
             Card(
