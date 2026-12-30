@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/field_row.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/camera.dart';
@@ -227,25 +228,16 @@ class _Section extends StatelessWidget {
         title: title,
         children: [
           for (final (name, label, value) in fields)
-            MergeSemantics(
+            FieldRow(
               key: Key('field-$name'),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.md,
-                children: [
-                  Expanded(flex: 2, child: Text(label, style: quiet)),
-                  Expanded(
-                    flex: 3,
-                    child: value == null
-                        ? Text(
-                            AppLocalizations.of(context).notRecorded,
-                            key: const Key('missing'),
-                            style: quiet,
-                          )
-                        : Text(value),
-                  ),
-                ],
-              ),
+              label: label,
+              child: value == null
+                  ? Text(
+                      AppLocalizations.of(context).notRecorded,
+                      key: const Key('missing'),
+                      style: quiet,
+                    )
+                  : Text(value),
             ),
         ],
       ),

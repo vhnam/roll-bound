@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/field_row.dart';
 import 'package:rollbound/ui/core/design/app_select.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/buttons.dart';
@@ -206,6 +207,9 @@ class _Components extends StatelessWidget {
             ),
             Notice(child: Text('Add a camera on the web.')),
             Notice(error: true, child: Text('The roll was not saved.')),
+          ]),
+          section('Field row', const [
+            FieldRow(label: 'Box ISO', child: Text('400')),
           ]),
           section('Empty state', [
             Card(
