@@ -85,6 +85,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 - A roll's recorded camera is not labelled “Previously owned”, because that needs a separate cameras request.
 - Add rolls creates rolls In stock only. It asks for stock, format, quantity, exposure capacity and expiry, with price and source optional.
 - The Rolls screen has status tabs and search. It has no other filters, sorting or By stock view.
+- An expiring-film group on Home opens its own list of those rolls, since the Rolls screen has no expiry filter.
 
 ### Server access
 
