@@ -1244,6 +1244,18 @@ abstract class AppLocalizations {
   /// **'{code, select, colorNegative{Color} blackAndWhiteNegative{B&W} colorReversal{Slide} blackAndWhiteReversal{B&W slide} other{Other}}'**
   String filmType(String code);
 
+  /// No description provided for @searchStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, name or manufacturer'**
+  String get searchStocks;
+
+  /// No description provided for @noStocksFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No film stocks found'**
+  String get noStocksFound;
+
   /// No description provided for @noStocks.
   ///
   /// In en, this message translates to:

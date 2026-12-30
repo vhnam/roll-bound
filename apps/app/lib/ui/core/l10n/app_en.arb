@@ -317,6 +317,8 @@
       }
     }
   },
+  "searchStocks": "Brand, name or manufacturer",
+  "noStocksFound": "No film stocks found",
   "noStocks": "No film stocks yet",
   "noCatalogStocks": "No catalog stocks yet",
   "noOwnStocks": "No film stocks of your own",

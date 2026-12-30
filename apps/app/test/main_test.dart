@@ -2598,6 +2598,46 @@ void main() {
         expect(find.byKey(const Key('stocks-empty')), findsOneWidget);
       });
 
+      testWidgets('searches brand, name and manufacturer', (tester) async {
+        server.stocks = [
+          stock('stock-portra', 'Portra 400'),
+          stock('stock-nc', 'NC500', {
+            'brand': 'ORWO',
+            'manufacturer': 'InovisCoat GmbH',
+          }),
+          stock('stock-mine', 'Portra push', {'scope': 'personal'}),
+        ];
+        await openStocks(tester);
+        Future<void> searchFor(String value) async {
+          await tester.enterText(find.byKey(const Key('stocks-search')), value);
+          await tester.pumpAndSettle();
+        }
+
+        await searchFor('  PORTRA   400 ');
+        expect(item('portra'), findsOneWidget);
+        expect(item('nc'), findsNothing);
+        await searchFor('coat gmbh');
+        expect(item('nc'), findsOneWidget);
+        expect(item('portra'), findsNothing);
+        await searchFor('orwo');
+        expect(item('nc'), findsOneWidget);
+
+        await searchFor('portra');
+        expect(
+          [
+            for (final tab in ['all', 'catalog', 'mine', 'archived'])
+              tabCount(tester, tab),
+          ],
+          ['2', '1', '1', '0'],
+        );
+
+        await searchFor('nothing like it');
+        expect(find.byKey(const Key('stocks-none')), findsOneWidget);
+        await tap(tester, 'stocks-clear');
+        expect(item('nc'), findsOneWidget);
+        expect(tabCount(tester, 'all'), '3');
+      });
+
       testWidgets('asks to sign in when the session has ended', (tester) async {
         await open(tester);
         await signIn(tester);

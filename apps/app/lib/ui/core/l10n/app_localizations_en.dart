@@ -684,6 +684,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get searchStocks => 'Brand, name or manufacturer';
+
+  @override
+  String get noStocksFound => 'No film stocks found';
+
+  @override
   String get noStocks => 'No film stocks yet';
 
   @override

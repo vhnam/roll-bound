@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
+import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
@@ -10,7 +11,7 @@ import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.dart';
 
 /// The catalog and the account's own film stocks, in source tabs, by brand.
-class StocksScreen extends StatelessWidget {
+class StocksScreen extends StatefulWidget {
   const StocksScreen({
     super.key,
     required this.stocks,
@@ -19,6 +20,26 @@ class StocksScreen extends StatelessWidget {
 
   final StocksViewModel stocks;
   final Widget accountButton;
+
+  @override
+  State<StocksScreen> createState() => _StocksScreenState();
+}
+
+class _StocksScreenState extends State<StocksScreen> {
+  final _search = TextEditingController();
+  StocksViewModel get stocks => widget.stocks;
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => stocks.search = _search.text);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +51,7 @@ class StocksScreen extends StatelessWidget {
         builder: (context, _) => Scaffold(
           appBar: AppBar(
             title: Text(text.filmStocks),
-            actions: [accountButton],
+            actions: [widget.accountButton],
             bottom: !stocks.read
                 ? null
                 : TabBar(
@@ -62,9 +83,17 @@ class StocksScreen extends StatelessWidget {
           body: SafeArea(
             child: !stocks.read
                 ? _unread(text)
-                : TabBarView(
+                : Column(
                     children: [
-                      for (final tab in stockTabs) _list(context, text, tab),
+                      _searchField(text),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            for (final tab in stockTabs)
+                              _list(context, text, tab),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
           ),
@@ -86,6 +115,29 @@ class StocksScreen extends StatelessWidget {
               child: Text(text.retry),
             ),
           ),
+  );
+
+  Widget _searchField(AppLocalizations text) => Padding(
+    padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
+    child: FieldText(
+      child: TextField(
+        key: const Key('stocks-search'),
+        controller: _search,
+        textInputAction: TextInputAction.search,
+        autocorrect: false,
+        decoration: InputDecoration(
+          hintText: text.searchStocks,
+          prefixIcon: const Icon(Icons.search),
+          suffixIcon: stocks.search.isEmpty
+              ? null
+              : IconButton(
+                  tooltip: text.clearSearch,
+                  icon: const Icon(Icons.close),
+                  onPressed: _search.clear,
+                ),
+        ),
+      ),
+    ),
   );
 
   Widget _list(BuildContext context, AppLocalizations text, String tab) {
@@ -122,6 +174,18 @@ class StocksScreen extends StatelessWidget {
   }
 
   Widget _empty(AppLocalizations text, String tab) {
+    if (stocks.search.trim().isNotEmpty) {
+      return EmptyState(
+        key: const Key('stocks-none'),
+        icon: Icons.search_off,
+        title: text.noStocksFound,
+        action: OutlinedButton(
+          key: const Key('stocks-clear'),
+          onPressed: _search.clear,
+          child: Text(text.clearSearch),
+        ),
+      );
+    }
     final (title, description) = switch (tab) {
       'catalog' => (text.noCatalogStocks, text.catalogStocksLater),
       'mine' => (text.noOwnStocks, text.addStocksOnWeb),

@@ -6,29 +6,38 @@ import 'package:rollbound/domain/models/film_stock.dart';
 /// The tabs of the Stocks screen, in order.
 const stockTabs = ['all', 'catalog', 'mine', 'archived'];
 
-/// The film stocks as last read.
+/// The film stocks as last read, and the search over them.
 class StocksViewModel extends ChangeNotifier {
   StocksViewModel({required this._repository});
 
   final FilmRollRepository _repository;
   List<FilmStock>? _all;
   bool _fetching = false;
+  String _search = '';
   bool _disposed = false;
 
   /// Null until a read succeeds, which is not the same as empty.
   bool get read => _all != null;
   bool get fetching => _fetching;
 
-  /// Ordered by title. Archived stocks are only the account's own, under
+  String get search => _search;
+
+  set search(String value) {
+    _search = value;
+    _notify();
+  }
+
+  /// Those that match the search, ordered by title. Archived stocks are only the account's own, under
   /// “archived”.
   List<FilmStock> inTab(String tab) => [
     for (final stock in _all ?? const <FilmStock>[])
-      if (switch (tab) {
-        'catalog' => !stock.personal && !stock.archived,
-        'mine' => stock.personal && !stock.archived,
-        'archived' => stock.personal && stock.archived,
-        _ => !stock.archived,
-      })
+      if (stock.matches(_search) &&
+          switch (tab) {
+            'catalog' => !stock.personal && !stock.archived,
+            'mine' => stock.personal && !stock.archived,
+            'archived' => stock.personal && stock.archived,
+            _ => !stock.archived,
+          })
         stock,
   ];
 

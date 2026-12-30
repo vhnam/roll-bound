@@ -200,6 +200,8 @@
   "notSet": "Chưa đặt",
   "cineFormat": "Phim điện ảnh: {format}",
   "filmType": "{code, select, colorNegative{Màu} blackAndWhiteNegative{Đen trắng} colorReversal{Slide} blackAndWhiteReversal{Slide đen trắng} other{Khác}}",
+  "searchStocks": "Hãng, tên hoặc nhà sản xuất",
+  "noStocksFound": "Không tìm thấy loại phim nào",
   "noStocks": "Chưa có loại phim nào",
   "noCatalogStocks": "Danh mục chưa có loại phim nào",
   "noOwnStocks": "Bạn chưa có loại phim riêng",

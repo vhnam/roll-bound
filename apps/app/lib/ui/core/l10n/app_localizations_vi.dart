@@ -672,6 +672,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get searchStocks => 'Hãng, tên hoặc nhà sản xuất';
+
+  @override
+  String get noStocksFound => 'Không tìm thấy loại phim nào';
+
+  @override
   String get noStocks => 'Chưa có loại phim nào';
 
   @override

@@ -40,4 +40,17 @@ class FilmStock {
 
   /// The formats a roll can have: those listed, or all of the family's.
   final List<String> formats;
+
+  /// Each field on its own, ignoring case and extra spaces, as on the web.
+  bool matches(String search) {
+    final needle = _normalize(search);
+    return [
+      brand,
+      name,
+      ?manufacturer,
+    ].any((field) => _normalize(field).contains(needle));
+  }
+
+  static String _normalize(String value) =>
+      value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 }
