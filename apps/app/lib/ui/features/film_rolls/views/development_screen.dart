@@ -209,6 +209,11 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             initialValue: _pushPull,
             decoration: InputDecoration(
               labelText: text.pushPull,
+              // For reference: it never sets the adjustment.
+              helperText: switch (_shown.shootingIso) {
+                final iso? => '${text.shootingIso}: $iso',
+                null => text.shootingIsoNotRecorded,
+              },
               errorText: errorFor('pushPull'),
             ),
             items: [

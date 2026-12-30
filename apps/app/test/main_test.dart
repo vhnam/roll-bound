@@ -1686,6 +1686,15 @@ void main() {
         expect(marked(tester, 'developedDate'), isTrue);
       });
 
+      testWidgets('shows the shooting ISO beside push/pull', (tester) async {
+        await openAction(tester, 'sendToLab', {
+          'status': 'exposed',
+          'shootingIso': 1600,
+        });
+
+        expect(shows(byKey('pushPull'), '1600'), findsOneWidget);
+      });
+
       testWidgets('offers a retry when the cameras cannot be read', (
         tester,
       ) async {
