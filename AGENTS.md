@@ -1,9 +1,10 @@
 # AGENTS.md
 
-Rollbound tracks analog film photography. This repository is a pnpm and Turborepo monorepo, all in TypeScript.
+Rollbound tracks analog film photography. This repository is a pnpm and Turborepo monorepo, all in TypeScript except the Flutter app.
 
 - `apps/web` - Next.js web app
 - `apps/landing` - Next.js landing page
+- `apps/app` - Flutter mobile app for iOS and Android
 - `apps/api` - NestJS API on PostgreSQL
 - `apps/storybook` - Storybook for the UI components
 - `packages/contracts` - API contract shared by the web app and the API

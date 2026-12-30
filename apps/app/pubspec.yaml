@@ -1,0 +1,41 @@
+name: rollbound
+description: "Rollbound mobile app."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  google_sign_in: ^7.2.0
+  http: ^1.7.0
+  intl: any
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/logo.png
+    - assets/fonts/geist-mono-ofl.txt
+    - assets/fonts/space-grotesk-ofl.txt
+  # Variable fonts, under the Open Font License (assets/fonts/*-ofl.txt).
+  fonts:
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/geist-mono.ttf
+    - family: Space Grotesk
+      fonts:
+        - asset: assets/fonts/space-grotesk.ttf

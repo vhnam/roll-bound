@@ -12,6 +12,11 @@ pre-commit:
     - name: format
       run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
+    - name: dart format
+      root: apps/app/
+      glob: '*.dart'
+      run: dart format {staged_files}
+      stage_fixed: true
     - name: spell
       run: pnpm exec cspell --no-progress --no-must-find-files --show-suggestions {staged_files}
 
@@ -30,5 +35,9 @@ pre-push:
       root: packages/contracts/
       glob: '*.ts'
       run: pnpm test
+    - name: app analyze and tests
+      root: apps/app/
+      glob: '*.{dart,yaml,lock}'
+      run: flutter analyze && flutter test
     - name: vulnerabilities
       run: trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs '**/node_modules' --quiet .

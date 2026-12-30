@@ -1,0 +1,278 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get webAccountHint =>
+      'Create your account and reset your password on the web.';
+
+  @override
+  String get emailRequired => 'Enter your email.';
+
+  @override
+  String get passwordRequired => 'Enter your password.';
+
+  @override
+  String get wrongCredentials => 'The email or password is incorrect.';
+
+  @override
+  String get noConnection => 'Cannot reach Rollbound. Check your connection.';
+
+  @override
+  String get somethingWrong => 'Something went wrong. Try again.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get restored => 'Your archived account was restored.';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get googleFailed => 'Google sign-in failed. Try again.';
+
+  @override
+  String get usePassword =>
+      'This email already has a password account. Sign in with your password.';
+
+  @override
+  String get rolls => 'Film rolls';
+
+  @override
+  String get searchRolls => 'Short ID, stock, camera or lab';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get available => 'Available';
+
+  @override
+  String get allRolls => 'All';
+
+  @override
+  String get rollsFailed => 'Couldn\'t load film rolls.';
+
+  @override
+  String get noStock => 'No film in stock';
+
+  @override
+  String get noRollsFound => 'No rolls found';
+
+  @override
+  String get rollGone =>
+      'This film roll was not found. It may have been deleted.';
+
+  @override
+  String get expired => 'Expired';
+
+  @override
+  String get expiresSoon => 'Expires soon';
+
+  @override
+  String get digitized => 'Digitized';
+
+  @override
+  String get stockArchived => 'Stock archived';
+
+  @override
+  String get notRecorded => 'Not recorded';
+
+  @override
+  String get cameraNotRecorded => 'Camera not recorded';
+
+  @override
+  String get labNotRecorded => 'Lab not recorded';
+
+  @override
+  String get selfDeveloped => 'Self-developed';
+
+  @override
+  String get selfScanned => 'Self';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get filmStock => 'Film stock';
+
+  @override
+  String get exposureCapacity => 'Exposure capacity';
+
+  @override
+  String get shootingIso => 'Shooting ISO';
+
+  @override
+  String get developmentProcess => 'Development process';
+
+  @override
+  String get development => 'Development';
+
+  @override
+  String get developmentBy => 'Development by';
+
+  @override
+  String get submissionDate => 'Submission date';
+
+  @override
+  String get pushPull => 'Push/pull';
+
+  @override
+  String get negativeCode => 'Lab negative code';
+
+  @override
+  String get processingNotes => 'Processing notes';
+
+  @override
+  String get developedDate => 'Developed date';
+
+  @override
+  String get processingCost => 'Processing cost';
+
+  @override
+  String get scans => 'Scans';
+
+  @override
+  String get scan => 'Scan';
+
+  @override
+  String get method => 'Method';
+
+  @override
+  String get provider => 'Provider';
+
+  @override
+  String get scanner => 'Scanner';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get cost => 'Cost';
+
+  @override
+  String get notes => 'Notes';
+
+  @override
+  String get purchase => 'Purchase, expiry and notes';
+
+  @override
+  String get dateReceived => 'Date received';
+
+  @override
+  String get source => 'Where you got it';
+
+  @override
+  String get price => 'Price per roll';
+
+  @override
+  String get expiry => 'Expiry';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get cameraMount => 'Recorded camera mount';
+
+  @override
+  String get lenses => 'Lenses';
+
+  @override
+  String get lensMounts => 'Recorded lens mounts';
+
+  @override
+  String get cameraFormat => 'Recorded camera format';
+
+  @override
+  String get loadedDate => 'Loaded date';
+
+  @override
+  String get unloadedDate => 'Unloaded date';
+
+  @override
+  String get exposedFrames => 'Exposed frames';
+
+  @override
+  String get shootingNotes => 'Shooting notes';
+
+  @override
+  String rollStatus(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'inStock': 'In stock',
+      'loaded': 'Loaded',
+      'exposed': 'Exposed',
+      'sentToLab': 'Sent to lab',
+      'developed': 'Developed',
+      'discarded': 'Discarded',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String formatName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'sheet': 'Sheet film',
+      'perBack': 'Depends on the film back',
+      'otherCode': 'Other',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String processName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'blackAndWhite': 'Black-and-white',
+      'otherCode': 'Other',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String scanMethod(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'scanner': 'Scanner',
+      'camera': 'Camera',
+      'unknown': 'Unknown',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String framesOf(int frames, int capacity) {
+    return '$frames of $capacity';
+  }
+
+  @override
+  String get roll => 'Roll';
+}

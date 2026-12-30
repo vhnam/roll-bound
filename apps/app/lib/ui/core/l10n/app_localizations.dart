@@ -1,0 +1,590 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_vi.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('vi'),
+  ];
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @webAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account and reset your password on the web.'**
+  String get webAccountHint;
+
+  /// No description provided for @emailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email.'**
+  String get emailRequired;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get passwordRequired;
+
+  /// No description provided for @wrongCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or password is incorrect.'**
+  String get wrongCredentials;
+
+  /// No description provided for @noConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach Rollbound. Check your connection.'**
+  String get noConnection;
+
+  /// No description provided for @somethingWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get somethingWrong;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @restored.
+  ///
+  /// In en, this message translates to:
+  /// **'Your archived account was restored.'**
+  String get restored;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @googleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in failed. Try again.'**
+  String get googleFailed;
+
+  /// No description provided for @usePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has a password account. Sign in with your password.'**
+  String get usePassword;
+
+  /// No description provided for @rolls.
+  ///
+  /// In en, this message translates to:
+  /// **'Film rolls'**
+  String get rolls;
+
+  /// No description provided for @searchRolls.
+  ///
+  /// In en, this message translates to:
+  /// **'Short ID, stock, camera or lab'**
+  String get searchRolls;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get available;
+
+  /// No description provided for @allRolls.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allRolls;
+
+  /// No description provided for @rollsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load film rolls.'**
+  String get rollsFailed;
+
+  /// No description provided for @noStock.
+  ///
+  /// In en, this message translates to:
+  /// **'No film in stock'**
+  String get noStock;
+
+  /// No description provided for @noRollsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No rolls found'**
+  String get noRollsFound;
+
+  /// No description provided for @rollGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This film roll was not found. It may have been deleted.'**
+  String get rollGone;
+
+  /// No description provided for @expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expired;
+
+  /// No description provided for @expiresSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires soon'**
+  String get expiresSoon;
+
+  /// No description provided for @digitized.
+  ///
+  /// In en, this message translates to:
+  /// **'Digitized'**
+  String get digitized;
+
+  /// No description provided for @stockArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock archived'**
+  String get stockArchived;
+
+  /// No description provided for @notRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get notRecorded;
+
+  /// No description provided for @cameraNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera not recorded'**
+  String get cameraNotRecorded;
+
+  /// No description provided for @labNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab not recorded'**
+  String get labNotRecorded;
+
+  /// No description provided for @selfDeveloped.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-developed'**
+  String get selfDeveloped;
+
+  /// No description provided for @selfScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Self'**
+  String get selfScanned;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @filmStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Film stock'**
+  String get filmStock;
+
+  /// No description provided for @exposureCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure capacity'**
+  String get exposureCapacity;
+
+  /// No description provided for @shootingIso.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting ISO'**
+  String get shootingIso;
+
+  /// No description provided for @developmentProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Development process'**
+  String get developmentProcess;
+
+  /// No description provided for @development.
+  ///
+  /// In en, this message translates to:
+  /// **'Development'**
+  String get development;
+
+  /// No description provided for @developmentBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Development by'**
+  String get developmentBy;
+
+  /// No description provided for @submissionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission date'**
+  String get submissionDate;
+
+  /// No description provided for @pushPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Push/pull'**
+  String get pushPull;
+
+  /// No description provided for @negativeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab negative code'**
+  String get negativeCode;
+
+  /// No description provided for @processingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing notes'**
+  String get processingNotes;
+
+  /// No description provided for @developedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Developed date'**
+  String get developedDate;
+
+  /// No description provided for @processingCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing cost'**
+  String get processingCost;
+
+  /// No description provided for @scans.
+  ///
+  /// In en, this message translates to:
+  /// **'Scans'**
+  String get scans;
+
+  /// No description provided for @scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get scan;
+
+  /// No description provided for @method.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get method;
+
+  /// No description provided for @provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get provider;
+
+  /// No description provided for @scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner'**
+  String get scanner;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get cost;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase, expiry and notes'**
+  String get purchase;
+
+  /// No description provided for @dateReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Date received'**
+  String get dateReceived;
+
+  /// No description provided for @source.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you got it'**
+  String get source;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per roll'**
+  String get price;
+
+  /// No description provided for @expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get expiry;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @cameraMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded camera mount'**
+  String get cameraMount;
+
+  /// No description provided for @lenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenses'**
+  String get lenses;
+
+  /// No description provided for @lensMounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded lens mounts'**
+  String get lensMounts;
+
+  /// No description provided for @cameraFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded camera format'**
+  String get cameraFormat;
+
+  /// No description provided for @loadedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded date'**
+  String get loadedDate;
+
+  /// No description provided for @unloadedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Unloaded date'**
+  String get unloadedDate;
+
+  /// No description provided for @exposedFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposed frames'**
+  String get exposedFrames;
+
+  /// No description provided for @shootingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting notes'**
+  String get shootingNotes;
+
+  /// No description provided for @rollStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, inStock{In stock} loaded{Loaded} exposed{Exposed} sentToLab{Sent to lab} developed{Developed} discarded{Discarded} other{{code}}}'**
+  String rollStatus(String code);
+
+  /// No description provided for @formatName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, sheet{Sheet film} perBack{Depends on the film back} otherCode{Other} other{{code}}}'**
+  String formatName(String code);
+
+  /// No description provided for @processName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, blackAndWhite{Black-and-white} otherCode{Other} other{{code}}}'**
+  String processName(String code);
+
+  /// No description provided for @scanMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, scanner{Scanner} camera{Camera} unknown{Unknown} other{Other}}'**
+  String scanMethod(String code);
+
+  /// No description provided for @framesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{frames} of {capacity}'**
+  String framesOf(int frames, int capacity);
+
+  /// No description provided for @roll.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll'**
+  String get roll;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'vi'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'vi':
+      return AppLocalizationsVi();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -50,6 +50,9 @@
     ".pnpm-store/",
     ".agents/",
     ".claude/",
-    "apps/api/migrations/"
+    "apps/api/migrations/",
+    "apps/app/android/",
+    "apps/app/ios/",
+    "apps/app/pubspec.yaml"
   ]
 }
