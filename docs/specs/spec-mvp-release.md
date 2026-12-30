@@ -58,7 +58,7 @@ Photographers can choose a shared mount when adding gear and use the entire web 
 
 ### Finding rolls
 
-- Count individual In stock, Loaded, Exposed and Sent to lab rolls. Link each count to its matching inventory tab with no unrelated filters. In stock maps to Available. Developed and Discarded remain accessible in inventory.
+- Count individual In stock, Loaded, Exposed, Sent to lab and Developed rolls, with Developed labelled “Completed”. Scanning a roll again adds nothing to a count. Link each count to its matching inventory tab with no unrelated filters. In stock maps to Available. Discarded remains accessible in inventory.
 - List Loaded and Sent to lab rolls separately. Link each roll by title and short ID to its details. Show the recorded camera title and known shooting ISO for Loaded rolls. Show the current development lab name and elapsed calendar days since submission for Sent to lab rolls. Same-day submission is zero days. Omit elapsed time for missing or future dates.
 - Keep rolls with unknown details visible. Indicate missing information without guessing. A scan's lab never substitutes for the development lab. Adding a scan alone does not remove a roll from Sent to lab.
 - Group In stock rolls classified as Expires soon by stock and format. Show the count and earliest applicable expiry per group. Link to the matching available rolls with the expiry filter applied. Reuse inventory's three-month rule. Never infer a missing month.

@@ -1785,7 +1785,8 @@
       "rollCount": "{count, plural, one {# roll} other {# rolls}}",
       "spent": "{amount} spent",
       "average": "{amount} average per priced roll"
-    }
+    },
+    "completed": "Completed"
   },
   "labReceipts": {
     "title": "Receipts",

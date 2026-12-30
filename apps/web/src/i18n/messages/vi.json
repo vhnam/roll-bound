@@ -1785,7 +1785,8 @@
       "rollCount": "{count, number} cuộn",
       "spent": "Đã chi {amount}",
       "average": "Trung bình {amount} mỗi cuộn có giá"
-    }
+    },
+    "completed": "Hoàn thành"
   },
   "labReceipts": {
     "title": "Biên lai",
