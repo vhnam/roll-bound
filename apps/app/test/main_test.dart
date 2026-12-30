@@ -189,6 +189,10 @@ class FakeServer {
   String? language;
   bool languageFails = false;
   bool refusesLink = false;
+
+  /// Null for an account made with Google alone.
+  String? password = 'right';
+  String role = 'user';
   final requests = <http.Request>[];
   var rolls = <Map<String, Object?>>[];
   var cameras = <Map<String, Object?>>[camera('camera-1', 'Mamiya 7')];
@@ -245,7 +249,12 @@ class FakeServer {
           jsonEncode(
             signedIn
                 ? {
-                    'user': {'email': 'a@example.com', 'language': language},
+                    'user': {
+                      'name': 'Ada Lovelace',
+                      'email': 'a@example.com',
+                      'language': language,
+                      'role': role,
+                    },
                   }
                 : null,
           ),
@@ -254,6 +263,33 @@ class FakeServer {
         await heldSession?.future;
         return session;
       case '/api/auth/sign-out':
+        alive = false;
+        return http.Response('{}', 200);
+      case '/api/auth/list-accounts':
+        return http.Response(
+          jsonEncode([
+            {'providerId': 'google'},
+            if (password != null) {'providerId': 'credential'},
+          ]),
+          200,
+        );
+      case '/api/auth/change-password':
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        if (body['currentPassword'] != password) {
+          return http.Response('{"code":"INVALID_PASSWORD"}', 400);
+        }
+        password = body['newPassword'] as String;
+        return http.Response('{}', 200);
+      case '/api/account/password':
+        password = (jsonDecode(request.body) as Map)['newPassword'] as String;
+        return http.Response('', 204);
+      case '/api/account/archive':
+        alive = false;
+        return http.Response('', 204);
+      case '/api/auth/delete-user':
+        if ((jsonDecode(request.body) as Map)['password'] != password) {
+          return http.Response('{"code":"INVALID_PASSWORD"}', 400);
+        }
         alive = false;
         return http.Response('{}', 200);
       case '/api/account/language':
@@ -442,10 +478,12 @@ class FakeServer {
 void main() {
   late FakeServer server;
   late FakeGoogle google;
+  late List<Uri> opened;
 
   setUp(() {
     server = FakeServer();
     google = FakeGoogle();
+    opened = [];
     FlutterSecureStorage.setMockInitialValues({});
   });
 
@@ -457,6 +495,11 @@ void main() {
         serverUrl: Uri.parse('https://roll.example'),
         client: server.client,
         google: google,
+        landingUrl: Uri.parse('https://site.example'),
+        openUrl: (url) async {
+          opened.add(url);
+          return true;
+        },
         // Rolls that expire this month or in three months sit on the edge.
         now: () => DateTime(2026, 6, 30, 23),
       ),
@@ -472,7 +515,7 @@ void main() {
   }
 
   Finder signedOut() => find.byKey(const Key('sign-in'));
-  Finder signedIn() => find.byKey(const Key('account'));
+  Finder signedIn() => find.byKey(const Key('menu'));
 
   Future<void> tap(WidgetTester tester, String key) async {
     await tester.tap(find.byKey(Key(key)));
@@ -480,7 +523,14 @@ void main() {
   }
 
   Future<void> signOut(WidgetTester tester) async {
-    await tap(tester, 'account');
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('sign-out')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     await tap(tester, 'sign-out');
   }
 
@@ -615,7 +665,8 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
-    await tap(tester, 'account');
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
     await tap(tester, 'language-vi');
 
     expect(locale(tester), 'vi');
@@ -630,18 +681,173 @@ void main() {
     expect(locale(tester), 'vi');
   });
 
+  testWidgets('keeps the chosen theme, after signing out too', (tester) async {
+    ThemeMode? mode() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode;
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
+    await tap(tester, 'theme-dark');
+    expect(mode(), ThemeMode.dark);
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('sign-out')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'sign-out');
+    await open(tester);
+    expect(mode(), ThemeMode.dark);
+  });
+
+  testWidgets("opens the website's privacy policy", (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('privacy')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'privacy');
+
+    expect(opened, [Uri.parse('https://site.example/privacy')]);
+  });
+
+  testWidgets("opens the website's help from the profile", (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'profile');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('help')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'help');
+
+    expect(opened, [Uri.parse('https://site.example/support')]);
+  });
+
+  testWidgets("opens the website's help from the drawer", (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'drawer-help');
+
+    expect(opened, [Uri.parse('https://site.example/support')]);
+  });
+
+  group('managing the account', () {
+    Future<void> reach(WidgetTester tester, String key) async {
+      await tester.scrollUntilVisible(
+        find.byKey(Key(key)),
+        100,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openManage(WidgetTester tester) async {
+      await open(tester);
+      await signIn(tester);
+      await tap(tester, 'menu');
+      await tap(tester, 'profile');
+      await tap(tester, 'manage-account');
+    }
+
+    Future<void> fill(WidgetTester tester, String key, String value) async {
+      await reach(tester, key);
+      await tester.enterText(find.byKey(Key(key)), value);
+    }
+
+    Future<void> save(WidgetTester tester, String next) async {
+      await fill(tester, 'new-password', next);
+      await fill(tester, 'confirm-password', next);
+      await reach(tester, 'save-password');
+      await tap(tester, 'save-password');
+    }
+
+    testWidgets('changes the password only with the current one', (
+      tester,
+    ) async {
+      await openManage(tester);
+      await fill(tester, 'current-password', 'wrong');
+      await save(tester, 'new-password');
+      expect(server.password, 'right');
+      expect(find.byKey(const Key('account-failed')), findsOneWidget);
+
+      await fill(tester, 'current-password', 'right');
+      await save(tester, 'new-password');
+      expect(server.password, 'new-password');
+      expect(find.byKey(const Key('account-failed')), findsNothing);
+    });
+
+    testWidgets('creates a password for a Google account', (tester) async {
+      server.password = null;
+      await openManage(tester);
+      expect(find.byKey(const Key('current-password')), findsNothing);
+
+      await save(tester, 'new-password');
+      expect(server.password, 'new-password');
+      await reach(tester, 'current-password');
+    });
+
+    testWidgets('archives and signs out', (tester) async {
+      await openManage(tester);
+      await reach(tester, 'archive');
+      await tap(tester, 'archive');
+      await tap(tester, 'confirm-close');
+
+      expect(signedOut(), findsOneWidget);
+      expect(find.byKey(const Key('account-archived')), findsOneWidget);
+    });
+
+    testWidgets('deletes only with the password', (tester) async {
+      await openManage(tester);
+      await reach(tester, 'delete');
+      await tap(tester, 'delete');
+      await tap(tester, 'confirm-close');
+      expect(server.alive, isTrue);
+
+      await tester.enterText(find.byKey(const Key('delete-password')), 'right');
+      await tap(tester, 'confirm-close');
+      expect(signedOut(), findsOneWidget);
+      expect(find.byKey(const Key('account-deleted')), findsOneWidget);
+    });
+
+    testWidgets('offers an administrator no delete', (tester) async {
+      server.role = 'admin';
+      await openManage(tester);
+      await reach(tester, 'archive');
+
+      expect(find.byKey(const Key('delete')), findsNothing);
+    });
+  });
+
   testWidgets('keeps the language and says so when the save fails', (
     tester,
   ) async {
     await open(tester);
     await signIn(tester);
-    await tap(tester, 'account');
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
     for (final fail in [
       () => server.languageFails = true,
       () => server.online = false,
     ]) {
       fail();
       await tap(tester, 'language-vi');
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('language-failed')),
+        100,
+        scrollable: find.byType(Scrollable).last,
+      );
 
       expect(find.byKey(const Key('language-failed')), findsOneWidget);
       expect(locale(tester), 'en');
@@ -659,7 +865,8 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
-    await tap(tester, 'account');
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
     // Every write throws from here on.
     FlutterSecureStorage.setMockInitialValues(Map.unmodifiable({}));
     await tap(tester, 'language-vi');
@@ -676,7 +883,8 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
-    await tap(tester, 'account');
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
     server.alive = false;
     await tap(tester, 'language-vi');
 
@@ -691,7 +899,8 @@ void main() {
     server.language = 'en';
     await open(tester);
     await signIn(tester);
-    await tap(tester, 'account');
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
     server.heldSession = Completer<void>();
     for (final state in [
       AppLifecycleState.inactive,
@@ -2643,6 +2852,7 @@ void main() {
       Future<void> openStocks(WidgetTester tester) async {
         await open(tester);
         await signIn(tester);
+        await tap(tester, 'menu');
         await tap(tester, 'nav-stocks');
       }
 
@@ -2787,6 +2997,7 @@ void main() {
         await open(tester);
         await signIn(tester);
         server.alive = false;
+        await tap(tester, 'menu');
         await tap(tester, 'nav-stocks');
 
         expect(signedOut(), findsOneWidget);
@@ -2805,6 +3016,7 @@ void main() {
         addTearDown(tester.view.reset);
         await open(tester);
         await signIn(tester);
+        await tap(tester, 'menu');
         await tap(tester, 'nav-gear');
       }
 
@@ -2889,6 +3101,7 @@ void main() {
         await open(tester);
         await signIn(tester);
         server.alive = false;
+        await tap(tester, 'menu');
         await tap(tester, 'nav-gear');
         expect(find.byKey(const Key('nav-gear')), findsNothing);
       });

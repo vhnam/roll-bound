@@ -134,18 +134,6 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get signOut;
 
-  /// No description provided for @account.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get account;
-
-  /// No description provided for @signedInAs.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as'**
-  String get signedInAs;
-
   /// No description provided for @webAccountHint.
   ///
   /// In en, this message translates to:
@@ -1202,12 +1190,6 @@ abstract class AppLocalizations {
   /// **'Choose a date'**
   String get datePlaceholder;
 
-  /// No description provided for @stocks.
-  ///
-  /// In en, this message translates to:
-  /// **'Stocks'**
-  String get stocks;
-
   /// No description provided for @filmStocks.
   ///
   /// In en, this message translates to:
@@ -1729,6 +1711,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cameras and lenses are added and edited on the web.'**
   String get gearOnWeb;
+
+  /// No description provided for @myGear.
+  ///
+  /// In en, this message translates to:
+  /// **'My gear'**
+  String get myGear;
+
+  /// No description provided for @stocksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog and yours'**
+  String get stocksHint;
+
+  /// No description provided for @rollsStat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Roll} other {Rolls}}'**
+  String rollsStat(int count);
+
+  /// No description provided for @exposuresStat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Exposure} other {Exposures}}'**
+  String exposuresStat(int count);
+
+  /// No description provided for @camerasStat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Camera} other {Cameras}}'**
+  String camerasStat(int count);
+
+  /// No description provided for @cameraCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} camera} other {{count} cameras}}'**
+  String cameraCount(int count);
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @legal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get legal;
+
+  /// No description provided for @termsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get termsOfService;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @notAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available yet'**
+  String get notAvailableYet;
+
+  /// No description provided for @linkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the page.'**
+  String get linkFailed;
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @manageAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage account'**
+  String get manageAccount;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @helpAndFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & FAQ'**
+  String get helpAndFaq;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @closeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Close account'**
+  String get closeAccount;
+
+  /// No description provided for @archiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Archiving keeps your data. Sign in again to restore it.'**
+  String get archiveHint;
+
+  /// No description provided for @archiveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive account'**
+  String get archiveAccount;
+
+  /// No description provided for @archiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive your account?'**
+  String get archiveTitle;
+
+  /// No description provided for @archiveDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out everywhere. Your data is kept.'**
+  String get archiveDescription;
+
+  /// No description provided for @deleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting removes your account and all its data.'**
+  String get deleteHint;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteTitle;
+
+  /// No description provided for @deleteDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get deleteDescription;
+
+  /// No description provided for @adminDeleteBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator accounts can’t be deleted.'**
+  String get adminDeleteBlocked;
+
+  /// No description provided for @googleOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You sign in with Google. Create a password to also sign in with your email.'**
+  String get googleOnly;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @currentPasswordPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password'**
+  String get currentPasswordPlaceholder;
+
+  /// No description provided for @currentPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current password.'**
+  String get currentPasswordRequired;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @newPasswordPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get newPasswordPlaceholder;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmPassword;
+
+  /// No description provided for @confirmPasswordPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the new password'**
+  String get confirmPasswordPlaceholder;
+
+  /// No description provided for @passwordMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get passwordMin;
+
+  /// No description provided for @passwordMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 128 characters.'**
+  String get passwordMax;
+
+  /// No description provided for @passwordsDiffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordsDiffer;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePassword;
+
+  /// No description provided for @createPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Create password'**
+  String get createPassword;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed.'**
+  String get passwordChanged;
+
+  /// No description provided for @passwordCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password created.'**
+  String get passwordCreated;
+
+  /// No description provided for @passwordLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your sign-in methods.'**
+  String get passwordLoadFailed;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is wrong.'**
+  String get wrongPassword;
+
+  /// No description provided for @passwordAlreadySet.
+  ///
+  /// In en, this message translates to:
+  /// **'This account already has a password.'**
+  String get passwordAlreadySet;
+
+  /// No description provided for @signInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out, sign in again, then delete your account.'**
+  String get signInAgain;
+
+  /// No description provided for @accountArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is archived. Sign in to restore it.'**
+  String get accountArchived;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted.'**
+  String get accountDeleted;
 }
 
 class _AppLocalizationsDelegate

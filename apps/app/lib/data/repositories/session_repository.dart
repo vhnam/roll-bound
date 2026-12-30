@@ -22,7 +22,7 @@ class SessionRepository extends ChangeNotifier {
   final _storage = const FlutterSecureStorage();
 
   SessionStatus status = SessionStatus.starting;
-  String email = '';
+  SessionUser user = const SessionUser(name: '', email: '');
 
   /// The account's language, kept after sign-out. Null: follow the phone.
   String? language;
@@ -32,6 +32,8 @@ class SessionRepository extends ChangeNotifier {
 
   /// Signing in restored an archived account.
   bool restored = false;
+
+  AccountClosed? closed;
 
   Future<void> start() async {
     try {
@@ -55,9 +57,14 @@ class SessionRepository extends ChangeNotifier {
       if (response.statusCode != 200) throw http.ClientException('get-session');
       final body = jsonDecode(response.body) as Map<String, dynamic>?;
       if (body == null) return await _end();
-      final user = body['user'] as Map<String, dynamic>;
-      email = user['email'] as String;
-      if (saves == _languageSaves) language = user['language'] as String?;
+      final json = body['user'] as Map<String, dynamic>;
+      user = SessionUser(
+        name: json['name'] as String,
+        email: json['email'] as String,
+        image: json['image'] as String?,
+        admin: json['role'] == 'admin',
+      );
+      if (saves == _languageSaves) language = json['language'] as String?;
       await _saveLanguage();
       status = SessionStatus.signedIn;
     } catch (_) {
@@ -135,10 +142,87 @@ class SessionRepository extends ChangeNotifier {
     } catch (_) {
       return SignInFailure.noConnection;
     }
+    closed = null;
     // Shown once; the cookie itself is not needed again.
     restored = await _api.takeCookie('roll_bound.restored');
     await refresh();
     return null;
+  }
+
+  /// Whether the account signs in with a password. Null when it cannot be read.
+  Future<bool?> hasPassword() async {
+    try {
+      final response = await _api.get('/api/auth/list-accounts');
+      if (response.statusCode != 200) return null;
+      return (jsonDecode(response.body) as List).any(
+        (account) => (account as Map)['providerId'] == 'credential',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Signs out every other session.
+  Future<AccountFailure?> changePassword(String current, String next) =>
+      _account(
+        () => _api.post('/api/auth/change-password', {
+          'currentPassword': current,
+          'newPassword': next,
+          'revokeOtherSessions': true,
+        }),
+      );
+
+  /// For an account that has none. Signs out every other session.
+  Future<AccountFailure?> createPassword(String next) =>
+      _account(() => _api.put('/api/account/password', {'newPassword': next}));
+
+  /// Keeps all data and signs out everywhere. Signing in again restores it.
+  Future<AccountFailure?> archive() => _close(
+    AccountClosed.archived,
+    () => _api.post('/api/account/archive', {}),
+  );
+
+  /// [password] is null for an account without one.
+  Future<AccountFailure?> delete(String? password) => _close(
+    AccountClosed.deleted,
+    () => _api.post('/api/auth/delete-user', {'password': ?password}),
+  );
+
+  Future<AccountFailure?> _close(
+    AccountClosed result,
+    Future<http.Response> Function() request,
+  ) async {
+    final failure = await _account(request);
+    if (failure != null) return failure;
+    closed = result;
+    try {
+      await _google.signOut();
+    } catch (_) {}
+    await _end();
+    return null;
+  }
+
+  Future<AccountFailure?> _account(
+    Future<http.Response> Function() request,
+  ) async {
+    try {
+      final response = await request();
+      if (response.statusCode == 200 || response.statusCode == 204) return null;
+      final body = response.body;
+      if (body.contains('INVALID_PASSWORD')) {
+        return AccountFailure.wrongPassword;
+      }
+      if (body.contains('PASSWORD_ALREADY_SET')) {
+        return AccountFailure.passwordAlreadySet;
+      }
+      if (body.contains('SESSION_EXPIRED') ||
+          body.contains('SESSION_NOT_FRESH')) {
+        return AccountFailure.signInAgain;
+      }
+    } catch (_) {
+      // No connection.
+    }
+    return AccountFailure.failed;
   }
 
   Future<void> signOut() async {

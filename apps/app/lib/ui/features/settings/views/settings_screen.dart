@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/domain/models/session.dart';
+import 'package:rollbound/ui/core/design/profile_card.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
@@ -8,25 +11,35 @@ import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 // Each language under its own name, in every language of the app.
 const _languageNames = {'en': 'English', 'vi': 'Tiếng Việt'};
 
-class AccountScreen extends StatefulWidget {
-  const AccountScreen({
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({
     super.key,
-    required this.email,
+    required this.user,
+    required this.onProfile,
+    required this.theme,
+    required this.onTheme,
     required this.onLanguage,
+    required this.onPrivacy,
     required this.onSignOut,
   });
 
-  final String email;
+  final SessionUser user;
+  final VoidCallback onProfile;
+  final ValueListenable<ThemeMode> theme;
+  final ValueChanged<ThemeMode> onTheme;
+
+  /// Opens the privacy policy. False when the phone could not.
+  final Future<bool> Function() onPrivacy;
 
   /// Saves the language. False when it could not.
   final Future<bool> Function(String) onLanguage;
   final VoidCallback onSignOut;
 
   @override
-  State<AccountScreen> createState() => _AccountScreenState();
+  State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _AccountScreenState extends State<AccountScreen> {
+class _SettingsScreenState extends State<SettingsScreen> {
   String? _saving;
   bool _failed = false;
 
@@ -43,6 +56,12 @@ class _AccountScreenState extends State<AccountScreen> {
     });
   }
 
+  Future<void> _openPrivacy(AppLocalizations text) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (await widget.onPrivacy()) return;
+    messenger.showSnackBar(SnackBar(content: Text(text.linkFailed)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
@@ -50,26 +69,22 @@ class _AccountScreenState extends State<AccountScreen> {
     // The one shown, which is the phone's until one is chosen.
     final shown = Localizations.localeOf(context).languageCode;
     return Scaffold(
-      appBar: AppBar(title: Text(text.account)),
+      appBar: AppBar(title: Text(text.settings)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(Space.lg),
           children: [
-            _card(
-              ListTile(
-                leading: ExcludeSemantics(
-                  child: CircleAvatar(
-                    backgroundColor: theme.colorScheme.secondaryContainer,
-                    foregroundColor: theme.colorScheme.onSecondaryContainer,
-                    child: Text(widget.email.characters.first.toUpperCase()),
-                  ),
-                ),
-                title: Text(text.signedInAs, style: theme.textTheme.bodySmall),
-                subtitle: Text(
-                  widget.email,
-                  key: const Key('account-email'),
-                  style: theme.textTheme.bodyLarge,
-                ),
+            ProfileCard(widget.user, onTap: widget.onProfile),
+            const SizedBox(height: Space.xl),
+            _heading(text.appearance, theme),
+            ValueListenableBuilder(
+              valueListenable: widget.theme,
+              builder: (context, chosen, _) => Section(
+                title: text.theme,
+                divided: true,
+                children: [
+                  for (final mode in ThemeMode.values) _theme(mode, chosen),
+                ],
               ),
             ),
             const SizedBox(height: Space.lg),
@@ -96,6 +111,29 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
               ),
             const SizedBox(height: Space.xl),
+            _heading(text.legal, theme),
+            // Clipped, so a pressed row keeps the card's corners.
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  // shortcut: the website has no terms page; link it once it has.
+                  ListTile(
+                    enabled: false,
+                    title: Text(text.termsOfService),
+                    subtitle: Text(text.notAvailableYet),
+                  ),
+                  const Divider(),
+                  ListTile(
+                    key: const Key('privacy'),
+                    title: Text(text.privacyPolicy),
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () => _openPrivacy(text),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Space.xl),
             OutlinedButton.icon(
               key: const Key('sign-out'),
               icon: const Icon(Icons.logout),
@@ -108,9 +146,32 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  // Clipped, so a pressed row keeps the card's corners.
-  Widget _card(Widget child) =>
-      Card(clipBehavior: Clip.antiAlias, child: child);
+  Widget _heading(String title, ThemeData theme) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.sm),
+    child: Semantics(
+      header: true,
+      child: Text(title, style: theme.textTheme.titleMedium),
+    ),
+  );
+
+  Widget _theme(ThemeMode mode, ThemeMode chosen) {
+    final text = AppLocalizations.of(context);
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      child: ListTile(
+        key: Key('theme-${mode.name}'),
+        selected: mode == chosen,
+        selectedColor: Theme.of(context).colorScheme.onSurface,
+        title: Text(switch (mode) {
+          ThemeMode.system => text.themeSystem,
+          ThemeMode.light => text.themeLight,
+          ThemeMode.dark => text.themeDark,
+        }),
+        trailing: mode == chosen ? const Icon(Icons.check) : null,
+        onTap: () => widget.onTheme(mode),
+      ),
+    );
+  }
 
   Widget _language(String code, String name, String shown, ThemeData theme) =>
       Semantics(

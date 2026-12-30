@@ -16,12 +16,12 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.rolls,
-    required this.accountButton,
+    required this.menuButton,
     required this.onOpenStatus,
   });
 
   final RollsViewModel rolls;
-  final Widget accountButton;
+  final Widget menuButton;
 
   /// Shows the Film rolls tab of a status.
   final void Function(String status) onOpenStatus;
@@ -34,7 +34,7 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) {
         final all = rolls.all;
         return Scaffold(
-          appBar: BrandAppBar(actions: [accountButton]),
+          appBar: BrandAppBar(leading: menuButton),
           body: SafeArea(
             child: Column(
               children: [

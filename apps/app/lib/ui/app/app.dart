@@ -10,12 +10,16 @@ import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/ui/app/unreachable_screen.dart';
-import 'package:rollbound/ui/features/account/views/account_screen.dart';
+import 'package:rollbound/ui/features/settings/views/settings_screen.dart';
+import 'package:rollbound/ui/features/profile/view_models/manage_account_view_model.dart';
+import 'package:rollbound/ui/features/profile/views/manage_account_screen.dart';
 import 'package:rollbound/ui/features/auth/views/sign_in_screen.dart';
 import 'package:rollbound/ui/app/signed_in_screen.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/data/services/google_auth.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
+import 'package:rollbound/data/repositories/theme_repository.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:rollbound/ui/core/design/theme.dart';
 import 'package:rollbound/ui/core/stock_link.dart';
 import 'package:rollbound/ui/features/film_stocks/views/stock_screen.dart';
@@ -26,12 +30,23 @@ class MainApp extends StatefulWidget {
     required this.serverUrl,
     required this.client,
     required this.google,
+    required this.landingUrl,
+    this.openUrl = _openInBrowser,
     this.now = DateTime.now,
   });
 
   final Uri serverUrl;
   final http.Client client;
   final GoogleAuth google;
+
+  /// The website, which has the legal pages.
+  final Uri landingUrl;
+
+  /// False, or an error, when the phone could not open it.
+  final Future<bool> Function(Uri) openUrl;
+
+  static Future<bool> _openInBrowser(Uri url) =>
+      launchUrl(url, mode: LaunchMode.externalApplication);
 
   /// Today, for expiry.
   final DateTime Function() now;
@@ -49,6 +64,7 @@ class _MainAppState extends State<MainApp> {
   late final _session = SessionRepository(api: _api, google: widget.google);
   late final _stocks = FilmStockRepository(_api);
   late final _gear = GearRepository(_api);
+  final _theme = ThemeRepository();
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -60,6 +76,7 @@ class _MainAppState extends State<MainApp> {
         if (_session.status == SessionStatus.signedIn) _session.refresh();
       },
     );
+    _theme.load();
     _session.start();
   }
 
@@ -67,13 +84,22 @@ class _MainAppState extends State<MainApp> {
   void dispose() {
     _lifecycle.dispose();
     _session.dispose();
+    _theme.dispose();
     super.dispose();
+  }
+
+  Future<bool> _openPage(String path) async {
+    try {
+      return await widget.openUrl(widget.landingUrl.resolve(path));
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _session,
+      listenable: Listenable.merge([_session, _theme]),
       builder: (context, _) => StockLink(
         // A view model of its own: the details read the stock by its ID.
         open: (context, id) =>
@@ -84,6 +110,7 @@ class _MainAppState extends State<MainApp> {
           title: 'Rollbound',
           theme: lightTheme,
           darkTheme: darkTheme,
+          themeMode: _theme.value,
           // Null follows the phone, and English when it has neither language.
           locale: _session.language == null ? null : Locale(_session.language!),
           supportedLocales: const [Locale('en'), Locale('vi')],
@@ -111,9 +138,19 @@ class _MainAppState extends State<MainApp> {
               ),
               createStocksViewModel: () => StocksViewModel(repository: _stocks),
               createGearViewModel: () => GearViewModel(repository: _gear),
-              account: (_) => AccountScreen(
-                email: _session.email,
+              user: _session.user,
+              onHelp: () => _openPage('/support'),
+              manageAccount: (_) => ManageAccountScreen(
+                user: _session.user,
+                createViewModel: () => ManageAccountViewModel(_session),
+              ),
+              settings: (_, onProfile) => SettingsScreen(
+                onProfile: onProfile,
+                user: _session.user,
+                theme: _theme,
+                onTheme: _theme.choose,
                 onLanguage: _session.setLanguage,
+                onPrivacy: () => _openPage('/privacy'),
                 onSignOut: _session.signOut,
               ),
             ),

@@ -28,12 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
-  String get account => 'Account';
-
-  @override
-  String get signedInAs => 'Signed in as';
-
-  @override
   String get webAccountHint =>
       'Create your account and reset your password on the web.';
 
@@ -652,9 +646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get datePlaceholder => 'Choose a date';
 
   @override
-  String get stocks => 'Stocks';
-
-  @override
   String get filmStocks => 'Film stocks';
 
   @override
@@ -964,4 +955,206 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gearOnWeb => 'Cameras and lenses are added and edited on the web.';
+
+  @override
+  String get myGear => 'My gear';
+
+  @override
+  String get stocksHint => 'Catalog and yours';
+
+  @override
+  String rollsStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rolls',
+      one: 'Roll',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exposuresStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exposures',
+      one: 'Exposure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String camerasStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cameras',
+      one: 'Camera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cameraCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cameras',
+      one: '$count camera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get legal => 'Legal';
+
+  @override
+  String get termsOfService => 'Terms of Service';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get notAvailableYet => 'Not available yet';
+
+  @override
+  String get linkFailed => 'Couldn\'t open the page.';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get manageAccount => 'Manage account';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get helpAndFaq => 'Help & FAQ';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get help => 'Help';
+
+  @override
+  String get closeAccount => 'Close account';
+
+  @override
+  String get archiveHint =>
+      'Archiving keeps your data. Sign in again to restore it.';
+
+  @override
+  String get archiveAccount => 'Archive account';
+
+  @override
+  String get archiveTitle => 'Archive your account?';
+
+  @override
+  String get archiveDescription =>
+      'You are signed out everywhere. Your data is kept.';
+
+  @override
+  String get deleteHint => 'Deleting removes your account and all its data.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteTitle => 'Delete your account?';
+
+  @override
+  String get deleteDescription => 'This cannot be undone.';
+
+  @override
+  String get adminDeleteBlocked => 'Administrator accounts can’t be deleted.';
+
+  @override
+  String get googleOnly =>
+      'You sign in with Google. Create a password to also sign in with your email.';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get currentPasswordPlaceholder => 'Your current password';
+
+  @override
+  String get currentPasswordRequired => 'Enter your current password.';
+
+  @override
+  String get newPassword => 'New password';
+
+  @override
+  String get newPasswordPlaceholder => 'At least 8 characters';
+
+  @override
+  String get confirmPassword => 'Confirm new password';
+
+  @override
+  String get confirmPasswordPlaceholder => 'Repeat the new password';
+
+  @override
+  String get passwordMin => 'Use at least 8 characters.';
+
+  @override
+  String get passwordMax => 'Use at most 128 characters.';
+
+  @override
+  String get passwordsDiffer => 'Passwords do not match.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get createPassword => 'Create password';
+
+  @override
+  String get passwordChanged => 'Password changed.';
+
+  @override
+  String get passwordCreated => 'Password created.';
+
+  @override
+  String get passwordLoadFailed => 'Couldn\'t load your sign-in methods.';
+
+  @override
+  String get wrongPassword => 'Your password is wrong.';
+
+  @override
+  String get passwordAlreadySet => 'This account already has a password.';
+
+  @override
+  String get signInAgain =>
+      'Sign out, sign in again, then delete your account.';
+
+  @override
+  String get accountArchived =>
+      'Your account is archived. Sign in to restore it.';
+
+  @override
+  String get accountDeleted => 'Your account was deleted.';
 }

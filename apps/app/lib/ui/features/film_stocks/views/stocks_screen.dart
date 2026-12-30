@@ -14,21 +14,17 @@ import 'package:rollbound/ui/features/film_stocks/views/stock_screen.dart';
 
 /// The catalog and the account's own film stocks, in source tabs, by brand.
 class StocksScreen extends StatefulWidget {
-  const StocksScreen({
-    super.key,
-    required this.stocks,
-    required this.accountButton,
-  });
+  const StocksScreen({super.key, required this.stocks});
 
   final StocksViewModel stocks;
-  final Widget accountButton;
 
   @override
   State<StocksScreen> createState() => _StocksScreenState();
 }
 
 class _StocksScreenState extends State<StocksScreen> {
-  final _search = TextEditingController();
+  // The view model keeps the search while the screen is closed.
+  late final _search = TextEditingController(text: stocks.search);
   StocksViewModel get stocks => widget.stocks;
 
   @override
@@ -51,7 +47,7 @@ class _StocksScreenState extends State<StocksScreen> {
       child: ListenableBuilder(
         listenable: stocks,
         builder: (context, _) => Scaffold(
-          appBar: BrandAppBar(actions: [widget.accountButton]),
+          appBar: AppBar(),
           body: SafeArea(
             child: Column(
               children: [

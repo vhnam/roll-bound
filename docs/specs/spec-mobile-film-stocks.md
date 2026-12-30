@@ -16,7 +16,7 @@ It follows “Discovering film stocks” in [Film Stocks](spec-film-stocks.md) a
 
 ### List
 
-1. As a photographer, I want to open Stocks from the bottom bar, so that I reach film stocks in one tap.
+1. As a photographer, I want to open Film stocks from the menu, so that the bottom bar holds only what I use often.
 2. As a photographer, I want the catalog and my own stocks in one list, so that I search in one place.
 3. As a photographer, I want stocks grouped by brand and ordered by title, so that I find one by scrolling.
 4. As a photographer, I want to see each stock's name, ISO, type and formats, so that I compare films without opening them.
@@ -51,7 +51,7 @@ It follows “Discovering film stocks” in [Film Stocks](spec-film-stocks.md) a
 
 ## Implementation Decisions
 
-- A third destination in the bottom bar, after Home and Film rolls. A new film stocks feature holds the list and details screens and their view state.
+- A “Film stocks” entry in the menu drawer. A new film stocks feature holds the list and details screens and their view state.
 - **No API, contract or database change.** The list is `GET /api/film-stocks`, which the app already reads for Add rolls. It holds active public stocks and all the photographer's own, archived included. A stock that is not in it, such as an archived public stock on a roll, comes from `GET /api/film-stocks/{id}`.
 - The app's film stock model and its JSON mapping gain the fields shown on the two screens, copied from the shared contract. Response fields the app does not use are ignored.
 - Add rolls keeps its current behavior, including offering no archived stock.
@@ -83,5 +83,5 @@ It follows “Discovering film stocks” in [Film Stocks](spec-film-stocks.md) a
 These are assumptions that have not been confirmed:
 
 - “View” means read-only.
-- A bottom bar destination is the right entry, rather than a link from Account or Add rolls.
+- Film stocks are rarely opened, so their entry is in the menu drawer, not the bottom bar.
 - The web's filters are not needed on a phone for the first version.

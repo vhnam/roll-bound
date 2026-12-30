@@ -79,7 +79,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 ### Scope
 
 - The app lives in the existing Flutter app folder, for iOS and Android, phone portrait first.
-- Screens: Sign in, Home, Rolls, Roll detail, one form per action, Add rolls, Account.
+- Screens: Sign in, Home, Rolls, Roll detail, one form per action, Add rolls, Profile, Manage account, Settings. The bottom bar holds Home and Film rolls; a menu button before the name in the app header opens a drawer from the left with the account, its roll, exposure and camera counts, Gear, Film stocks, Settings and the website's Help. Settings holds the theme (System, Light or Dark, kept on the phone), the language, the website's privacy policy and Sign out. Terms of Service is listed as not available until the website has that page. The account at the top of the drawer and of Settings opens Profile: Gear, Film stocks, Manage account, Settings, the website's Help and the version, still to be decided. Manage account changes or creates the password, archives the account and deletes it, by the rules of [Account Management](spec-account-management.md). The sign-in screen then says which happened.
 - The actions are Load, Unload, Send to lab, Mark developed, Add scan, Discard and Return to stock. **Change lenses is not offered.**
 - Add scan follows [Scanners](spec-scanners.md). The scanner and lab are chosen from existing records. Scans are not edited or removed in the app.
 - On a developed roll, Discard is a quiet button at the end of the details.
@@ -130,7 +130,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 
 ## Out of Scope
 
-- Sign-up, password reset and change, account archive and deletion.
+- Sign-up and password reset.
 - The Admin Workspace.
 - Creating or editing cameras, lenses, mounts, film stocks, labs and scanners.
 - Editing or removing scans, changing lenses, lab receipts and statistics.
@@ -142,7 +142,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 
 These are assumptions that have not been confirmed:
 
-- The app is a companion: a photographer already has an account and a camera from the web. Sign-up in the app would also require in-app account deletion under store rules.
+- The app is a companion: a photographer already has an account and a camera from the web. Sign-up stays on the web.
 - Online only is enough for the first version.
 - Google ID token sign-in has not been tried. Try it before building on it.
 - Sign-in and sign-out against the API have not been tried on a device or a deployed server.

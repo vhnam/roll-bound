@@ -4,15 +4,19 @@ import 'package:rollbound/ui/core/design/tokens.dart';
 
 /// The logo and name over every top-level screen, and over Sign in.
 class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const BrandAppBar({super.key, this.actions});
+  const BrandAppBar({super.key, this.leading});
 
-  final List<Widget>? actions;
+  final Widget? leading;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) => AppBar(
+    leading: leading,
+    // Material keeps 16 from the menu icon to the title, and the 56 wide
+    // leading slot already holds them.
+    titleSpacing: leading == null ? null : 0,
     title: Row(
       spacing: Space.md,
       children: [
@@ -26,7 +30,6 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
         const Text('Rollbound'),
       ],
     ),
-    actions: actions,
   );
 }
 
