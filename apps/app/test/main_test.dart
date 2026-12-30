@@ -133,6 +133,10 @@ Map<String, Object?> lens(
   'brand': 'Brand',
   'model': 'Model',
   'mountId': 'mount-m',
+  'focalMinMm': 50,
+  'focalMaxMm': 50,
+  'maxApertureWide': 2,
+  'maxApertureTele': null,
   'favorite': false,
   ...fields,
 };
@@ -268,6 +272,7 @@ class FakeServer {
         if (stocksFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(stocks)), 200);
       case '/api/gear/lenses':
+        if (!alive) return http.Response('{}', 401);
         if (lensesFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(lenses)), 200);
       case '/api/labs':
@@ -2857,12 +2862,12 @@ void main() {
       ) async {
         server.camerasFail = true;
         await openGear(tester);
-        expect(find.byKey(const Key('gear-failed')), findsOneWidget);
+        expect(find.byKey(const Key('cameras-failed')), findsOneWidget);
         expect(find.byKey(const Key('cameras-empty')), findsNothing);
 
         server.camerasFail = false;
         server.cameras = [];
-        await tap(tester, 'gear-retry');
+        await tap(tester, 'cameras-retry');
         expect(find.byKey(const Key('cameras-empty')), findsOneWidget);
 
         server.cameras = [camera('camera-1', 'Mamiya 7')];
@@ -2876,6 +2881,70 @@ void main() {
         server.alive = false;
         await tap(tester, 'nav-gear');
         expect(find.byKey(const Key('nav-gear')), findsNothing);
+      });
+
+      testWidgets('lists lenses by the same rules', (tester) async {
+        server.lenses = [
+          lens('old', {'ownership': 'previouslyOwned'}),
+          lens('zoom', {
+            'brand': 'Zeiss',
+            'favorite': true,
+            'serialNumber': 'S-9',
+            'mountName': 'Leica M',
+            'focalMinMm': 35,
+            'focalMaxMm': 70,
+            'maxApertureWide': 3.5,
+            'maxApertureTele': 4.5,
+          }),
+          lens('plain', {'brand': 'Canon', 'mountName': null}),
+        ];
+        await openGear(tester);
+        await tap(tester, 'gear-tab-lenses');
+        final text = lookupAppLocalizations(Locale(language));
+        final zoom = find.byKey(const Key('lens-zoom'));
+        final plain = find.byKey(const Key('lens-plain'));
+
+        expect(
+          tester.widget<Text>(find.byKey(const Key('gear-count-lenses'))).data,
+          '3',
+        );
+        for (final value in [
+          '35–70 mm',
+          'f/3.5–4.5',
+          'Leica M',
+          text.serialValue('S-9'),
+          text.favorite,
+          'Zeiss Model',
+        ]) {
+          expect(shows(zoom, value), findsWidgets, reason: value);
+        }
+        expect(shows(plain, text.unknownMount), findsOneWidget);
+        expect(
+          within(find.byKey(const Key('gear-previous')), 'lens-old'),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(plain).dy,
+          lessThan(tester.getTopLeft(zoom).dy),
+        );
+      });
+
+      testWidgets('tells unread and empty lenses apart, and refreshes', (
+        tester,
+      ) async {
+        server.lensesFail = true;
+        await openGear(tester);
+        await tap(tester, 'gear-tab-lenses');
+        expect(find.byKey(const Key('lenses-failed')), findsOneWidget);
+        expect(find.byKey(const Key('lenses-empty')), findsNothing);
+
+        server.lensesFail = false;
+        await tap(tester, 'lenses-retry');
+        expect(find.byKey(const Key('lenses-empty')), findsOneWidget);
+
+        server.lenses = [lens('new')];
+        await pull(tester, 'lenses');
+        expect(find.byKey(const Key('lens-new')), findsOneWidget);
       });
     });
   }

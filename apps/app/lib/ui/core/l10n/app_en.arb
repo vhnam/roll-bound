@@ -389,5 +389,7 @@
   "lensSerial": "Lens {serial}",
   "@lensSerial": {"placeholders": {"serial": {"type": "String"}}},
   "shortIdValue": "ID {id}",
-  "@shortIdValue": {"placeholders": {"id": {"type": "String"}}}
+  "@shortIdValue": {"placeholders": {"id": {"type": "String"}}},
+  "noLenses": "No lenses yet",
+  "addLensesOnWeb": "Add lenses on the web."
 }

@@ -4,8 +4,14 @@ mixin OwnedGear {
   String get brand;
   String get model;
 
+  String? get nickname;
+  bool get favorite;
+
+  /// False once marked as no longer owned.
+  bool get owned;
+
   /// The photographer's own name, else brand and model.
-  String get title;
+  String get title => nickname ?? '$brand $model';
 
   /// Every serial number on the item, else empty.
   String get serialNumbers;

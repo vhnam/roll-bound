@@ -1561,6 +1561,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ID {id}'**
   String shortIdValue(String id);
+
+  /// No description provided for @noLenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No lenses yet'**
+  String get noLenses;
+
+  /// No description provided for @addLensesOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lenses on the web.'**
+  String get addLensesOnWeb;
 }
 
 class _AppLocalizationsDelegate

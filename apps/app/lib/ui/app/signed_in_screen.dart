@@ -100,7 +100,7 @@ class _SignedInScreenState extends State<SignedInScreen> {
             if (index == 2 && !_stocks.read && !_stocks.fetching) {
               _stocks.load();
             }
-            if (index == 3 && !_gear.read && !_gear.fetching) _gear.load();
+            if (index == 3) _gear.loadUnread();
             setState(() => _screen = index);
           },
           destinations: [

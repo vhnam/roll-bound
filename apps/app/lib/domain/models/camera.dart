@@ -34,7 +34,9 @@ class Camera with OwnedGear {
   @override
   final String id, brand, model;
   final String format;
-  final String? nickname, serialNumber, mountName;
+  @override
+  final String? nickname;
+  final String? serialNumber, mountName;
 
   /// Null for an interchangeable camera.
   final BuiltInLens? builtInLens;
@@ -43,11 +45,9 @@ class Camera with OwnedGear {
   final bool loaded;
 
   @override
-  String get title => nickname ?? '$brand $model';
-
-  @override
   String get serialNumbers =>
       [?serialNumber, ?builtInLens?.serialNumber].join(' ');
+  @override
   final bool favorite, owned;
 
   /// Takes separate lenses, unlike a camera with a fixed one.

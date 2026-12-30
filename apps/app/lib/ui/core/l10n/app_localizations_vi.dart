@@ -859,4 +859,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String shortIdValue(String id) {
     return 'ID $id';
   }
+
+  @override
+  String get noLenses => 'Chưa có ống kính';
+
+  @override
+  String get addLensesOnWeb => 'Thêm ống kính trên web.';
 }

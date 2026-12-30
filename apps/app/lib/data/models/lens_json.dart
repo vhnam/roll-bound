@@ -4,7 +4,15 @@ import 'package:rollbound/domain/models/lens.dart';
 
 Lens lensFromJson(Map<String, dynamic> json) => Lens(
   id: json['id'] as String,
-  title: json['nickname'] as String? ?? '${json['brand']} ${json['model']}',
+  brand: json['brand'] as String,
+  model: json['model'] as String,
+  nickname: json['nickname'] as String?,
+  serialNumber: json['serialNumber'] as String?,
+  mountName: json['mountName'] as String?,
+  focalMinMm: json['focalMinMm'] as num,
+  focalMaxMm: json['focalMaxMm'] as num,
+  maxApertureWide: json['maxApertureWide'] as num,
+  maxApertureTele: json['maxApertureTele'] as num?,
   mountId: json['mountId'] as String?,
   favorite: json['favorite'] as bool,
   owned: json['ownership'] == 'owned',

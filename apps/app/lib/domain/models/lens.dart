@@ -1,18 +1,39 @@
 import 'package:rollbound/domain/models/camera.dart';
+import 'package:rollbound/domain/models/gear.dart';
 
-class Lens {
+class Lens with OwnedGear {
   Lens({
     required this.id,
-    required this.title,
+    required this.brand,
+    required this.model,
+    required this.focalMinMm,
+    required this.focalMaxMm,
+    required this.maxApertureWide,
+    this.maxApertureTele,
+    this.nickname,
+    this.serialNumber,
+    this.mountName,
     required this.mountId,
     required this.favorite,
     required this.owned,
   });
 
-  final String id, title;
+  @override
+  final String id, brand, model;
+  @override
+  final String? nickname;
+  final String? serialNumber, mountName;
+  final num focalMinMm, focalMaxMm, maxApertureWide;
+
+  /// Set for a zoom whose maximum aperture narrows.
+  final num? maxApertureTele;
+
+  @override
+  String get serialNumbers => serialNumber ?? '';
 
   /// Null for Other, which matches no camera.
   final String? mountId;
+  @override
   final bool favorite, owned;
 
   bool fits(Camera camera) =>

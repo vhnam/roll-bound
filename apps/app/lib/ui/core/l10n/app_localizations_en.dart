@@ -870,4 +870,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String shortIdValue(String id) {
     return 'ID $id';
   }
+
+  @override
+  String get noLenses => 'No lenses yet';
+
+  @override
+  String get addLensesOnWeb => 'Add lenses on the web.';
 }

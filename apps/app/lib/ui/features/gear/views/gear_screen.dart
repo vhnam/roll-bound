@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/gear.dart';
+import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/section.dart';
@@ -11,7 +12,7 @@ import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 
-/// The account's cameras: the owned ones, then those previously owned.
+/// The account's cameras and lenses: the owned ones, then those previously owned.
 class GearScreen extends StatelessWidget {
   const GearScreen({
     super.key,
@@ -26,7 +27,7 @@ class GearScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     return DefaultTabController(
-      length: 1,
+      length: 2,
       child: ListenableBuilder(
         listenable: gear,
         builder: (context, _) => Scaffold(
@@ -35,32 +36,49 @@ class GearScreen extends StatelessWidget {
             child: Column(
               children: [
                 PageTitle(text.gear),
-                if (!gear.read)
-                  Expanded(child: _unread(text))
-                else ...[
-                  TabBar(
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
-                    tabs: [
-                      Tab(
-                        key: const Key('gear-tab-cameras'),
-                        child: Row(
-                          children: [
-                            Text(text.cameras),
-                            const SizedBox(width: Space.sm),
-                            Text(
-                              '${gear.cameras.length}',
-                              key: const Key('gear-count-cameras'),
-                            ),
-                          ],
+                TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  tabs: [
+                    _tab('cameras', text.cameras, gear.cameras),
+                    _tab('lenses', text.lenses, gear.lenses),
+                  ],
+                ),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _list(
+                        context,
+                        text,
+                        gear.cameras,
+                        name: 'cameras',
+                        failed: text.camerasFailed,
+                        empty: EmptyState(
+                          key: const Key('cameras-empty'),
+                          icon: Icons.photo_camera_outlined,
+                          title: text.noCameras,
+                          description: text.addCamerasOnWeb,
                         ),
+                        row: (camera, shortId) =>
+                            _cameraRow(text, camera, shortId),
+                      ),
+                      _list(
+                        context,
+                        text,
+                        gear.lenses,
+                        name: 'lenses',
+                        failed: text.lensesFailed,
+                        empty: EmptyState(
+                          key: const Key('lenses-empty'),
+                          icon: Icons.camera_outlined,
+                          title: text.noLenses,
+                          description: text.addLensesOnWeb,
+                        ),
+                        row: (lens, shortId) => _lensRow(text, lens, shortId),
                       ),
                     ],
                   ),
-                  Expanded(
-                    child: TabBarView(children: [_cameras(context, text)]),
-                  ),
-                ],
+                ),
               ],
             ),
           ),
@@ -69,56 +87,68 @@ class GearScreen extends StatelessWidget {
     );
   }
 
-  Widget _unread(AppLocalizations text) => Center(
-    child: gear.fetching
-        ? const CircularProgressIndicator(key: Key('gear-loading'))
-        : EmptyState(
-            key: const Key('gear-failed'),
-            icon: Icons.cloud_off_outlined,
-            title: text.camerasFailed,
-            action: FilledButton(
-              key: const Key('gear-retry'),
-              onPressed: gear.load,
-              child: Text(text.retry),
-            ),
-          ),
+  /// The count waits for a read: not knowing is not having none.
+  Widget _tab(String name, String label, GearList list) => Tab(
+    key: Key('gear-tab-$name'),
+    child: Row(
+      spacing: Space.sm,
+      children: [
+        Text(label),
+        if (list.read)
+          Text('${list.items.length}', key: Key('gear-count-$name')),
+      ],
+    ),
   );
 
-  Widget _cameras(BuildContext context, AppLocalizations text) {
-    final ids = shortIds(gear.cameras);
+  Widget _list<T extends OwnedGear>(
+    BuildContext context,
+    AppLocalizations text,
+    GearList<T> list, {
+    required String name,
+    required String failed,
+    required Widget empty,
+    required Widget Function(T item, String? shortId) row,
+  }) {
+    if (!list.read) {
+      return Center(
+        child: list.fetching
+            ? CircularProgressIndicator(key: Key('$name-loading'))
+            : EmptyState(
+                key: Key('$name-failed'),
+                icon: Icons.cloud_off_outlined,
+                title: failed,
+                action: FilledButton(
+                  key: Key('$name-retry'),
+                  onPressed: list.load,
+                  child: Text(text.retry),
+                ),
+              ),
+      );
+    }
+    final ids = shortIds(list.items);
     return RefreshIndicator(
       onRefresh: () async {
         final messenger = ScaffoldMessenger.of(context);
-        if (await gear.load()) return;
+        if (await list.load()) return;
         messenger.showSnackBar(
-          SnackBar(
-            key: const Key('refresh-failed'),
-            content: Text(text.camerasFailed),
-          ),
+          SnackBar(key: const Key('refresh-failed'), content: Text(failed)),
         );
       },
       child: ListView(
-        key: const Key('cameras'),
+        key: Key(name),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(Space.lg),
         children: [
-          if (gear.cameras.isEmpty)
-            EmptyState(
-              key: const Key('cameras-empty'),
-              icon: Icons.photo_camera_outlined,
-              title: text.noCameras,
-              description: text.addCamerasOnWeb,
-            ),
+          if (list.items.isEmpty) empty,
           for (final owned in [true, false])
-            if (gear.cameras.any((camera) => camera.owned == owned))
+            if (list.items.any((item) => item.owned == owned))
               Section(
                 key: Key(owned ? 'gear-owned' : 'gear-previous'),
                 title: owned ? text.owned : text.previouslyOwned,
                 divided: true,
                 children: [
-                  for (final camera in gear.cameras)
-                    if (camera.owned == owned)
-                      _row(text, camera, ids[camera.id]),
+                  for (final item in list.items)
+                    if (item.owned == owned) row(item, ids[item.id]),
                 ],
               ),
         ],
@@ -126,50 +156,80 @@ class GearScreen extends StatelessWidget {
     );
   }
 
-  Widget _row(AppLocalizations text, Camera camera, String? shortId) {
+  Widget _cameraRow(AppLocalizations text, Camera camera, String? shortId) {
     final lens = camera.builtInLens;
     final serials = [
       if (camera.serialNumber case final serial?)
         lens == null ? text.serialValue(serial) : text.cameraSerial(serial),
       if (lens?.serialNumber case final serial?) text.lensSerial(serial),
     ];
-    return ListTile(
-      key: Key('camera-${camera.id}'),
-      title: Text(camera.title),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (camera.nickname != null) Text('${camera.brand} ${camera.model}'),
-          Text(
-            [
-              text.formatName(selectKey(camera.format)),
-              if (lens != null)
-                text.builtInLens(
-                  formatFocalLength(lens.focalMinMm, lens.focalMaxMm),
-                  formatMaxAperture(lens.maxApertureWide, lens.maxApertureTele),
-                )
-              else if (camera.mountName case final mount?)
-                text.mountNamed(mount)
-              else
-                text.unknownMount,
-            ].join(' · '),
-          ),
-          ...serials.map(Text.new),
-          if (shortId != null) Text(text.shortIdValue(shortId)),
-          if (camera.favorite || camera.loaded) ...[
-            const SizedBox(height: Space.xs),
-            Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.xs,
-              children: [
-                if (camera.favorite) AppBadge(text.favorite),
-                if (camera.loaded)
-                  AppBadge(text.loadedBadge, tone: BadgeTone.info),
-              ],
-            ),
-          ],
-        ],
-      ),
+    return _row(
+      text,
+      camera,
+      key: 'camera-${camera.id}',
+      details: [
+        [
+          text.formatName(selectKey(camera.format)),
+          if (lens != null)
+            text.builtInLens(
+              formatFocalLength(lens.focalMinMm, lens.focalMaxMm),
+              formatMaxAperture(lens.maxApertureWide, lens.maxApertureTele),
+            )
+          else if (camera.mountName case final mount?)
+            text.mountNamed(mount)
+          else
+            text.unknownMount,
+        ].join(' · '),
+        ...serials,
+      ],
+      shortId: shortId,
+      loaded: camera.loaded,
     );
   }
+
+  Widget _lensRow(AppLocalizations text, Lens lens, String? shortId) => _row(
+    text,
+    lens,
+    key: 'lens-${lens.id}',
+    details: [
+      [
+        formatFocalLength(lens.focalMinMm, lens.focalMaxMm),
+        formatMaxAperture(lens.maxApertureWide, lens.maxApertureTele),
+        lens.mountName ?? text.unknownMount,
+      ].join(' · '),
+      if (lens.serialNumber case final serial?) text.serialValue(serial),
+    ],
+    shortId: shortId,
+  );
+
+  Widget _row(
+    AppLocalizations text,
+    OwnedGear item, {
+    required String key,
+    required List<String> details,
+    required String? shortId,
+    bool loaded = false,
+  }) => ListTile(
+    key: Key(key),
+    title: Text(item.title),
+    subtitle: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (item.nickname != null) Text('${item.brand} ${item.model}'),
+        ...details.map(Text.new),
+        if (shortId != null) Text(text.shortIdValue(shortId)),
+        if (item.favorite || loaded) ...[
+          const SizedBox(height: Space.xs),
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.xs,
+            children: [
+              if (item.favorite) AppBadge(text.favorite),
+              if (loaded) AppBadge(text.loadedBadge, tone: BadgeTone.info),
+            ],
+          ),
+        ],
+      ],
+    ),
+  );
 }
