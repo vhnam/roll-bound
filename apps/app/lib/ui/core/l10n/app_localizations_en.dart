@@ -876,4 +876,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addLensesOnWeb => 'Add lenses on the web.';
+
+  @override
+  String get searchGear => 'Brand, model, name or serial';
+
+  @override
+  String get noCamerasFound => 'No cameras found';
+
+  @override
+  String get noLensesFound => 'No lenses found';
 }

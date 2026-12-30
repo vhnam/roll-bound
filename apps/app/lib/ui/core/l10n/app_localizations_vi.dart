@@ -865,4 +865,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get addLensesOnWeb => 'Thêm ống kính trên web.';
+
+  @override
+  String get searchGear => 'Hãng, mẫu, tên hoặc số sê-ri';
+
+  @override
+  String get noCamerasFound => 'Không tìm thấy máy ảnh';
+
+  @override
+  String get noLensesFound => 'Không tìm thấy ống kính';
 }

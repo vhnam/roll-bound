@@ -2795,6 +2795,10 @@ void main() {
       setUp(() => server.language = language);
 
       Future<void> openGear(WidgetTester tester) async {
+        // Tall enough for every row to be built.
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await open(tester);
         await signIn(tester);
         await tap(tester, 'nav-gear');
@@ -2945,6 +2949,54 @@ void main() {
         server.lenses = [lens('new')];
         await pull(tester, 'lenses');
         expect(find.byKey(const Key('lens-new')), findsOneWidget);
+      });
+
+      testWidgets('searches both kinds by name and serial', (tester) async {
+        server.cameras = [
+          camera('pocket', 'Pocket', {
+            'brand': 'Canon',
+            'builtInLens': {
+              'focalMinMm': 40,
+              'focalMaxMm': 40,
+              'maxApertureWide': 1.7,
+              'maxApertureTele': null,
+              'serialNumber': 'L-2',
+            },
+          }),
+          camera('other', 'Other'),
+        ];
+        server.lenses = [
+          lens('fifty', {'serialNumber': 'S-9'}),
+          lens('wide'),
+        ];
+        await openGear(tester);
+        final field = find.byKey(const Key('gear-search'));
+        String? number(String tab) =>
+            tester.widget<Text>(find.byKey(Key('gear-count-$tab'))).data;
+        Future<void> type(String value) async {
+          await tester.enterText(field, value);
+          await tester.pumpAndSettle();
+        }
+
+        for (final value in ['  canon   MODEL ', 'pock', 'l-2']) {
+          await type(value);
+          expect(find.byKey(const Key('camera-pocket')), findsOneWidget);
+          expect(find.byKey(const Key('camera-other')), findsNothing);
+          expect((number('cameras'), number('lenses')), ('1', '0'));
+        }
+
+        await type('s-9');
+        expect(find.byKey(const Key('cameras-none')), findsOneWidget);
+        await tap(tester, 'gear-tab-lenses');
+        expect(find.byKey(const Key('lens-fifty')), findsOneWidget);
+        expect(find.byKey(const Key('lens-wide')), findsNothing);
+
+        await type('nothing');
+        expect(find.byKey(const Key('lenses-none')), findsOneWidget);
+        expect(find.byKey(const Key('lenses-empty')), findsNothing);
+        await tap(tester, 'lenses-clear');
+        expect(find.byKey(const Key('lens-wide')), findsOneWidget);
+        expect((number('cameras'), number('lenses')), ('2', '2'));
       });
     });
   }

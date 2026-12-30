@@ -15,7 +15,21 @@ mixin OwnedGear {
 
   /// Every serial number on the item, else empty.
   String get serialNumbers;
+
+  /// Brand and model, the own name or a serial number, ignoring case and extra
+  /// spaces.
+  bool matches(String search) {
+    final needle = _normalize(search);
+    return [
+      '$brand $model',
+      ?nickname,
+      serialNumbers,
+    ].any((field) => _normalize(field).contains(needle));
+  }
 }
+
+String _normalize(String value) =>
+    value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
 /// Brand and model, then ID.
 // shortcut: digits compare as text, unlike the web's collator; compare numbers
@@ -31,11 +45,12 @@ int compareGear(OwnedGear first, OwnedGear second) {
 Map<String, String> shortIds(Iterable<OwnedGear> items) {
   final groups = <String, List<OwnedGear>>{};
   for (final item in items) {
-    final key = [item.title, item.brand, item.model, item.serialNumbers]
-        .map(
-          (text) => text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' '),
-        )
-        .join('\u0000');
+    final key = [
+      item.title,
+      item.brand,
+      item.model,
+      item.serialNumbers,
+    ].map(_normalize).join('\u0000');
     (groups[key] ??= []).add(item);
   }
   final result = <String, String>{};

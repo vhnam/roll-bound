@@ -5,6 +5,7 @@ import 'package:rollbound/domain/models/gear.dart';
 import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
+import 'package:rollbound/ui/core/design/search_field.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
@@ -13,7 +14,7 @@ import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 
 /// The account's cameras and lenses: the owned ones, then those previously owned.
-class GearScreen extends StatelessWidget {
+class GearScreen extends StatefulWidget {
   const GearScreen({
     super.key,
     required this.gear,
@@ -24,6 +25,26 @@ class GearScreen extends StatelessWidget {
   final Widget accountButton;
 
   @override
+  State<GearScreen> createState() => _GearScreenState();
+}
+
+class _GearScreenState extends State<GearScreen> {
+  final _search = TextEditingController();
+  GearViewModel get gear => widget.gear;
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => gear.search = _search.text);
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     return DefaultTabController(
@@ -31,7 +52,7 @@ class GearScreen extends StatelessWidget {
       child: ListenableBuilder(
         listenable: gear,
         builder: (context, _) => Scaffold(
-          appBar: BrandAppBar(actions: [accountButton]),
+          appBar: BrandAppBar(actions: [widget.accountButton]),
           body: SafeArea(
             child: Column(
               children: [
@@ -44,6 +65,19 @@ class GearScreen extends StatelessWidget {
                     _tab('lenses', text.lenses, gear.lenses),
                   ],
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Space.lg,
+                    Space.md,
+                    Space.lg,
+                    0,
+                  ),
+                  child: SearchField(
+                    key: const Key('gear-search'),
+                    controller: _search,
+                    hint: text.searchGear,
+                  ),
+                ),
                 Expanded(
                   child: TabBarView(
                     children: [
@@ -53,6 +87,7 @@ class GearScreen extends StatelessWidget {
                         gear.cameras,
                         name: 'cameras',
                         failed: text.camerasFailed,
+                        none: text.noCamerasFound,
                         empty: EmptyState(
                           key: const Key('cameras-empty'),
                           icon: Icons.photo_camera_outlined,
@@ -68,6 +103,7 @@ class GearScreen extends StatelessWidget {
                         gear.lenses,
                         name: 'lenses',
                         failed: text.lensesFailed,
+                        none: text.noLensesFound,
                         empty: EmptyState(
                           key: const Key('lenses-empty'),
                           icon: Icons.camera_outlined,
@@ -95,7 +131,7 @@ class GearScreen extends StatelessWidget {
       children: [
         Text(label),
         if (list.read)
-          Text('${list.items.length}', key: Key('gear-count-$name')),
+          Text('${list.matches.length}', key: Key('gear-count-$name')),
       ],
     ),
   );
@@ -106,6 +142,7 @@ class GearScreen extends StatelessWidget {
     GearList<T> list, {
     required String name,
     required String failed,
+    required String none,
     required Widget empty,
     required Widget Function(T item, String? shortId) row,
   }) {
@@ -125,7 +162,9 @@ class GearScreen extends StatelessWidget {
               ),
       );
     }
+    // Over the whole list, so that a search never shows or hides an ID.
     final ids = shortIds(list.items);
+    final matches = list.matches;
     return RefreshIndicator(
       onRefresh: () async {
         final messenger = ScaffoldMessenger.of(context);
@@ -139,15 +178,27 @@ class GearScreen extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(Space.lg),
         children: [
-          if (list.items.isEmpty) empty,
+          if (matches.isEmpty)
+            gear.search.trim().isEmpty
+                ? empty
+                : EmptyState(
+                    key: Key('$name-none'),
+                    icon: Icons.search_off,
+                    title: none,
+                    action: OutlinedButton(
+                      key: Key('$name-clear'),
+                      onPressed: _search.clear,
+                      child: Text(text.clearSearch),
+                    ),
+                  ),
           for (final owned in [true, false])
-            if (list.items.any((item) => item.owned == owned))
+            if (matches.any((item) => item.owned == owned))
               Section(
                 key: Key(owned ? 'gear-owned' : 'gear-previous'),
                 title: owned ? text.owned : text.previouslyOwned,
                 divided: true,
                 children: [
-                  for (final item in list.items)
+                  for (final item in matches)
                     if (item.owned == owned) row(item, ids[item.id]),
                 ],
               ),

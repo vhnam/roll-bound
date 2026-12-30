@@ -254,5 +254,8 @@
   "lensSerial": "Ống kính {serial}",
   "shortIdValue": "ID {id}",
   "noLenses": "Chưa có ống kính",
-  "addLensesOnWeb": "Thêm ống kính trên web."
+  "addLensesOnWeb": "Thêm ống kính trên web.",
+  "searchGear": "Hãng, mẫu, tên hoặc số sê-ri",
+  "noCamerasFound": "Không tìm thấy máy ảnh",
+  "noLensesFound": "Không tìm thấy ống kính"
 }

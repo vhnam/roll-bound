@@ -391,5 +391,8 @@
   "shortIdValue": "ID {id}",
   "@shortIdValue": {"placeholders": {"id": {"type": "String"}}},
   "noLenses": "No lenses yet",
-  "addLensesOnWeb": "Add lenses on the web."
+  "addLensesOnWeb": "Add lenses on the web.",
+  "searchGear": "Brand, model, name or serial",
+  "noCamerasFound": "No cameras found",
+  "noLensesFound": "No lenses found"
 }

@@ -1573,6 +1573,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add lenses on the web.'**
   String get addLensesOnWeb;
+
+  /// No description provided for @searchGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, model, name or serial'**
+  String get searchGear;
+
+  /// No description provided for @noCamerasFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No cameras found'**
+  String get noCamerasFound;
+
+  /// No description provided for @noLensesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No lenses found'**
+  String get noLensesFound;
 }
 
 class _AppLocalizationsDelegate
