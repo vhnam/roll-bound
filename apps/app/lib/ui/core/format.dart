@@ -4,6 +4,9 @@ import 'package:intl/intl.dart';
 String formatDate(String isoDate, String locale) =>
     DateFormat.yMMMd(locale).format(DateTime.parse(isoDate));
 
+/// The day as the API writes it, "yyyy-mm-dd".
+String isoDate(DateTime day) => day.toIso8601String().substring(0, 10);
+
 /// An amount in its currency, written the way the language writes it.
 String formatMoney(String amount, String currency, String locale) {
   final symbol = NumberFormat.simpleCurrency(

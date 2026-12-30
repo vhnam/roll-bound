@@ -1,0 +1,63 @@
+import 'package:rollbound/domain/models/film_roll.dart';
+
+/// The roll format of a camera format: a camera's “35mm” is a roll's “135”.
+String rollFormatOf(String cameraFormat) =>
+    cameraFormat == '35mm' ? '135' : cameraFormat;
+
+class Camera {
+  Camera({
+    required this.id,
+    required this.title,
+    required this.format,
+    required this.favorite,
+    required this.owned,
+  });
+
+  final String id, title, format;
+  final bool favorite, owned;
+
+  /// The contract's `cameraAccepts`: a per-back or other camera takes any roll.
+  bool accepts(String rollFormat) =>
+      needsBackConfirmation || rollFormatOf(format) == rollFormat;
+
+  /// The camera's format does not say what its back takes.
+  bool get needsBackConfirmation => format == 'perBack' || format == 'other';
+}
+
+/// A camera that fits a roll, and the roll that already occupies it.
+typedef CameraChoice = ({Camera camera, FilmRoll? loadedRoll});
+
+/// The cameras that take [format]: owned and free ones first, and favorites
+/// first within each.
+List<CameraChoice> cameraChoices(
+  List<Camera> cameras,
+  List<FilmRoll> rolls,
+  String format,
+) {
+  final choices = <CameraChoice>[
+    for (final camera in cameras)
+      if (camera.accepts(format))
+        (
+          camera: camera,
+          loadedRoll: rolls
+              .where(
+                (roll) =>
+                    roll.loading?.open == true &&
+                    roll.loading?.cameraId == camera.id,
+              )
+              .firstOrNull,
+        ),
+  ];
+  // Picked in four passes, which keeps the server's order within each.
+  return [
+    for (final usable in [true, false])
+      for (final favorite in [true, false])
+        for (final choice in choices)
+          if (choice.isUsable == usable && choice.camera.favorite == favorite)
+            choice,
+  ];
+}
+
+extension CameraChoiceRules on CameraChoice {
+  bool get isUsable => camera.owned && loadedRoll == null;
+}

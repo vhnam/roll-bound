@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
+import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/roll_action.dart';
 
-/// The rolls as last read, and the search over them.
+/// The rolls and cameras as last read, the search over the rolls, and the
+/// actions on them.
 class RollsViewModel extends ChangeNotifier {
   RollsViewModel({
     required this._repository,
@@ -16,8 +19,9 @@ class RollsViewModel extends ChangeNotifier {
   final SessionRepository _session;
   final DateTime Function() _now;
   List<FilmRoll>? _all;
-  bool? _ownsCamera;
-  Future<bool>? _camerasRead;
+  List<Camera>? _cameras;
+  Future<List<Camera>>? _camerasRead;
+  bool _fetchingCameras = false;
   bool _fetching = false;
   String _search = '';
   bool _disposed = false;
@@ -26,7 +30,9 @@ class RollsViewModel extends ChangeNotifier {
   List<FilmRoll>? get all => _all == null ? null : List.unmodifiable(_all!);
 
   /// Null until the cameras are read: not knowing is not having none.
-  bool? get ownsCamera => _ownsCamera;
+  List<Camera>? get cameras => _cameras;
+  bool? get ownsCamera => _cameras?.any((camera) => camera.owned);
+  bool get fetchingCameras => _fetchingCameras;
   bool get fetching => _fetching;
   String get search => _search;
   DateTime get today => _now();
@@ -57,12 +63,21 @@ class RollsViewModel extends ChangeNotifier {
     _notify();
     var read = false;
     // Not awaited: the rolls do not wait for the cameras.
-    final cameras = _camerasRead = _repository.ownsCamera();
-    cameras.then((owns) {
-      if (cameras != _camerasRead) return;
-      _ownsCamera = owns;
-      _notify();
-    }, onError: (_) {});
+    final cameras = _camerasRead = _repository.fetchCameras();
+    _fetchingCameras = true;
+    cameras.then(
+      (list) {
+        if (cameras != _camerasRead) return;
+        _cameras = list;
+        _fetchingCameras = false;
+        _notify();
+      },
+      onError: (_) {
+        if (cameras != _camerasRead) return;
+        _fetchingCameras = false;
+        _notify();
+      },
+    );
     try {
       _all = await _repository.fetchAll();
       read = true;
@@ -73,6 +88,53 @@ class RollsViewModel extends ChangeNotifier {
     _notify();
     return read;
   }
+
+  /// Records an action against the version of the roll shown. Null when it is
+  /// recorded. Otherwise the rolls are read again, so that an answer that was
+  /// lost is never mistaken for a change made elsewhere.
+  Future<ActionFailure?> act(String rollId, ActionInput input) async {
+    final version = roll(rollId)!.version;
+    ActionFailure? failure;
+    try {
+      failure = await _repository.act(rollId, version, input);
+    } catch (_) {
+      failure = _failed(ActionProblem.unconfirmed);
+    }
+    if (failure != null) return _settle(rollId, version, input, failure);
+    await load();
+    return null;
+  }
+
+  /// Reads whether an [input] sent against [version], with an unknown result,
+  /// was recorded. It sends nothing.
+  Future<ActionFailure?> check(String rollId, int version, ActionInput input) =>
+      _settle(rollId, version, input, _failed(ActionProblem.unchanged));
+
+  /// What the roll, read again, says about a [failure].
+  Future<ActionFailure?> _settle(
+    String rollId,
+    int version,
+    ActionInput input,
+    ActionFailure failure,
+  ) async {
+    if (!await load()) {
+      // Without a read, neither a change nor its absence can be claimed.
+      return switch (failure.problem) {
+        ActionProblem.changed ||
+        ActionProblem.unchanged => _failed(ActionProblem.unconfirmed),
+        _ => failure,
+      };
+    }
+    final latest = roll(rollId);
+    if (latest == null || latest.version == version) return failure;
+    // shortcut: compared with the last input only. A request that the server
+    // applies after a check found nothing is then not matched to its own entries.
+    if (input.isRecordedOn(latest)) return null;
+    return _failed(ActionProblem.changed);
+  }
+
+  ActionFailure _failed(ActionProblem problem) =>
+      (problem: problem, fields: const <String>{});
 
   void _notify() {
     if (!_disposed) notifyListeners();

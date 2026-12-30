@@ -323,4 +323,90 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noRollsYet => 'No film rolls yet';
+
+  @override
+  String get loadRoll => 'Load roll';
+
+  @override
+  String get unloadRoll => 'Unload roll';
+
+  @override
+  String get saveLoading => 'Save loading';
+
+  @override
+  String get saveUnloading => 'Save unloading';
+
+  @override
+  String get rollLoaded => 'Roll loaded.';
+
+  @override
+  String get rollUnloaded => 'Roll unloaded.';
+
+  @override
+  String get chooseCamera => 'Choose a camera.';
+
+  @override
+  String get noCompatibleCamera =>
+      'No camera takes this format. Add one on the web.';
+
+  @override
+  String get camerasFailed => 'Couldn\'t load your cameras.';
+
+  @override
+  String get previouslyOwned => 'Previously owned';
+
+  @override
+  String cameraHasLoaded(String title) {
+    return 'Has $title loaded';
+  }
+
+  @override
+  String backConfirmed(String format) {
+    return 'I confirmed the camera back accepts $format film';
+  }
+
+  @override
+  String get confirmBack =>
+      'Confirm that the camera back matches the roll format.';
+
+  @override
+  String get clearDate => 'Clear date';
+
+  @override
+  String numberBetween(int min, int max) {
+    return 'Enter a whole number from $min to $max.';
+  }
+
+  @override
+  String get saveFailed =>
+      'Couldn\'t confirm the save. Your entries are kept. Try again.';
+
+  @override
+  String get saveUncertain =>
+      'The save could not be confirmed. Check again before retrying.';
+
+  @override
+  String get checkSave => 'Check save';
+
+  @override
+  String get rollChanged =>
+      'This roll changed elsewhere. Review it before trying again.';
+
+  @override
+  String get cameraInUse => 'This camera already has a roll loaded.';
+
+  @override
+  String get actionNotAllowed => 'This action is not available.';
+
+  @override
+  String get checkFields => 'The server refused this. Check the marked fields.';
+
+  @override
+  String get actionForbidden => 'Not saved. You are not allowed to do this.';
+
+  @override
+  String get actionRefused => 'Not saved. Something went wrong. Try again.';
+
+  @override
+  String get invalidValue => 'Check this value.';
 }

@@ -613,6 +613,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No film rolls yet'**
   String get noRollsYet;
+
+  /// No description provided for @loadRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Load roll'**
+  String get loadRoll;
+
+  /// No description provided for @unloadRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Unload roll'**
+  String get unloadRoll;
+
+  /// No description provided for @saveLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Save loading'**
+  String get saveLoading;
+
+  /// No description provided for @saveUnloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Save unloading'**
+  String get saveUnloading;
+
+  /// No description provided for @rollLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll loaded.'**
+  String get rollLoaded;
+
+  /// No description provided for @rollUnloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll unloaded.'**
+  String get rollUnloaded;
+
+  /// No description provided for @chooseCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a camera.'**
+  String get chooseCamera;
+
+  /// No description provided for @noCompatibleCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera takes this format. Add one on the web.'**
+  String get noCompatibleCamera;
+
+  /// No description provided for @camerasFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your cameras.'**
+  String get camerasFailed;
+
+  /// No description provided for @previouslyOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'Previously owned'**
+  String get previouslyOwned;
+
+  /// No description provided for @cameraHasLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Has {title} loaded'**
+  String cameraHasLoaded(String title);
+
+  /// No description provided for @backConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirmed the camera back accepts {format} film'**
+  String backConfirmed(String format);
+
+  /// No description provided for @confirmBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm that the camera back matches the roll format.'**
+  String get confirmBack;
+
+  /// No description provided for @clearDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get clearDate;
+
+  /// No description provided for @numberBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from {min} to {max}.'**
+  String numberBetween(int min, int max);
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t confirm the save. Your entries are kept. Try again.'**
+  String get saveFailed;
+
+  /// No description provided for @saveUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'The save could not be confirmed. Check again before retrying.'**
+  String get saveUncertain;
+
+  /// No description provided for @checkSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Check save'**
+  String get checkSave;
+
+  /// No description provided for @rollChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This roll changed elsewhere. Review it before trying again.'**
+  String get rollChanged;
+
+  /// No description provided for @cameraInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This camera already has a roll loaded.'**
+  String get cameraInUse;
+
+  /// No description provided for @actionNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is not available.'**
+  String get actionNotAllowed;
+
+  /// No description provided for @checkFields.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused this. Check the marked fields.'**
+  String get checkFields;
+
+  /// No description provided for @actionForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. You are not allowed to do this.'**
+  String get actionForbidden;
+
+  /// No description provided for @actionRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Something went wrong. Try again.'**
+  String get actionRefused;
+
+  /// No description provided for @invalidValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this value.'**
+  String get invalidValue;
 }
 
 class _AppLocalizationsDelegate
