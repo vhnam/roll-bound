@@ -1201,6 +1201,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a date'**
   String get datePlaceholder;
+
+  /// No description provided for @stocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks'**
+  String get stocks;
+
+  /// No description provided for @filmStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Film stocks'**
+  String get filmStocks;
+
+  /// No description provided for @catalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog'**
+  String get catalog;
+
+  /// No description provided for @discontinued.
+  ///
+  /// In en, this message translates to:
+  /// **'Discontinued'**
+  String get discontinued;
+
+  /// No description provided for @notSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSet;
+
+  /// No description provided for @cineFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cine: {format}'**
+  String cineFormat(String format);
+
+  /// No description provided for @filmType.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, colorNegative{Color} blackAndWhiteNegative{B&W} colorReversal{Slide} blackAndWhiteReversal{B&W slide} other{Other}}'**
+  String filmType(String code);
+
+  /// No description provided for @noStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No film stocks yet'**
+  String get noStocks;
+
+  /// No description provided for @noCatalogStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No catalog stocks yet'**
+  String get noCatalogStocks;
+
+  /// No description provided for @noOwnStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No film stocks of your own'**
+  String get noOwnStocks;
+
+  /// No description provided for @noArchivedStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived film stocks'**
+  String get noArchivedStocks;
+
+  /// No description provided for @addStocksOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own on the web to see it here.'**
+  String get addStocksOnWeb;
+
+  /// No description provided for @catalogStocksLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Film stocks added to the catalog show up here.'**
+  String get catalogStocksLater;
+
+  /// No description provided for @archivedStocksLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks you archive show up here.'**
+  String get archivedStocksLater;
 }
 
 class _AppLocalizationsDelegate

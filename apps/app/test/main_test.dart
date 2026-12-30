@@ -256,6 +256,7 @@ class FakeServer {
         if (rollsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
       case '/api/film-stocks':
+        if (!alive) return http.Response('{}', 401);
         if (stocksFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(stocks)), 200);
       case '/api/gear/lenses':
@@ -2525,6 +2526,85 @@ void main() {
         expect(byKey('add-rolls'), findsOneWidget);
         expect(byKey('rolls-added'), findsNothing);
         expect(server.rolls, hasLength(1));
+      });
+    });
+  }
+
+  for (final language in ['en', 'vi']) {
+    group('stocks in $language', () {
+      setUp(() {
+        server.language = language;
+        server.stocks = [
+          stock('stock-portra', 'Portra 400'),
+          stock('stock-ektar', 'Ektar 100'),
+          stock('stock-mine', 'Respooled', {'scope': 'personal'}),
+          stock('stock-old', 'Old', {
+            'scope': 'personal',
+            'status': 'archived',
+          }),
+          stock('stock-gone', 'Gone', {'status': 'archived'}),
+        ];
+      });
+
+      Future<void> openStocks(WidgetTester tester) async {
+        await open(tester);
+        await signIn(tester);
+        await tap(tester, 'nav-stocks');
+      }
+
+      Finder item(String id) => find.byKey(Key('stock-stock-$id'));
+      String tabCount(WidgetTester tester, String tab) =>
+          tester.widget<Text>(find.byKey(Key('stocks-count-$tab'))).data!;
+
+      testWidgets('puts each stock under its source, by title', (tester) async {
+        await openStocks(tester);
+
+        expect(
+          [
+            for (final tab in ['all', 'catalog', 'mine', 'archived'])
+              tabCount(tester, tab),
+          ],
+          ['3', '2', '1', '1'],
+        );
+        expect(item('old'), findsNothing);
+        expect(item('gone'), findsNothing);
+        expect(
+          tester.getTopLeft(item('ektar')).dy,
+          lessThan(tester.getTopLeft(item('portra')).dy),
+        );
+
+        await tap(tester, 'stocks-tab-archived');
+        expect(item('old'), findsOneWidget);
+        expect(item('gone'), findsNothing);
+      });
+
+      testWidgets('reads again when pulled', (tester) async {
+        await openStocks(tester);
+        server.stocks = [stock('stock-new', 'New')];
+        await pull(tester, 'stocks-all');
+
+        expect(item('new'), findsOneWidget);
+      });
+
+      testWidgets('tells failed and empty apart', (tester) async {
+        server.stocks = [];
+        server.stocksFail = true;
+        await openStocks(tester);
+        expect(find.byKey(const Key('stocks-failed')), findsOneWidget);
+        expect(find.byKey(const Key('stocks-empty')), findsNothing);
+
+        server.stocksFail = false;
+        await tap(tester, 'stocks-retry');
+        expect(find.byKey(const Key('stocks-empty')), findsOneWidget);
+      });
+
+      testWidgets('asks to sign in when the session has ended', (tester) async {
+        await open(tester);
+        await signIn(tester);
+        server.alive = false;
+        await tap(tester, 'nav-stocks');
+
+        expect(signedOut(), findsOneWidget);
       });
     });
   }

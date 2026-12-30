@@ -11,6 +11,10 @@ FilmStock filmStockFromJson(Map<String, dynamic> json) {
     personal: json['scope'] == 'personal',
     archived: json['status'] == 'archived',
     motionPicture: motionPicture,
+    manufacturer: json['manufacturer'] as String?,
+    filmType: json['filmType'] as String?,
+    boxIso: (json['boxIso'] as Map?)?['label'] as String?,
+    discontinued: json['productionStatus'] == 'discontinued',
     listedFormats: [
       ...(json[motionPicture ? 'motionPictureFormats' : 'formats'] as List)
           .cast<String>(),

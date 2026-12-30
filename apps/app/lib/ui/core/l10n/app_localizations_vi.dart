@@ -638,4 +638,59 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get datePlaceholder => 'Chọn ngày';
+
+  @override
+  String get stocks => 'Phim';
+
+  @override
+  String get filmStocks => 'Các loại phim';
+
+  @override
+  String get catalog => 'Danh mục';
+
+  @override
+  String get discontinued => 'Đã ngừng sản xuất';
+
+  @override
+  String get notSet => 'Chưa đặt';
+
+  @override
+  String cineFormat(String format) {
+    return 'Phim điện ảnh: $format';
+  }
+
+  @override
+  String filmType(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'colorNegative': 'Màu',
+      'blackAndWhiteNegative': 'Đen trắng',
+      'colorReversal': 'Slide',
+      'blackAndWhiteReversal': 'Slide đen trắng',
+      'other': 'Khác',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noStocks => 'Chưa có loại phim nào';
+
+  @override
+  String get noCatalogStocks => 'Danh mục chưa có loại phim nào';
+
+  @override
+  String get noOwnStocks => 'Bạn chưa có loại phim riêng';
+
+  @override
+  String get noArchivedStocks => 'Không có loại phim đã lưu trữ';
+
+  @override
+  String get addStocksOnWeb =>
+      'Hãy thêm phim của bạn trên web để thấy nó ở đây.';
+
+  @override
+  String get catalogStocksLater =>
+      'Các loại phim được thêm vào danh mục sẽ hiện ở đây.';
+
+  @override
+  String get archivedStocksLater => 'Các loại phim bạn lưu trữ sẽ hiện ở đây.';
 }

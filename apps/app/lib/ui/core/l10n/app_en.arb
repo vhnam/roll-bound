@@ -295,5 +295,33 @@
   "discardReasonPlaceholder": "e.g. Light leak",
   "negativeCodePlaceholder": "e.g. A-1024",
   "labPlaceholder": "Choose a lab",
-  "datePlaceholder": "Choose a date"
+  "datePlaceholder": "Choose a date",
+  "stocks": "Stocks",
+  "filmStocks": "Film stocks",
+  "catalog": "Catalog",
+  "discontinued": "Discontinued",
+  "notSet": "Not set",
+  "cineFormat": "Cine: {format}",
+  "@cineFormat": {
+    "placeholders": {
+      "format": {
+        "type": "String"
+      }
+    }
+  },
+  "filmType": "{code, select, colorNegative{Color} blackAndWhiteNegative{B&W} colorReversal{Slide} blackAndWhiteReversal{B&W slide} other{Other}}",
+  "@filmType": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "noStocks": "No film stocks yet",
+  "noCatalogStocks": "No catalog stocks yet",
+  "noOwnStocks": "No film stocks of your own",
+  "noArchivedStocks": "No archived film stocks",
+  "addStocksOnWeb": "Add your own on the web to see it here.",
+  "catalogStocksLater": "Film stocks added to the catalog show up here.",
+  "archivedStocksLater": "Stocks you archive show up here."
 }

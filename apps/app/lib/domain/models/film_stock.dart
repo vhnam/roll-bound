@@ -18,7 +18,11 @@ class FilmStock {
     required this.personal,
     required this.archived,
     required this.motionPicture,
-    required List<String> listedFormats,
+    required this.listedFormats,
+    this.manufacturer,
+    this.filmType,
+    this.boxIso,
+    this.discontinued = false,
   }) : formats = listedFormats.isNotEmpty
            ? listedFormats
            : motionPicture
@@ -26,7 +30,13 @@ class FilmStock {
            : _stillFormats;
 
   final String id, brand, name;
-  final bool personal, archived, motionPicture;
+  final bool personal, archived, motionPicture, discontinued;
+
+  /// Null when not recorded. [boxIso] is the label printed on the box.
+  final String? manufacturer, filmType, boxIso;
+
+  /// The formats recorded for the stock, which may be none.
+  final List<String> listedFormats;
 
   /// The formats a roll can have: those listed, or all of the family's.
   final List<String> formats;

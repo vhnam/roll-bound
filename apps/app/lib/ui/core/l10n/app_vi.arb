@@ -192,5 +192,19 @@
   "discardReasonPlaceholder": "VD: Bị lọt sáng",
   "negativeCodePlaceholder": "VD: A-1024",
   "labPlaceholder": "Chọn phòng lab",
-  "datePlaceholder": "Chọn ngày"
+  "datePlaceholder": "Chọn ngày",
+  "stocks": "Phim",
+  "filmStocks": "Các loại phim",
+  "catalog": "Danh mục",
+  "discontinued": "Đã ngừng sản xuất",
+  "notSet": "Chưa đặt",
+  "cineFormat": "Phim điện ảnh: {format}",
+  "filmType": "{code, select, colorNegative{Màu} blackAndWhiteNegative{Đen trắng} colorReversal{Slide} blackAndWhiteReversal{Slide đen trắng} other{Khác}}",
+  "noStocks": "Chưa có loại phim nào",
+  "noCatalogStocks": "Danh mục chưa có loại phim nào",
+  "noOwnStocks": "Bạn chưa có loại phim riêng",
+  "noArchivedStocks": "Không có loại phim đã lưu trữ",
+  "addStocksOnWeb": "Hãy thêm phim của bạn trên web để thấy nó ở đây.",
+  "catalogStocksLater": "Các loại phim được thêm vào danh mục sẽ hiện ở đây.",
+  "archivedStocksLater": "Các loại phim bạn lưu trữ sẽ hiện ở đây."
 }

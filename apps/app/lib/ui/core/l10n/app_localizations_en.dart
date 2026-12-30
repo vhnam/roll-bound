@@ -650,4 +650,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get datePlaceholder => 'Choose a date';
+
+  @override
+  String get stocks => 'Stocks';
+
+  @override
+  String get filmStocks => 'Film stocks';
+
+  @override
+  String get catalog => 'Catalog';
+
+  @override
+  String get discontinued => 'Discontinued';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String cineFormat(String format) {
+    return 'Cine: $format';
+  }
+
+  @override
+  String filmType(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'colorNegative': 'Color',
+      'blackAndWhiteNegative': 'B&W',
+      'colorReversal': 'Slide',
+      'blackAndWhiteReversal': 'B&W slide',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get noStocks => 'No film stocks yet';
+
+  @override
+  String get noCatalogStocks => 'No catalog stocks yet';
+
+  @override
+  String get noOwnStocks => 'No film stocks of your own';
+
+  @override
+  String get noArchivedStocks => 'No archived film stocks';
+
+  @override
+  String get addStocksOnWeb => 'Add your own on the web to see it here.';
+
+  @override
+  String get catalogStocksLater =>
+      'Film stocks added to the catalog show up here.';
+
+  @override
+  String get archivedStocksLater => 'Stocks you archive show up here.';
 }
