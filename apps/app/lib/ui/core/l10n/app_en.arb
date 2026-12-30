@@ -238,5 +238,30 @@
   "currencyHint": "e.g. USD",
   "costBoth": "Enter both cost and currency, or leave both empty.",
   "amountFormat": "Enter a number such as 12.50.",
-  "currencyFormat": "Enter a three-letter code, such as USD."
+  "currencyFormat": "Enter a three-letter code, such as USD.",
+  "addRolls": "Add rolls",
+  "format": "Format",
+  "chooseStock": "Choose a film stock.",
+  "chooseFormat": "Choose a format.",
+  "stockHelp": "Not listed? Add the film stock on the web.",
+  "stocksFailed": "Couldn't load film stocks.",
+  "quantity": "Quantity",
+  "fillWith": "Fill with:",
+  "capacity120Help": "The number of exposures depends on your camera or film back.",
+  "expiryYear": "Expiry year",
+  "expiryMonth": "Expiry month",
+  "expiryYearRequired": "Enter an expiry year.",
+  "priceBoth": "Enter both price and currency, or leave both empty.",
+  "rollsAdded": "{count, plural, one {{count} roll} other {{count} rolls}} of {title} added.",
+  "@rollsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyAdded": "Some of these rolls were already added. Check Film rolls before adding more."
 }

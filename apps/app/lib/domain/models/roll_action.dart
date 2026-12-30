@@ -125,6 +125,10 @@ enum ActionProblem {
   invalid,
   forbidden,
 
+  /// Some of the rolls of an add exist with other entries: sending again
+  /// could add duplicates.
+  alreadyAdded,
+
   /// Refused for a reason that the app has no words for.
   refused,
 }

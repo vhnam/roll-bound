@@ -124,7 +124,6 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
   }
 
   DevelopmentInput _input() {
-    final amount = trimmedOrNull(_amount);
     return DevelopmentInput(
       action: widget.action,
       developmentLabId: _provider == _Provider.lab ? _labId : null,
@@ -135,9 +134,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       negativeCode: trimmedOrNull(_negativeCode),
       processingNotes: trimmedOrNull(_notes),
       developedDate: _developedDate,
-      processingCost: amount == null
-          ? null
-          : (amount: amount, currency: _currency.text.trim().toUpperCase()),
+      processingCost: MoneyFields.read(_amount, _currency),
     );
   }
 
@@ -253,7 +250,16 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
               onChanged: (day) => setState(() => _developedDate = day),
             ),
           if (_marking || _shown.processingCost != null)
-            ..._cost(text, errorFor),
+            MoneyFields(
+              name: 'processingCost',
+              label: text.processingCost,
+              bothMessage: text.costBoth,
+              amountKey: const Key('costAmount'),
+              currencyKey: const Key('costCurrency'),
+              amount: _amount,
+              currency: _currency,
+              errorFor: errorFor,
+            ),
         ];
       },
     );
@@ -385,52 +391,5 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
           ),
       ],
     );
-  }
-
-  List<Widget> _cost(
-    AppLocalizations text,
-    String? Function(String field) errorFor,
-  ) {
-    String? both(TextEditingController other, String value) =>
-        value.isEmpty && other.text.trim().isNotEmpty ? text.costBoth : null;
-    return [
-      TextFormField(
-        key: const Key('costAmount'),
-        controller: _amount,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          labelText: text.processingCost,
-          errorText:
-              errorFor('processingCost') ?? errorFor('processingCost.amount'),
-          errorMaxLines: 3,
-        ),
-        validator: (value) {
-          final amount = value!.trim();
-          // A comma is not read as a decimal point: it may group thousands.
-          return both(_currency, amount) ??
-              (amount.isEmpty || RegExp(r'^\d+(\.\d+)?$').hasMatch(amount)
-                  ? null
-                  : text.amountFormat);
-        },
-      ),
-      TextFormField(
-        key: const Key('costCurrency'),
-        controller: _currency,
-        textCapitalization: TextCapitalization.characters,
-        decoration: InputDecoration(
-          labelText: text.currency,
-          hintText: text.currencyHint,
-          errorText: errorFor('processingCost.currency'),
-          errorMaxLines: 3,
-        ),
-        validator: (value) {
-          final code = value!.trim();
-          return both(_amount, code) ??
-              (code.isEmpty || RegExp(r'^[A-Za-z]{3}$').hasMatch(code)
-                  ? null
-                  : text.currencyFormat);
-        },
-      ),
-    ];
   }
 }

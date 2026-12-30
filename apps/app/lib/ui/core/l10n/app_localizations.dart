@@ -919,6 +919,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a three-letter code, such as USD.'**
   String get currencyFormat;
+
+  /// No description provided for @addRolls.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rolls'**
+  String get addRolls;
+
+  /// No description provided for @format.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get format;
+
+  /// No description provided for @chooseStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a film stock.'**
+  String get chooseStock;
+
+  /// No description provided for @chooseFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a format.'**
+  String get chooseFormat;
+
+  /// No description provided for @stockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not listed? Add the film stock on the web.'**
+  String get stockHelp;
+
+  /// No description provided for @stocksFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load film stocks.'**
+  String get stocksFailed;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @fillWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill with:'**
+  String get fillWith;
+
+  /// No description provided for @capacity120Help.
+  ///
+  /// In en, this message translates to:
+  /// **'The number of exposures depends on your camera or film back.'**
+  String get capacity120Help;
+
+  /// No description provided for @expiryYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry year'**
+  String get expiryYear;
+
+  /// No description provided for @expiryMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry month'**
+  String get expiryMonth;
+
+  /// No description provided for @expiryYearRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an expiry year.'**
+  String get expiryYearRequired;
+
+  /// No description provided for @priceBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter both price and currency, or leave both empty.'**
+  String get priceBoth;
+
+  /// No description provided for @rollsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} roll} other {{count} rolls}} of {title} added.'**
+  String rollsAdded(int count, String title);
+
+  /// No description provided for @alreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Some of these rolls were already added. Check Film rolls before adding more.'**
+  String get alreadyAdded;
 }
 
 class _AppLocalizationsDelegate

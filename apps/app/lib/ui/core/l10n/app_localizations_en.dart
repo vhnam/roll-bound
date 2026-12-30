@@ -497,4 +497,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyFormat => 'Enter a three-letter code, such as USD.';
+
+  @override
+  String get addRolls => 'Add rolls';
+
+  @override
+  String get format => 'Format';
+
+  @override
+  String get chooseStock => 'Choose a film stock.';
+
+  @override
+  String get chooseFormat => 'Choose a format.';
+
+  @override
+  String get stockHelp => 'Not listed? Add the film stock on the web.';
+
+  @override
+  String get stocksFailed => 'Couldn\'t load film stocks.';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get fillWith => 'Fill with:';
+
+  @override
+  String get capacity120Help =>
+      'The number of exposures depends on your camera or film back.';
+
+  @override
+  String get expiryYear => 'Expiry year';
+
+  @override
+  String get expiryMonth => 'Expiry month';
+
+  @override
+  String get expiryYearRequired => 'Enter an expiry year.';
+
+  @override
+  String get priceBoth => 'Enter both price and currency, or leave both empty.';
+
+  @override
+  String rollsAdded(int count, String title) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rolls',
+      one: '$count roll',
+    );
+    return '$_temp0 of $title added.';
+  }
+
+  @override
+  String get alreadyAdded =>
+      'Some of these rolls were already added. Check Film rolls before adding more.';
 }

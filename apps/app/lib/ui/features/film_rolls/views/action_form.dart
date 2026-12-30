@@ -1,33 +1,39 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 
-/// The screen of one action: the roll, the fields and Save. It stays open, with
-/// the entries, until the action is recorded.
-class ActionForm extends StatefulWidget {
-  const ActionForm({
+/// A screen that saves to the server: the fields and Save. It stays open, with
+/// the entries, until the save is known to have succeeded.
+class SaveForm extends StatefulWidget {
+  const SaveForm({
     super.key,
     required this.rolls,
-    required this.rollId,
-    required this.action,
     required this.title,
     required this.saveLabel,
-    required this.savedMessage,
-    required this.input,
+    required this.request,
+    required this.onSaved,
     required this.fields,
+    this.unavailable,
+    this.canSave,
   });
 
   final RollsViewModel rolls;
-  final String rollId;
-  final RollAction action;
-  final String title, saveLabel, savedMessage;
+  final String title, saveLabel;
 
-  /// Read only after the fields are found valid.
-  final ActionInput Function() input;
+  /// Read only after the fields are found valid: how to send the entries, and
+  /// how to check, sending nothing, whether they were recorded.
+  final ({
+    Future<ActionFailure?> Function() send,
+    Future<ActionFailure?> Function() check,
+  })
+  Function()
+  request;
+  final void Function(BuildContext context) onSaved;
 
   /// [errorFor] is the message for a request field that the server refused. It
   /// is only shown: it must not keep Save from sending the field again.
@@ -37,44 +43,38 @@ class ActionForm extends StatefulWidget {
   )
   fields;
 
+  /// Said in place of the whole form, when there is nothing left to save to.
+  final String? Function()? unavailable;
+  final bool Function()? canSave;
+
   @override
-  State<ActionForm> createState() => _ActionFormState();
+  State<SaveForm> createState() => _SaveFormState();
 }
 
-class _ActionFormState extends State<ActionForm> {
+class _SaveFormState extends State<SaveForm> {
   final _form = GlobalKey<FormState>();
   bool _saving = false;
   ActionFailure? _failure;
 
-  /// What Save last sent, to check while its result is unknown.
-  ({int version, ActionInput input})? _sent;
+  /// Checks what Save last sent, while its result is unknown.
+  Future<ActionFailure?> Function()? _check;
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final input = widget.input();
-    _sent = (version: widget.rolls.roll(widget.rollId)!.version, input: input);
-    await _run(() => widget.rolls.act(widget.rollId, input));
+    final request = widget.request();
+    _check = request.check;
+    await _run(request.send);
   }
-
-  Future<void> _check() => _run(
-    () => widget.rolls.check(widget.rollId, _sent!.version, _sent!.input),
-  );
 
   Future<void> _run(Future<ActionFailure?> Function() request) async {
     setState(() {
       _saving = true;
       _failure = null;
     });
-    final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final failure = await request();
     // The session may have ended, which closes this screen.
     if (!mounted) return;
-    if (failure == null) {
-      navigator.pop();
-      messenger.showSnackBar(SnackBar(content: Text(widget.savedMessage)));
-      return;
-    }
+    if (failure == null) return widget.onSaved(context);
     setState(() {
       _saving = false;
       _failure = failure;
@@ -88,27 +88,25 @@ class _ActionFormState extends State<ActionForm> {
     return ListenableBuilder(
       listenable: widget.rolls,
       builder: (context, _) {
-        final roll = widget.rolls.roll(widget.rollId);
+        final unavailable = widget.unavailable?.call();
+        final blocked = switch (_failure?.problem) {
+          ActionProblem.unconfirmed || ActionProblem.alreadyAdded => true,
+          _ => false,
+        };
         return Scaffold(
           appBar: AppBar(title: Text(widget.title)),
           body: SafeArea(
             // Not a lazy list: a field scrolled away must still be validated.
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              child: roll == null
-                  ? Text(text.rollGone, key: const Key('roll-gone'))
+              child: unavailable != null
+                  ? Text(unavailable, key: const Key('roll-gone'))
                   : Form(
                       key: _form,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 16,
                         children: [
-                          Text(
-                            '${rollTitle(text, roll)}\n${roll.shortId}',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          // The version shown: it changes under a conflict.
-                          RollBadges(roll: roll, today: widget.rolls.today),
                           ...widget.fields(
                             context,
                             (field) => _failure?.fields.contains(field) == true
@@ -130,6 +128,8 @@ class _ActionFormState extends State<ActionForm> {
                                   ActionProblem.invalid => text.checkFields,
                                   ActionProblem.forbidden =>
                                     text.actionForbidden,
+                                  ActionProblem.alreadyAdded =>
+                                    text.alreadyAdded,
                                   ActionProblem.refused => text.actionRefused,
                                 },
                                 key: Key('failure-${failure.problem.name}'),
@@ -141,17 +141,15 @@ class _ActionFormState extends State<ActionForm> {
                           if (_failure?.problem == ActionProblem.unconfirmed)
                             OutlinedButton(
                               key: const Key('check'),
-                              onPressed: _check,
+                              onPressed: () => _run(_check!),
                               child: Text(text.checkSave),
                             ),
                           FilledButton(
                             key: const Key('save'),
                             onPressed:
                                 _saving ||
-                                    _failure?.problem ==
-                                        ActionProblem.unconfirmed ||
-                                    !actionsFor(roll.status)
-                                        .contains(widget.action)
+                                    blocked ||
+                                    widget.canSave?.call() == false
                                 ? null
                                 : _save,
                             child: _saving
@@ -169,6 +167,73 @@ class _ActionFormState extends State<ActionForm> {
             ),
           ),
         );
+      },
+    );
+  }
+}
+
+/// The screen of one action on a roll.
+class ActionForm extends StatelessWidget {
+  const ActionForm({
+    super.key,
+    required this.rolls,
+    required this.rollId,
+    required this.action,
+    required this.title,
+    required this.saveLabel,
+    required this.savedMessage,
+    required this.input,
+    required this.fields,
+  });
+
+  final RollsViewModel rolls;
+  final String rollId;
+  final RollAction action;
+  final String title, saveLabel, savedMessage;
+
+  /// Read only after the fields are found valid.
+  final ActionInput Function() input;
+
+  /// As [SaveForm.fields].
+  final List<Widget> Function(
+    BuildContext context,
+    String? Function(String field) errorFor,
+  )
+  fields;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return SaveForm(
+      rolls: rolls,
+      title: title,
+      saveLabel: saveLabel,
+      unavailable: () => rolls.roll(rollId) == null ? text.rollGone : null,
+      canSave: () => actionsFor(rolls.roll(rollId)!.status).contains(action),
+      request: () {
+        final entries = input();
+        final version = rolls.roll(rollId)!.version;
+        return (
+          send: () => rolls.act(rollId, entries),
+          check: () => rolls.check(rollId, version, entries),
+        );
+      },
+      onSaved: (context) {
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.of(context).pop();
+        messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+      },
+      fields: (context, errorFor) {
+        final roll = rolls.roll(rollId)!;
+        return [
+          Text(
+            '${rollTitle(text, roll)}\n${roll.shortId}',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          // The version shown: it changes under a conflict.
+          RollBadges(roll: roll, today: rolls.today),
+          ...fields(context, errorFor),
+        ];
       },
     );
   }
@@ -228,7 +293,7 @@ class DateField extends StatelessWidget {
   }
 }
 
-/// An optional whole number from [min] to [max].
+/// A whole number from [min] to [max], optional unless [required].
 class NumberField extends StatelessWidget {
   const NumberField({
     super.key,
@@ -237,12 +302,14 @@ class NumberField extends StatelessWidget {
     required this.min,
     required this.max,
     this.errorText,
+    this.required = false,
   });
 
   final TextEditingController controller;
   final String label;
   final int min, max;
   final String? errorText;
+  final bool required;
 
   @override
   Widget build(BuildContext context) => TextFormField(
@@ -250,7 +317,7 @@ class NumberField extends StatelessWidget {
     keyboardType: TextInputType.number,
     decoration: InputDecoration(labelText: label, errorText: errorText),
     validator: (value) {
-      if (value!.trim().isEmpty) return null;
+      if (value!.trim().isEmpty && !required) return null;
       final number = int.tryParse(value.trim());
       return number == null || number < min || number > max
           ? AppLocalizations.of(context).numberBetween(min, max)
@@ -313,4 +380,86 @@ class ChoicesUnread extends StatelessWidget {
             ),
           ],
         );
+}
+
+/// An optional amount with its currency: both or neither. [name] is the request
+/// field, and [bothMessage] says that one is missing.
+class MoneyFields extends StatelessWidget {
+  const MoneyFields({
+    super.key,
+    required this.name,
+    required this.label,
+    required this.bothMessage,
+    required this.amountKey,
+    required this.currencyKey,
+    required this.amount,
+    required this.currency,
+    required this.errorFor,
+  });
+
+  final String name, label, bothMessage;
+  final Key amountKey, currencyKey;
+  final TextEditingController amount, currency;
+  final String? Function(String field) errorFor;
+
+  /// Null when no amount is entered.
+  static Money? read(
+    TextEditingController amount,
+    TextEditingController currency,
+  ) => switch (trimmedOrNull(amount)) {
+    final value? => (
+      amount: value,
+      currency: currency.text.trim().toUpperCase(),
+    ),
+    null => null,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    String? both(TextEditingController other, String value) =>
+        value.isEmpty && other.text.trim().isNotEmpty ? bothMessage : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        TextFormField(
+          key: amountKey,
+          controller: amount,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: label,
+            errorText: errorFor(name) ?? errorFor('$name.amount'),
+            errorMaxLines: 3,
+          ),
+          validator: (value) {
+            final entered = value!.trim();
+            // A comma is not read as a decimal point: it may group thousands.
+            return both(currency, entered) ??
+                (entered.isEmpty || RegExp(r'^\d+(\.\d+)?$').hasMatch(entered)
+                    ? null
+                    : text.amountFormat);
+          },
+        ),
+        TextFormField(
+          key: currencyKey,
+          controller: currency,
+          textCapitalization: TextCapitalization.characters,
+          decoration: InputDecoration(
+            labelText: text.currency,
+            hintText: text.currencyHint,
+            errorText: errorFor('$name.currency'),
+            errorMaxLines: 3,
+          ),
+          validator: (value) {
+            final code = value!.trim();
+            return both(amount, code) ??
+                (code.isEmpty || RegExp(r'^[A-Za-z]{3}$').hasMatch(code)
+                    ? null
+                    : text.currencyFormat);
+          },
+        ),
+      ],
+    );
+  }
 }
