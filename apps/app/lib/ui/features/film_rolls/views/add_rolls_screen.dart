@@ -6,9 +6,10 @@ import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
-import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
 import 'package:rollbound/ui/features/film_rolls/views/added_screen.dart';
+import 'package:rollbound/ui/features/film_rolls/views/form_fields.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
+import 'package:rollbound/ui/features/film_rolls/views/save_form.dart';
 
 /// Records newly bought film as rolls In stock.
 class AddRollsScreen extends StatefulWidget {
@@ -22,7 +23,7 @@ class AddRollsScreen extends StatefulWidget {
 
 class _AddRollsScreenState extends State<AddRollsScreen> {
   /// Every roll ID this form has sent. A retry sends the same ones again.
-  final _ids = <String>[];
+  final _triedIds = <String>[];
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   final _quantity = TextEditingController(text: '1');
@@ -31,7 +32,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
   final _source = TextEditingController();
   final _price = TextEditingController();
   final _currency = TextEditingController();
-  List<String> _sentIds = const [];
+  List<String> _lastIds = const [];
   String _sentTitle = '';
   FilmStock? _stock;
   String? _format;
@@ -74,11 +75,11 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
 
   NewRolls _input() {
     final quantity = int.parse(_quantity.text.trim());
-    while (_ids.length < quantity) {
-      _ids.add(newId());
+    while (_triedIds.length < quantity) {
+      _triedIds.add(newId());
     }
     return NewRolls(
-      ids: _ids.sublist(0, quantity),
+      ids: _triedIds.sublist(0, quantity),
       filmStockId: _stock!.id,
       format: _format!,
       exposureCapacity: int.tryParse(_capacity.text.trim()),
@@ -102,19 +103,18 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
       request: () {
         final input = _input();
         // As sent: the fields stay editable while the result is unknown.
-        _sentTitle =
-            '${_stock!.brand} ${_stock!.name} · ${formatLabel(text, _format!)}';
-        _sentIds = input.ids;
+        _sentTitle = stockTitle(text, _stock!.brand, _stock!.name, _format!);
+        _lastIds = input.ids;
         return (
-          send: () => widget.rolls.add(input, _ids),
-          check: () => widget.rolls.checkAdd(input, _ids),
+          send: () => widget.rolls.add(input, _triedIds),
+          check: () => widget.rolls.checkAdd(input, _triedIds),
         );
       },
       onSaved: (context) => Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(
           builder: (_) => AddedScreen(
             rolls: widget.rolls,
-            ids: _sentIds,
+            ids: _lastIds,
             title: _sentTitle,
           ),
         ),

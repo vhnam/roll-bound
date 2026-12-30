@@ -18,62 +18,44 @@ import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 
-/// The account's film rolls on the server, the cameras that take them and the labs
-/// that develop them.
+/// The account's film rolls on the server, and the cameras, lenses, labs and
+/// film stocks that their forms choose from.
 class FilmRollRepository {
   FilmRollRepository(this._api);
 
   final ApiClient _api;
 
   /// Newest first. Throws when the rolls cannot be read.
-  Future<List<FilmRoll>> fetchAll() async {
-    final response = await _api.get('/api/film-rolls');
-    if (response.statusCode != 200) throw http.ClientException('film-rolls');
-    return [
-      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
-        filmRollFromJson(json as Map<String, dynamic>),
-    ]..sort((first, second) => second.createdAt.compareTo(first.createdAt));
-  }
+  Future<List<FilmRoll>> fetchAll() async =>
+      (await _fetchList('/api/film-rolls', filmRollFromJson))
+        ..sort((first, second) => second.createdAt.compareTo(first.createdAt));
 
   /// Every camera, previously owned ones too. Throws when they cannot be read.
-  Future<List<Camera>> fetchCameras() async {
-    final response = await _api.get('/api/gear/cameras');
-    if (response.statusCode != 200) throw http.ClientException('cameras');
-    return [
-      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
-        cameraFromJson(json as Map<String, dynamic>),
-    ];
-  }
+  Future<List<Camera>> fetchCameras() =>
+      _fetchList('/api/gear/cameras', cameraFromJson);
 
   /// Every lens, previously owned ones too. Throws when they cannot be read.
-  Future<List<Lens>> fetchLenses() async {
-    final response = await _api.get('/api/gear/lenses');
-    if (response.statusCode != 200) throw http.ClientException('lenses');
-    return [
-      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
-        lensFromJson(json as Map<String, dynamic>),
-    ];
-  }
+  Future<List<Lens>> fetchLenses() =>
+      _fetchList('/api/gear/lenses', lensFromJson);
 
   /// Active public labs and all of the account's own. Throws when they cannot
   /// be read.
-  Future<List<Lab>> fetchLabs() async {
-    final response = await _api.get('/api/labs');
-    if (response.statusCode != 200) throw http.ClientException('labs');
-    return [
-      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
-        labFromJson(json as Map<String, dynamic>),
-    ];
-  }
+  Future<List<Lab>> fetchLabs() => _fetchList('/api/labs', labFromJson);
 
   /// Every stock the account sees, archived ones too. Throws when they cannot
   /// be read.
-  Future<List<FilmStock>> fetchStocks() async {
-    final response = await _api.get('/api/film-stocks');
-    if (response.statusCode != 200) throw http.ClientException('film-stocks');
+  Future<List<FilmStock>> fetchStocks() =>
+      _fetchList('/api/film-stocks', filmStockFromJson);
+
+  Future<List<T>> _fetchList<T>(
+    String path,
+    T Function(Map<String, dynamic> json) fromJson,
+  ) async {
+    final response = await _api.get(path);
+    if (response.statusCode != 200) throw http.ClientException(path);
     return [
       for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
-        filmStockFromJson(json as Map<String, dynamic>),
+        fromJson(json as Map<String, dynamic>),
     ];
   }
 
