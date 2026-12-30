@@ -216,7 +216,11 @@ export const updateFilmRollSchema = z
     status: z.enum(FILM_ROLL_STATUSES),
     expectedVersion: z.int().positive(),
     scans: z.array(filmRollScanWriteSchema).optional(),
-    loading: loadingSchema.nullable().optional(),
+    // Omitted lenses keep the recorded ones.
+    loading: loadingSchema
+      .extend({ lensIds: lensIds.optional() })
+      .nullable()
+      .optional(),
   })
   .superRefine(refineRoll);
 

@@ -215,7 +215,15 @@ function LoadedFilmRoll({
               ],
               [translate('pushPull'), roll.pushPull],
               [translate('negativeCode'), roll.negativeCode],
-              [translate('processingNotes'), roll.processingNotes],
+              [
+                translate('processingNotes'),
+                roll.processingNotes && (
+                  <LazyRichTextView
+                    value={roll.processingNotes}
+                    variant="notes"
+                  />
+                ),
+              ],
               [
                 translate('developedDate'),
                 roll.developedDate && formatDate(roll.developedDate),
@@ -363,7 +371,15 @@ function LoadedFilmRoll({
                           capacity: roll.exposureCapacity,
                         }),
                 ],
-                [translate('shootingNotes'), roll.loading.shootingNotes],
+                [
+                  translate('shootingNotes'),
+                  roll.loading.shootingNotes && (
+                    <LazyRichTextView
+                      value={roll.loading.shootingNotes}
+                      variant="notes"
+                    />
+                  ),
+                ],
               ]}
             />
             {roll.status === 'loaded' &&

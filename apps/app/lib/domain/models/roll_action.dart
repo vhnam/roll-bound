@@ -28,18 +28,25 @@ class LoadInput extends ActionInput {
     required this.cameraId,
     required this.loadedDate,
     required this.shootingIso,
+    this.lensIds = const {},
   });
 
   /// The loading record's ID, the same on every retry.
   final String sessionId, cameraId;
   final String? loadedDate;
   final int? shootingIso;
+  final Set<String> lensIds;
 
   @override
   RollAction get action => RollAction.load;
 
   @override
-  bool isRecordedOn(FilmRoll roll) => roll.loading?.id == sessionId;
+  bool isRecordedOn(FilmRoll roll) {
+    final loading = roll.loading;
+    return loading?.id == sessionId &&
+        lensIds.length == loading!.lenses.length &&
+        loading.lenses.every((lens) => lensIds.contains(lens.id));
+  }
 }
 
 class UnloadInput extends ActionInput {

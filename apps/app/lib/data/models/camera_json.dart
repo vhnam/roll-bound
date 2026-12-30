@@ -8,4 +8,6 @@ Camera cameraFromJson(Map<String, dynamic> json) => Camera(
   format: json['format'] as String,
   favorite: json['favorite'] as bool,
   owned: json['ownership'] == 'owned',
+  interchangeable: json['lensType'] == 'interchangeable',
+  mountId: json['mountId'] as String?,
 );

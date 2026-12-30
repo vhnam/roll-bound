@@ -205,6 +205,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lenses => 'Lenses';
 
   @override
+  String get lensesOptional => 'Lenses (optional)';
+
+  @override
+  String get lensesFailed => 'Could not load your lenses.';
+
+  @override
+  String get noLensForMount => 'No lens with this mount.';
+
+  @override
+  String get showOtherMounts => 'Show lenses with other mounts';
+
+  @override
+  String get mountHelp =>
+      'The same mount usually fits, but autofocus, metering, aperture control and rangefinder coupling can still differ.';
+
+  @override
+  String get sameMount => 'Same mount';
+
+  @override
   String get lensMounts => 'Recorded lens mounts';
 
   @override

@@ -9,18 +9,22 @@ export type LensOptionText = {
 /**
  * The owned lenses for a roll in an interchangeable camera: the same mount first,
  * then favorites. Other mounts are listed on request, or when the camera's mount
- * is unknown. Unknown mount matches nothing. Chosen lenses stay listed.
+ * is unknown. Unknown mount matches nothing. Chosen lenses stay listed. A
+ * correction of a closed record also lists previously owned lenses.
  */
 export function lensOptions(
   lenses: Lens[],
   camera: Camera,
   showOtherMounts: boolean,
   text: LensOptionText,
-  selectedIds: readonly string[] = []
+  selectedIds: readonly string[] = [],
+  includePreviouslyOwned = false
 ) {
   const isSameMount = (lens: Lens) =>
     camera.mountId !== null && lens.mountId === camera.mountId;
-  const owned = lenses.filter((lens) => lens.ownership === 'owned');
+  const owned = lenses.filter(
+    (lens) => includePreviouslyOwned || lens.ownership === 'owned'
+  );
   const matches = owned.filter(isSameMount).length;
   const options = owned
     .filter(

@@ -1083,6 +1083,54 @@ describe('/api/film-rolls', () => {
     expect(
       both.body.loading.lenses.map((item: { id: string }) => item.id)
     ).toEqual([lensId, secondId]);
+
+    // A correction changes the lenses of a closed record.
+    const unloaded = await post(`/api/film-rolls/${rollId}/actions`, {
+      action: 'unload',
+      expectedVersion: 4,
+      unloadedDate: null,
+      exposedFrames: null,
+      shootingNotes: null,
+    }).expect(200);
+    const current = await http
+      .get(`/api/gear/lenses/${secondId}`)
+      .set('Cookie', owner)
+      .expect(200);
+    await pool.query(
+      `UPDATE lenses SET ownership = 'previouslyOwned', nickname = 'Sold' WHERE id = $1`,
+      [current.body.id]
+    );
+    const correct = (chosen: string[] | undefined, expectedVersion: number) =>
+      http
+        .put(`/api/film-rolls/${rollId}`)
+        .set('Origin', origin)
+        .set('Cookie', owner)
+        .send({
+          ...updateFields(stock.body.id),
+          status: 'exposed',
+          expectedVersion,
+          loading: {
+            cameraId,
+            loadedDate: unloaded.body.loading.loadedDate,
+            unloadedDate: unloaded.body.loading.unloadedDate,
+            exposedFrames: null,
+            shootingNotes: null,
+            ...(chosen && { lensIds: chosen }),
+          },
+        });
+    const titles = (body: { loading: { lenses: { title: string }[] } }) =>
+      body.loading.lenses.map((item) => item.title);
+    await correct([randomUUID()], 5).expect(400);
+    // Omitted keeps them, and a kept lens keeps its recorded name.
+    const same = await correct(undefined, 5).expect(200);
+    expect(titles(same.body)).toEqual(['Voigtlander Nokton', 'Zeiss Planar']);
+    const fewer = await correct([secondId], 6).expect(200);
+    expect(titles(fewer.body)).toEqual(['Zeiss Planar']);
+    const none = await correct([], 7).expect(200);
+    expect(none.body.loading.lenses).toEqual([]);
+    // A lens sold since can still be added to a closed record.
+    const sold = await correct([secondId], 8).expect(200);
+    expect(titles(sold.body)).toEqual(['Sold']);
   });
   it('records a past roll and corrects it without losing its loading record', async () => {
     const http = request(app.getHttpServer());

@@ -482,6 +482,42 @@ abstract class AppLocalizations {
   /// **'Lenses'**
   String get lenses;
 
+  /// No description provided for @lensesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenses (optional)'**
+  String get lensesOptional;
+
+  /// No description provided for @lensesFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your lenses.'**
+  String get lensesFailed;
+
+  /// No description provided for @noLensForMount.
+  ///
+  /// In en, this message translates to:
+  /// **'No lens with this mount.'**
+  String get noLensForMount;
+
+  /// No description provided for @showOtherMounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show lenses with other mounts'**
+  String get showOtherMounts;
+
+  /// No description provided for @mountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The same mount usually fits, but autofocus, metering, aperture control and rangefinder coupling can still differ.'**
+  String get mountHelp;
+
+  /// No description provided for @sameMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Same mount'**
+  String get sameMount;
+
   /// No description provided for @lensMounts.
   ///
   /// In en, this message translates to:

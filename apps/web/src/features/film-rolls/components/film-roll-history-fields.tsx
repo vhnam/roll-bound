@@ -10,6 +10,7 @@ import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { HistoryLenses } from '#/features/film-rolls/components/film-roll-history-lenses';
 import { NewCameraNotice } from '#/features/film-rolls/components/new-camera-notice';
 import type { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
 import type { RollFormSlots } from '#/features/film-rolls/hooks/use-roll-fields';
@@ -19,6 +20,7 @@ import type { RollFormValues } from '#/features/film-rolls/lib/roll-values';
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
+import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SelectField } from '#/shared/components/form/select-field';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -69,7 +71,11 @@ export function ShootingFields({
               ...cameraOptions,
               addCameraOption(loadingText('addCamera'), onAddCamera),
             ]}
-            onValueChange={newCamera.forgetNewCamera}
+            onValueChange={() => {
+              newCamera.forgetNewCamera();
+              // Never keep a lens that was chosen for another camera.
+              form.setValue('lensIds', []);
+            }}
           />
           {roll && !open && cameraId && (
             <Button
@@ -84,6 +90,7 @@ export function ShootingFields({
                   'shootingNotes',
                 ] as const)
                   form.setValue(name, '', { shouldDirty: true });
+                form.setValue('lensIds', [], { shouldDirty: true });
               }}
             >
               {translate('removeLoading')}
@@ -97,6 +104,7 @@ export function ShootingFields({
           retryCamera={newCamera.retryCamera}
         />
       )}
+      {roll && <HistoryLenses form={form} roll={roll} />}
       <DatePickerField
         control={form.control}
         name="loadedDate"
@@ -118,11 +126,14 @@ export function ShootingFields({
             placeholder={translate('framesPlaceholder')}
             type="number"
           />
-          <InputField
+          <RichTextField
             control={form.control}
             name="shootingNotes"
             label={translate('shootingNotes')}
             placeholder={translate('shootingNotesPlaceholder')}
+            description={translate('notesHelp')}
+            maxLength={1000}
+            variant="notes"
           />
         </>
       )}
@@ -190,10 +201,13 @@ export function ProcessingFields({
           label={translate('negativeCode')}
         />
       )}
-      <InputField
+      <RichTextField
         control={form.control}
         name="processingNotes"
         label={translate('processingNotes')}
+        description={translate('notesHelp')}
+        maxLength={1000}
+        variant="notes"
       />
       <DatePickerField
         control={form.control}

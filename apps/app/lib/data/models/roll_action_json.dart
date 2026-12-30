@@ -9,6 +9,7 @@ Map<String, Object?> actionToJson(ActionInput input, int expectedVersion) => {
     LoadInput() => {
       'sessionId': input.sessionId,
       'cameraId': input.cameraId,
+      if (input.lensIds.isNotEmpty) 'lensIds': input.lensIds.toList(),
       'loadedDate': input.loadedDate,
       'shootingIso': input.shootingIso,
     },

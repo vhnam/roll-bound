@@ -58,7 +58,8 @@ Loading _loading(Map<String, dynamic> json) => Loading(
   lenses: [
     for (final lens in json['lenses'] as List)
       (
-        title: (lens as Map)['title'] as String,
+        id: (lens as Map)['id'] as String,
+        title: lens['title'] as String,
         mountName: lens['mountName'] as String?,
       ),
   ],

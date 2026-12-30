@@ -119,6 +119,11 @@ export function FilmRollLenses({
         <CheckboxGroupField
           control={form.control}
           name="lensIds"
+          search={{
+            label: translate('searchLenses'),
+            selected: (count) => translate('lensesSelected', { count }),
+            empty: translate('noLensFound'),
+          }}
           label={translate('lens')}
           options={choice.options}
           description={choice.matches > 0 ? translate('mountHelp') : undefined}

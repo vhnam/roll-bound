@@ -15,6 +15,7 @@ import { CheckboxField } from '#/shared/components/form/checkbox-field';
 import { CheckboxGroupField } from '#/shared/components/form/checkbox-group-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
+import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SelectField } from '#/shared/components/form/select-field';
 import { useLabels } from '#/shared/hooks/use-labels';
 
@@ -48,6 +49,7 @@ export function FilmRollLoadingForm({
   loading: LoadingState;
 }) {
   const translate = useTranslations('filmRolls.loading');
+  const formText = useTranslations('filmRolls.form');
   const labels = useLabels();
   const [today] = useState(todayIsoDate);
   if (roll.status !== 'inStock' && roll.status !== 'loaded') return null;
@@ -83,6 +85,11 @@ export function FilmRollLoadingForm({
                 <CheckboxGroupField
                   control={loading.form.control}
                   name="lensIds"
+                  search={{
+                    label: translate('searchLenses'),
+                    selected: (count) => translate('lensesSelected', { count }),
+                    empty: translate('noLensFound'),
+                  }}
                   label={translate('lens')}
                   options={loading.lensChoice.options}
                   description={
@@ -164,10 +171,13 @@ export function FilmRollLoadingForm({
             label={translate('exposedFrames')}
             type="number"
           />
-          <InputField
+          <RichTextField
             control={loading.form.control}
             name="shootingNotes"
             label={translate('shootingNotes')}
+            description={formText('notesHelp')}
+            maxLength={1000}
+            variant="notes"
           />
         </>
       )}

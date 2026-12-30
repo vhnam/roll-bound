@@ -67,6 +67,7 @@ export function rollFormSchema({
       shootingNotes: z.string(),
       status: z.string(),
       cameraId: z.string(),
+      lensIds: z.array(z.string()),
       provider: z.string(),
       developmentLabId: z.string(),
       submissionDate: z.string(),

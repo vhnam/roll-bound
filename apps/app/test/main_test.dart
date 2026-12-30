@@ -121,6 +121,21 @@ Map<String, Object?> camera(
   ...fields,
 };
 
+/// A lens with the fields the app reads of `lensSchema`.
+Map<String, Object?> lens(
+  String id, [
+  Map<String, Object?> fields = const {},
+]) => {
+  'id': id,
+  'ownership': 'owned',
+  'nickname': id,
+  'brand': 'Brand',
+  'model': 'Model',
+  'mountId': 'mount-m',
+  'favorite': false,
+  ...fields,
+};
+
 /// A lab as `labListItemSchema` sends it, with the fields the app reads.
 Map<String, Object?> lab(
   String id,
@@ -150,6 +165,8 @@ class FakeServer {
   final requests = <http.Request>[];
   var rolls = <Map<String, Object?>>[];
   var cameras = <Map<String, Object?>>[camera('camera-1', 'Mamiya 7')];
+  var lenses = <Map<String, Object?>>[];
+  bool lensesFail = false;
   bool rollsFail = false;
   bool camerasFail = false;
   var labs = <Map<String, Object?>>[lab('lab-1', 'Film Lab')];
@@ -207,6 +224,9 @@ class FakeServer {
         }
         if (rollsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
+      case '/api/gear/lenses':
+        if (lensesFail) return http.Response('{}', 500);
+        return http.Response.bytes(utf8.encode(jsonEncode(lenses)), 200);
       case '/api/labs':
         if (labsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(labs)), 200);
@@ -266,6 +286,10 @@ class FakeServer {
             'id': body['sessionId'],
             'cameraId': body['cameraId'],
             'loadedDate': body['loadedDate'],
+            'lenses': [
+              for (final id in (body['lensIds'] ?? const []) as List)
+                {'id': id, 'title': id, 'mountName': null},
+            ],
           },
         },
         'unload' => {
@@ -1157,6 +1181,128 @@ void main() {
         });
         // Back on the details, which show the new state.
         expect(byKey('action-unload'), findsOneWidget);
+      });
+
+      const interchangeable = {
+        'lensType': 'interchangeable',
+        'mountId': 'mount-m',
+      };
+
+      List<String> listedLenses(WidgetTester tester) => [
+        for (final tile in tester.widgetList<CheckboxListTile>(
+          find.byType(CheckboxListTile),
+        ))
+          (tile.key! as ValueKey<String>).value,
+      ];
+
+      testWidgets('records the chosen lenses, same mount first', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        server.cameras = [camera('camera-1', 'M', interchangeable)];
+        server.lenses = [
+          lens('plain'),
+          lens('other', {'mountId': 'mount-f', 'favorite': true}),
+          lens('sold', {'ownership': 'previouslyOwned'}),
+          lens('loved', {'favorite': true}),
+        ];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        expect(listedLenses(tester), ['lens-loved', 'lens-plain']);
+
+        await tap(tester, 'other-mounts');
+        expect(listedLenses(tester), [
+          'lens-loved',
+          'lens-plain',
+          'lens-other',
+        ]);
+        await tap(tester, 'lens-other');
+        await tap(tester, 'lens-loved');
+        // A chosen lens of another mount stays listed.
+        await tap(tester, 'other-mounts');
+        expect(listedLenses(tester), contains('lens-other'));
+        await tap(tester, 'save');
+
+        expect(server.actions.single['lensIds'], ['other', 'loved']);
+        expect(byKey('action-unload'), findsOneWidget);
+      });
+
+      testWidgets('offers no lens for a fixed camera and drops choices', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        server.cameras = [
+          camera('camera-1', 'M', interchangeable),
+          camera('camera-2', 'Fixed', {'lensType': 'fixed'}),
+          camera('camera-3', 'Unknown', {'lensType': 'interchangeable'}),
+        ];
+        server.lenses = [lens('plain')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        await tap(tester, 'lens-plain');
+        await tap(tester, 'camera-camera-2');
+        expect(listedLenses(tester), isEmpty);
+        // An unknown mount lists every owned lens, none chosen.
+        await tap(tester, 'camera-camera-3');
+        expect(listedLenses(tester), ['lens-plain']);
+        await tap(tester, 'save');
+
+        expect(server.actions.single, isNot(contains('lensIds')));
+      });
+
+      testWidgets('keeps the lenses of a failed or refused save', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        server.cameras = [camera('camera-1', 'M', interchangeable)];
+        server.lenses = [lens('plain')];
+        server.lensesFail = true;
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        server.lensesFail = false;
+        await tap(tester, 'retry');
+        await tap(tester, 'lens-plain');
+        server.refusal = http.Response(
+          '{"code":"INVALID_INPUT","fields":{"lensIds":"Choose."}}',
+          400,
+        );
+        await tap(tester, 'save');
+        expect(byKey('lensIds-error'), findsOneWidget);
+
+        server.loseNext = true;
+        await tap(tester, 'save');
+        await tap(tester, 'check');
+        await tap(tester, 'save');
+
+        expect(server.actions.map((sent) => sent['lensIds']), [
+          ['plain'],
+          ['plain'],
+          ['plain'],
+        ]);
+        expect(byKey('action-unload'), findsOneWidget);
+      });
+
+      testWidgets('does not take a loading with other lenses for this one', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        server.cameras = [camera('camera-1', 'M', interchangeable)];
+        server.lenses = [lens('plain')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        server.loseNext = true;
+        await tap(tester, 'save');
+        await tap(tester, 'check');
+        await tap(tester, 'lens-plain');
+        // The lost request reaches the server late, without the lens added
+        // since.
+        await server.client.post(
+          Uri.parse('https://roll.example/api/film-rolls/id-AAAAA1/actions'),
+          body: jsonEncode(server.actions.single),
+        );
+        await tap(tester, 'save');
+
+        expect(byKey('failure-changed'), findsOneWidget);
       });
 
       String value(WidgetTester tester, String key) => tester
