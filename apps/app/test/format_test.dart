@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:rollbound/shared/format/format.dart';
+import 'package:rollbound/ui/core/format.dart';
 
 void main() {
   setUpAll(initializeDateFormatting);

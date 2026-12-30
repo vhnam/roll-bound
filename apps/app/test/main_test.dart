@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:rollbound/app/app.dart';
-import 'package:rollbound/shared/config/server_url.dart';
-import 'package:rollbound/shared/format/format.dart';
-import 'package:rollbound/shared/session/google_auth.dart';
+import 'package:rollbound/ui/app/app.dart';
+import 'package:rollbound/config/server_url.dart';
+import 'package:rollbound/ui/core/format.dart';
+import 'package:rollbound/data/services/google_auth.dart';
 
 const _cookie = 'better-auth.session_token=secret';
 

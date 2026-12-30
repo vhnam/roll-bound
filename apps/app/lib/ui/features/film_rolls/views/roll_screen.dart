@@ -1,23 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/features/film_rolls/film_roll.dart';
-import 'package:rollbound/features/film_rolls/film_rolls.dart';
-import 'package:rollbound/features/film_rolls/roll_widgets.dart';
-import 'package:rollbound/shared/format/format.dart';
-import 'package:rollbound/shared/l10n/app_localizations.dart';
+import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
+import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
+import 'package:rollbound/ui/core/format.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 /// Everything recorded about one roll, in the web's sections.
 class RollScreen extends StatelessWidget {
-  const RollScreen({
-    super.key,
-    required this.rolls,
-    required this.id,
-    required this.today,
-  });
+  const RollScreen({super.key, required this.rolls, required this.id});
 
-  final FilmRolls rolls;
+  final RollsViewModel rolls;
   final String id;
-  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +19,7 @@ class RollScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: rolls,
       builder: (context, _) {
-        final roll = rolls.all?.where((roll) => roll.id == id).firstOrNull;
+        final roll = rolls.roll(id);
         return Scaffold(
           appBar: AppBar(),
           body: SafeArea(
@@ -88,7 +82,7 @@ class RollScreen extends StatelessWidget {
       ),
       Text(roll.shortId, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: 8),
-      RollBadges(roll: roll, today: today),
+      RollBadges(roll: roll, today: rolls.today),
       _Section(text.roll, [
         ('filmStock', text.filmStock, '${roll.stockBrand} ${roll.stockName}'),
         ('exposureCapacity', text.exposureCapacity, capacity?.toString()),

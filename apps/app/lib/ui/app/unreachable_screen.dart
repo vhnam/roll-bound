@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:rollbound/shared/l10n/app_localizations.dart';
-import 'package:rollbound/shared/session/session.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 class UnreachableScreen extends StatelessWidget {
-  const UnreachableScreen({super.key, required this.session});
+  const UnreachableScreen({super.key, required this.onRetry});
 
-  final Session session;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +20,7 @@ class UnreachableScreen extends StatelessWidget {
               const SizedBox(height: 16),
               FilledButton(
                 key: const Key('retry'),
-                onPressed: session.refresh,
+                onPressed: onRetry,
                 child: Text(text.retry),
               ),
             ],

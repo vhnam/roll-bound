@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/shared/l10n/app_localizations.dart';
-import 'package:rollbound/shared/session/session.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 class AccountScreen extends StatelessWidget {
-  const AccountScreen({super.key, required this.session});
+  const AccountScreen({
+    super.key,
+    required this.email,
+    required this.onSignOut,
+  });
 
-  final Session session;
+  final String email;
+  final VoidCallback onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -17,11 +21,11 @@ class AccountScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Text(session.email, key: const Key('account-email')),
+            Text(email, key: const Key('account-email')),
             const SizedBox(height: 24),
             OutlinedButton(
               key: const Key('sign-out'),
-              onPressed: session.signOut,
+              onPressed: onSignOut,
               child: Text(text.signOut),
             ),
           ],

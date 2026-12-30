@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
-import 'package:rollbound/app/app.dart';
-import 'package:rollbound/shared/config/server_url.dart';
-import 'package:rollbound/shared/session/google_auth.dart';
+import 'package:rollbound/ui/app/app.dart';
+import 'package:rollbound/config/server_url.dart';
+import 'package:rollbound/data/services/google_auth.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

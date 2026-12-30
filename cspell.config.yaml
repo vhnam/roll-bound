@@ -18,14 +18,15 @@ ignorePaths:
   - apps/app/assets/fonts/*-ofl.txt
   # Vietnamese translations: the en-US dictionary cannot check them.
   - apps/web/src/i18n/messages/vi.json
-  - apps/app/lib/shared/l10n/app_vi.arb
-  - apps/app/lib/shared/l10n/app_localizations*.dart
+  - apps/app/lib/ui/core/l10n/app_vi.arb
+  - apps/app/lib/ui/core/l10n/app_localizations*.dart
 # Percent-encoded characters in URLs, such as %3Ffrom.
 ignoreRegExpList:
   - /%[0-9A-F]{2}/gi
 words:
   - gradlew
   - vhnam
+  - MVVM
   - Nokton
   - Sonnar
   - Voigtlander

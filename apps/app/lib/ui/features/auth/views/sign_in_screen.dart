@@ -1,55 +1,45 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/shared/l10n/app_localizations.dart';
-import 'package:rollbound/shared/session/session.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/domain/models/session.dart';
+import 'package:rollbound/ui/features/auth/view_models/sign_in_view_model.dart';
 
 class SignInScreen extends StatefulWidget {
-  const SignInScreen({super.key, required this.session});
+  const SignInScreen({super.key, required this.createViewModel});
 
-  final Session session;
+  final SignInViewModel Function() createViewModel;
 
   @override
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
 class _SignInScreenState extends State<SignInScreen> {
+  late final _viewModel = widget.createViewModel();
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
-  SignInFailure? _failure;
-  bool _busy = false;
 
   @override
   void dispose() {
+    _viewModel.dispose();
     _email.dispose();
     _password.dispose();
     super.dispose();
   }
 
-  Future<void> _submit() async {
-    if (_busy || !_form.currentState!.validate()) return;
-    await _run(() => widget.session.signIn(_email.text.trim(), _password.text));
-  }
-
-  Future<void> _run(Future<SignInFailure?> Function() signIn) async {
-    if (_busy) return;
-    setState(() {
-      _busy = true;
-      _failure = null;
-    });
-    final failure = await signIn();
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _failure = failure;
-    });
+  void _submit() {
+    if (_viewModel.busy || !_form.currentState!.validate()) return;
+    _viewModel.signIn(_email.text, _password.text);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _viewModel, builder: _screen);
+
+  Widget _screen(BuildContext context, Widget? _) {
     final text = AppLocalizations.of(context);
-    final failure = switch (_failure) {
+    final failure = switch (_viewModel.failure) {
       null => null,
       SignInFailure.wrongCredentials => text.wrongCredentials,
       SignInFailure.noConnection => text.noConnection,
@@ -102,7 +92,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     liveRegion: true,
                     child: Text(
                       failure,
-                      key: Key('failure-${_failure!.name}'),
+                      key: Key('failure-${_viewModel.failure!.name}'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
                       ),
@@ -112,7 +102,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 ],
                 FilledButton(
                   key: const Key('sign-in'),
-                  onPressed: _busy ? null : _submit,
+                  onPressed: _viewModel.busy ? null : _submit,
                   child: Text(text.signIn),
                 ),
                 // iOS has no OAuth client yet.
@@ -120,9 +110,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   const SizedBox(height: 12),
                   OutlinedButton(
                     key: const Key('google'),
-                    onPressed: _busy
+                    onPressed: _viewModel.busy
                         ? null
-                        : () => _run(widget.session.signInWithGoogle),
+                        : _viewModel.signInWithGoogle,
                     child: Text(text.continueWithGoogle),
                   ),
                 ],

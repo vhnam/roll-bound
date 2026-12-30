@@ -1,23 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/features/film_rolls/film_roll.dart';
-import 'package:rollbound/features/film_rolls/film_rolls.dart';
-import 'package:rollbound/features/film_rolls/roll_screen.dart';
-import 'package:rollbound/features/film_rolls/roll_widgets.dart';
-import 'package:rollbound/shared/l10n/app_localizations.dart';
-import 'package:rollbound/shared/session/session.dart';
+import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
+import 'package:rollbound/ui/features/film_rolls/views/roll_screen.dart';
+import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 /// Every roll, in status tabs, with a search.
 class RollsScreen extends StatefulWidget {
   const RollsScreen({
     super.key,
-    required this.session,
-    required this.now,
+    required this.createViewModel,
     required this.account,
   });
 
-  final Session session;
-  final DateTime Function() now;
+  final RollsViewModel Function() createViewModel;
 
   /// The Account screen, which another feature owns.
   final WidgetBuilder account;
@@ -27,18 +24,19 @@ class RollsScreen extends StatefulWidget {
 }
 
 class _RollsScreenState extends State<RollsScreen> {
-  late final _rolls = FilmRolls(widget.session);
+  late final _viewModel = widget.createViewModel();
   final _search = TextEditingController();
 
   @override
   void initState() {
     super.initState();
-    _rolls.load();
+    _search.addListener(() => _viewModel.search = _search.text);
+    _viewModel.load();
   }
 
   @override
   void dispose() {
-    _rolls.dispose();
+    _viewModel.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -50,13 +48,9 @@ class _RollsScreenState extends State<RollsScreen> {
     return DefaultTabController(
       length: tabs.length,
       child: ListenableBuilder(
-        listenable: Listenable.merge([_rolls, _search]),
+        listenable: _viewModel,
         builder: (context, _) {
-          final all = _rolls.all;
-          List<FilmRoll> inTab(String tab) => [
-            for (final roll in all ?? const <FilmRoll>[])
-              if (tab == 'all' || roll.status == tab) roll,
-          ];
+          final all = _viewModel.all;
           return Scaffold(
             appBar: AppBar(
               title: Text(text.rolls),
@@ -88,7 +82,7 @@ class _RollsScreenState extends State<RollsScreen> {
                                 }),
                                 const SizedBox(width: 6),
                                 Text(
-                                  '${inTab(tab).length}',
+                                  '${_viewModel.inTab(tab).length}',
                                   key: Key('count-$tab'),
                                 ),
                               ],
@@ -100,7 +94,7 @@ class _RollsScreenState extends State<RollsScreen> {
             body: SafeArea(
               child: Column(
                 children: [
-                  if (widget.session.restored)
+                  if (_viewModel.restored)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       child: Card(
@@ -121,7 +115,7 @@ class _RollsScreenState extends State<RollsScreen> {
                                 child: TabBarView(
                                   children: [
                                     for (final tab in tabs)
-                                      _list(text, all, tab, inTab(tab)),
+                                      _list(text, all, tab),
                                   ],
                                 ),
                               ),
@@ -138,7 +132,7 @@ class _RollsScreenState extends State<RollsScreen> {
   }
 
   Widget _unread(AppLocalizations text) => Center(
-    child: _rolls.fetching
+    child: _viewModel.fetching
         ? const CircularProgressIndicator(key: Key('rolls-loading'))
         : Column(
             key: const Key('rolls-failed'),
@@ -148,7 +142,7 @@ class _RollsScreenState extends State<RollsScreen> {
               const SizedBox(height: 16),
               FilledButton(
                 key: const Key('retry'),
-                onPressed: _rolls.load,
+                onPressed: _viewModel.load,
                 child: Text(text.retry),
               ),
             ],
@@ -165,7 +159,7 @@ class _RollsScreenState extends State<RollsScreen> {
       decoration: InputDecoration(
         hintText: text.searchRolls,
         prefixIcon: const Icon(Icons.search),
-        suffixIcon: _search.text.isEmpty
+        suffixIcon: _viewModel.search.isEmpty
             ? null
             : IconButton(
                 tooltip: text.clearSearch,
@@ -176,18 +170,10 @@ class _RollsScreenState extends State<RollsScreen> {
     ),
   );
 
-  Widget _list(
-    AppLocalizations text,
-    List<FilmRoll> all,
-    String tab,
-    List<FilmRoll> inTab,
-  ) {
-    final rows = [
-      for (final roll in inTab)
-        if (roll.matches(_search.text)) roll,
-    ];
+  Widget _list(AppLocalizations text, List<FilmRoll> all, String tab) {
+    final rows = _viewModel.matchesInTab(tab);
     return RollsRefresh(
-      rolls: _rolls,
+      rolls: _viewModel,
       child: ListView.separated(
         key: Key('rolls-$tab'),
         physics: const AlwaysScrollableScrollPhysics(),
@@ -199,7 +185,7 @@ class _RollsScreenState extends State<RollsScreen> {
               key: Key(all.isEmpty ? 'rolls-empty' : 'rolls-none'),
               padding: const EdgeInsets.all(32),
               child: Text(
-                _search.text.trim().isEmpty && tab == 'inStock'
+                _viewModel.search.trim().isEmpty && tab == 'inStock'
                     ? text.noStock
                     : text.noRollsFound,
                 textAlign: TextAlign.center,
@@ -226,13 +212,12 @@ class _RollsScreenState extends State<RollsScreen> {
           ].join(' · '),
         ),
         const SizedBox(height: 4),
-        RollBadges(roll: roll, today: widget.now()),
+        RollBadges(roll: roll, today: _viewModel.today),
       ],
     ),
     onTap: () => Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            RollScreen(rolls: _rolls, id: roll.id, today: widget.now()),
+        builder: (_) => RollScreen(rolls: _viewModel, id: roll.id),
       ),
     ),
   );

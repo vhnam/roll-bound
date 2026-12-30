@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/features/film_rolls/film_roll.dart';
-import 'package:rollbound/features/film_rolls/film_rolls.dart';
-import 'package:rollbound/shared/l10n/app_localizations.dart';
-import 'package:rollbound/shared/theme/theme.dart';
+import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/core/theme.dart';
 
 /// The contract's code “other” is also the fallback of a select message.
 String selectKey(String code) => code == 'other' ? 'otherCode' : code;
@@ -105,7 +105,7 @@ class RollBadges extends StatelessWidget {
 class RollsRefresh extends StatelessWidget {
   const RollsRefresh({super.key, required this.rolls, required this.child});
 
-  final FilmRolls rolls;
+  final RollsViewModel rolls;
 
   /// Must always scroll, so that it can be pulled when short.
   final Widget child;

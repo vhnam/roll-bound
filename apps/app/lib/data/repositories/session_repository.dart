@@ -1,35 +1,25 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:rollbound/shared/session/google_auth.dart';
+import 'package:rollbound/data/services/api_client.dart';
+import 'package:rollbound/data/services/google_auth.dart';
+import 'package:rollbound/domain/models/session.dart';
 
-enum SessionStatus { starting, unreachable, signedOut, signedIn }
+/// Who is signed in.
+class SessionRepository extends ChangeNotifier {
+  SessionRepository({required this._api, required this._google}) {
+    _api.onUnauthorized = () async {
+      // Sign-in answers 401 too: only a signed-in screen's session can end.
+      if (status == SessionStatus.signedIn) await _end();
+    };
+  }
 
-enum SignInFailure {
-  wrongCredentials,
-  noConnection,
-  unknown,
-  googleFailed,
-  usePassword,
-}
-
-/// The signed-in account and the cookies that prove it. Never log a cookie.
-class Session extends ChangeNotifier {
-  Session({
-    required this.serverUrl,
-    required this._client,
-    required this._google,
-  });
-
-  final Uri serverUrl;
-  final http.Client _client;
+  final ApiClient _api;
   final GoogleAuth _google;
   final _storage = const FlutterSecureStorage();
-  final _cookies = <String, String>{};
 
   SessionStatus status = SessionStatus.starting;
   String email = '';
@@ -43,10 +33,7 @@ class Session extends ChangeNotifier {
   Future<void> start() async {
     try {
       language = await _storage.read(key: 'language');
-      final saved = await _storage.read(key: 'cookies');
-      if (saved != null) {
-        _cookies.addAll(Map<String, String>.from(jsonDecode(saved) as Map));
-      }
+      await _api.restoreCookies();
     } catch (_) {
       // Unreadable storage, such as a restored Android backup: sign in again.
       await _storage.deleteAll();
@@ -57,9 +44,9 @@ class Session extends ChangeNotifier {
   /// Asks the server whether the session still holds. A failure to ask keeps a
   /// signed-in person signed in.
   Future<void> refresh() async {
-    if (_cookies.isEmpty) return await _end();
+    if (!_api.hasCookies) return await _end();
     try {
-      final response = await _send('GET', '/api/auth/get-session');
+      final response = await _api.get('/api/auth/get-session');
       if (response.statusCode == 401) return;
       if (response.statusCode != 200) throw http.ClientException('get-session');
       final body = jsonDecode(response.body) as Map<String, dynamic>?;
@@ -79,9 +66,6 @@ class Session extends ChangeNotifier {
     }
     notifyListeners();
   }
-
-  /// A read with the session. A refused session signs out.
-  Future<http.Response> get(String path) => _send('GET', path);
 
   Future<SignInFailure?> signIn(String address, String password) => _signIn(
     '/api/auth/sign-in/email',
@@ -120,22 +104,21 @@ class Session extends ChangeNotifier {
     SignInFailure Function(http.Response) refusal,
   ) async {
     try {
-      final response = await _send('POST', path, body);
+      final response = await _api.post(path, body);
       if (response.statusCode == 502) return SignInFailure.noConnection;
       if (response.statusCode != 200) return refusal(response);
     } catch (_) {
       return SignInFailure.noConnection;
     }
     // Shown once; the cookie itself is not needed again.
-    restored = _cookies.remove('roll_bound.restored') != null;
-    await _saveCookies();
+    restored = await _api.takeCookie('roll_bound.restored');
     await refresh();
     return null;
   }
 
   Future<void> signOut() async {
     try {
-      await _send('POST', '/api/auth/sign-out', {});
+      await _api.post('/api/auth/sign-out', {});
     } catch (_) {
       // Offline: the phone still forgets the session.
     }
@@ -147,56 +130,9 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> _end() async {
-    _cookies.clear();
     restored = false;
     status = SessionStatus.signedOut;
-    await _storage.delete(key: 'cookies');
+    await _api.clearCookies();
     notifyListeners();
   }
-
-  Future<http.Response> _send(
-    String method,
-    String path, [
-    Map<String, Object?>? body,
-  ]) async {
-    final request = http.Request(method, serverUrl.resolve(path));
-    // The server refuses a write without a trusted origin: its own address is one.
-    if (method != 'GET') request.headers['origin'] = serverUrl.origin;
-    if (_cookies.isNotEmpty) {
-      request.headers['cookie'] = _cookies.entries
-          .map((cookie) => '${cookie.key}=${cookie.value}')
-          .join('; ');
-    }
-    if (body != null) {
-      request.headers['content-type'] = 'application/json';
-      request.body = jsonEncode(body);
-    }
-    final response = await http.Response.fromStream(
-      await _client.send(request).timeout(const Duration(seconds: 15)),
-    ).timeout(const Duration(seconds: 15));
-
-    final setCookies = response.headersSplitValues['set-cookie'] ?? const [];
-    for (final header in setCookies) {
-      final pair = header.split(';').first;
-      final separator = pair.indexOf('=');
-      if (separator < 1) continue;
-      final name = pair.substring(0, separator).trim();
-      final value = pair.substring(separator + 1);
-      if (value.isEmpty ||
-          header.toLowerCase().contains(RegExp(r'max-age=0(;|$)'))) {
-        _cookies.remove(name);
-      } else {
-        _cookies[name] = value;
-      }
-    }
-    if (setCookies.isNotEmpty) await _saveCookies();
-    // A 401 on a signed-in screen means the session ended. Sign-in answers 401 too.
-    if (response.statusCode == 401 && status == SessionStatus.signedIn) {
-      await _end();
-    }
-    return response;
-  }
-
-  Future<void> _saveCookies() =>
-      _storage.write(key: 'cookies', value: jsonEncode(_cookies));
 }

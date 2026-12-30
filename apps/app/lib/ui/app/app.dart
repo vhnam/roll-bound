@@ -1,13 +1,18 @@
+import 'package:rollbound/data/services/api_client.dart';
+import 'package:rollbound/data/repositories/film_roll_repository.dart';
+import 'package:rollbound/domain/models/session.dart';
+import 'package:rollbound/ui/features/auth/view_models/sign_in_view_model.dart';
+import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
-import 'package:rollbound/app/unreachable_screen.dart';
-import 'package:rollbound/features/account/account_screen.dart';
-import 'package:rollbound/features/auth/sign_in_screen.dart';
-import 'package:rollbound/features/film_rolls/rolls_screen.dart';
-import 'package:rollbound/shared/l10n/app_localizations.dart';
-import 'package:rollbound/shared/session/google_auth.dart';
-import 'package:rollbound/shared/session/session.dart';
-import 'package:rollbound/shared/theme/theme.dart';
+import 'package:rollbound/ui/app/unreachable_screen.dart';
+import 'package:rollbound/ui/features/account/views/account_screen.dart';
+import 'package:rollbound/ui/features/auth/views/sign_in_screen.dart';
+import 'package:rollbound/ui/features/film_rolls/views/rolls_screen.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/data/services/google_auth.dart';
+import 'package:rollbound/data/repositories/session_repository.dart';
+import 'package:rollbound/ui/core/theme.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({
@@ -30,11 +35,12 @@ class MainApp extends StatefulWidget {
 }
 
 class _MainAppState extends State<MainApp> {
-  late final _session = Session(
+  // The app's dependencies, wired by hand.
+  late final _api = ApiClient(
     serverUrl: widget.serverUrl,
     client: widget.client,
-    google: widget.google,
   );
+  late final _session = SessionRepository(api: _api, google: widget.google);
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -77,12 +83,22 @@ class _MainAppState extends State<MainApp> {
           SessionStatus.starting => const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           ),
-          SessionStatus.unreachable => UnreachableScreen(session: _session),
-          SessionStatus.signedOut => SignInScreen(session: _session),
+          SessionStatus.unreachable => UnreachableScreen(
+            onRetry: _session.refresh,
+          ),
+          SessionStatus.signedOut => SignInScreen(
+            createViewModel: () => SignInViewModel(_session),
+          ),
           SessionStatus.signedIn => RollsScreen(
-            session: _session,
-            now: widget.now,
-            account: (_) => AccountScreen(session: _session),
+            createViewModel: () => RollsViewModel(
+              repository: FilmRollRepository(_api),
+              session: _session,
+              now: widget.now,
+            ),
+            account: (_) => AccountScreen(
+              email: _session.email,
+              onSignOut: _session.signOut,
+            ),
           ),
         },
       ),
