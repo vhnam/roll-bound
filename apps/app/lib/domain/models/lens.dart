@@ -1,4 +1,5 @@
 import 'package:rollbound/domain/models/camera.dart';
+import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/gear.dart';
 
 class Lens with OwnedGear {
@@ -13,6 +14,11 @@ class Lens with OwnedGear {
     this.nickname,
     this.serialNumber,
     this.mountName,
+    this.apertures = const [],
+    this.purchaseDate,
+    this.purchasePrice,
+    this.condition,
+    this.notes,
     required this.mountId,
     required this.favorite,
     required this.owned,
@@ -22,7 +28,17 @@ class Lens with OwnedGear {
   final String id, brand, model;
   @override
   final String? nickname;
-  final String? serialNumber, mountName;
+  @override
+  final String? serialNumber;
+  final String? mountName;
+
+  /// The markings on the aperture ring, which may be none.
+  final List<num> apertures;
+
+  @override
+  final String? purchaseDate, condition, notes;
+  @override
+  final Money? purchasePrice;
   final num focalMinMm, focalMaxMm, maxApertureWide;
 
   /// Set for a zoom whose maximum aperture narrows.

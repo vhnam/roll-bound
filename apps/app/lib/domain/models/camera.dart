@@ -45,7 +45,9 @@ class Camera with OwnedGear {
   final String format;
   @override
   final String? nickname;
-  final String? serialNumber, mountName;
+  @override
+  final String? serialNumber;
+  final String? mountName;
 
   /// Null for an interchangeable camera.
   final BuiltInLens? builtInLens;
@@ -54,8 +56,9 @@ class Camera with OwnedGear {
   final List<String> shutterSpeeds;
   final bool hasBulb, hasTime;
 
-  /// Null when not recorded.
+  @override
   final String? purchaseDate, condition, notes;
+  @override
   final Money? purchasePrice;
 
   /// Holds a film now.

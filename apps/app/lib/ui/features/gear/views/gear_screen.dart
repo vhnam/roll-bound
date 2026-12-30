@@ -13,6 +13,7 @@ import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 import 'package:rollbound/ui/features/gear/views/camera_screen.dart';
+import 'package:rollbound/ui/features/gear/views/lens_screen.dart';
 
 /// The account's cameras and lenses: the owned ones, then those previously owned.
 class GearScreen extends StatefulWidget {
@@ -111,7 +112,8 @@ class _GearScreenState extends State<GearScreen> {
                           title: text.noLenses,
                           description: text.addLensesOnWeb,
                         ),
-                        row: (lens, shortId) => _lensRow(text, lens, shortId),
+                        row: (lens, shortId) =>
+                            _lensRow(context, text, lens, shortId),
                       ),
                     ],
                   ),
@@ -245,10 +247,16 @@ class _GearScreenState extends State<GearScreen> {
     );
   }
 
-  Widget _lensRow(AppLocalizations text, Lens lens, String? shortId) => _row(
+  Widget _lensRow(
+    BuildContext context,
+    AppLocalizations text,
+    Lens lens,
+    String? shortId,
+  ) => _row(
     text,
     lens,
     key: 'lens-${lens.id}',
+    onTap: () => openLens(context, lens),
     details: [
       [
         formatFocalLength(lens.focalMinMm, lens.focalMaxMm),

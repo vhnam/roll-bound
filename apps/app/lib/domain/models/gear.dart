@@ -1,3 +1,5 @@
+import 'package:rollbound/domain/models/film_roll.dart';
+
 /// What the inventory rules read of a camera or lens: the web's `gear-inventory`.
 mixin OwnedGear {
   String get id;
@@ -5,6 +7,13 @@ mixin OwnedGear {
   String get model;
 
   String? get nickname;
+  String? get serialNumber;
+
+  /// Null when not recorded.
+  String? get purchaseDate;
+  Money? get purchasePrice;
+  String? get condition;
+  String? get notes;
   bool get favorite;
 
   /// False once marked as no longer owned.

@@ -141,6 +141,7 @@ Map<String, Object?> lens(
   'maxApertureWide': 2,
   'maxApertureTele': null,
   'favorite': false,
+  'apertures': <num>[],
   ...fields,
 };
 
@@ -3033,7 +3034,7 @@ void main() {
         final sent = server.requests.length;
         await tap(tester, 'camera-fixed');
         final text = lookupAppLocalizations(Locale(language));
-        final details = find.byKey(const Key('camera-details'));
+        final details = find.byKey(const Key('gear-details'));
 
         for (final value in [
           text.previouslyOwned,
@@ -3079,6 +3080,65 @@ void main() {
           'field-condition',
           'field-notes',
           'section-speeds',
+          'section-markings',
+        ]) {
+          expect(find.byKey(Key(absent)), findsNothing, reason: absent);
+        }
+      });
+
+      testWidgets('shows what a lens records and leaves out the rest', (
+        tester,
+      ) async {
+        server.lenses = [
+          lens('zoom', {
+            'ownership': 'previouslyOwned',
+            'serialNumber': 'S-9',
+            'mountName': 'Leica M',
+            'focalMinMm': 35,
+            'focalMaxMm': 70,
+            'maxApertureWide': 3.5,
+            'maxApertureTele': 4.5,
+            'apertures': [5.6, 8],
+            'condition': 'fair',
+            'purchaseDate': '2024-03-12',
+            'purchasePrice': {'amount': '80', 'currency': 'USD'},
+            'notes': 'Haze',
+          }),
+          lens('plain', {'mountName': null}),
+        ];
+        await openGear(tester);
+        await tap(tester, 'gear-tab-lenses');
+        final sent = server.requests.length;
+        await tap(tester, 'lens-zoom');
+        final text = lookupAppLocalizations(Locale(language));
+        final details = find.byKey(const Key('gear-details'));
+
+        for (final value in [
+          text.previouslyOwned,
+          '35–70 mm',
+          'f/3.5–4.5',
+          'f/5.6',
+          'f/8',
+          'Leica M',
+          'S-9',
+          text.conditionName('fair'),
+          formatDate('2024-03-12', language),
+          formatMoney('80', 'USD', language),
+          'Haze',
+          text.gearOnWeb,
+        ]) {
+          expect(shows(details, value), findsWidgets, reason: value);
+        }
+        expect(server.requests, hasLength(sent));
+
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tap(tester, 'lens-plain');
+        expect(shows(details, text.unknownMount), findsOneWidget);
+        for (final absent in [
+          'field-serialNumber',
+          'field-condition',
+          'field-notes',
           'section-markings',
         ]) {
           expect(find.byKey(Key(absent)), findsNothing, reason: absent);
