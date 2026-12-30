@@ -1,6 +1,7 @@
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/film_stock_repository.dart';
+import 'package:rollbound/data/repositories/gear_repository.dart';
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/features/auth/view_models/sign_in_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
@@ -46,6 +47,7 @@ class _MainAppState extends State<MainApp> {
   );
   late final _session = SessionRepository(api: _api, google: widget.google);
   late final _stocks = FilmStockRepository(_api);
+  late final _gear = GearRepository(_api);
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -102,6 +104,7 @@ class _MainAppState extends State<MainApp> {
               createViewModel: () => RollsViewModel(
                 repository: FilmRollRepository(_api),
                 stockRepository: _stocks,
+                gearRepository: _gear,
                 session: _session,
                 now: widget.now,
               ),

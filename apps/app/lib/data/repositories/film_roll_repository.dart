@@ -2,24 +2,19 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import 'package:rollbound/data/models/camera_json.dart';
 import 'package:rollbound/data/models/film_roll_json.dart';
 import 'package:rollbound/data/models/lab_json.dart';
-import 'package:rollbound/data/models/lens_json.dart';
 import 'package:rollbound/data/models/new_rolls_json.dart';
 import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/models/scanner_json.dart';
 import 'package:rollbound/data/services/api_client.dart';
-import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
-import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/domain/models/scanner.dart';
 
-/// The account's film rolls on the server, and the cameras, lenses, labs and
-/// scanners that their forms choose from.
+/// The account's film rolls on the server, and the labs and scanners that their forms choose from.
 class FilmRollRepository {
   FilmRollRepository(this._api);
 
@@ -27,37 +22,17 @@ class FilmRollRepository {
 
   /// Newest first. Throws when the rolls cannot be read.
   Future<List<FilmRoll>> fetchAll() async =>
-      (await _fetchList('/api/film-rolls', filmRollFromJson))
+      (await _api.getList('/api/film-rolls', filmRollFromJson))
         ..sort((first, second) => second.createdAt.compareTo(first.createdAt));
-
-  /// Every camera, previously owned ones too. Throws when they cannot be read.
-  Future<List<Camera>> fetchCameras() =>
-      _fetchList('/api/gear/cameras', cameraFromJson);
-
-  /// Every lens, previously owned ones too. Throws when they cannot be read.
-  Future<List<Lens>> fetchLenses() =>
-      _fetchList('/api/gear/lenses', lensFromJson);
 
   /// Active public labs and all of the account's own. Throws when they cannot
   /// be read.
-  Future<List<Lab>> fetchLabs() => _fetchList('/api/labs', labFromJson);
+  Future<List<Lab>> fetchLabs() => _api.getList('/api/labs', labFromJson);
 
   /// Public scanner models and the account's own, archived ones too. Throws
   /// when they cannot be read.
   Future<List<Scanner>> fetchScanners() =>
-      _fetchList('/api/scanners', scannerFromJson);
-
-  Future<List<T>> _fetchList<T>(
-    String path,
-    T Function(Map<String, dynamic> json) fromJson,
-  ) async {
-    final response = await _api.get(path);
-    if (response.statusCode != 200) throw http.ClientException(path);
-    return [
-      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
-        fromJson(json as Map<String, dynamic>),
-    ];
-  }
+      _api.getList('/api/scanners', scannerFromJson);
 
   /// Null when the server recorded the action, else why it refused. Throws when
   /// there is no answer, so that it may or may not be recorded.

@@ -38,6 +38,19 @@ class ApiClient {
 
   Future<http.Response> get(String path) => _send('GET', path);
 
+  /// A JSON list, as models. Throws when it cannot be read.
+  Future<List<T>> getList<T>(
+    String path,
+    T Function(Map<String, dynamic> json) fromJson,
+  ) async {
+    final response = await get(path);
+    if (response.statusCode != 200) throw http.ClientException(path);
+    return [
+      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
+        fromJson(json as Map<String, dynamic>),
+    ];
+  }
+
   Future<http.Response> post(String path, Map<String, Object?> body) =>
       _send('POST', path, body);
 

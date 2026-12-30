@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/film_stock_repository.dart';
+import 'package:rollbound/data/repositories/gear_repository.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
@@ -24,12 +25,14 @@ class RollsViewModel extends ChangeNotifier {
   RollsViewModel({
     required this._repository,
     required this._stockRepository,
+    required this._gearRepository,
     required this._session,
     required this._now,
   });
 
   final FilmRollRepository _repository;
   final FilmStockRepository _stockRepository;
+  final GearRepository _gearRepository;
   final SessionRepository _session;
   final DateTime Function() _now;
   List<FilmRoll>? _all;
@@ -97,7 +100,7 @@ class RollsViewModel extends ChangeNotifier {
     _notify();
     var read = false;
     // Not awaited: the rolls do not wait for the cameras.
-    final cameras = _camerasRead = _repository.fetchCameras();
+    final cameras = _camerasRead = _gearRepository.fetchCameras();
     _fetchingCameras = true;
     cameras.then(
       (list) {
@@ -124,7 +127,7 @@ class RollsViewModel extends ChangeNotifier {
   }
 
   Future<void> loadLabs() => _load(_labs, _repository.fetchLabs);
-  Future<void> loadLenses() => _load(_lenses, _repository.fetchLenses);
+  Future<void> loadLenses() => _load(_lenses, _gearRepository.fetchLenses);
   Future<void> loadStocks() => _load(_stocks, _stockRepository.fetchAll);
 
   Future<void> loadScanners() => _load(_scanners, _repository.fetchScanners);
