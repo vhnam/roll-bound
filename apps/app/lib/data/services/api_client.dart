@@ -41,6 +41,9 @@ class ApiClient {
   Future<http.Response> post(String path, Map<String, Object?> body) =>
       _send('POST', path, body);
 
+  Future<http.Response> put(String path, Map<String, Object?> body) =>
+      _send('PUT', path, body);
+
   Future<http.Response> _send(
     String method,
     String path, [

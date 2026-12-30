@@ -27,6 +27,9 @@ class SessionRepository extends ChangeNotifier {
   /// The account's language, kept after sign-out. Null: follow the phone.
   String? language;
 
+  /// Counts saves, so that a session asked before one cannot undo it.
+  int _languageSaves = 0;
+
   /// Signing in restored an archived account.
   bool restored = false;
 
@@ -45,6 +48,7 @@ class SessionRepository extends ChangeNotifier {
   /// signed-in person signed in.
   Future<void> refresh() async {
     if (!_api.hasCookies) return await _end();
+    final saves = _languageSaves;
     try {
       final response = await _api.get('/api/auth/get-session');
       if (response.statusCode == 401) return;
@@ -53,12 +57,8 @@ class SessionRepository extends ChangeNotifier {
       if (body == null) return await _end();
       final user = body['user'] as Map<String, dynamic>;
       email = user['email'] as String;
-      language = user['language'] as String?;
-      if (language == null) {
-        await _storage.delete(key: 'language');
-      } else {
-        await _storage.write(key: 'language', value: language);
-      }
+      if (saves == _languageSaves) language = user['language'] as String?;
+      await _saveLanguage();
       status = SessionStatus.signedIn;
     } catch (_) {
       if (status == SessionStatus.signedIn) return;
@@ -66,6 +66,31 @@ class SessionRepository extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Saves it to the account. False leaves the previous language.
+  Future<bool> setLanguage(String value) async {
+    try {
+      final response = await _api.put('/api/account/language', {
+        'language': value,
+      });
+      if (response.statusCode != 204) return false;
+    } catch (_) {
+      return false;
+    }
+    _languageSaves++;
+    language = value;
+    notifyListeners();
+    try {
+      await _saveLanguage();
+    } catch (_) {
+      // The account has it: the next session read brings it back.
+    }
+    return true;
+  }
+
+  // Deleting is what a null value does.
+  Future<void> _saveLanguage() =>
+      _storage.write(key: 'language', value: language);
 
   Future<SignInFailure?> signIn(String address, String password) => _signIn(
     '/api/auth/sign-in/email',

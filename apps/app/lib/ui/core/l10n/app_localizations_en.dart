@@ -19,10 +19,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
+  String get language => 'Language';
+
+  @override
+  String get languageFailed => 'Could not save the language. Try again.';
+
+  @override
   String get signOut => 'Sign out';
 
   @override
   String get account => 'Account';
+
+  @override
+  String get signedInAs => 'Signed in as';
 
   @override
   String get webAccountHint =>

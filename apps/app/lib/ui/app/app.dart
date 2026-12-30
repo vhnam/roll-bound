@@ -97,6 +97,7 @@ class _MainAppState extends State<MainApp> {
             ),
             account: (_) => AccountScreen(
               email: _session.email,
+              onLanguage: _session.setLanguage,
               onSignOut: _session.signOut,
             ),
           ),
