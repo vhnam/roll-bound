@@ -138,7 +138,7 @@ class _RollsScreenState extends State<RollsScreen> {
   }
 
   Widget _unread(AppLocalizations text) => Center(
-    child: _rolls.loading
+    child: _rolls.fetching
         ? const CircularProgressIndicator(key: Key('rolls-loading'))
         : Column(
             key: const Key('rolls-failed'),
@@ -222,9 +222,7 @@ class _RollsScreenState extends State<RollsScreen> {
         Text(
           [
             roll.loading?.cameraTitle ?? text.cameraNotRecorded,
-            roll.selfDeveloped
-                ? text.selfDeveloped
-                : roll.developmentLabName ?? text.labNotRecorded,
+            developedBy(text, roll) ?? text.labNotRecorded,
           ].join(' · '),
         ),
         const SizedBox(height: 4),

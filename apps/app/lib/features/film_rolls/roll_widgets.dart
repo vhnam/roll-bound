@@ -6,38 +6,46 @@ import 'package:rollbound/shared/l10n/app_localizations.dart';
 import 'package:rollbound/shared/theme/theme.dart';
 
 /// The contract's code “other” is also the fallback of a select message.
-String selectable(String code) => code == 'other' ? 'otherCode' : code;
+String selectKey(String code) => code == 'other' ? 'otherCode' : code;
 
 /// “135”, “120”, “Sheet film”, “16 mm”.
 String formatLabel(AppLocalizations text, String format) =>
-    text.formatName(selectable(format.replaceFirst('mm', ' mm')));
+    text.formatName(selectKey(format.replaceFirst('mm', ' mm')));
 
 String rollTitle(AppLocalizations text, FilmRoll roll) =>
     '${roll.stockBrand} ${roll.stockName} · ${formatLabel(text, roll.format)}';
+
+/// Who developed the roll: the photographer or a lab; null when not recorded.
+String? developedBy(AppLocalizations text, FilmRoll roll) =>
+    roll.selfDeveloped ? text.selfDeveloped : roll.developmentLabName;
 
 /// A short status in words; color is never the only cue.
 class _Badge extends StatelessWidget {
   const _Badge(this.label, this.background, this.foreground, {super.key});
 
+  /// The theme's secondary colors.
+  const _Badge.neutral(this.label) : background = null, foreground = null;
+
   _Badge.tinted(String label, Color color, {Key? key})
     : this(label, color.withValues(alpha: 0.12), color, key: key);
 
   final String label;
-  final Color background;
-  final Color foreground;
+  final Color? background;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: background,
+      color: background ?? Theme.of(context).colorScheme.secondary,
       borderRadius: BorderRadius.circular(999),
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelSmall!
-            .copyWith(color: foreground),
+        style: Theme.of(context).textTheme.labelSmall!.copyWith(
+          color: foreground ?? Theme.of(context).colorScheme.onSecondary,
+        ),
       ),
     ),
   );
@@ -67,7 +75,7 @@ class RollBadges extends StatelessWidget {
           'sentToLab' => _Badge.tinted(label, status.info),
           'developed' => _Badge.tinted(label, status.success),
           'discarded' => _Badge.tinted(label, colors.error),
-          _ => _Badge(label, colors.secondary, colors.onSecondary),
+          _ => _Badge.neutral(label),
         },
         ...switch (roll.expiryStatus(today)) {
           ExpiryStatus.expired => [
@@ -86,10 +94,8 @@ class RollBadges extends StatelessWidget {
           ],
           null => const <Widget>[],
         },
-        if (roll.scans.isNotEmpty)
-          _Badge(text.digitized, colors.secondary, colors.onSecondary),
-        if (roll.stockArchived)
-          _Badge(text.stockArchived, colors.secondary, colors.onSecondary),
+        if (roll.scans.isNotEmpty) _Badge.neutral(text.digitized),
+        if (roll.stockArchived) _Badge.neutral(text.stockArchived),
       ],
     );
   }

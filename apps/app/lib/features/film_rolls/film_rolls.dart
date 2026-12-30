@@ -14,11 +14,11 @@ class FilmRolls extends ChangeNotifier {
 
   /// Newest first. Null until a read succeeds, which is not the same as empty.
   List<FilmRoll>? all;
-  bool loading = false;
+  bool fetching = false;
 
   /// False when the read failed; the rolls read before stay.
   Future<bool> load() async {
-    loading = true;
+    fetching = true;
     _notify();
     var read = false;
     try {
@@ -34,7 +34,7 @@ class FilmRolls extends ChangeNotifier {
     } catch (_) {
       // No connection, or an answer that is not a roll list.
     }
-    loading = false;
+    fetching = false;
     _notify();
     return read;
   }

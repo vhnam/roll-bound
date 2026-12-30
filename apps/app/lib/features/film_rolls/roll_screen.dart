@@ -85,15 +85,11 @@ class RollScreen extends StatelessWidget {
           text.developmentProcess,
           roll.process == null
               ? null
-              : text.processName(selectable(roll.process!)),
+              : text.processName(selectKey(roll.process!)),
         ),
       ]),
       _Section(text.development, [
-        (
-          'developmentBy',
-          text.developmentBy,
-          roll.selfDeveloped ? text.selfDeveloped : roll.developmentLabName,
-        ),
+        ('developmentBy', text.developmentBy, developedBy(text, roll)),
         ('submissionDate', text.submissionDate, date(roll.submissionDate)),
         ('pushPull', text.pushPull, '${roll.pushPull}'),
         ('negativeCode', text.negativeCode, roll.negativeCode),
@@ -158,7 +154,7 @@ class RollScreen extends StatelessWidget {
             // A camera's “35mm” is a roll's “135”.
             loading.cameraFormat == '35mm'
                 ? '135 (35 mm)'
-                : text.formatName(selectable(loading.cameraFormat)),
+                : text.formatName(selectKey(loading.cameraFormat)),
           ),
           ('loadedDate', text.loadedDate, date(loading.loadedDate)),
           ('unloadedDate', text.unloadedDate, date(loading.unloadedDate)),

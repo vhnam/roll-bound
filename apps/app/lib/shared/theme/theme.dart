@@ -31,12 +31,12 @@ class StatusColors extends ThemeExtension<StatusColors> {
       );
 
   @override
-  StatusColors lerp(StatusColors? other, double t) => other == null
+  StatusColors lerp(StatusColors? other, double fraction) => other == null
       ? this
       : StatusColors(
-          success: Color.lerp(success, other.success, t)!,
-          warning: Color.lerp(warning, other.warning, t)!,
-          info: Color.lerp(info, other.info, t)!,
+          success: Color.lerp(success, other.success, fraction)!,
+          warning: Color.lerp(warning, other.warning, fraction)!,
+          info: Color.lerp(info, other.info, fraction)!,
         );
 }
 
