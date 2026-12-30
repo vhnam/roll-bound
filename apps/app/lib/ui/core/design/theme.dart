@@ -212,8 +212,28 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
       foregroundColor: colors.onPrimary,
       shape: squareShape,
     ),
-    navigationBarTheme: const NavigationBarThemeData(
+    // The chosen destination is marked by `LineNavigationBar`'s line.
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: colors.surface,
+      indicatorColor: Colors.transparent,
       indicatorShape: squareShape,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? colors.onSurface
+              : muted,
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => captionStyle.copyWith(
+          color: states.contains(WidgetState.selected)
+              ? colors.onSurface
+              : muted,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w600
+              : null,
+        ),
+      ),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       isDense: true,

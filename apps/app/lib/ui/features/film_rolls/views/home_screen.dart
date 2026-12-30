@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/section.dart';
@@ -33,10 +34,11 @@ class HomeScreen extends StatelessWidget {
       builder: (context, _) {
         final all = rolls.all;
         return Scaffold(
-          appBar: AppBar(title: Text(text.home), actions: [accountButton]),
+          appBar: BrandAppBar(actions: [accountButton]),
           body: SafeArea(
             child: Column(
               children: [
+                PageTitle(text.home),
                 if (rolls.restored)
                   Padding(
                     key: const Key('restored'),

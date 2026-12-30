@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
@@ -50,12 +51,15 @@ class _StocksScreenState extends State<StocksScreen> {
       child: ListenableBuilder(
         listenable: stocks,
         builder: (context, _) => Scaffold(
-          appBar: AppBar(
-            title: Text(text.filmStocks),
-            actions: [widget.accountButton],
-            bottom: !stocks.read
-                ? null
-                : TabBar(
+          appBar: BrandAppBar(actions: [widget.accountButton]),
+          body: SafeArea(
+            child: Column(
+              children: [
+                PageTitle(text.filmStocks),
+                if (!stocks.read)
+                  Expanded(child: _unread(text))
+                else ...[
+                  TabBar(
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     tabs: [
@@ -80,23 +84,17 @@ class _StocksScreenState extends State<StocksScreen> {
                         ),
                     ],
                   ),
-          ),
-          body: SafeArea(
-            child: !stocks.read
-                ? _unread(text)
-                : Column(
-                    children: [
-                      _searchField(text),
-                      Expanded(
-                        child: TabBarView(
-                          children: [
-                            for (final tab in stockTabs)
-                              _list(context, text, tab),
-                          ],
-                        ),
-                      ),
-                    ],
+                  _searchField(text),
+                  Expanded(
+                    child: TabBarView(
+                      children: [
+                        for (final tab in stockTabs) _list(context, text, tab),
+                      ],
+                    ),
                   ),
+                ],
+              ],
+            ),
           ),
         ),
       ),

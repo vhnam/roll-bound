@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
@@ -51,15 +52,7 @@ class _SignInScreenState extends State<SignInScreen> {
       SignInFailure.usePassword => text.usePassword,
     };
     return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          spacing: Space.md,
-          children: [
-            Image.asset('assets/logo.png', width: 32, height: 32),
-            const Text('Rollbound'),
-          ],
-        ),
-      ),
+      appBar: const BrandAppBar(),
       body: SafeArea(
         child: AutofillGroup(
           child: Form(

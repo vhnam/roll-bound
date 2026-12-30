@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/home_screen.dart';
@@ -85,7 +86,7 @@ class _SignedInScreenState extends State<SignedInScreen> {
             StocksScreen(stocks: _stocks, accountButton: accountButton),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: LineNavigationBar(
           selectedIndex: _screen,
           onDestinationSelected: (index) {
             // Read when first opened, and again after a read that failed.

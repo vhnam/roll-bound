@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
@@ -36,12 +37,27 @@ class RollsScreen extends StatelessWidget {
       builder: (context, _) {
         final all = rolls.all;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(text.rolls),
-            actions: [accountButton],
-            bottom: all == null
-                ? null
-                : TabBar(
+          appBar: BrandAppBar(actions: [accountButton]),
+          floatingActionButton: all == null
+              ? null
+              : FloatingActionButton.extended(
+                  key: const Key('add-rolls'),
+                  icon: const Icon(Icons.add),
+                  label: Text(text.addRolls),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AddRollsScreen(rolls: rolls),
+                    ),
+                  ),
+                ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                PageTitle(text.rolls),
+                if (all == null)
+                  Expanded(child: RollsUnread(rolls: rolls))
+                else ...[
+                  TabBar(
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     tabs: [
@@ -65,34 +81,17 @@ class RollsScreen extends StatelessWidget {
                         ),
                     ],
                   ),
-          ),
-          floatingActionButton: all == null
-              ? null
-              : FloatingActionButton.extended(
-                  key: const Key('add-rolls'),
-                  icon: const Icon(Icons.add),
-                  label: Text(text.addRolls),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => AddRollsScreen(rolls: rolls),
+                  _searchField(text),
+                  Expanded(
+                    child: TabBarView(
+                      children: [
+                        for (final tab in rollTabs) _list(text, all, tab),
+                      ],
                     ),
                   ),
-                ),
-          body: SafeArea(
-            child: all == null
-                ? RollsUnread(rolls: rolls)
-                : Column(
-                    children: [
-                      _searchField(text),
-                      Expanded(
-                        child: TabBarView(
-                          children: [
-                            for (final tab in rollTabs) _list(text, all, tab),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                ],
+              ],
+            ),
           ),
         );
       },
