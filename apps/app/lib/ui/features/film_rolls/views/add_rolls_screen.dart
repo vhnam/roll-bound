@@ -1,6 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/app_select.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
+import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
@@ -124,30 +127,33 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
         // A new stock starts the field again, with its own formats.
         KeyedSubtree(
           key: ValueKey(_stock?.id),
-          child: DropdownButtonFormField<String>(
-            key: const Key('format'),
-            initialValue: _format,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: text.format,
-              errorText: errorFor('format'),
+          child: Labeled(
+            label: text.format,
+            child: AppSelect<String>(
+              key: const Key('format'),
+              initialValue: _format,
+              decoration: InputDecoration(
+                hintText: text.formatPlaceholder,
+                errorText: errorFor('format'),
+              ),
+              validator: (value) => value == null ? text.chooseFormat : null,
+              items: [
+                for (final format in _stock?.formats ?? const <String>[])
+                  DropdownMenuItem(
+                    key: Key('format-$format'),
+                    value: format,
+                    child: Text(formatLabel(text, format)),
+                  ),
+              ],
+              onChanged: (format) => setState(() => _format = format),
             ),
-            validator: (value) => value == null ? text.chooseFormat : null,
-            items: [
-              for (final format in _stock?.formats ?? const <String>[])
-                DropdownMenuItem(
-                  key: Key('format-$format'),
-                  value: format,
-                  child: Text(formatLabel(text, format)),
-                ),
-            ],
-            onChanged: (format) => setState(() => _format = format),
           ),
         ),
         NumberField(
           key: const Key('quantity'),
           controller: _quantity,
           label: text.quantity,
+          placeholder: text.quantityPlaceholder,
           min: 1,
           max: 100,
           required: true,
@@ -157,13 +163,14 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
           key: const Key('exposureCapacity'),
           controller: _capacity,
           label: text.exposureCapacity,
+          placeholder: text.framesPlaceholder,
           min: 1,
           max: 999,
           errorText: errorFor('exposureCapacity'),
         ),
         if (_format == '135')
           Wrap(
-            spacing: 8,
+            spacing: Space.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(text.fillWith),
@@ -180,46 +187,51 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
           key: const Key('expiryYear'),
           controller: _year,
           label: text.expiryYear,
+          placeholder: text.expiryYearPlaceholder,
           min: 1,
           max: 9999,
           errorText: errorFor('expiryYear'),
         ),
-        DropdownButtonFormField<int?>(
-          key: const Key('expiryMonth'),
-          initialValue: _month,
-          decoration: InputDecoration(
-            labelText: text.expiryMonth,
-            errorText: errorFor('expiryMonth'),
-          ),
-          validator: (month) => month != null && _year.text.trim().isEmpty
-              ? text.expiryYearRequired
-              : null,
-          items: [
-            DropdownMenuItem(
-              key: const Key('month-none'),
-              child: Text(text.notRecorded),
-            ),
-            for (var month = 1; month <= 12; month++)
+        Labeled(
+          label: text.expiryMonth,
+          child: AppSelect<int?>(
+            key: const Key('expiryMonth'),
+            initialValue: _month,
+            decoration: InputDecoration(errorText: errorFor('expiryMonth')),
+            validator: (month) => month != null && _year.text.trim().isEmpty
+                ? text.expiryYearRequired
+                : null,
+            items: [
               DropdownMenuItem(
-                key: Key('month-$month'),
-                value: month,
-                child: Text(months.format(DateTime(2000, month))),
+                key: const Key('month-none'),
+                child: Text(text.notRecorded),
               ),
-          ],
-          onChanged: (month) => setState(() => _month = month),
+              for (var month = 1; month <= 12; month++)
+                DropdownMenuItem(
+                  key: Key('month-$month'),
+                  value: month,
+                  child: Text(months.format(DateTime(2000, month))),
+                ),
+            ],
+            onChanged: (month) => setState(() => _month = month),
+          ),
         ),
-        TextFormField(
-          key: const Key('source'),
-          controller: _source,
-          maxLength: 200,
-          decoration: InputDecoration(
-            labelText: text.source,
-            errorText: errorFor('source'),
+        Labeled(
+          label: text.source,
+          child: TextFormField(
+            key: const Key('source'),
+            controller: _source,
+            maxLength: 200,
+            decoration: InputDecoration(
+              hintText: text.sourcePlaceholder,
+              errorText: errorFor('source'),
+            ),
           ),
         ),
         MoneyFields(
           name: 'purchasePrice',
           label: text.price,
+          placeholder: text.pricePlaceholder,
           bothMessage: text.priceBoth,
           amountKey: const Key('price'),
           currencyKey: const Key('currency'),
@@ -267,34 +279,38 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
       },
       onSelected: _choose,
       fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
-          TextFormField(
-            key: const Key('stock'),
-            controller: controller,
-            focusNode: focusNode,
-            autocorrect: false,
-            decoration: InputDecoration(
-              labelText: text.filmStock,
-              prefixIcon: const Icon(Icons.search),
-              errorText: refused,
+          Labeled(
+            label: text.filmStock,
+            child: TextFormField(
+              key: const Key('stock'),
+              controller: controller,
+              focusNode: focusNode,
+              autocorrect: false,
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: text.filmStockPlaceholder,
+                errorText: refused,
+              ),
+              // Edited text is no longer the chosen stock.
+              onChanged: (value) {
+                if (_stock case final stock?
+                    when value != _label(text, stock)) {
+                  _choose(null);
+                }
+              },
+              onFieldSubmitted: (_) => onSubmitted(),
+              validator: (_) => _stock == null ? text.chooseStock : null,
             ),
-            // Edited text is no longer the chosen stock.
-            onChanged: (value) {
-              if (_stock case final stock? when value != _label(text, stock)) {
-                _choose(null);
-              }
-            },
-            onFieldSubmitted: (_) => onSubmitted(),
-            validator: (_) => _stock == null ? text.chooseStock : null,
           ),
     );
     // Not a helper text, which an error would replace.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
+      spacing: Space.xs,
       children: [
         field,
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
           child: Text(
             text.stockHelp,
             style: Theme.of(context).textTheme.bodySmall,

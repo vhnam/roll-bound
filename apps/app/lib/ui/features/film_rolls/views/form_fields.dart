@@ -1,62 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/tokens.dart';
+import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
-import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
-
-/// An optional day up to today, chosen in the platform's calendar.
-class DateField extends StatelessWidget {
-  const DateField({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.today,
-    required this.onChanged,
-    this.errorText,
-  });
-
-  final String label;
-
-  /// "yyyy-mm-dd", or null when not recorded.
-  final String? value;
-  final DateTime today;
-  final ValueChanged<String?> onChanged;
-  final String? errorText;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).languageCode;
-    return InkWell(
-      onTap: () async {
-        final day = await showDatePicker(
-          context: context,
-          initialDate: value == null ? today : DateTime.parse(value!),
-          firstDate: DateTime(1900),
-          lastDate: today,
-        );
-        if (day != null) {
-          onChanged(isoDate(day));
-        }
-      },
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          errorText: errorText,
-          suffixIcon: value == null
-              ? const Icon(Icons.calendar_today_outlined)
-              : IconButton(
-                  tooltip: text.clearDate,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => onChanged(null),
-                ),
-        ),
-        isEmpty: value == null,
-        child: value == null ? null : Text(formatDate(value!, locale)),
-      ),
-    );
-  }
-}
 
 /// A whole number from [min] to [max], optional unless [required].
 class NumberField extends StatelessWidget {
@@ -64,6 +11,7 @@ class NumberField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
+    required this.placeholder,
     required this.min,
     required this.max,
     this.errorText,
@@ -71,23 +19,26 @@ class NumberField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final String label;
+  final String label, placeholder;
   final int min, max;
   final String? errorText;
   final bool required;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    keyboardType: TextInputType.number,
-    decoration: InputDecoration(labelText: label, errorText: errorText),
-    validator: (value) {
-      if (value!.trim().isEmpty && !required) return null;
-      final number = int.tryParse(value.trim());
-      return number == null || number < min || number > max
-          ? AppLocalizations.of(context).numberBetween(min, max)
-          : null;
-    },
+  Widget build(BuildContext context) => Labeled(
+    label: label,
+    child: TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      decoration: InputDecoration(hintText: placeholder, errorText: errorText),
+      validator: (value) {
+        if (value!.trim().isEmpty && !required) return null;
+        final number = int.tryParse(value.trim());
+        return number == null || number < min || number > max
+            ? AppLocalizations.of(context).numberBetween(min, max)
+            : null;
+      },
+    ),
   );
 }
 
@@ -101,28 +52,32 @@ class NotesField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
+    required this.placeholder,
     this.errorText,
     this.maxLength = 1000,
     this.requiredMessage,
   });
 
   final TextEditingController controller;
-  final String label;
+  final String label, placeholder;
   final String? errorText, requiredMessage;
   final int maxLength;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
-    controller: controller,
-    validator: (value) => value!.trim().isEmpty ? requiredMessage : null,
-    maxLength: maxLength,
-    minLines: 3,
-    maxLines: null,
-    textCapitalization: TextCapitalization.sentences,
-    decoration: InputDecoration(
-      labelText: label,
-      errorText: errorText,
-      errorMaxLines: 3,
+  Widget build(BuildContext context) => Labeled(
+    label: label,
+    child: TextFormField(
+      controller: controller,
+      validator: (value) => value!.trim().isEmpty ? requiredMessage : null,
+      maxLength: maxLength,
+      minLines: 3,
+      maxLines: null,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(
+        hintText: placeholder,
+        errorText: errorText,
+        errorMaxLines: 3,
+      ),
     ),
   );
 }
@@ -162,6 +117,7 @@ class MoneyFields extends StatelessWidget {
     super.key,
     required this.name,
     required this.label,
+    required this.placeholder,
     required this.bothMessage,
     required this.amountKey,
     required this.currencyKey,
@@ -170,7 +126,7 @@ class MoneyFields extends StatelessWidget {
     required this.errorFor,
   });
 
-  final String name, label, bothMessage;
+  final String name, label, placeholder, bothMessage;
   final Key amountKey, currencyKey;
   final TextEditingController amount, currency;
   final String? Function(String field) errorFor;
@@ -194,43 +150,48 @@ class MoneyFields extends StatelessWidget {
         value.isEmpty && other.text.trim().isNotEmpty ? bothMessage : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: Space.lg,
       children: [
-        TextFormField(
-          key: amountKey,
-          controller: amount,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: label,
-            errorText: errorFor(name) ?? errorFor('$name.amount'),
-            errorMaxLines: 3,
+        Labeled(
+          label: label,
+          child: TextFormField(
+            key: amountKey,
+            controller: amount,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              hintText: placeholder,
+              errorText: errorFor(name) ?? errorFor('$name.amount'),
+              errorMaxLines: 3,
+            ),
+            validator: (value) {
+              final entered = value!.trim();
+              // A comma is not read as a decimal point: it may group thousands.
+              return both(currency, entered) ??
+                  (entered.isEmpty || RegExp(r'^\d+(\.\d+)?$').hasMatch(entered)
+                      ? null
+                      : text.amountFormat);
+            },
           ),
-          validator: (value) {
-            final entered = value!.trim();
-            // A comma is not read as a decimal point: it may group thousands.
-            return both(currency, entered) ??
-                (entered.isEmpty || RegExp(r'^\d+(\.\d+)?$').hasMatch(entered)
-                    ? null
-                    : text.amountFormat);
-          },
         ),
-        TextFormField(
-          key: currencyKey,
-          controller: currency,
-          textCapitalization: TextCapitalization.characters,
-          decoration: InputDecoration(
-            labelText: text.currency,
-            hintText: text.currencyHint,
-            errorText: errorFor('$name.currency'),
-            errorMaxLines: 3,
+        Labeled(
+          label: text.currency,
+          child: TextFormField(
+            key: currencyKey,
+            controller: currency,
+            textCapitalization: TextCapitalization.characters,
+            decoration: InputDecoration(
+              hintText: text.currencyHint,
+              errorText: errorFor('$name.currency'),
+              errorMaxLines: 3,
+            ),
+            validator: (value) {
+              final code = value!.trim();
+              return both(amount, code) ??
+                  (code.isEmpty || RegExp(r'^[A-Za-z]{3}$').hasMatch(code)
+                      ? null
+                      : text.currencyFormat);
+            },
           ),
-          validator: (value) {
-            final code = value!.trim();
-            return both(amount, code) ??
-                (code.isEmpty || RegExp(r'^[A-Za-z]{3}$').hasMatch(code)
-                    ? null
-                    : text.currencyFormat);
-          },
         ),
       ],
     );

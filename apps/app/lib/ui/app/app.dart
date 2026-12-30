@@ -12,7 +12,7 @@ import 'package:rollbound/ui/app/signed_in_screen.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/data/services/google_auth.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
-import 'package:rollbound/ui/core/theme.dart';
+import 'package:rollbound/ui/core/design/theme.dart';
 
 class MainApp extends StatefulWidget {
   const MainApp({

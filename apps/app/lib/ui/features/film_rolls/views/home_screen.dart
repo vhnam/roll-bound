@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/empty_state.dart';
+import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/expiring_screen.dart';
@@ -34,7 +38,16 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 if (rolls.restored)
-                  _Notice(text.restored, key: const Key('restored'), top: 8),
+                  Padding(
+                    key: const Key('restored'),
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.lg,
+                      Space.sm,
+                      Space.lg,
+                      0,
+                    ),
+                    child: Notice(child: Text(text.restored)),
+                  ),
                 Expanded(
                   child: all == null
                       ? RollsUnread(rolls: rolls)
@@ -43,6 +56,7 @@ class HomeScreen extends StatelessWidget {
                           child: ListView(
                             key: const Key('home'),
                             physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.all(Space.lg),
                             children: _sections(context, text, all),
                           ),
                         ),
@@ -59,59 +73,111 @@ class HomeScreen extends StatelessWidget {
     BuildContext context,
     AppLocalizations text,
     List<FilmRoll> all,
-  ) => [
-    if (rolls.ownsCamera == false)
-      _Notice(text.noCamera, key: const Key('no-camera'), top: 12),
-    if (all.isEmpty)
-      Padding(
-        key: const Key('home-empty'),
-        padding: const EdgeInsets.all(32),
-        child: Text(text.noRollsYet, textAlign: TextAlign.center),
-      )
-    else
-      for (final status in _counted)
-        ListTile(
+  ) {
+    final sections = [
+      if (rolls.ownsCamera == false)
+        Notice(key: const Key('no-camera'), child: Text(text.noCamera)),
+      if (all.isEmpty)
+        EmptyState(
+          key: const Key('home-empty'),
+          icon: Icons.camera_roll_outlined,
+          title: text.noRollsYet,
+        )
+      else
+        _counts(context, text),
+      ?_rolls(
+        context,
+        text,
+        title: text.rollStatus('loaded'),
+        rows: rolls.inTab('loaded'),
+        details: (roll) => [
+          Text(roll.loading?.cameraTitle ?? text.cameraNotRecorded),
+          Text(
+            roll.shootingIso == null
+                ? text.shootingIsoNotRecorded
+                : text.shootingIsoValue('${roll.shootingIso}'),
+          ),
+        ],
+      ),
+      ?_rolls(
+        context,
+        text,
+        title: text.rollStatus('sentToLab'),
+        rows: rolls.inTab('sentToLab'),
+        details: (roll) {
+          final days = roll.daysSinceSubmission(rolls.today);
+          return [
+            Text(developedBy(text, roll) ?? text.labNotRecorded),
+            if (roll.submissionDate == null)
+              Text(text.submissionDateNotRecorded),
+            if (days != null)
+              Text(text.daysAtLab(days), key: const Key('days-at-lab')),
+          ];
+        },
+      ),
+      ?_expiring(context, text, all),
+    ];
+    return [
+      for (final section in sections)
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.lg),
+          child: section,
+        ),
+    ];
+  }
+
+  /// The web's row of counts, two to a row on a phone.
+  Widget _counts(BuildContext context, AppLocalizations text) {
+    final theme = Theme.of(context);
+    final line = BorderSide(color: theme.colorScheme.outlineVariant);
+    Widget count(String status) => Expanded(
+      // The web divides its counts with lines.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(right: line, bottom: line),
+        ),
+        child: InkWell(
           key: Key('home-count-$status'),
-          title: Text(
-            status == 'developed' ? text.completed : text.rollStatus(status),
-          ),
-          trailing: Text(
-            '${rolls.inTab(status).length}',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
           onTap: () => onOpenStatus(status),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.xs,
+              children: [
+                Text(
+                  status == 'developed'
+                      ? text.completed
+                      : text.rollStatus(status),
+                  style: theme.textTheme.bodySmall,
+                ),
+                Text(
+                  '${rolls.inTab(status).length}',
+                  style: theme.textTheme.titleLarge,
+                ),
+              ],
+            ),
+          ),
         ),
-    ..._rolls(
-      context,
-      text,
-      title: text.rollStatus('loaded'),
-      rows: rolls.inTab('loaded'),
-      details: (roll) => [
-        Text(roll.loading?.cameraTitle ?? text.cameraNotRecorded),
-        Text(
-          roll.shootingIso == null
-              ? text.shootingIsoNotRecorded
-              : text.shootingIsoValue('${roll.shootingIso}'),
+      ),
+    );
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          children: [
+            for (var i = 0; i < _counted.length; i += 2)
+              Row(
+                children: [
+                  for (final status in _counted.skip(i).take(2)) count(status),
+                ],
+              ),
+          ],
         ),
-      ],
-    ),
-    ..._rolls(
-      context,
-      text,
-      title: text.rollStatus('sentToLab'),
-      rows: rolls.inTab('sentToLab'),
-      details: (roll) {
-        final days = roll.daysSinceSubmission(rolls.today);
-        return [
-          Text(developedBy(text, roll) ?? text.labNotRecorded),
-          if (roll.submissionDate == null) Text(text.submissionDateNotRecorded),
-          if (days != null)
-            Text(text.daysAtLab(days), key: const Key('days-at-lab')),
-        ];
-      },
-    ),
-    ..._expiring(context, text, all),
-  ];
+      ),
+    );
+  }
 
   /// The statuses that can still need the photographer, then the finished rolls.
   static const _counted = [
@@ -122,82 +188,63 @@ class HomeScreen extends StatelessWidget {
     'developed',
   ];
 
-  List<Widget> _expiring(
+  Widget? _expiring(
     BuildContext context,
     AppLocalizations text,
     List<FilmRoll> all,
   ) {
     final groups = expiringSoon(all, rolls.today);
-    return [
-      if (groups.isNotEmpty) _Heading(text.shootFirst),
-      for (final group in groups)
-        ListTile(
-          key: Key('expiring-${group.first.filmStockId}-${group.first.format}'),
-          title: Text(rollTitle(text, group.first)),
-          subtitle: Text(
-            text.expiringGroup(group.length, group.first.expiryLabel!),
-          ),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => ExpiringScreen(
-                rolls: rolls,
-                filmStockId: group.first.filmStockId,
-                format: group.first.format,
+    if (groups.isEmpty) return null;
+    return Section(
+      title: text.shootFirst,
+      divided: true,
+      children: [
+        for (final group in groups)
+          ListTile(
+            key: Key(
+              'expiring-${group.first.filmStockId}-${group.first.format}',
+            ),
+            title: Text(rollTitle(text, group.first)),
+            subtitle: Text(
+              text.expiringGroup(group.length, group.first.expiryLabel!),
+            ),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ExpiringScreen(
+                  rolls: rolls,
+                  filmStockId: group.first.filmStockId,
+                  format: group.first.format,
+                ),
               ),
             ),
           ),
-        ),
-    ];
+      ],
+    );
   }
 
-  /// A heading and its rolls, each opening its details; nothing for no rolls.
-  List<Widget> _rolls(
+  /// A titled card of rolls, each opening its details; null for no rolls.
+  Widget? _rolls(
     BuildContext context,
     AppLocalizations text, {
     required String title,
     required List<FilmRoll> rows,
     required List<Widget> Function(FilmRoll) details,
-  }) => [
-    if (rows.isNotEmpty) _Heading(title),
-    for (final roll in rows)
-      ListTile(
-        key: Key('home-roll-${roll.id}'),
-        title: Text(rollTitle(text, roll)),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text(roll.shortId), ...details(roll)],
-        ),
-        onTap: () => openRoll(context, rolls, roll.id),
-      ),
-  ];
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice(this.message, {super.key, required this.top});
-
-  final String message;
-  final double top;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(16, top, 16, 0),
-    child: Card(
-      child: Padding(padding: const EdgeInsets.all(16), child: Text(message)),
-    ),
-  );
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    header: true,
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 4),
-      child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-    ),
-  );
+  }) => rows.isEmpty
+      ? null
+      : Section(
+          title: title,
+          divided: true,
+          children: [
+            for (final roll in rows)
+              ListTile(
+                key: Key('home-roll-${roll.id}'),
+                title: Text(rollTitle(text, roll)),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [Text(roll.shortId), ...details(roll)],
+                ),
+                onTap: () => openRoll(context, rolls, roll.id),
+              ),
+          ],
+        );
 }

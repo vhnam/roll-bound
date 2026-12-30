@@ -176,5 +176,21 @@
   "saveDiscard": "Xác nhận bỏ cuộn phim",
   "rollDiscarded": "Đã bỏ cuộn phim.",
   "returnToStock": "Trả về kho",
-  "rollReturned": "Đã trả cuộn phim về kho."
+  "rollReturned": "Đã trả cuộn phim về kho.",
+  "emailPlaceholder": "VD: hello@example.com",
+  "passwordPlaceholder": "Mật khẩu của bạn",
+  "filmStockPlaceholder": "Tìm loại phim",
+  "formatPlaceholder": "Chọn định dạng…",
+  "quantityPlaceholder": "VD: 1",
+  "framesPlaceholder": "VD: 36",
+  "isoPlaceholder": "VD: 400",
+  "expiryYearPlaceholder": "VD: 2028",
+  "sourcePlaceholder": "VD: Cửa hàng máy ảnh hoặc quà tặng",
+  "pricePlaceholder": "VD: 12.50",
+  "shootingNotesPlaceholder": "VD: Chụp khi thiếu sáng",
+  "processingNotesPlaceholder": "VD: Hai khung hình bị xước",
+  "discardReasonPlaceholder": "VD: Bị lọt sáng",
+  "negativeCodePlaceholder": "VD: A-1024",
+  "labPlaceholder": "Chọn phòng lab",
+  "datePlaceholder": "Chọn ngày"
 }

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
@@ -31,7 +33,7 @@ class RollScreen extends StatelessWidget {
               child: SingleChildScrollView(
                 key: const Key('roll-details'),
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(Space.lg),
                 child: roll == null
                     ? Text(text.rollGone, key: const Key('roll-gone'))
                     : Column(
@@ -106,11 +108,11 @@ class RollScreen extends StatelessWidget {
         ),
       ),
       Text(roll.shortId, style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 8),
+      const SizedBox(height: Space.sm),
       RollBadges(roll: roll, today: rolls.today),
       for (final action in actionsFor(roll.status))
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: Space.md),
           child: _actionButton(context, text, roll.id, action),
         ),
       _Section(text.roll, [
@@ -216,44 +218,36 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final quiet = theme.textTheme.bodySmall!.copyWith(
+    final quiet = theme.textTheme.bodyMedium!.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(title, style: theme.textTheme.titleMedium),
-              ),
-              for (final (name, label, value) in fields)
-                MergeSemantics(
-                  key: Key('field-$name'),
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: quiet),
-                        value == null
-                            ? Text(
-                                AppLocalizations.of(context).notRecorded,
-                                key: const Key('missing'),
-                                style: quiet,
-                              )
-                            : Text(value),
-                      ],
-                    ),
+      padding: const EdgeInsets.only(top: Space.lg),
+      child: Section(
+        title: title,
+        children: [
+          for (final (name, label, value) in fields)
+            MergeSemantics(
+              key: Key('field-$name'),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.md,
+                children: [
+                  Expanded(flex: 2, child: Text(label, style: quiet)),
+                  Expanded(
+                    flex: 3,
+                    child: value == null
+                        ? Text(
+                            AppLocalizations.of(context).notRecorded,
+                            key: const Key('missing'),
+                            style: quiet,
+                          )
+                        : Text(value),
                   ),
-                ),
-            ],
-          ),
-        ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

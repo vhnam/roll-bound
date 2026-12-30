@@ -590,4 +590,52 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rollReturned => 'Đã trả cuộn phim về kho.';
+
+  @override
+  String get emailPlaceholder => 'VD: hello@example.com';
+
+  @override
+  String get passwordPlaceholder => 'Mật khẩu của bạn';
+
+  @override
+  String get filmStockPlaceholder => 'Tìm loại phim';
+
+  @override
+  String get formatPlaceholder => 'Chọn định dạng…';
+
+  @override
+  String get quantityPlaceholder => 'VD: 1';
+
+  @override
+  String get framesPlaceholder => 'VD: 36';
+
+  @override
+  String get isoPlaceholder => 'VD: 400';
+
+  @override
+  String get expiryYearPlaceholder => 'VD: 2028';
+
+  @override
+  String get sourcePlaceholder => 'VD: Cửa hàng máy ảnh hoặc quà tặng';
+
+  @override
+  String get pricePlaceholder => 'VD: 12.50';
+
+  @override
+  String get shootingNotesPlaceholder => 'VD: Chụp khi thiếu sáng';
+
+  @override
+  String get processingNotesPlaceholder => 'VD: Hai khung hình bị xước';
+
+  @override
+  String get discardReasonPlaceholder => 'VD: Bị lọt sáng';
+
+  @override
+  String get negativeCodePlaceholder => 'VD: A-1024';
+
+  @override
+  String get labPlaceholder => 'Chọn phòng lab';
+
+  @override
+  String get datePlaceholder => 'Chọn ngày';
 }

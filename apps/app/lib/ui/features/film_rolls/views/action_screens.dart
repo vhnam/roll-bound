@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/date_field.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/new_id.dart';
@@ -102,6 +103,7 @@ class _LoadScreenState extends State<_LoadScreen> {
           key: const Key('shootingIso'),
           controller: _iso,
           label: text.shootingIso,
+          placeholder: text.isoPlaceholder,
           min: 1,
           max: 25600,
           errorText: errorFor('shootingIso'),
@@ -348,6 +350,7 @@ class _UnloadScreenState extends State<_UnloadScreen> {
           key: const Key('exposedFrames'),
           controller: _frames,
           label: text.exposedFrames,
+          placeholder: text.framesPlaceholder,
           min: 0,
           max: 999,
           errorText: errorFor('exposedFrames'),
@@ -356,6 +359,7 @@ class _UnloadScreenState extends State<_UnloadScreen> {
           key: const Key('shootingNotes'),
           controller: _notes,
           label: text.shootingNotes,
+          placeholder: text.shootingNotesPlaceholder,
           errorText: errorFor('shootingNotes'),
         ),
       ],
@@ -402,6 +406,7 @@ class _DiscardScreenState extends State<_DiscardScreen> {
           key: const Key('reason'),
           controller: _reason,
           label: text.discardReason,
+          placeholder: text.discardReasonPlaceholder,
           maxLength: 2000,
           requiredMessage: text.enterReason,
           // The entry is checked here, so the server refuses the reason only

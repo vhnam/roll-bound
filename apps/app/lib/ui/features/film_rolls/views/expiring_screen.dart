@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
@@ -39,12 +40,9 @@ class ExpiringScreen extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   if (group == null)
-                    Padding(
-                      padding: const EdgeInsets.all(32),
-                      child: Text(
-                        text.noRollsFound,
-                        textAlign: TextAlign.center,
-                      ),
+                    EmptyState(
+                      icon: Icons.camera_roll_outlined,
+                      title: text.noRollsFound,
                     )
                   else
                     for (final roll in group) RollRow(rolls: rolls, roll: roll),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
@@ -105,7 +107,7 @@ class _SaveFormState extends State<SaveForm> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: Space.sm,
           children: [Text(text.leaveLost), Text(text.leaveUnconfirmed)],
         ),
         actions: [
@@ -128,7 +130,6 @@ class _SaveFormState extends State<SaveForm> {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return ListenableBuilder(
       listenable: widget.rolls,
       builder: (context, _) {
@@ -142,14 +143,14 @@ class _SaveFormState extends State<SaveForm> {
           body: SafeArea(
             // Not a lazy list: a field scrolled away must still be validated.
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(Space.lg),
               child: unavailable != null
                   ? Text(unavailable, key: const Key('form-unavailable'))
                   : Form(
                       key: _form,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: 16,
+                        spacing: Space.lg,
                         children: [
                           ...widget.fields(
                             context,
@@ -160,8 +161,9 @@ class _SaveFormState extends State<SaveForm> {
                           if (_failure case final failure?)
                             Semantics(
                               liveRegion: true,
-                              child: Text(
-                                switch (failure.problem) {
+                              child: Notice(
+                                error: true,
+                                child: Text(switch (failure.problem) {
                                   ActionProblem.changed => text.rollChanged,
                                   ActionProblem.unconfirmed =>
                                     text.saveUncertain,
@@ -175,11 +177,7 @@ class _SaveFormState extends State<SaveForm> {
                                   ActionProblem.alreadyAdded =>
                                     text.alreadyAdded,
                                   ActionProblem.refused => text.actionRefused,
-                                },
-                                key: Key('failure-${failure.problem.name}'),
-                                style: TextStyle(
-                                  color: theme.colorScheme.error,
-                                ),
+                                }, key: Key('failure-${failure.problem.name}')),
                               ),
                             ),
                           if (_failure?.problem == ActionProblem.unconfirmed)

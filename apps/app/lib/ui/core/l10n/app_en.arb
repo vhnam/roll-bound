@@ -279,5 +279,21 @@
   "saveDiscard": "Save discard",
   "rollDiscarded": "Roll discarded.",
   "returnToStock": "Return to stock",
-  "rollReturned": "Roll returned to stock."
+  "rollReturned": "Roll returned to stock.",
+  "emailPlaceholder": "e.g. hello@example.com",
+  "passwordPlaceholder": "Your password",
+  "filmStockPlaceholder": "Search film stocks",
+  "formatPlaceholder": "Choose format…",
+  "quantityPlaceholder": "e.g. 1",
+  "framesPlaceholder": "e.g. 36",
+  "isoPlaceholder": "e.g. 400",
+  "expiryYearPlaceholder": "e.g. 2028",
+  "sourcePlaceholder": "e.g. Camera store or gift",
+  "pricePlaceholder": "e.g. 12.50",
+  "shootingNotesPlaceholder": "e.g. Shot in low light",
+  "processingNotesPlaceholder": "e.g. Scratches on two frames",
+  "discardReasonPlaceholder": "e.g. Light leak",
+  "negativeCodePlaceholder": "e.g. A-1024",
+  "labPlaceholder": "Choose a lab",
+  "datePlaceholder": "Choose a date"
 }

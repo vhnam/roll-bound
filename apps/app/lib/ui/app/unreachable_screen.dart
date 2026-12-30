@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 class UnreachableScreen extends StatelessWidget {
@@ -11,19 +13,13 @@ class UnreachableScreen extends StatelessWidget {
     final text = AppLocalizations.of(context);
     return Scaffold(
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(text.noConnection, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton(
-                key: const Key('retry'),
-                onPressed: onRetry,
-                child: Text(text.retry),
-              ),
-            ],
+        child: EmptyState(
+          icon: Icons.cloud_off_outlined,
+          title: text.noConnection,
+          action: FilledButton(
+            key: const Key('retry'),
+            onPressed: onRetry,
+            child: Text(text.retry),
           ),
         ),
       ),

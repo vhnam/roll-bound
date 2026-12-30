@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/app_select.dart';
+import 'package:rollbound/ui/core/design/date_field.dart';
+import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
@@ -156,20 +159,19 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             ?.where((lab) => lab.id == _labId)
             .firstOrNull;
         return [
-          DropdownButtonFormField<_Provider>(
-            key: const Key('developmentBy'),
-            initialValue: _provider,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: text.developmentBy,
-              errorText: errorFor('selfDeveloped'),
+          Labeled(
+            label: text.developmentBy,
+            child: AppSelect<_Provider>(
+              key: const Key('developmentBy'),
+              initialValue: _provider,
+              decoration: InputDecoration(errorText: errorFor('selfDeveloped')),
+              items: [
+                _item('by-unknown', _Provider.unknown, text.notRecorded),
+                _item('by-lab', _Provider.lab, text.lab),
+                _item('by-self', _Provider.self, text.selfDeveloped),
+              ],
+              onChanged: (provider) => setState(() => _provider = provider!),
             ),
-            items: [
-              _item('by-unknown', _Provider.unknown, text.notRecorded),
-              _item('by-lab', _Provider.lab, text.lab),
-              _item('by-self', _Provider.self, text.selfDeveloped),
-            ],
-            onChanged: (provider) => setState(() => _provider = provider!),
           ),
           if (_provider == _Provider.lab) _labChoice(text, errorFor),
           // A recorded value stays in sight, and in the save, for Self too.
@@ -182,61 +184,66 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
               errorText: errorFor('submissionDate'),
               onChanged: (day) => setState(() => _submissionDate = day),
             ),
-          DropdownButtonFormField<String?>(
-            key: const Key('process'),
-            initialValue: _process,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: text.developmentProcess,
-              errorText: errorFor('process'),
+          Labeled(
+            label: text.developmentProcess,
+            child: AppSelect<String?>(
+              key: const Key('process'),
+              initialValue: _process,
+              decoration: InputDecoration(errorText: errorFor('process')),
+              items: [
+                _item('process-none', null, text.notRecorded),
+                for (final process in filmProcesses)
+                  _item(
+                    'process-$process',
+                    process,
+                    text.processName(selectKey(process)),
+                  ),
+              ],
+              onChanged: (process) => setState(() => _process = process),
             ),
-            items: [
-              _item('process-none', null, text.notRecorded),
-              for (final process in filmProcesses)
-                _item(
-                  'process-$process',
-                  process,
-                  text.processName(selectKey(process)),
-                ),
-            ],
-            onChanged: (process) => setState(() => _process = process),
           ),
           if (_provider == _Provider.lab && lab != null)
             _services(context, text, lab),
-          DropdownButtonFormField<int>(
-            key: const Key('pushPull'),
-            initialValue: _pushPull,
-            decoration: InputDecoration(
-              labelText: text.pushPull,
-              // For reference: it never sets the adjustment.
-              helperText: switch (_shown.shootingIso) {
-                final iso? => '${text.shootingIso}: $iso',
-                null => text.shootingIsoNotRecorded,
-              },
-              errorText: errorFor('pushPull'),
+          Labeled(
+            label: text.pushPull,
+            child: AppSelect<int>(
+              key: const Key('pushPull'),
+              initialValue: _pushPull,
+              decoration: InputDecoration(
+                // For reference: it never sets the adjustment.
+                helperText: switch (_shown.shootingIso) {
+                  final iso? => '${text.shootingIso}: $iso',
+                  null => text.shootingIsoNotRecorded,
+                },
+                errorText: errorFor('pushPull'),
+              ),
+              items: [
+                for (var stops = -3; stops <= 3; stops++)
+                  _item('stops-$stops', stops, '$stops'),
+              ],
+              onChanged: (stops) => setState(() => _pushPull = stops!),
             ),
-            items: [
-              for (var stops = -3; stops <= 3; stops++)
-                _item('stops-$stops', stops, '$stops'),
-            ],
-            onChanged: (stops) => setState(() => _pushPull = stops!),
           ),
           // The lab attaches it to the returned negative.
           if ((_marking || _shown.negativeCode != null) &&
               (!self || _negativeCode.text.isNotEmpty))
-            TextFormField(
-              key: const Key('negativeCode'),
-              controller: _negativeCode,
-              maxLength: 200,
-              decoration: InputDecoration(
-                labelText: text.negativeCode,
-                errorText: errorFor('negativeCode'),
+            Labeled(
+              label: text.negativeCode,
+              child: TextFormField(
+                key: const Key('negativeCode'),
+                controller: _negativeCode,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  hintText: text.negativeCodePlaceholder,
+                  errorText: errorFor('negativeCode'),
+                ),
               ),
             ),
           NotesField(
             key: const Key('processingNotes'),
             controller: _notes,
             label: text.processingNotes,
+            placeholder: text.processingNotesPlaceholder,
             errorText: errorFor('processingNotes'),
           ),
           // Sending keeps a recorded value, so it stays in sight to be fixed
@@ -254,6 +261,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             MoneyFields(
               name: 'processingCost',
               label: text.processingCost,
+              placeholder: text.pricePlaceholder,
               bothMessage: text.costBoth,
               amountKey: const Key('costAmount'),
               currencyKey: const Key('costCurrency'),
@@ -342,23 +350,25 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       labels[id] = _tagged(_shown.developmentLabName ?? '', [text.archived]);
     }
     final chosen = labels.containsKey(_labId) ? _labId : null;
-    return DropdownButtonFormField<String>(
-      key: const Key('developmentLabId'),
-      initialValue: chosen,
-      isExpanded: true,
-      // As tall as a name with its place needs.
-      isDense: false,
-      itemHeight: null,
-      decoration: InputDecoration(
-        labelText: text.lab,
-        errorText: errorFor('developmentLabId'),
+    return Labeled(
+      label: text.lab,
+      child: AppSelect<String>(
+        key: const Key('developmentLabId'),
+        initialValue: chosen,
+        // As tall as a name with its place needs.
+        isDense: false,
+        itemHeight: null,
+        decoration: InputDecoration(
+          hintText: text.labPlaceholder,
+          errorText: errorFor('developmentLabId'),
+        ),
+        validator: (value) => value == null ? text.chooseLab : null,
+        items: [
+          for (final MapEntry(:key, :value) in labels.entries)
+            _item('lab-$key', key, value, places[key]),
+        ],
+        onChanged: (id) => setState(() => _labId = id),
       ),
-      validator: (value) => value == null ? text.chooseLab : null,
-      items: [
-        for (final MapEntry(:key, :value) in labels.entries)
-          _item('lab-$key', key, value, places[key]),
-      ],
-      onChanged: (id) => setState(() => _labId = id),
     );
   }
 

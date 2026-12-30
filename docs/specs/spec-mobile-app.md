@@ -106,8 +106,8 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 
 ### Appearance
 
-- The app looks like the same product as the web: its colors (light and dark, following the phone), corner radius, fonts and logo come from the shared UI package's theme. They are copied, so a theme change on the web must be copied too.
-- Layout and navigation are those of a phone, built from Material components. The web's layout rules do not apply. Status and expiry are never shown by color alone.
+- The app looks like the same product as the web: its colors (light and dark, following the phone), fonts and logo come from the shared UI package's theme, and its corners are square and borders thin, as the shared components are. Sizes and touch targets are those of a phone. They are copied, so a theme change on the web must be copied too.
+- Layout and navigation are those of a phone, built from Material components. Screens group their content in cards as the web does, in one column; its other layout rules do not apply. Status and expiry are never shown by color alone.
 
 ### Google sign-in
 

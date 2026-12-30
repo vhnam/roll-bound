@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 // Each language under its own name, in every language of the app.
@@ -50,7 +53,7 @@ class _AccountScreenState extends State<AccountScreen> {
       appBar: AppBar(title: Text(text.account)),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.lg),
           children: [
             _card(
               ListTile(
@@ -69,45 +72,35 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.only(left: 16, bottom: 8),
-              child: Semantics(
-                header: true,
-                child: Text(text.language, style: theme.textTheme.titleSmall),
-              ),
-            ),
-            _card(
-              Column(
-                children: ListTile.divideTiles(
-                  context: context,
-                  tiles: [
-                    for (final MapEntry(:key, :value) in _languageNames.entries)
-                      _language(key, value, shown, theme),
-                  ],
-                ).toList(),
-              ),
+            const SizedBox(height: Space.lg),
+            Section(
+              title: text.language,
+              divided: true,
+              children: [
+                for (final MapEntry(:key, :value) in _languageNames.entries)
+                  _language(key, value, shown, theme),
+              ],
             ),
             if (_failed)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                padding: const EdgeInsets.only(top: Space.sm),
                 child: Semantics(
                   liveRegion: true,
-                  child: Text(
-                    text.languageFailed,
-                    key: const Key('language-failed'),
-                    style: TextStyle(color: theme.colorScheme.error),
+                  child: Notice(
+                    error: true,
+                    child: Text(
+                      text.languageFailed,
+                      key: const Key('language-failed'),
+                    ),
                   ),
                 ),
               ),
-            const SizedBox(height: 24),
-            _card(
-              ListTile(
-                key: const Key('sign-out'),
-                leading: const Icon(Icons.logout),
-                title: Text(text.signOut),
-                onTap: widget.onSignOut,
-              ),
+            const SizedBox(height: Space.xl),
+            OutlinedButton.icon(
+              key: const Key('sign-out'),
+              icon: const Icon(Icons.logout),
+              label: Text(text.signOut),
+              onPressed: widget.onSignOut,
             ),
           ],
         ),
