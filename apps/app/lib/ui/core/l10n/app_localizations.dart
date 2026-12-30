@@ -1477,6 +1477,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stocks you archive show up here.'**
   String get archivedStocksLater;
+
+  /// No description provided for @gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear'**
+  String get gear;
+
+  /// No description provided for @cameras.
+  ///
+  /// In en, this message translates to:
+  /// **'Cameras'**
+  String get cameras;
+
+  /// No description provided for @owned.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get owned;
+
+  /// No description provided for @noCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'No cameras yet'**
+  String get noCameras;
+
+  /// No description provided for @addCamerasOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cameras on the web.'**
+  String get addCamerasOnWeb;
+
+  /// No description provided for @favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get favorite;
+
+  /// No description provided for @loadedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded'**
+  String get loadedBadge;
+
+  /// No description provided for @unknownMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown mount'**
+  String get unknownMount;
+
+  /// No description provided for @mountNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} mount'**
+  String mountNamed(String name);
+
+  /// No description provided for @builtInLens.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in {focal} {aperture}'**
+  String builtInLens(String focal, String aperture);
+
+  /// No description provided for @serialValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial {serial}'**
+  String serialValue(String serial);
+
+  /// No description provided for @cameraSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera {serial}'**
+  String cameraSerial(String serial);
+
+  /// No description provided for @lensSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Lens {serial}'**
+  String lensSerial(String serial);
+
+  /// No description provided for @shortIdValue.
+  ///
+  /// In en, this message translates to:
+  /// **'ID {id}'**
+  String shortIdValue(String id);
+
+  /// No description provided for @noLenses.
+  ///
+  /// In en, this message translates to:
+  /// **'No lenses yet'**
+  String get noLenses;
+
+  /// No description provided for @addLensesOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lenses on the web.'**
+  String get addLensesOnWeb;
+
+  /// No description provided for @searchGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, model, name or serial'**
+  String get searchGear;
+
+  /// No description provided for @noCamerasFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No cameras found'**
+  String get noCamerasFound;
+
+  /// No description provided for @noLensesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No lenses found'**
+  String get noLensesFound;
+
+  /// No description provided for @specifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Specifications'**
+  String get specifications;
+
+  /// No description provided for @brand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get brand;
+
+  /// No description provided for @model.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get model;
+
+  /// No description provided for @nickname.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name for it'**
+  String get nickname;
+
+  /// No description provided for @serialNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial number'**
+  String get serialNumber;
+
+  /// No description provided for @cameraSerialNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera serial number'**
+  String get cameraSerialNumber;
+
+  /// No description provided for @lensSerialNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Lens serial number'**
+  String get lensSerialNumber;
+
+  /// No description provided for @lensType.
+  ///
+  /// In en, this message translates to:
+  /// **'Lens type'**
+  String get lensType;
+
+  /// No description provided for @interchangeableLens.
+  ///
+  /// In en, this message translates to:
+  /// **'Interchangeable lens'**
+  String get interchangeableLens;
+
+  /// No description provided for @fixedLens.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in lens'**
+  String get fixedLens;
+
+  /// No description provided for @mount.
+  ///
+  /// In en, this message translates to:
+  /// **'Mount'**
+  String get mount;
+
+  /// No description provided for @builtInLensName.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in lens name'**
+  String get builtInLensName;
+
+  /// No description provided for @focalLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Focal length'**
+  String get focalLength;
+
+  /// No description provided for @maxAperture.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum aperture'**
+  String get maxAperture;
+
+  /// No description provided for @apertureMarkings.
+  ///
+  /// In en, this message translates to:
+  /// **'Aperture markings'**
+  String get apertureMarkings;
+
+  /// No description provided for @shutterSpeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Shutter speeds'**
+  String get shutterSpeeds;
+
+  /// No description provided for @ownership.
+  ///
+  /// In en, this message translates to:
+  /// **'Ownership'**
+  String get ownership;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @condition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get condition;
+
+  /// No description provided for @conditionName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, mint{Mint} excellent{Excellent} good{Good} fair{Fair} poor{Poor} other{{code}}}'**
+  String conditionName(String code);
+
+  /// No description provided for @purchaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase date'**
+  String get purchaseDate;
+
+  /// No description provided for @purchasePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase price'**
+  String get purchasePrice;
+
+  /// No description provided for @gearOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Cameras and lenses are added and edited on the web.'**
+  String get gearOnWeb;
 }
 
 class _AppLocalizationsDelegate

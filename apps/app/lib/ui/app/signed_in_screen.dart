@@ -1,25 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/home_screen.dart';
 import 'package:rollbound/ui/features/film_rolls/views/rolls_screen.dart';
 import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.dart';
-import 'package:rollbound/ui/features/film_stocks/views/stock_screen.dart';
 import 'package:rollbound/ui/features/film_stocks/views/stocks_screen.dart';
+import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
+import 'package:rollbound/ui/features/gear/views/gear_screen.dart';
 
-/// Home and Film rolls, over one read of the rolls, and Stocks behind the
+/// Home and Film rolls, over one read of the rolls, Stocks and Gear behind the
 /// bottom bar.
 class SignedInScreen extends StatefulWidget {
   const SignedInScreen({
     super.key,
     required this.createViewModel,
     required this.createStocksViewModel,
+    required this.createGearViewModel,
     required this.account,
   });
 
   final RollsViewModel Function() createViewModel;
   final StocksViewModel Function() createStocksViewModel;
+  final GearViewModel Function() createGearViewModel;
   final WidgetBuilder account;
 
   @override
@@ -29,13 +33,13 @@ class SignedInScreen extends StatefulWidget {
 class _SignedInScreenState extends State<SignedInScreen> {
   late final _rolls = widget.createViewModel();
   late final _stocks = widget.createStocksViewModel();
+  late final _gear = widget.createGearViewModel();
   final _search = TextEditingController();
   int _screen = 0;
 
   @override
   void initState() {
     super.initState();
-    _rolls.openStock = (context, id) => openStock(context, _stocks, id);
     _search.addListener(() => _rolls.search = _search.text);
     _rolls.load();
   }
@@ -44,6 +48,7 @@ class _SignedInScreenState extends State<SignedInScreen> {
   void dispose() {
     _rolls.dispose();
     _stocks.dispose();
+    _gear.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -85,15 +90,17 @@ class _SignedInScreenState extends State<SignedInScreen> {
               accountButton: accountButton,
             ),
             StocksScreen(stocks: _stocks, accountButton: accountButton),
+            GearScreen(gear: _gear, accountButton: accountButton),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: LineNavigationBar(
           selectedIndex: _screen,
           onDestinationSelected: (index) {
             // Read when first opened, and again after a read that failed.
             if (index == 2 && !_stocks.read && !_stocks.fetching) {
               _stocks.load();
             }
+            if (index == 3) _gear.loadUnread();
             setState(() => _screen = index);
           },
           destinations: [
@@ -114,6 +121,12 @@ class _SignedInScreenState extends State<SignedInScreen> {
               icon: const Icon(Icons.local_movies_outlined),
               selectedIcon: const Icon(Icons.local_movies),
               label: text.stocks,
+            ),
+            NavigationDestination(
+              key: const Key('nav-gear'),
+              icon: const Icon(Icons.photo_camera_outlined),
+              selectedIcon: const Icon(Icons.photo_camera),
+              label: text.gear,
             ),
           ],
         ),

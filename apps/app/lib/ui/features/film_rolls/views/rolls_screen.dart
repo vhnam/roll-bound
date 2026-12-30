@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
-import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/add_rolls_screen.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
+import 'package:rollbound/ui/core/design/search_field.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 /// The tabs of the Film rolls screen, in order.
@@ -36,12 +37,27 @@ class RollsScreen extends StatelessWidget {
       builder: (context, _) {
         final all = rolls.all;
         return Scaffold(
-          appBar: AppBar(
-            title: Text(text.rolls),
-            actions: [accountButton],
-            bottom: all == null
-                ? null
-                : TabBar(
+          appBar: BrandAppBar(actions: [accountButton]),
+          floatingActionButton: all == null
+              ? null
+              : FloatingActionButton.extended(
+                  key: const Key('add-rolls'),
+                  icon: const Icon(Icons.add),
+                  label: Text(text.addRolls),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AddRollsScreen(rolls: rolls),
+                    ),
+                  ),
+                ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                PageTitle(text.rolls),
+                if (all == null)
+                  Expanded(child: RollsUnread(rolls: rolls))
+                else ...[
+                  TabBar(
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     tabs: [
@@ -65,34 +81,17 @@ class RollsScreen extends StatelessWidget {
                         ),
                     ],
                   ),
-          ),
-          floatingActionButton: all == null
-              ? null
-              : FloatingActionButton.extended(
-                  key: const Key('add-rolls'),
-                  icon: const Icon(Icons.add),
-                  label: Text(text.addRolls),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => AddRollsScreen(rolls: rolls),
+                  _searchField(text),
+                  Expanded(
+                    child: TabBarView(
+                      children: [
+                        for (final tab in rollTabs) _list(text, all, tab),
+                      ],
                     ),
                   ),
-                ),
-          body: SafeArea(
-            child: all == null
-                ? RollsUnread(rolls: rolls)
-                : Column(
-                    children: [
-                      _searchField(text),
-                      Expanded(
-                        child: TabBarView(
-                          children: [
-                            for (final tab in rollTabs) _list(text, all, tab),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                ],
+              ],
+            ),
           ),
         );
       },
@@ -101,24 +100,10 @@ class RollsScreen extends StatelessWidget {
 
   Widget _searchField(AppLocalizations text) => Padding(
     padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xs),
-    child: FieldText(
-      child: TextField(
-        key: const Key('search'),
-        controller: search,
-        textInputAction: TextInputAction.search,
-        autocorrect: false,
-        decoration: InputDecoration(
-          hintText: text.searchRolls,
-          prefixIcon: const Icon(Icons.search),
-          suffixIcon: rolls.search.isEmpty
-              ? null
-              : IconButton(
-                  tooltip: text.clearSearch,
-                  icon: const Icon(Icons.close),
-                  onPressed: search.clear,
-                ),
-        ),
-      ),
+    child: SearchField(
+      key: const Key('search'),
+      controller: search,
+      hint: text.searchRolls,
     ),
   );
 

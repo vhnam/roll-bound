@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:rollbound/data/repositories/film_roll_repository.dart';
+import 'package:rollbound/data/repositories/film_stock_repository.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 
 /// The tabs of the Stocks screen, in order.
@@ -10,7 +10,7 @@ const stockTabs = ['all', 'catalog', 'mine', 'archived'];
 class StocksViewModel extends ChangeNotifier {
   StocksViewModel({required this._repository});
 
-  final FilmRollRepository _repository;
+  final FilmStockRepository _repository;
   List<FilmStock>? _all;
   bool _fetching = false;
   String _search = '';
@@ -34,7 +34,7 @@ class StocksViewModel extends ChangeNotifier {
   /// One stock that is not in the list. Null when it cannot be read.
   Future<FilmStock?> fetch(String id) async {
     try {
-      return await _repository.fetchStock(id);
+      return await _repository.fetch(id);
     } catch (_) {
       return null;
     }
@@ -60,7 +60,7 @@ class StocksViewModel extends ChangeNotifier {
     _notify();
     var read = false;
     try {
-      _all = await _repository.fetchStocks()
+      _all = await _repository.fetchAll()
         ..sort(_byTitle);
       read = true;
     } catch (_) {

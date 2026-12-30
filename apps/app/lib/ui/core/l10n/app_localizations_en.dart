@@ -816,4 +816,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archivedStocksLater => 'Stocks you archive show up here.';
+
+  @override
+  String get gear => 'Gear';
+
+  @override
+  String get cameras => 'Cameras';
+
+  @override
+  String get owned => 'Owned';
+
+  @override
+  String get noCameras => 'No cameras yet';
+
+  @override
+  String get addCamerasOnWeb => 'Add cameras on the web.';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get loadedBadge => 'Loaded';
+
+  @override
+  String get unknownMount => 'Unknown mount';
+
+  @override
+  String mountNamed(String name) {
+    return '$name mount';
+  }
+
+  @override
+  String builtInLens(String focal, String aperture) {
+    return 'Built-in $focal $aperture';
+  }
+
+  @override
+  String serialValue(String serial) {
+    return 'Serial $serial';
+  }
+
+  @override
+  String cameraSerial(String serial) {
+    return 'Camera $serial';
+  }
+
+  @override
+  String lensSerial(String serial) {
+    return 'Lens $serial';
+  }
+
+  @override
+  String shortIdValue(String id) {
+    return 'ID $id';
+  }
+
+  @override
+  String get noLenses => 'No lenses yet';
+
+  @override
+  String get addLensesOnWeb => 'Add lenses on the web.';
+
+  @override
+  String get searchGear => 'Brand, model, name or serial';
+
+  @override
+  String get noCamerasFound => 'No cameras found';
+
+  @override
+  String get noLensesFound => 'No lenses found';
+
+  @override
+  String get specifications => 'Specifications';
+
+  @override
+  String get brand => 'Brand';
+
+  @override
+  String get model => 'Model';
+
+  @override
+  String get nickname => 'Your name for it';
+
+  @override
+  String get serialNumber => 'Serial number';
+
+  @override
+  String get cameraSerialNumber => 'Camera serial number';
+
+  @override
+  String get lensSerialNumber => 'Lens serial number';
+
+  @override
+  String get lensType => 'Lens type';
+
+  @override
+  String get interchangeableLens => 'Interchangeable lens';
+
+  @override
+  String get fixedLens => 'Built-in lens';
+
+  @override
+  String get mount => 'Mount';
+
+  @override
+  String get builtInLensName => 'Built-in lens name';
+
+  @override
+  String get focalLength => 'Focal length';
+
+  @override
+  String get maxAperture => 'Maximum aperture';
+
+  @override
+  String get apertureMarkings => 'Aperture markings';
+
+  @override
+  String get shutterSpeeds => 'Shutter speeds';
+
+  @override
+  String get ownership => 'Ownership';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get condition => 'Condition';
+
+  @override
+  String conditionName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'mint': 'Mint',
+      'excellent': 'Excellent',
+      'good': 'Good',
+      'fair': 'Fair',
+      'poor': 'Poor',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get purchaseDate => 'Purchase date';
+
+  @override
+  String get purchasePrice => 'Purchase price';
+
+  @override
+  String get gearOnWeb => 'Cameras and lenses are added and edited on the web.';
 }

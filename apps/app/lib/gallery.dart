@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/field_row.dart';
 import 'package:rollbound/ui/core/design/app_select.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
@@ -12,6 +13,7 @@ import 'package:rollbound/ui/core/design/date_field.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/search_field.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/theme.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
@@ -208,6 +210,24 @@ class _Components extends StatelessWidget {
             Notice(child: Text('Add a camera on the web.')),
             Notice(error: true, child: Text('The roll was not saved.')),
           ]),
+          section('Shell', [
+            const BrandAppBar(),
+            const PageTitle('Film rolls'),
+            LineNavigationBar(
+              selectedIndex: 1,
+              onDestinationSelected: (_) {},
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  label: 'Home',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.camera_roll_outlined),
+                  label: 'Film rolls',
+                ),
+              ],
+            ),
+          ]),
           section('Field row', [
             Section(
               title: 'Film stock',
@@ -221,6 +241,9 @@ class _Components extends StatelessWidget {
                 ),
               ],
             ),
+          ]),
+          section('Search field', [
+            SearchField(controller: TextEditingController(), hint: 'Search'),
           ]),
           section('Empty state', [
             Card(

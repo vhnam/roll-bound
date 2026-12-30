@@ -805,4 +805,152 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get archivedStocksLater => 'Các loại phim bạn lưu trữ sẽ hiện ở đây.';
+
+  @override
+  String get gear => 'Thiết bị';
+
+  @override
+  String get cameras => 'Máy ảnh';
+
+  @override
+  String get owned => 'Đang sở hữu';
+
+  @override
+  String get noCameras => 'Chưa có máy ảnh';
+
+  @override
+  String get addCamerasOnWeb => 'Thêm máy ảnh trên web.';
+
+  @override
+  String get favorite => 'Yêu thích';
+
+  @override
+  String get loadedBadge => 'Đang có phim';
+
+  @override
+  String get unknownMount => 'Ngàm không rõ';
+
+  @override
+  String mountNamed(String name) {
+    return 'Ngàm $name';
+  }
+
+  @override
+  String builtInLens(String focal, String aperture) {
+    return 'Ống kính liền $focal $aperture';
+  }
+
+  @override
+  String serialValue(String serial) {
+    return 'Số sê-ri $serial';
+  }
+
+  @override
+  String cameraSerial(String serial) {
+    return 'Máy $serial';
+  }
+
+  @override
+  String lensSerial(String serial) {
+    return 'Ống kính $serial';
+  }
+
+  @override
+  String shortIdValue(String id) {
+    return 'ID $id';
+  }
+
+  @override
+  String get noLenses => 'Chưa có ống kính';
+
+  @override
+  String get addLensesOnWeb => 'Thêm ống kính trên web.';
+
+  @override
+  String get searchGear => 'Hãng, mẫu, tên hoặc số sê-ri';
+
+  @override
+  String get noCamerasFound => 'Không tìm thấy máy ảnh';
+
+  @override
+  String get noLensesFound => 'Không tìm thấy ống kính';
+
+  @override
+  String get specifications => 'Thông số';
+
+  @override
+  String get brand => 'Hãng';
+
+  @override
+  String get model => 'Mẫu';
+
+  @override
+  String get nickname => 'Tên bạn đặt';
+
+  @override
+  String get serialNumber => 'Số sê-ri';
+
+  @override
+  String get cameraSerialNumber => 'Số sê-ri máy ảnh';
+
+  @override
+  String get lensSerialNumber => 'Số sê-ri ống kính';
+
+  @override
+  String get lensType => 'Loại ống kính';
+
+  @override
+  String get interchangeableLens => 'Ống kính rời';
+
+  @override
+  String get fixedLens => 'Ống kính liền';
+
+  @override
+  String get mount => 'Ngàm';
+
+  @override
+  String get builtInLensName => 'Tên ống kính liền';
+
+  @override
+  String get focalLength => 'Tiêu cự';
+
+  @override
+  String get maxAperture => 'Khẩu độ lớn nhất';
+
+  @override
+  String get apertureMarkings => 'Các mức khẩu độ';
+
+  @override
+  String get shutterSpeeds => 'Tốc độ màn trập';
+
+  @override
+  String get ownership => 'Sở hữu';
+
+  @override
+  String get status => 'Trạng thái';
+
+  @override
+  String get condition => 'Tình trạng';
+
+  @override
+  String conditionName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'mint': 'Như mới',
+      'excellent': 'Rất tốt',
+      'good': 'Tốt',
+      'fair': 'Trung bình',
+      'poor': 'Kém',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get purchaseDate => 'Ngày mua';
+
+  @override
+  String get purchasePrice => 'Giá mua';
+
+  @override
+  String get gearOnWeb => 'Máy ảnh và ống kính được thêm và sửa trên web.';
 }

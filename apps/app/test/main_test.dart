@@ -118,6 +118,10 @@ Map<String, Object?> camera(
   'model': 'Model',
   'format': '120',
   'favorite': false,
+  'loaded': false,
+  'shutterSpeeds': <String>[],
+  'hasBulb': false,
+  'hasTime': false,
   ...fields,
 };
 
@@ -132,7 +136,12 @@ Map<String, Object?> lens(
   'brand': 'Brand',
   'model': 'Model',
   'mountId': 'mount-m',
+  'focalMinMm': 50,
+  'focalMaxMm': 50,
+  'maxApertureWide': 2,
+  'maxApertureTele': null,
   'favorite': false,
+  'apertures': <num>[],
   ...fields,
 };
 
@@ -267,12 +276,14 @@ class FakeServer {
         if (stocksFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(stocks)), 200);
       case '/api/gear/lenses':
+        if (!alive) return http.Response('{}', 401);
         if (lensesFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(lenses)), 200);
       case '/api/labs':
         if (labsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(labs)), 200);
       case '/api/gear/cameras':
+        if (!alive) return http.Response('{}', 401);
         if (camerasFail) return http.Response('{}', 500);
         final body = jsonEncode(cameras);
         await heldCameras?.future;
@@ -2779,6 +2790,359 @@ void main() {
         await tap(tester, 'nav-stocks');
 
         expect(signedOut(), findsOneWidget);
+      });
+    });
+  }
+
+  for (final language in ['en', 'vi']) {
+    group('gear in $language', () {
+      setUp(() => server.language = language);
+
+      Future<void> openGear(WidgetTester tester) async {
+        // Tall enough for every row to be built.
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await open(tester);
+        await signIn(tester);
+        await tap(tester, 'nav-gear');
+      }
+
+      testWidgets('lists cameras by brand and model, previously owned apart', (
+        tester,
+      ) async {
+        server.cameras = [
+          camera('old', 'Sold', {'ownership': 'previouslyOwned'}),
+          camera('second-0001', 'Twin', {'brand': 'Zeiss'}),
+          camera('second-0002', 'Twin', {'brand': 'Zeiss'}),
+          camera('fixed', 'Pocket', {
+            'brand': 'Canon',
+            'loaded': true,
+            'favorite': true,
+            'serialNumber': 'C-1',
+            'builtInLens': {
+              'name': 'Pocket Lens',
+              'apertures': <num>[],
+              'focalMinMm': 40,
+              'focalMaxMm': 40,
+              'maxApertureWide': 1.7,
+              'maxApertureTele': null,
+              'serialNumber': 'L-2',
+            },
+          }),
+        ];
+        await openGear(tester);
+        final text = lookupAppLocalizations(Locale(language));
+        final pocket = find.byKey(const Key('camera-fixed'));
+
+        expect(
+          tester.widget<Text>(find.byKey(const Key('gear-count-cameras'))).data,
+          '4',
+        );
+        for (final value in [
+          '40 mm f/1.7',
+          text.cameraSerial('C-1'),
+          text.lensSerial('L-2'),
+          text.favorite,
+          text.loadedBadge,
+          'Canon Model',
+        ]) {
+          expect(shows(pocket, value), findsWidgets, reason: value);
+        }
+        expect(
+          within(find.byKey(const Key('gear-previous')), 'camera-old'),
+          findsOneWidget,
+        );
+        expect(
+          within(find.byKey(const Key('gear-owned')), 'camera-old'),
+          findsNothing,
+        );
+        expect(
+          tester.getTopLeft(pocket).dy,
+          lessThan(
+            tester.getTopLeft(find.byKey(const Key('camera-second-0001'))).dy,
+          ),
+        );
+        expect(find.textContaining(text.shortIdValue('0001')), findsOneWidget);
+        expect(find.textContaining(text.shortIdValue('0002')), findsOneWidget);
+      });
+
+      testWidgets('tells failed and empty apart, and refreshes', (
+        tester,
+      ) async {
+        server.camerasFail = true;
+        await openGear(tester);
+        expect(find.byKey(const Key('cameras-failed')), findsOneWidget);
+        expect(find.byKey(const Key('cameras-empty')), findsNothing);
+
+        server.camerasFail = false;
+        server.cameras = [];
+        await tap(tester, 'cameras-retry');
+        expect(find.byKey(const Key('cameras-empty')), findsOneWidget);
+
+        server.cameras = [camera('camera-1', 'Mamiya 7')];
+        await pull(tester, 'cameras');
+        expect(find.byKey(const Key('camera-camera-1')), findsOneWidget);
+      });
+
+      testWidgets('asks to sign in when the session has ended', (tester) async {
+        await open(tester);
+        await signIn(tester);
+        server.alive = false;
+        await tap(tester, 'nav-gear');
+        expect(find.byKey(const Key('nav-gear')), findsNothing);
+      });
+
+      testWidgets('lists lenses by the same rules', (tester) async {
+        server.lenses = [
+          lens('old', {'ownership': 'previouslyOwned'}),
+          lens('zoom', {
+            'brand': 'Zeiss',
+            'favorite': true,
+            'serialNumber': 'S-9',
+            'mountName': 'Leica M',
+            'focalMinMm': 35,
+            'focalMaxMm': 70,
+            'maxApertureWide': 3.5,
+            'maxApertureTele': 4.5,
+          }),
+          lens('plain', {'brand': 'Canon', 'mountName': null}),
+        ];
+        await openGear(tester);
+        await tap(tester, 'gear-tab-lenses');
+        final text = lookupAppLocalizations(Locale(language));
+        final zoom = find.byKey(const Key('lens-zoom'));
+        final plain = find.byKey(const Key('lens-plain'));
+
+        expect(
+          tester.widget<Text>(find.byKey(const Key('gear-count-lenses'))).data,
+          '3',
+        );
+        for (final value in [
+          '35–70 mm',
+          'f/3.5–4.5',
+          'Leica M',
+          text.serialValue('S-9'),
+          text.favorite,
+          'Zeiss Model',
+        ]) {
+          expect(shows(zoom, value), findsWidgets, reason: value);
+        }
+        expect(shows(plain, text.unknownMount), findsOneWidget);
+        expect(
+          within(find.byKey(const Key('gear-previous')), 'lens-old'),
+          findsOneWidget,
+        );
+        expect(
+          tester.getTopLeft(plain).dy,
+          lessThan(tester.getTopLeft(zoom).dy),
+        );
+      });
+
+      testWidgets('tells unread and empty lenses apart, and refreshes', (
+        tester,
+      ) async {
+        server.lensesFail = true;
+        await openGear(tester);
+        await tap(tester, 'gear-tab-lenses');
+        expect(find.byKey(const Key('lenses-failed')), findsOneWidget);
+        expect(find.byKey(const Key('lenses-empty')), findsNothing);
+
+        server.lensesFail = false;
+        await tap(tester, 'lenses-retry');
+        expect(find.byKey(const Key('lenses-empty')), findsOneWidget);
+
+        server.lenses = [lens('new')];
+        await pull(tester, 'lenses');
+        expect(find.byKey(const Key('lens-new')), findsOneWidget);
+      });
+
+      testWidgets('searches both kinds by name and serial', (tester) async {
+        server.cameras = [
+          camera('pocket', 'Pocket', {
+            'brand': 'Canon',
+            'builtInLens': {
+              'name': 'Pocket Lens',
+              'apertures': <num>[],
+              'focalMinMm': 40,
+              'focalMaxMm': 40,
+              'maxApertureWide': 1.7,
+              'maxApertureTele': null,
+              'serialNumber': 'L-2',
+            },
+          }),
+          camera('other', 'Other'),
+        ];
+        server.lenses = [
+          lens('fifty', {'serialNumber': 'S-9'}),
+          lens('wide'),
+        ];
+        await openGear(tester);
+        final field = find.byKey(const Key('gear-search'));
+        String? number(String tab) =>
+            tester.widget<Text>(find.byKey(Key('gear-count-$tab'))).data;
+        Future<void> type(String value) async {
+          await tester.enterText(field, value);
+          await tester.pumpAndSettle();
+        }
+
+        for (final value in ['  canon   MODEL ', 'pock', 'l-2']) {
+          await type(value);
+          expect(find.byKey(const Key('camera-pocket')), findsOneWidget);
+          expect(find.byKey(const Key('camera-other')), findsNothing);
+          expect((number('cameras'), number('lenses')), ('1', '0'));
+        }
+
+        await type('s-9');
+        expect(find.byKey(const Key('cameras-none')), findsOneWidget);
+        await tap(tester, 'gear-tab-lenses');
+        expect(find.byKey(const Key('lens-fifty')), findsOneWidget);
+        expect(find.byKey(const Key('lens-wide')), findsNothing);
+
+        await type('nothing');
+        expect(find.byKey(const Key('lenses-none')), findsOneWidget);
+        expect(find.byKey(const Key('lenses-empty')), findsNothing);
+        await tap(tester, 'lenses-clear');
+        expect(find.byKey(const Key('lens-wide')), findsOneWidget);
+        expect((number('cameras'), number('lenses')), ('2', '2'));
+      });
+
+      testWidgets('shows what a fixed-lens camera records', (tester) async {
+        server.cameras = [
+          camera('fixed', 'Pocket', {
+            'ownership': 'previouslyOwned',
+            'serialNumber': 'C-1',
+            'builtInLens': {
+              'name': 'Canon 40mm',
+              'apertures': [1.7, 2.8],
+              'focalMinMm': 40,
+              'focalMaxMm': 40,
+              'maxApertureWide': 1.7,
+              'maxApertureTele': null,
+              'serialNumber': 'L-2',
+            },
+            'shutterSpeeds': ['2/1', '7/10', '1/125'],
+            'hasBulb': true,
+            'hasTime': true,
+            'condition': 'good',
+            'purchaseDate': '2024-03-12',
+            'purchasePrice': {'amount': '120', 'currency': 'USD'},
+            'notes': '**Sticky** shutter',
+          }),
+        ];
+        await openGear(tester);
+        final sent = server.requests.length;
+        await tap(tester, 'camera-fixed');
+        final text = lookupAppLocalizations(Locale(language));
+        final details = find.byKey(const Key('gear-details'));
+
+        for (final value in [
+          text.previouslyOwned,
+          'Canon 40mm',
+          '40 mm',
+          'f/1.7',
+          'f/2.8',
+          'C-1',
+          'L-2',
+          '2s',
+          '0.7s',
+          '1/125',
+          'B',
+          'T',
+          text.conditionName('good'),
+          formatDate('2024-03-12', language),
+          formatMoney('120', 'USD', language),
+          '**Sticky** shutter',
+          text.gearOnWeb,
+        ]) {
+          expect(shows(details, value), findsWidgets, reason: value);
+        }
+        expect(find.byKey(const Key('field-mount')), findsNothing);
+        expect(server.requests, hasLength(sent));
+      });
+
+      testWidgets('leaves out what an interchangeable camera has not', (
+        tester,
+      ) async {
+        server.cameras = [
+          camera('body', 'Body', {'mountName': 'Leica M'}),
+        ];
+        await openGear(tester);
+        await tap(tester, 'camera-body');
+
+        expect(
+          shows(find.byKey(const Key('field-mount')), 'Leica M'),
+          findsOneWidget,
+        );
+        for (final absent in [
+          'field-serial',
+          'field-lensName',
+          'field-condition',
+          'field-notes',
+          'section-speeds',
+          'section-markings',
+        ]) {
+          expect(find.byKey(Key(absent)), findsNothing, reason: absent);
+        }
+      });
+
+      testWidgets('shows what a lens records and leaves out the rest', (
+        tester,
+      ) async {
+        server.lenses = [
+          lens('zoom', {
+            'ownership': 'previouslyOwned',
+            'serialNumber': 'S-9',
+            'mountName': 'Leica M',
+            'focalMinMm': 35,
+            'focalMaxMm': 70,
+            'maxApertureWide': 3.5,
+            'maxApertureTele': 4.5,
+            'apertures': [5.6, 8],
+            'condition': 'fair',
+            'purchaseDate': '2024-03-12',
+            'purchasePrice': {'amount': '80', 'currency': 'USD'},
+            'notes': 'Haze',
+          }),
+          lens('plain', {'mountName': null}),
+        ];
+        await openGear(tester);
+        await tap(tester, 'gear-tab-lenses');
+        final sent = server.requests.length;
+        await tap(tester, 'lens-zoom');
+        final text = lookupAppLocalizations(Locale(language));
+        final details = find.byKey(const Key('gear-details'));
+
+        for (final value in [
+          text.previouslyOwned,
+          '35–70 mm',
+          'f/3.5–4.5',
+          'f/5.6',
+          'f/8',
+          'Leica M',
+          'S-9',
+          text.conditionName('fair'),
+          formatDate('2024-03-12', language),
+          formatMoney('80', 'USD', language),
+          'Haze',
+          text.gearOnWeb,
+        ]) {
+          expect(shows(details, value), findsWidgets, reason: value);
+        }
+        expect(server.requests, hasLength(sent));
+
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await tap(tester, 'lens-plain');
+        expect(shows(details, text.unknownMount), findsOneWidget);
+        for (final absent in [
+          'field-serialNumber',
+          'field-condition',
+          'field-notes',
+          'section-markings',
+        ]) {
+          expect(find.byKey(Key(absent)), findsNothing, reason: absent);
+        }
       });
     });
   }

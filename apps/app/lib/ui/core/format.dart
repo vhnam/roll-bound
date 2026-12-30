@@ -28,3 +28,19 @@ String selectKey(String code) => code == 'other' ? 'otherCode' : code;
 /// “135”, “120”, “Sheet film”, “16 mm”.
 String formatLabel(AppLocalizations text, String format) =>
     text.formatName(selectKey(format.replaceFirst('mm', ' mm')));
+
+/// “50 mm”, “35–70 mm”.
+String formatFocalLength(num min, num max) =>
+    min == max ? '$min mm' : '$min–$max mm';
+
+/// “f/1.8”, “f/3.5–4.5”.
+String formatMaxAperture(num wide, num? tele) =>
+    tele == null || tele == wide ? 'f/$wide' : 'f/$wide–$tele';
+
+/// The web's `formatSpeed`: a speed as written on a dial, “1/125”, “0.7s”.
+String formatSpeed(String speed) {
+  final [numerator, denominator] = speed.split('/').map(int.parse).toList();
+  if (numerator == 1 && denominator > 1) return speed;
+  final seconds = double.parse((numerator / denominator).toStringAsFixed(3));
+  return '${seconds == seconds.roundToDouble() ? seconds.round() : seconds}s';
+}
