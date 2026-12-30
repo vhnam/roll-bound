@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/core/design/user_avatar.dart';
+import 'package:rollbound/ui/core/design/icon_tile.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/theme.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
@@ -156,13 +157,7 @@ class AppDrawer extends StatelessWidget {
   }) => ListTile(
     key: Key(key),
     minVerticalPadding: Space.md,
-    leading: ColoredBox(
-      color: color.withValues(alpha: 0.15),
-      child: Padding(
-        padding: const EdgeInsets.all(Space.sm),
-        child: Icon(icon, color: color, size: iconSize),
-      ),
-    ),
+    leading: IconTile(icon, color: color),
     title: Text(title),
     subtitle: subtitle == null ? null : Text(subtitle),
     trailing: const Icon(Icons.chevron_right),

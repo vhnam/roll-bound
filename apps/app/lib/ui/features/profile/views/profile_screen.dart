@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/session.dart';
+import 'package:rollbound/ui/core/design/icon_tile.dart';
 import 'package:rollbound/ui/core/design/profile_card.dart';
 import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/theme.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
@@ -34,14 +36,22 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    Widget entry(String key, IconData icon, String title, VoidCallback onTap) =>
-        ListTile(
-          key: Key(key),
-          leading: Icon(icon),
-          title: Text(title),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: onTap,
-        );
+    final theme = Theme.of(context);
+    final status = theme.extension<StatusColors>()!;
+    final neutral = theme.colorScheme.onSurfaceVariant;
+    Widget entry(
+      String key,
+      IconData icon,
+      Color color,
+      String title,
+      VoidCallback onTap,
+    ) => ListTile(
+      key: Key(key),
+      leading: IconTile(icon, color: color),
+      title: Text(title),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(text.profile)),
       body: SafeArea(
@@ -57,24 +67,28 @@ class ProfileScreen extends StatelessWidget {
                 entry(
                   'profile-gear',
                   Icons.photo_camera_outlined,
+                  status.info,
                   text.gear,
                   onGear,
                 ),
                 entry(
                   'profile-stocks',
                   Icons.local_movies_outlined,
+                  status.warning,
                   text.filmStocks,
                   onStocks,
                 ),
                 entry(
                   'manage-account',
                   Icons.manage_accounts_outlined,
+                  status.success,
                   text.manageAccount,
                   onManageAccount,
                 ),
                 entry(
                   'profile-settings',
                   Icons.tune,
+                  neutral,
                   text.settings,
                   onSettings,
                 ),
@@ -87,13 +101,13 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 ListTile(
                   key: const Key('help'),
-                  leading: const Icon(Icons.help_outline),
+                  leading: IconTile(Icons.help_outline, color: status.info),
                   title: Text(text.helpAndFaq),
                   trailing: const Icon(Icons.open_in_new),
                   onTap: () => _openHelp(context),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.info_outline),
+                  leading: IconTile(Icons.info_outline, color: neutral),
                   title: Text(text.version),
                   trailing: const Text('TBD'),
                 ),

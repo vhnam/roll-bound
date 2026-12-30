@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/core/design/user_avatar.dart';
+import 'package:rollbound/ui/core/design/icon_tile.dart';
 import 'package:rollbound/ui/core/design/profile_card.dart';
 import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/field_row.dart';
@@ -217,6 +218,9 @@ class _Components extends StatelessWidget {
             const UserAvatar(
               SessionUser(name: 'Ada Lovelace', email: 'ada@example.com'),
             ),
+          ]),
+          section('Icon tile', [
+            IconTile(Icons.photo_camera_outlined, color: Colors.blue),
           ]),
           section('Profile card', [
             ProfileCard(
