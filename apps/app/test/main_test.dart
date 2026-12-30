@@ -1712,6 +1712,25 @@ void main() {
         expect(shows(byKey('lab-south'), 'Hue'), findsWidgets);
       });
 
+      testWidgets(
+        'marks a recorded field that sending to a lab is refused for',
+        (tester) async {
+          await openAction(tester, 'sendToLab', {
+            'status': 'exposed',
+            'developedDate': '2026-06-01',
+            'processingCost': {'amount': '5', 'currency': 'USD'},
+          });
+          server.refusal = http.Response(
+            '{"code":"INVALID_INPUT","fields":{"developedDate":"Too early."}}',
+            400,
+          );
+          await tap(tester, 'save');
+
+          expect(marked(tester, 'developedDate'), isTrue);
+          expect(value(tester, 'costAmount'), '5');
+        },
+      );
+
       testWidgets('offers a retry when the cameras cannot be read', (
         tester,
       ) async {

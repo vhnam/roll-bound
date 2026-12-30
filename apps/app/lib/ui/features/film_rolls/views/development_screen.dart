@@ -241,7 +241,9 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             label: text.processingNotes,
             errorText: errorFor('processingNotes'),
           ),
-          if (_marking) ...[
+          // Sending keeps a recorded value, so it stays in sight to be fixed
+          // when the server refuses it.
+          if (_marking || _shown.developedDate != null)
             DateField(
               key: const Key('developedDate'),
               label: text.developedDate,
@@ -250,8 +252,8 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
               errorText: errorFor('developedDate'),
               onChanged: (day) => setState(() => _developedDate = day),
             ),
+          if (_marking || _shown.processingCost != null)
             ..._cost(text, errorFor),
-          ],
         ];
       },
     );
