@@ -1,0 +1,101 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
+import 'package:rollbound/ui/features/film_rolls/views/home_screen.dart';
+import 'package:rollbound/ui/features/film_rolls/views/rolls_screen.dart';
+
+/// Home and Film rolls behind the bottom bar, over one read of the rolls.
+class SignedInScreen extends StatefulWidget {
+  const SignedInScreen({
+    super.key,
+    required this.createViewModel,
+    required this.account,
+  });
+
+  final RollsViewModel Function() createViewModel;
+  final WidgetBuilder account;
+
+  @override
+  State<SignedInScreen> createState() => _SignedInScreenState();
+}
+
+class _SignedInScreenState extends State<SignedInScreen> {
+  late final _rolls = widget.createViewModel();
+  final _search = TextEditingController();
+  int _screen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _search.addListener(() => _rolls.search = _search.text);
+    _rolls.load();
+  }
+
+  @override
+  void dispose() {
+    _rolls.dispose();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// The tab, without the search that was left on it.
+  void _openStatus(BuildContext context, String status) {
+    _search.clear();
+    DefaultTabController.of(context).index = rollTabs.indexOf(status);
+    setState(() => _screen = 1);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final accountButton = IconButton(
+      key: const Key('account'),
+      tooltip: text.account,
+      icon: const Icon(Icons.account_circle_outlined),
+      onPressed: () =>
+          Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: widget.account)),
+    );
+    return DefaultTabController(
+      length: rollTabs.length,
+      child: Scaffold(
+        body: IndexedStack(
+          index: _screen,
+          children: [
+            Builder(
+              builder: (context) => HomeScreen(
+                rolls: _rolls,
+                accountButton: accountButton,
+                onOpenStatus: (status) => _openStatus(context, status),
+              ),
+            ),
+            RollsScreen(
+              rolls: _rolls,
+              search: _search,
+              accountButton: accountButton,
+            ),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _screen,
+          onDestinationSelected: (index) => setState(() => _screen = index),
+          destinations: [
+            NavigationDestination(
+              key: const Key('nav-home'),
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: text.home,
+            ),
+            NavigationDestination(
+              key: const Key('nav-rolls'),
+              icon: const Icon(Icons.camera_roll_outlined),
+              selectedIcon: const Icon(Icons.camera_roll),
+              label: text.rolls,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

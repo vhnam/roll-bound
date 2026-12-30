@@ -553,6 +553,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Roll'**
   String get roll;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @shootingIsoValue.
+  ///
+  /// In en, this message translates to:
+  /// **'ISO {iso}'**
+  String shootingIsoValue(String iso);
+
+  /// No description provided for @shootingIsoNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting ISO not recorded'**
+  String get shootingIsoNotRecorded;
+
+  /// No description provided for @submissionDateNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission date not recorded'**
+  String get submissionDateNotRecorded;
+
+  /// No description provided for @daysAtLab.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, one {{days} day} other {{days} days}} since submission'**
+  String daysAtLab(int days);
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @shootFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Shoot first'**
+  String get shootFirst;
+
+  /// No description provided for @expiringGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} roll} other {{count} rolls}} · earliest expiry {date}'**
+  String expiringGroup(int count, String date);
+
+  /// No description provided for @noCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a camera on the web before you can load film.'**
+  String get noCamera;
+
+  /// No description provided for @noRollsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No film rolls yet'**
+  String get noRollsYet;
 }
 
 class _AppLocalizationsDelegate

@@ -11,6 +11,26 @@ enum ExpiryStatus { expired, expiresSoon }
 
 typedef Money = ({String amount, String currency});
 
+/// The available rolls inside the warning period, one list for each stock and
+/// format, the earliest expiry first.
+List<List<FilmRoll>> expiringSoon(List<FilmRoll> rolls, DateTime today) {
+  final soon = [
+    for (final roll in rolls)
+      if (roll.status == 'inStock' &&
+          roll.expiryStatus(today) == ExpiryStatus.expiresSoon)
+        roll,
+  ]..sort((first, second) => first._expiryOrder - second._expiryOrder);
+  final groups = <(String, String), List<FilmRoll>>{};
+  for (final roll in soon) {
+    (groups[(roll.filmStockId, roll.format)] ??= []).add(roll);
+  }
+  String name(List<FilmRoll> group) =>
+      '${group.first.stockBrand} ${group.first.stockName} ${group.first.format}'
+          .toLowerCase();
+  return groups.values.toList()
+    ..sort((first, second) => name(first).compareTo(name(second)));
+}
+
 class FilmRoll {
   FilmRoll({
     required this.id,
@@ -18,6 +38,7 @@ class FilmRoll {
     required this.createdAt,
     required this.status,
     required this.format,
+    required this.filmStockId,
     required this.stockBrand,
     required this.stockName,
     required this.stockManufacturer,
@@ -44,6 +65,7 @@ class FilmRoll {
   });
 
   final String id, shortId, createdAt, status, format, stockBrand, stockName;
+  final String filmStockId;
   final String? stockManufacturer, notes, receivedDate, source, process;
   final String? developmentLabName, submissionDate, negativeCode;
   final String? processingNotes, developedDate;
@@ -53,6 +75,9 @@ class FilmRoll {
   final Money? purchasePrice, processingCost;
   final Loading? loading;
   final List<Scan> scans;
+
+  /// Months since year 0, for a roll whose month is recorded.
+  int get _expiryOrder => expiryYear! * 12 + expiryMonth!;
 
   /// “03/2027” or “2027”, as printed on the box.
   String? get expiryLabel => expiryYear == null
@@ -76,6 +101,18 @@ class FilmRoll {
       today.day < lastDay ? today.day : lastDay,
     );
     return end.isAfter(warning) ? null : ExpiryStatus.expiresSoon;
+  }
+
+  /// Whole days since a lab took the roll; null for no date or a later one.
+  int? daysSinceSubmission(DateTime today) {
+    if (submissionDate == null) return null;
+    // Both in UTC, so that no daylight saving shift can leave a short day.
+    final days = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(DateTime.parse('${submissionDate}T00:00:00Z')).inDays;
+    return days < 0 ? null : days;
   }
 
   bool matches(String search) =>

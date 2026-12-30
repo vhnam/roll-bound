@@ -15,6 +15,7 @@ FilmRoll filmRollFromJson(Map<String, dynamic> json) => FilmRoll(
   createdAt: json['createdAt'] as String,
   status: json['status'] as String,
   format: json['format'] as String,
+  filmStockId: json['filmStockId'] as String,
   stockBrand: json['stock']['brand'] as String,
   stockName: json['stock']['name'] as String,
   stockManufacturer: json['stock']['manufacturer'] as String?,

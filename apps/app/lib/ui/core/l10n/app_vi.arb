@@ -74,5 +74,15 @@
   "processName": "{code, select, blackAndWhite{Đen trắng} otherCode{Khác} other{{code}}}",
   "scanMethod": "{code, select, scanner{Máy scan} camera{Máy ảnh} unknown{Không rõ} other{Khác}}",
   "framesOf": "{frames} trên {capacity}",
-  "roll": "Cuộn phim"
+  "roll": "Cuộn phim",
+  "home": "Trang chủ",
+  "shootingIsoValue": "ISO chụp {iso}",
+  "shootingIsoNotRecorded": "Chưa ghi nhận ISO chụp",
+  "submissionDateNotRecorded": "Chưa ghi nhận ngày gửi",
+  "daysAtLab": "Đã gửi {days} ngày",
+  "completed": "Hoàn thành",
+  "shootFirst": "Nên chụp trước",
+  "expiringGroup": "{count} cuộn · hạn sớm nhất {date}",
+  "noCamera": "Hãy thêm máy ảnh trên trang web để có thể lắp phim.",
+  "noRollsYet": "Chưa có cuộn phim nào"
 }
