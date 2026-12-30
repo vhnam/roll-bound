@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
+import 'package:rollbound/ui/features/film_rolls/views/add_rolls_screen.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
@@ -63,6 +64,18 @@ class RollsScreen extends StatelessWidget {
                     ],
                   ),
           ),
+          floatingActionButton: all == null
+              ? null
+              : FloatingActionButton.extended(
+                  key: const Key('add-rolls'),
+                  icon: const Icon(Icons.add),
+                  label: Text(text.addRolls),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AddRollsScreen(rolls: rolls),
+                    ),
+                  ),
+                ),
           body: SafeArea(
             child: all == null
                 ? RollsUnread(rolls: rolls)
@@ -112,6 +125,8 @@ class RollsScreen extends StatelessWidget {
       child: ListView.separated(
         key: Key('rolls-$tab'),
         physics: const AlwaysScrollableScrollPhysics(),
+        // The last roll scrolls clear of Add rolls.
+        padding: const EdgeInsets.only(bottom: 88),
         itemCount: rows.isEmpty ? 1 : rows.length,
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {

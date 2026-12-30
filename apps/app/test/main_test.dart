@@ -155,6 +155,23 @@ Map<String, Object?> lab(
   ...fields,
 };
 
+/// A stock with the fields the app reads of `filmStockSchema`.
+Map<String, Object?> stock(
+  String id,
+  String name, [
+  Map<String, Object?> fields = const {},
+]) => {
+  'id': id,
+  'brand': 'Kodak',
+  'name': name,
+  'scope': 'public',
+  'status': 'active',
+  'formatFamily': 'still',
+  'formats': ['135', '120'],
+  'motionPictureFormats': <String>[],
+  ...fields,
+};
+
 /// The API's routes, as far as the app sees them.
 class FakeServer {
   bool online = true;
@@ -171,6 +188,8 @@ class FakeServer {
   bool camerasFail = false;
   var labs = <Map<String, Object?>>[lab('lab-1', 'Film Lab')];
   bool labsFail = false;
+  var stocks = <Map<String, Object?>>[stock('stock-portra', 'Portra 400')];
+  bool stocksFail = false;
 
   /// Holds the film roll list back until completed.
   Completer<void>? held;
@@ -222,8 +241,12 @@ class FakeServer {
         if (!alive || request.headers['cookie'] != _cookie) {
           return http.Response('{}', 401);
         }
+        if (request.method == 'POST') return _add(jsonDecode(request.body));
         if (rollsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
+      case '/api/film-stocks':
+        if (stocksFail) return http.Response('{}', 500);
+        return http.Response.bytes(utf8.encode(jsonEncode(stocks)), 200);
       case '/api/gear/lenses':
         if (lensesFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(lenses)), 200);
@@ -251,12 +274,57 @@ class FakeServer {
         jsonDecode(request.body) as Map<String, dynamic>,
   ];
 
+  /// The bodies of the adds sent.
+  List<Map<String, dynamic>> get adds => [
+    for (final request in requests)
+      if (request.method == 'POST' && request.url.path == '/api/film-rolls')
+        jsonDecode(request.body) as Map<String, dynamic>,
+  ];
+
   /// Loses the request, before or after the server has applied it.
   bool loseNext = false;
   bool loseNextAnswer = false;
 
   /// Answers the next action with this instead.
   http.Response? refusal;
+
+  /// `POST /api/film-rolls`: all the rolls or none, and no ID twice.
+  http.Response _add(Map<String, dynamic> body) {
+    if (loseNext) {
+      loseNext = false;
+      throw http.ClientException('lost');
+    }
+    if (refusal case final answer?) {
+      refusal = null;
+      return answer;
+    }
+    final ids = (body['ids'] as List).cast<String>();
+    if (rolls.any((roll) => ids.contains(roll['id']))) {
+      return http.Response('{"code":"ID_IN_USE","message":"Used."}', 409);
+    }
+    final added = [
+      for (final (index, id) in ids.indexed)
+        roll('NEW$index', {
+          'id': id,
+          for (final key in const [
+            'filmStockId',
+            'format',
+            'exposureCapacity',
+            'expiryYear',
+            'expiryMonth',
+            'source',
+            'purchasePrice',
+          ])
+            key: body[key],
+        }),
+    ];
+    rolls = [...rolls, ...added];
+    if (loseNextAnswer) {
+      loseNextAnswer = false;
+      throw http.ClientException('lost');
+    }
+    return http.Response.bytes(utf8.encode(jsonEncode(added)), 201);
+  }
 
   /// `POST /api/film-rolls/{id}/actions`, as far as the app relies on it: the
   /// version is checked first, and nothing is applied twice.
@@ -1900,4 +1968,352 @@ void main() {
     expect(() => parseServerUrl('', release: false), throwsStateError);
     expect(parseServerUrl('http://localhost:3000', release: false).port, 3000);
   });
+
+  for (final language in ['en', 'vi']) {
+    group('adding rolls in $language', () {
+      setUp(() => server.language = language);
+      final text = lookupAppLocalizations(Locale(language));
+
+      Finder byKey(String key) => find.byKey(Key(key));
+
+      Future<void> openForm(WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await open(tester);
+        await signIn(tester);
+        expect(locale(tester), language);
+        await tap(tester, 'nav-rolls');
+        await tap(tester, 'add-rolls');
+      }
+
+      Future<void> enter(WidgetTester tester, String key, String value) async {
+        await tester.enterText(byKey(key), value);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> choose(WidgetTester tester, String key, String item) async {
+        await tap(tester, key);
+        // The chosen item is also drawn in the closed field.
+        await tester.tap(byKey(item).last);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> chooseStock(
+        WidgetTester tester, [
+        String search = 'portra',
+        String label = 'Kodak Portra 400',
+      ]) async {
+        await enter(tester, 'stock', search);
+        await tester.tap(find.text(label).last);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> fill(WidgetTester tester) async {
+        await chooseStock(tester);
+        await choose(tester, 'format', 'format-120');
+      }
+
+      testWidgets('adds identical rolls and shows their short IDs', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await fill(tester);
+        await enter(tester, 'quantity', '3');
+        await enter(tester, 'exposureCapacity', '12');
+        await enter(tester, 'expiryYear', '2027');
+        await choose(tester, 'expiryMonth', 'month-3');
+        await enter(tester, 'source', ' B&H ');
+        await enter(tester, 'price', '12.50');
+        await enter(tester, 'currency', 'usd');
+        await tap(tester, 'save');
+
+        final sent = server.adds.single;
+        final ids = sent.remove('ids') as List;
+        expect(ids.toSet(), hasLength(3));
+        expect(ids, everyElement(matches(_uuid)));
+        expect(sent, {
+          'filmStockId': 'stock-portra',
+          'format': '120',
+          'exposureCapacity': 12,
+          'expiryYear': 2027,
+          'expiryMonth': 3,
+          'source': 'B&H',
+          'purchasePrice': {'amount': '12.50', 'currency': 'USD'},
+        });
+        expect(
+          find.text(text.rollsAdded(3, 'Kodak Portra 400 · 120')),
+          findsOneWidget,
+        );
+        for (final shortId in ['NEW0', 'NEW1', 'NEW2']) {
+          expect(find.textContaining(shortId), findsOneWidget);
+        }
+        await tester.tap(find.textContaining('NEW0'));
+        await tester.pumpAndSettle();
+        expect(byKey('roll-details'), findsOneWidget);
+      });
+
+      testWidgets('starts at one roll and leaves the rest unrecorded', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await fill(tester);
+        await tap(tester, 'save');
+
+        final sent = server.adds.single;
+        expect(sent.remove('ids'), hasLength(1));
+        expect(sent, {
+          'filmStockId': 'stock-portra',
+          'format': '120',
+          'exposureCapacity': null,
+          'expiryYear': null,
+          'expiryMonth': null,
+          'source': null,
+          'purchasePrice': null,
+        });
+      });
+
+      testWidgets('searches the stocks the web offers, and says where to add '
+          'a missing one', (tester) async {
+        server.stocks = [
+          stock('stock-portra', 'Portra 400'),
+          stock('stock-gold', 'Gold 200', {
+            'scope': 'personal',
+            'formats': ['135'],
+          }),
+          stock('stock-old', 'Portra 160', {'status': 'archived'}),
+        ];
+        await openForm(tester);
+        expect(find.text(text.stockHelp), findsOneWidget);
+
+        await enter(tester, 'stock', 'portra');
+        expect(find.text('Kodak Portra 400'), findsOneWidget);
+        expect(find.text('Kodak Portra 160'), findsNothing);
+        expect(find.text('Kodak Gold 200 (${text.mine})'), findsNothing);
+
+        // The only format of a stock is chosen for it.
+        await chooseStock(tester, 'gold', 'Kodak Gold 200 (${text.mine})');
+        await tap(tester, 'save');
+        expect(server.adds.single['format'], '135');
+      });
+
+      testWidgets('takes typed text that was not chosen for no stock', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await fill(tester);
+        await enter(tester, 'stock', 'Kodak Portra 4');
+        await tap(tester, 'save');
+
+        expect(find.text(text.chooseStock), findsOneWidget);
+        // Where to add a missing stock stays in sight under the error.
+        expect(find.text(text.stockHelp), findsOneWidget);
+        expect(server.adds, isEmpty);
+      });
+
+      testWidgets('retries a list of stocks that could not be read', (
+        tester,
+      ) async {
+        server.stocksFail = true;
+        await openForm(tester);
+        expect(find.text(text.stocksFailed), findsOneWidget);
+        await tap(tester, 'save');
+        expect(server.adds, isEmpty);
+
+        server.stocksFail = false;
+        await tap(tester, 'retry');
+        expect(byKey('stock'), findsOneWidget);
+      });
+
+      testWidgets('checks the format, quantity, capacity, expiry and price', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await chooseStock(tester);
+        await tap(tester, 'save');
+        expect(find.text(text.chooseFormat), findsOneWidget);
+        await choose(tester, 'format', 'format-120');
+
+        for (final (field, value, message) in [
+          ('quantity', '', text.numberBetween(1, 100)),
+          ('quantity', '0', text.numberBetween(1, 100)),
+          ('quantity', '101', text.numberBetween(1, 100)),
+          ('exposureCapacity', '1000', text.numberBetween(1, 999)),
+          ('expiryYear', '10000', text.numberBetween(1, 9999)),
+          ('price', '12,50', text.amountFormat),
+          ('price', '12', text.priceBoth),
+          ('currency', 'us', text.currencyFormat),
+        ]) {
+          await enter(tester, field, value);
+          await tap(tester, 'save');
+          expect(find.text(message), findsWidgets, reason: '$field=$value');
+          await enter(tester, field, field == 'quantity' ? '1' : '');
+        }
+
+        // A month is never saved without a year.
+        await choose(tester, 'expiryMonth', 'month-3');
+        await tap(tester, 'save');
+        expect(find.text(text.expiryYearRequired), findsOneWidget);
+        expect(server.adds, isEmpty);
+
+        // A year on its own gets no month.
+        await choose(tester, 'expiryMonth', 'month-none');
+        await enter(tester, 'expiryYear', '2027');
+        await tap(tester, 'save');
+        expect(server.adds.single['expiryMonth'], isNull);
+        expect(server.adds.single['expiryYear'], 2027);
+      });
+
+      testWidgets('reuses the roll IDs on a retry', (tester) async {
+        await openForm(tester);
+        await fill(tester);
+        await enter(tester, 'quantity', '2');
+        server.loseNext = true;
+        await tap(tester, 'save');
+        expect(byKey('failure-unconfirmed'), findsOneWidget);
+        await tap(tester, 'check');
+        expect(byKey('failure-unchanged'), findsOneWidget);
+
+        await tap(tester, 'save');
+        expect(server.adds, hasLength(2));
+        expect(server.adds.last['ids'], server.adds.first['ids']);
+        expect(server.rolls, hasLength(2));
+      });
+
+      testWidgets('takes rolls read back as added for saved', (tester) async {
+        await openForm(tester);
+        await fill(tester);
+        server.loseNextAnswer = true;
+        await tap(tester, 'save');
+
+        expect(byKey('rolls-added'), findsOneWidget);
+        expect(server.rolls, hasLength(1));
+      });
+
+      testWidgets('checks a lost add before anything is sent again', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await fill(tester);
+        server
+          ..loseNextAnswer = true
+          ..rollsFail = true;
+        await tap(tester, 'save');
+        expect(byKey('failure-unconfirmed'), findsOneWidget);
+        expect(tester.widget<FilledButton>(byKey('save')).onPressed, isNull);
+
+        server.rollsFail = false;
+        // Entries edited since do not describe what was sent.
+        await enter(tester, 'quantity', '5');
+        await enter(tester, 'stock', 'something else');
+        await tap(tester, 'check');
+        expect(
+          find.text(text.rollsAdded(1, 'Kodak Portra 400 · 120')),
+          findsOneWidget,
+        );
+        expect(server.adds, hasLength(1));
+      });
+
+      testWidgets('adds nothing more when other entries were already added', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await fill(tester);
+        server
+          ..loseNextAnswer = true
+          ..rollsFail = true;
+        await tap(tester, 'save');
+        // The check reads a roll with a source other than the one now asked.
+        server.rolls = [
+          {...server.rolls.single, 'source': 'elsewhere'},
+        ];
+        server.rollsFail = false;
+        await tap(tester, 'check');
+
+        expect(byKey('failure-alreadyAdded'), findsOneWidget);
+        expect(tester.widget<FilledButton>(byKey('save')).onPressed, isNull);
+        expect(server.rolls, hasLength(1));
+      });
+
+      testWidgets('shows what the server refuses and keeps the entries', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await fill(tester);
+        await enter(tester, 'currency', 'XXQ');
+        await enter(tester, 'price', '1');
+        server.refusal = http.Response(
+          '{"code":"INVALID_INPUT","fields":{"purchasePrice.currency":"No."}}',
+          400,
+        );
+        await tap(tester, 'save');
+
+        expect(byKey('failure-invalid'), findsOneWidget);
+        expect(find.text(text.invalidValue), findsOneWidget);
+        expect(find.text('XXQ'), findsOneWidget);
+      });
+
+      Future<void> back(WidgetTester tester) async {
+        await tester.binding.handlePopRoute();
+        // Not settled: the spinner of a save in flight never does.
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      testWidgets('asks before leaving an unconfirmed save', (tester) async {
+        await openForm(tester);
+        await fill(tester);
+        server.loseNext = true;
+        await tap(tester, 'save');
+        // Checking found nothing, but the save can still arrive.
+        await tap(tester, 'check');
+
+        await back(tester);
+        expect(find.text(text.leaveUnconfirmed), findsOneWidget);
+        await tap(tester, 'stay');
+        expect(byKey('save'), findsOneWidget);
+
+        await back(tester);
+        await tap(tester, 'leave');
+        expect(byKey('save'), findsNothing);
+        expect(byKey('add-rolls'), findsOneWidget);
+      });
+
+      /// Saves with the answer held back.
+      Future<Completer<void>> saveHeld(WidgetTester tester) async {
+        await openForm(tester);
+        await fill(tester);
+        final held = server.held = Completer<void>();
+        await tester.tap(byKey('save'));
+        await tester.pump();
+        await back(tester);
+        expect(find.text(text.leaveUnconfirmed), findsOneWidget);
+        return held;
+      }
+
+      testWidgets('closes the leave prompt when the save succeeds', (
+        tester,
+      ) async {
+        final held = await saveHeld(tester);
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(byKey('leave'), findsNothing);
+        expect(byKey('rolls-added'), findsOneWidget);
+      });
+
+      testWidgets('stays away when left while the save was in flight', (
+        tester,
+      ) async {
+        final held = await saveHeld(tester);
+        await tester.tap(byKey('leave'));
+        await tester.pump();
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(byKey('add-rolls'), findsOneWidget);
+        expect(byKey('rolls-added'), findsNothing);
+        expect(server.rolls, hasLength(1));
+      });
+    });
+  }
 }

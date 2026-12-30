@@ -489,4 +489,71 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get currencyFormat => 'Nhập mã ba chữ cái, ví dụ USD.';
+
+  @override
+  String get addRolls => 'Thêm cuộn phim';
+
+  @override
+  String get format => 'Khổ phim';
+
+  @override
+  String get chooseStock => 'Chọn một loại phim.';
+
+  @override
+  String get chooseFormat => 'Chọn một khổ phim.';
+
+  @override
+  String get stockHelp =>
+      'Không có trong danh sách? Hãy thêm loại phim trên web.';
+
+  @override
+  String get stocksFailed => 'Không tải được các loại phim.';
+
+  @override
+  String get quantity => 'Số lượng';
+
+  @override
+  String get fillWith => 'Điền nhanh:';
+
+  @override
+  String get capacity120Help =>
+      'Số kiểu chụp tùy thuộc vào máy ảnh hoặc lưng phim bạn dùng.';
+
+  @override
+  String get expiryYear => 'Năm hết hạn';
+
+  @override
+  String get expiryMonth => 'Tháng hết hạn';
+
+  @override
+  String get expiryYearRequired => 'Nhập năm hết hạn.';
+
+  @override
+  String get priceBoth =>
+      'Nhập cả giá và đơn vị tiền tệ, hoặc để trống cả hai.';
+
+  @override
+  String rollsAdded(int count, String title) {
+    return 'Đã thêm $count cuộn $title.';
+  }
+
+  @override
+  String get alreadyAdded =>
+      'Một số cuộn trong lần này đã được thêm. Hãy kiểm tra danh sách cuộn phim trước khi thêm nữa.';
+
+  @override
+  String get leaveTitle => 'Rời đi mà không lưu?';
+
+  @override
+  String get leaveLost => 'Các thay đổi của bạn trên trang này sẽ bị mất.';
+
+  @override
+  String get leaveUnconfirmed =>
+      'Chưa xác nhận được lần lưu gần nhất. Các thay đổi vẫn có thể được lưu.';
+
+  @override
+  String get stay => 'Ở lại';
+
+  @override
+  String get leave => 'Rời đi';
 }

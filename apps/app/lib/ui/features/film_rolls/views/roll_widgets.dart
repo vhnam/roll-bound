@@ -13,8 +13,15 @@ String selectKey(String code) => code == 'other' ? 'otherCode' : code;
 String formatLabel(AppLocalizations text, String format) =>
     text.formatName(selectKey(format.replaceFirst('mm', ' mm')));
 
+String stockTitle(
+  AppLocalizations text,
+  String brand,
+  String name,
+  String format,
+) => '$brand $name · ${formatLabel(text, format)}';
+
 String rollTitle(AppLocalizations text, FilmRoll roll) =>
-    '${roll.stockBrand} ${roll.stockName} · ${formatLabel(text, roll.format)}';
+    stockTitle(text, roll.stockBrand, roll.stockName, roll.format);
 
 /// Who developed the roll: the photographer or a lab; null when not recorded.
 String? developedBy(AppLocalizations text, FilmRoll roll) =>

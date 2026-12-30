@@ -135,5 +135,35 @@
   "currencyHint": "VD: USD",
   "costBoth": "Nhập cả chi phí và đơn vị tiền tệ, hoặc để trống cả hai.",
   "amountFormat": "Nhập một số, ví dụ 12.50.",
-  "currencyFormat": "Nhập mã ba chữ cái, ví dụ USD."
+  "currencyFormat": "Nhập mã ba chữ cái, ví dụ USD.",
+  "addRolls": "Thêm cuộn phim",
+  "format": "Khổ phim",
+  "chooseStock": "Chọn một loại phim.",
+  "chooseFormat": "Chọn một khổ phim.",
+  "stockHelp": "Không có trong danh sách? Hãy thêm loại phim trên web.",
+  "stocksFailed": "Không tải được các loại phim.",
+  "quantity": "Số lượng",
+  "fillWith": "Điền nhanh:",
+  "capacity120Help": "Số kiểu chụp tùy thuộc vào máy ảnh hoặc lưng phim bạn dùng.",
+  "expiryYear": "Năm hết hạn",
+  "expiryMonth": "Tháng hết hạn",
+  "expiryYearRequired": "Nhập năm hết hạn.",
+  "priceBoth": "Nhập cả giá và đơn vị tiền tệ, hoặc để trống cả hai.",
+  "rollsAdded": "Đã thêm {count} cuộn {title}.",
+  "@rollsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyAdded": "Một số cuộn trong lần này đã được thêm. Hãy kiểm tra danh sách cuộn phim trước khi thêm nữa.",
+  "leaveTitle": "Rời đi mà không lưu?",
+  "leaveLost": "Các thay đổi của bạn trên trang này sẽ bị mất.",
+  "leaveUnconfirmed": "Chưa xác nhận được lần lưu gần nhất. Các thay đổi vẫn có thể được lưu.",
+  "stay": "Ở lại",
+  "leave": "Rời đi"
 }

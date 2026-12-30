@@ -4,9 +4,17 @@ import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/lab.dart';
 import 'package:rollbound/domain/models/lens.dart';
+import 'package:rollbound/domain/models/new_rolls.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
+
+/// A list that a form chooses from, as last read.
+class _Choices<T> {
+  List<T>? list;
+  bool fetching = false;
+}
 
 /// The rolls and cameras as last read, the search over the rolls, and the
 /// actions on them.
@@ -25,10 +33,9 @@ class RollsViewModel extends ChangeNotifier {
   Future<List<Camera>>? _camerasRead;
   bool _fetchingCameras = false;
   bool _fetching = false;
-  List<Lab>? _labs;
-  bool _fetchingLabs = false;
-  List<Lens>? _lenses;
-  bool _fetchingLenses = false;
+  final _labs = _Choices<Lab>();
+  final _lenses = _Choices<Lens>();
+  final _stocks = _Choices<FilmStock>();
   String _search = '';
   bool _disposed = false;
 
@@ -42,12 +49,16 @@ class RollsViewModel extends ChangeNotifier {
   bool get fetching => _fetching;
 
   /// Null until the labs are read, which only the processing forms ask for.
-  List<Lab>? get labs => _labs;
-  bool get fetchingLabs => _fetchingLabs;
+  List<Lab>? get labs => _labs.list;
+  bool get fetchingLabs => _labs.fetching;
 
   /// Null until the lenses are read, which only the Load form asks for.
-  List<Lens>? get lenses => _lenses;
-  bool get fetchingLenses => _fetchingLenses;
+  List<Lens>? get lenses => _lenses.list;
+  bool get fetchingLenses => _lenses.fetching;
+
+  /// Null until the stocks are read, which only Add rolls asks for.
+  List<FilmStock>? get stocks => _stocks.list;
+  bool get fetchingStocks => _stocks.fetching;
   String get search => _search;
   DateTime get today => _now();
 
@@ -103,34 +114,69 @@ class RollsViewModel extends ChangeNotifier {
     return read;
   }
 
-  /// What was read before stays when the labs cannot be read again.
-  Future<void> loadLabs() async {
-    _fetchingLabs = true;
+  Future<void> loadLabs() => _load(_labs, _repository.fetchLabs);
+  Future<void> loadLenses() => _load(_lenses, _repository.fetchLenses);
+  Future<void> loadStocks() => _load(_stocks, _repository.fetchStocks);
+
+  /// What was read before stays when the choices cannot be read again.
+  Future<void> _load<T>(
+    _Choices<T> choices,
+    Future<List<T>> Function() fetch,
+  ) async {
+    choices.fetching = true;
     // Told after a gap, as a screen asks while it is being built.
     await null;
     _notify();
     try {
-      _labs = await _repository.fetchLabs();
+      choices.list = await fetch();
     } catch (_) {
-      // No connection, or an answer that is not a lab list.
+      // No connection, or an answer that is not such a list.
     }
-    _fetchingLabs = false;
+    choices.fetching = false;
     _notify();
   }
 
-  /// What was read before stays when the lenses cannot be read again.
-  Future<void> loadLenses() async {
-    _fetchingLenses = true;
-    // Told after a gap, as a screen asks while it is being built.
-    await null;
-    _notify();
+  /// Adds rolls In stock. [triedIds] are the IDs of this and every earlier try.
+  /// Null when the rolls are added. Otherwise they are read again, as for [act].
+  Future<ActionFailure?> add(NewRolls input, List<String> triedIds) async {
+    ActionFailure? failure;
     try {
-      _lenses = await _repository.fetchLenses();
+      failure = await _repository.add(input);
     } catch (_) {
-      // No connection, or an answer that is not a lens list.
+      failure = _failed(ActionProblem.unconfirmed);
     }
-    _fetchingLenses = false;
-    _notify();
+    if (failure != null) return _settleAdd(input, triedIds, failure);
+    await load();
+    return null;
+  }
+
+  /// Reads whether an add with an unknown result was recorded. It sends nothing.
+  Future<ActionFailure?> checkAdd(NewRolls input, List<String> triedIds) =>
+      _settleAdd(input, triedIds, _failed(ActionProblem.unchanged));
+
+  Future<ActionFailure?> _settleAdd(
+    NewRolls input,
+    List<String> triedIds,
+    ActionFailure failure,
+  ) async {
+    if (!await load()) {
+      return switch (failure.problem) {
+        ActionProblem.unchanged ||
+        ActionProblem.alreadyAdded => _failed(ActionProblem.unconfirmed),
+        _ => failure,
+      };
+    }
+    final added = [
+      for (final roll in _all!)
+        if (triedIds.contains(roll.id)) roll,
+    ];
+    if (added.isEmpty) return failure;
+    final recorded =
+        added.length == input.ids.length &&
+        added.every(
+          (roll) => input.ids.contains(roll.id) && input.isRecordedOn(roll),
+        );
+    return recorded ? null : _failed(ActionProblem.alreadyAdded);
   }
 
   /// Records an action against the version of the roll shown. Null when it is
