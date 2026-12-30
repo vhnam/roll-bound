@@ -10,6 +10,7 @@ import { Card, CardContent } from '@roll-bound/ui/components/card';
 import { FieldGroup } from '@roll-bound/ui/components/field';
 import { todayIsoDate } from '@roll-bound/ui/lib/date';
 
+import { HistoryLenses } from '#/features/film-rolls/components/film-roll-history-lenses';
 import { NewCameraNotice } from '#/features/film-rolls/components/new-camera-notice';
 import type { useNewCamera } from '#/features/film-rolls/hooks/use-new-camera';
 import type { RollFormSlots } from '#/features/film-rolls/hooks/use-roll-fields';
@@ -69,7 +70,11 @@ export function ShootingFields({
               ...cameraOptions,
               addCameraOption(loadingText('addCamera'), onAddCamera),
             ]}
-            onValueChange={newCamera.forgetNewCamera}
+            onValueChange={() => {
+              newCamera.forgetNewCamera();
+              // Never keep a lens that was chosen for another camera.
+              form.setValue('lensIds', []);
+            }}
           />
           {roll && !open && cameraId && (
             <Button
@@ -84,6 +89,7 @@ export function ShootingFields({
                   'shootingNotes',
                 ] as const)
                   form.setValue(name, '', { shouldDirty: true });
+                form.setValue('lensIds', [], { shouldDirty: true });
               }}
             >
               {translate('removeLoading')}
@@ -97,6 +103,7 @@ export function ShootingFields({
           retryCamera={newCamera.retryCamera}
         />
       )}
+      {roll && <HistoryLenses form={form} roll={roll} />}
       <DatePickerField
         control={form.control}
         name="loadedDate"

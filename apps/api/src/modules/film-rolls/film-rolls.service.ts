@@ -316,30 +316,50 @@ export class FilmRollsService {
       .where(and(eq(mounts.id, id), isNull(mounts.deletedAt)));
     return mount?.name ?? null;
   }
-  /** The lenses of a loading record, as they are named now. */
+  /**
+   * The lenses of a loading record, as they are named now. A lens already in
+   * `recorded` stays as it was recorded. A closed record of the past may name a
+   * lens that is no longer owned.
+   */
   private async captureLenses(
     transaction: Transaction,
     ownerId: string,
     camera: { lensType: string },
-    lensIds: string[]
+    lensIds: string[],
+    {
+      recorded = [],
+      anyOwnership = false,
+    }: {
+      recorded?: (typeof filmRollSessions.$inferSelect)['lenses'];
+      anyOwnership?: boolean;
+    } = {}
   ) {
-    const recorded = [];
+    const captured = [];
     for (const lensId of lensIds) {
+      const kept = recorded.find((item) => item.id === lensId);
+      if (kept) {
+        captured.push(kept);
+        continue;
+      }
       const lens = await this.lenses.captureForRoll(
         transaction,
         ownerId,
         lensId
       );
-      if (camera.lensType !== 'interchangeable' || lens?.ownership !== 'owned')
+      if (
+        camera.lensType !== 'interchangeable' ||
+        !lens ||
+        (!anyOwnership && lens.ownership !== 'owned')
+      )
         throw invalidInput({ lensIds: 'Choose owned lenses.' });
       await this.lenses.markUsedOnRoll(transaction, ownerId, lens.id);
-      recorded.push({
+      captured.push({
         id: lens.id,
         title: lens.nickname ?? `${lens.brand} ${lens.model}`,
         mountName: await this.mountName(transaction, lens.mountId),
       });
     }
-    return recorded;
+    return captured;
   }
   private async addSession(
     transaction: Transaction,
@@ -367,7 +387,8 @@ export class FilmRollsService {
       transaction,
       ownerId,
       camera,
-      lensIds
+      lensIds,
+      { anyOwnership: !values.open }
     );
     await this.cameras.markUsedOnRoll(transaction, ownerId, camera.id);
     const inserted = await transaction
@@ -507,10 +528,28 @@ export class FilmRollsService {
         { saved: saved ?? null, camera, today: serverDay() },
         { status: fields.status, format: fields.format, loading }
       );
-      if (plan.session && saved)
+      const lensIds = loading?.lensIds;
+      const lenses =
+        saved && lensIds
+          ? await this.captureLenses(
+              transaction,
+              ownerId,
+              (await this.cameras.captureForRoll(
+                transaction,
+                ownerId,
+                saved.cameraId
+              ))!,
+              lensIds,
+              {
+                recorded: saved.lenses,
+                anyOwnership: fields.status !== 'loaded',
+              }
+            )
+          : undefined;
+      if (saved && (plan.session || lenses))
         await transaction
           .update(filmRollSessions)
-          .set(plan.session)
+          .set({ ...plan.session, ...(lenses && { lenses }) })
           .where(
             and(
               eq(filmRollSessions.ownerId, ownerId),
@@ -519,10 +558,14 @@ export class FilmRollsService {
             )
           );
       else if (plan.session && camera)
-        await this.addSession(transaction, ownerId, id, camera, {
-          ...plan.session,
-          id: randomUUID(),
-        });
+        await this.addSession(
+          transaction,
+          ownerId,
+          id,
+          camera,
+          { ...plan.session, id: randomUUID() },
+          lensIds
+        );
 
       // A new developed date must still precede the scans this save leaves alone.
       if (scans === undefined && fields.developedDate)

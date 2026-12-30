@@ -31,8 +31,38 @@ const editedLoading = (
   wasOpen = !!existing.loading?.open
 ) =>
   existing.loading || (values.cameraId && values.status !== 'inStock')
-    ? loadingFields(values, wasOpen)
+    ? { ...loadingFields(values, wasOpen), lensIds: values.lensIds }
     : undefined;
+
+/** The loading record as the edited roll will show it. */
+function editedItem(
+  values: RollFormValues,
+  base: FilmRoll,
+  wasOpen: boolean
+): FilmRoll['loading'] {
+  const edited = editedLoading(values, base, wasOpen);
+  if (!edited) return null;
+  const { lensIds, ...loading } = edited;
+  return {
+    // A record being added has no id or camera title yet.
+    id: '',
+    cameraTitle: '',
+    cameraFormat: '',
+    cameraMountName: null,
+    ...base.loading,
+    ...loading,
+    // An added lens has no recorded name until the server saves it.
+    lenses: lensIds.map(
+      (id) =>
+        base.loading?.lenses.find((lens) => lens.id === id) ?? {
+          id,
+          title: '',
+          mountName: null,
+        }
+    ),
+    open: values.status === 'loaded',
+  };
+}
 
 function valuesOf(roll: FilmRoll): RollFormValues {
   return {
@@ -55,6 +85,7 @@ function valuesOf(roll: FilmRoll): RollFormValues {
     shootingNotes: roll.loading?.shootingNotes ?? '',
     status: roll.status,
     cameraId: roll.loading?.cameraId ?? '',
+    lensIds: roll.loading?.lenses.map((lens) => lens.id) ?? [],
     provider: roll.selfDeveloped
       ? 'self'
       : roll.developmentLabId
@@ -156,19 +187,7 @@ export function useEditRollForm(existing: FilmRoll) {
             base.scans.find((item) => item.id === scan.id)?.scannerStatus ??
             null,
         })),
-        loading: editedLoading(values, base, wasOpen)
-          ? {
-              // A record being added has no id or camera title yet.
-              id: '',
-              cameraTitle: '',
-              cameraFormat: '',
-              cameraMountName: null,
-              lenses: [],
-              ...base.loading,
-              ...editedLoading(values, base, wasOpen)!,
-              open: values.status === 'loaded',
-            }
-          : null,
+        loading: editedItem(values, base, wasOpen),
       };
     },
     update: (item) =>
@@ -186,6 +205,7 @@ export function useEditRollForm(existing: FilmRoll) {
                   unloadedDate: item.loading.unloadedDate,
                   exposedFrames: item.loading.exposedFrames,
                   shootingNotes: item.loading.shootingNotes,
+                  lensIds: item.loading.lenses.map((lens) => lens.id),
                 },
               }
             : {}),
@@ -198,7 +218,7 @@ export function useEditRollForm(existing: FilmRoll) {
       ['expiryYear', 'expiryMonth'],
       ['costAmount', 'costCurrency'],
       ['provider', 'developmentLabId'],
-      ['status', 'cameraId', 'loadedDate', 'unloadedDate'],
+      ['status', 'cameraId', 'lensIds', 'loadedDate', 'unloadedDate'],
     ],
     describe: (_field, value) =>
       typeof value === 'string'

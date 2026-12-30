@@ -40,6 +40,7 @@ export const blank = {
   shootingNotes: '',
   status: 'inStock',
   cameraId: '',
+  lensIds: [] as string[],
   /** Who develops: 'unknown', 'lab' or 'self'. */
   provider: 'unknown',
   developmentLabId: '',
