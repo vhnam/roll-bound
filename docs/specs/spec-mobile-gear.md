@@ -16,7 +16,7 @@ It follows [Gears Management](spec-gears-management.md) and adds to the [mobile 
 
 ### Lists
 
-1. As a photographer, I want to open Gear from the bottom bar, so that I reach my cameras and lenses in one tap.
+1. As a photographer, I want to open Gear from the menu, so that the bottom bar holds only what I use often.
 2. As a photographer, I want Cameras and Lenses in separate tabs with counts, so that I see one kind at a time.
 3. As a photographer, I want my gear ordered by brand and model, so that I find an item by scrolling.
 4. As a photographer, I want items I named shown by that name, with brand and model below, so that I recognize them.
@@ -53,7 +53,7 @@ It follows [Gears Management](spec-gears-management.md) and adds to the [mobile 
 
 ## Implementation Decisions
 
-- A fourth destination in the bottom bar, “Gear”, after Stocks. A new gear feature holds the lists, the details screens and their view state.
+- A “Gear” entry in the menu drawer. A new gear feature holds the lists, the details screens and their view state.
 - **No API, contract or database change.** The lists are `GET /api/gear/cameras` and `GET /api/gear/lenses`, which the app already reads when loading a roll. Both return every item with all its fields, including `loaded` and `mountName`, so details need no further request and the app does not read mounts.
 - The camera and lens reads move to a gear repository that the film roll forms and the gear feature share.
 - The app's camera and lens models and their JSON mappings gain the fields shown, copied from the shared contract. The rules for loading a roll do not change.
@@ -85,5 +85,5 @@ It follows [Gears Management](spec-gears-management.md) and adds to the [mobile 
 These are assumptions that have not been confirmed:
 
 - “Display” means read-only.
-- A bottom bar destination is the right entry, rather than a link from Account. It makes four destinations.
+- Gear is rarely opened, so its entry is in the menu drawer, not the bottom bar.
 - Search is worth having on a personal inventory that is usually small.

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/domain/models/session.dart';
+import 'package:rollbound/ui/app/app_drawer.dart';
 import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
@@ -10,8 +12,8 @@ import 'package:rollbound/ui/features/film_stocks/views/stocks_screen.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 import 'package:rollbound/ui/features/gear/views/gear_screen.dart';
 
-/// Home and Film rolls, over one read of the rolls, Stocks and Gear behind the
-/// bottom bar.
+/// Home and Film rolls, over one read of the rolls, behind the bottom bar.
+/// Account, Gear and Film stocks open from the drawer.
 class SignedInScreen extends StatefulWidget {
   const SignedInScreen({
     super.key,
@@ -19,12 +21,15 @@ class SignedInScreen extends StatefulWidget {
     required this.createStocksViewModel,
     required this.createGearViewModel,
     required this.account,
+    required this.user,
   });
 
   final RollsViewModel Function() createViewModel;
   final StocksViewModel Function() createStocksViewModel;
   final GearViewModel Function() createGearViewModel;
+
   final WidgetBuilder account;
+  final SessionUser user;
 
   @override
   State<SignedInScreen> createState() => _SignedInScreenState();
@@ -35,6 +40,7 @@ class _SignedInScreenState extends State<SignedInScreen> {
   late final _stocks = widget.createStocksViewModel();
   late final _gear = widget.createGearViewModel();
   final _search = TextEditingController();
+  final _scaffold = GlobalKey<ScaffoldState>();
   int _screen = 0;
 
   @override
@@ -60,49 +66,62 @@ class _SignedInScreenState extends State<SignedInScreen> {
     setState(() => _screen = 1);
   }
 
+  void _push(WidgetBuilder builder) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
+
+  void _openFromDrawer(VoidCallback open) {
+    _scaffold.currentState!.closeDrawer();
+    open();
+  }
+
+  void _openGear() {
+    _gear.loadUnread();
+    _push((_) => GearScreen(gear: _gear));
+  }
+
+  void _openStocks() {
+    // Read when first opened, and again after a read that failed.
+    if (!_stocks.read && !_stocks.fetching) _stocks.load();
+    _push((_) => StocksScreen(stocks: _stocks));
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final accountButton = IconButton(
-      key: const Key('account'),
-      tooltip: text.account,
-      icon: const Icon(Icons.account_circle_outlined),
-      onPressed: () =>
-          Navigator.of(context)
-              .push(MaterialPageRoute<void>(builder: widget.account)),
+    final menuButton = IconButton(
+      key: const Key('menu'),
+      tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+      icon: const Icon(Icons.menu),
+      // The screens have their own Scaffold; the drawer covers the bottom bar.
+      onPressed: () => _scaffold.currentState!.openDrawer(),
     );
     return DefaultTabController(
       length: rollTabs.length,
       child: Scaffold(
+        key: _scaffold,
+        drawer: AppDrawer(
+          user: widget.user,
+          rolls: _rolls,
+          onAccount: () => _openFromDrawer(() => _push(widget.account)),
+          onGear: () => _openFromDrawer(_openGear),
+          onStocks: () => _openFromDrawer(_openStocks),
+        ),
         body: IndexedStack(
           index: _screen,
           children: [
             Builder(
               builder: (context) => HomeScreen(
                 rolls: _rolls,
-                accountButton: accountButton,
+                menuButton: menuButton,
                 onOpenStatus: (status) => _openStatus(context, status),
               ),
             ),
-            RollsScreen(
-              rolls: _rolls,
-              search: _search,
-              accountButton: accountButton,
-            ),
-            StocksScreen(stocks: _stocks, accountButton: accountButton),
-            GearScreen(gear: _gear, accountButton: accountButton),
+            RollsScreen(rolls: _rolls, search: _search, menuButton: menuButton),
           ],
         ),
         bottomNavigationBar: LineNavigationBar(
           selectedIndex: _screen,
-          onDestinationSelected: (index) {
-            // Read when first opened, and again after a read that failed.
-            if (index == 2 && !_stocks.read && !_stocks.fetching) {
-              _stocks.load();
-            }
-            if (index == 3) _gear.loadUnread();
-            setState(() => _screen = index);
-          },
+          onDestinationSelected: (index) => setState(() => _screen = index),
           destinations: [
             NavigationDestination(
               key: const Key('nav-home'),
@@ -115,18 +134,6 @@ class _SignedInScreenState extends State<SignedInScreen> {
               icon: const Icon(Icons.camera_roll_outlined),
               selectedIcon: const Icon(Icons.camera_roll),
               label: text.rolls,
-            ),
-            NavigationDestination(
-              key: const Key('nav-stocks'),
-              icon: const Icon(Icons.local_movies_outlined),
-              selectedIcon: const Icon(Icons.local_movies),
-              label: text.stocks,
-            ),
-            NavigationDestination(
-              key: const Key('nav-gear'),
-              icon: const Icon(Icons.photo_camera_outlined),
-              selectedIcon: const Icon(Icons.photo_camera),
-              label: text.gear,
             ),
           ],
         ),

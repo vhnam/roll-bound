@@ -28,12 +28,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOut => 'Sign out';
 
   @override
-  String get account => 'Account';
-
-  @override
-  String get signedInAs => 'Signed in as';
-
-  @override
   String get webAccountHint =>
       'Create your account and reset your password on the web.';
 
@@ -652,9 +646,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get datePlaceholder => 'Choose a date';
 
   @override
-  String get stocks => 'Stocks';
-
-  @override
   String get filmStocks => 'Film stocks';
 
   @override
@@ -964,4 +955,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gearOnWeb => 'Cameras and lenses are added and edited on the web.';
+
+  @override
+  String get myGear => 'My gear';
+
+  @override
+  String get stocksHint => 'Catalog and your own film stocks';
+
+  @override
+  String rollsStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rolls',
+      one: 'Roll',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exposuresStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exposures',
+      one: 'Exposure',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String camerasStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cameras',
+      one: 'Camera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cameraCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cameras',
+      one: '$count camera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get account => 'Account';
 }

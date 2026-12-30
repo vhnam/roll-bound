@@ -20,14 +20,14 @@ class RollsScreen extends StatelessWidget {
     super.key,
     required this.rolls,
     required this.search,
-    required this.accountButton,
+    required this.menuButton,
   });
 
   final RollsViewModel rolls;
 
   /// Writes the view model's search; the owner clears it to open a tab.
   final TextEditingController search;
-  final Widget accountButton;
+  final Widget menuButton;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class RollsScreen extends StatelessWidget {
       builder: (context, _) {
         final all = rolls.all;
         return Scaffold(
-          appBar: BrandAppBar(actions: [accountButton]),
+          appBar: BrandAppBar(leading: menuButton),
           floatingActionButton: all == null
               ? null
               : FloatingActionButton.extended(

@@ -79,7 +79,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 ### Scope
 
 - The app lives in the existing Flutter app folder, for iOS and Android, phone portrait first.
-- Screens: Sign in, Home, Rolls, Roll detail, one form per action, Add rolls, Account.
+- Screens: Sign in, Home, Rolls, Roll detail, one form per action, Add rolls, Account. The bottom bar holds Home and Film rolls; a menu button before the name in the app header opens a drawer from the left with the account, its roll, exposure and camera counts, Gear and Film stocks.
 - The actions are Load, Unload, Send to lab, Mark developed, Add scan, Discard and Return to stock. **Change lenses is not offered.**
 - Add scan follows [Scanners](spec-scanners.md). The scanner and lab are chosen from existing records. Scans are not edited or removed in the app.
 - On a developed roll, Discard is a quiet button at the end of the details.

@@ -22,7 +22,7 @@ class SessionRepository extends ChangeNotifier {
   final _storage = const FlutterSecureStorage();
 
   SessionStatus status = SessionStatus.starting;
-  String email = '';
+  SessionUser user = const SessionUser(name: '', email: '');
 
   /// The account's language, kept after sign-out. Null: follow the phone.
   String? language;
@@ -55,9 +55,13 @@ class SessionRepository extends ChangeNotifier {
       if (response.statusCode != 200) throw http.ClientException('get-session');
       final body = jsonDecode(response.body) as Map<String, dynamic>?;
       if (body == null) return await _end();
-      final user = body['user'] as Map<String, dynamic>;
-      email = user['email'] as String;
-      if (saves == _languageSaves) language = user['language'] as String?;
+      final json = body['user'] as Map<String, dynamic>;
+      user = SessionUser(
+        name: json['name'] as String,
+        email: json['email'] as String,
+        image: json['image'] as String?,
+      );
+      if (saves == _languageSaves) language = json['language'] as String?;
       await _saveLanguage();
       status = SessionStatus.signedIn;
     } catch (_) {

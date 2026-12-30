@@ -102,6 +102,7 @@ class _MainAppState extends State<MainApp> {
               createViewModel: () => SignInViewModel(_session),
             ),
             SessionStatus.signedIn => SignedInScreen(
+              user: _session.user,
               createViewModel: () => RollsViewModel(
                 repository: FilmRollRepository(_api),
                 stockRepository: _stocks,
@@ -112,7 +113,7 @@ class _MainAppState extends State<MainApp> {
               createStocksViewModel: () => StocksViewModel(repository: _stocks),
               createGearViewModel: () => GearViewModel(repository: _gear),
               account: (_) => AccountScreen(
-                email: _session.email,
+                user: _session.user,
                 onLanguage: _session.setLanguage,
                 onSignOut: _session.signOut,
               ),

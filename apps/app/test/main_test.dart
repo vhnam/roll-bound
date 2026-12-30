@@ -245,7 +245,11 @@ class FakeServer {
           jsonEncode(
             signedIn
                 ? {
-                    'user': {'email': 'a@example.com', 'language': language},
+                    'user': {
+                      'name': 'Ada Lovelace',
+                      'email': 'a@example.com',
+                      'language': language,
+                    },
                   }
                 : null,
           ),
@@ -472,7 +476,7 @@ void main() {
   }
 
   Finder signedOut() => find.byKey(const Key('sign-in'));
-  Finder signedIn() => find.byKey(const Key('account'));
+  Finder signedIn() => find.byKey(const Key('menu'));
 
   Future<void> tap(WidgetTester tester, String key) async {
     await tester.tap(find.byKey(Key(key)));
@@ -480,6 +484,7 @@ void main() {
   }
 
   Future<void> signOut(WidgetTester tester) async {
+    await tap(tester, 'menu');
     await tap(tester, 'account');
     await tap(tester, 'sign-out');
   }
@@ -615,6 +620,7 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
+    await tap(tester, 'menu');
     await tap(tester, 'account');
     await tap(tester, 'language-vi');
 
@@ -635,6 +641,7 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
+    await tap(tester, 'menu');
     await tap(tester, 'account');
     for (final fail in [
       () => server.languageFails = true,
@@ -659,6 +666,7 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
+    await tap(tester, 'menu');
     await tap(tester, 'account');
     // Every write throws from here on.
     FlutterSecureStorage.setMockInitialValues(Map.unmodifiable({}));
@@ -676,6 +684,7 @@ void main() {
   ) async {
     await open(tester);
     await signIn(tester);
+    await tap(tester, 'menu');
     await tap(tester, 'account');
     server.alive = false;
     await tap(tester, 'language-vi');
@@ -691,6 +700,7 @@ void main() {
     server.language = 'en';
     await open(tester);
     await signIn(tester);
+    await tap(tester, 'menu');
     await tap(tester, 'account');
     server.heldSession = Completer<void>();
     for (final state in [
@@ -2643,6 +2653,7 @@ void main() {
       Future<void> openStocks(WidgetTester tester) async {
         await open(tester);
         await signIn(tester);
+        await tap(tester, 'menu');
         await tap(tester, 'nav-stocks');
       }
 
@@ -2787,6 +2798,7 @@ void main() {
         await open(tester);
         await signIn(tester);
         server.alive = false;
+        await tap(tester, 'menu');
         await tap(tester, 'nav-stocks');
 
         expect(signedOut(), findsOneWidget);
@@ -2805,6 +2817,7 @@ void main() {
         addTearDown(tester.view.reset);
         await open(tester);
         await signIn(tester);
+        await tap(tester, 'menu');
         await tap(tester, 'nav-gear');
       }
 
@@ -2889,6 +2902,7 @@ void main() {
         await open(tester);
         await signIn(tester);
         server.alive = false;
+        await tap(tester, 'menu');
         await tap(tester, 'nav-gear');
         expect(find.byKey(const Key('nav-gear')), findsNothing);
       });

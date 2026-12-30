@@ -28,12 +28,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get signOut => 'Đăng xuất';
 
   @override
-  String get account => 'Tài khoản';
-
-  @override
-  String get signedInAs => 'Đăng nhập với';
-
-  @override
   String get webAccountHint =>
       'Tạo tài khoản và đặt lại mật khẩu trên trang web.';
 
@@ -640,9 +634,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get datePlaceholder => 'Chọn ngày';
 
   @override
-  String get stocks => 'Phim';
-
-  @override
   String get filmStocks => 'Các loại phim';
 
   @override
@@ -953,4 +944,53 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get gearOnWeb => 'Máy ảnh và ống kính được thêm và sửa trên web.';
+
+  @override
+  String get myGear => 'Đồ nghề của tôi';
+
+  @override
+  String get stocksHint => 'Danh mục và phim của bạn';
+
+  @override
+  String rollsStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Cuộn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exposuresStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kiểu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String camerasStat(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Máy ảnh',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cameraCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count máy ảnh',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get account => 'Tài khoản';
 }

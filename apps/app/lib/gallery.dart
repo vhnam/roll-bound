@@ -4,6 +4,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/domain/models/session.dart';
+import 'package:rollbound/ui/core/design/user_avatar.dart';
 import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/field_row.dart';
 import 'package:rollbound/ui/core/design/app_select.dart';
@@ -209,6 +211,11 @@ class _Components extends StatelessWidget {
             ),
             Notice(child: Text('Add a camera on the web.')),
             Notice(error: true, child: Text('The roll was not saved.')),
+          ]),
+          section('Avatar', [
+            const UserAvatar(
+              SessionUser(name: 'Ada Lovelace', email: 'ada@example.com'),
+            ),
           ]),
           section('Shell', [
             const BrandAppBar(),

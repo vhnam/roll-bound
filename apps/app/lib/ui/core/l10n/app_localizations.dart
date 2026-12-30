@@ -134,18 +134,6 @@ abstract class AppLocalizations {
   /// **'Sign out'**
   String get signOut;
 
-  /// No description provided for @account.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get account;
-
-  /// No description provided for @signedInAs.
-  ///
-  /// In en, this message translates to:
-  /// **'Signed in as'**
-  String get signedInAs;
-
   /// No description provided for @webAccountHint.
   ///
   /// In en, this message translates to:
@@ -1202,12 +1190,6 @@ abstract class AppLocalizations {
   /// **'Choose a date'**
   String get datePlaceholder;
 
-  /// No description provided for @stocks.
-  ///
-  /// In en, this message translates to:
-  /// **'Stocks'**
-  String get stocks;
-
   /// No description provided for @filmStocks.
   ///
   /// In en, this message translates to:
@@ -1729,6 +1711,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cameras and lenses are added and edited on the web.'**
   String get gearOnWeb;
+
+  /// No description provided for @myGear.
+  ///
+  /// In en, this message translates to:
+  /// **'My gear'**
+  String get myGear;
+
+  /// No description provided for @stocksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog and your own film stocks'**
+  String get stocksHint;
+
+  /// No description provided for @rollsStat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Roll} other {Rolls}}'**
+  String rollsStat(int count);
+
+  /// No description provided for @exposuresStat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Exposure} other {Exposures}}'**
+  String exposuresStat(int count);
+
+  /// No description provided for @camerasStat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {Camera} other {Cameras}}'**
+  String camerasStat(int count);
+
+  /// No description provided for @cameraCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} camera} other {{count} cameras}}'**
+  String cameraCount(int count);
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
 }
 
 class _AppLocalizationsDelegate

@@ -17,21 +17,17 @@ import 'package:rollbound/ui/features/gear/views/lens_screen.dart';
 
 /// The account's cameras and lenses: the owned ones, then those previously owned.
 class GearScreen extends StatefulWidget {
-  const GearScreen({
-    super.key,
-    required this.gear,
-    required this.accountButton,
-  });
+  const GearScreen({super.key, required this.gear});
 
   final GearViewModel gear;
-  final Widget accountButton;
 
   @override
   State<GearScreen> createState() => _GearScreenState();
 }
 
 class _GearScreenState extends State<GearScreen> {
-  final _search = TextEditingController();
+  // The view model keeps the search while the screen is closed.
+  late final _search = TextEditingController(text: gear.search);
   GearViewModel get gear => widget.gear;
 
   @override
@@ -54,7 +50,7 @@ class _GearScreenState extends State<GearScreen> {
       child: ListenableBuilder(
         listenable: gear,
         builder: (context, _) => Scaffold(
-          appBar: BrandAppBar(actions: [widget.accountButton]),
+          appBar: AppBar(),
           body: SafeArea(
             child: Column(
               children: [

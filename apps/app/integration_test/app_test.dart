@@ -129,8 +129,9 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
+      await tap('menu');
       await tap('account');
-      expect(find.text(email), findsOneWidget);
+      expect(find.text(email), findsWidgets);
       await tap('sign-out');
       await waitFor('sign-in');
     },

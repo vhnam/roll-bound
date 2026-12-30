@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/user_avatar.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -11,12 +13,12 @@ const _languageNames = {'en': 'English', 'vi': 'Tiếng Việt'};
 class AccountScreen extends StatefulWidget {
   const AccountScreen({
     super.key,
-    required this.email,
+    required this.user,
     required this.onLanguage,
     required this.onSignOut,
   });
 
-  final String email;
+  final SessionUser user;
 
   /// Saves the language. False when it could not.
   final Future<bool> Function(String) onLanguage;
@@ -57,18 +59,11 @@ class _AccountScreenState extends State<AccountScreen> {
           children: [
             _card(
               ListTile(
-                leading: ExcludeSemantics(
-                  child: CircleAvatar(
-                    backgroundColor: theme.colorScheme.secondaryContainer,
-                    foregroundColor: theme.colorScheme.onSecondaryContainer,
-                    child: Text(widget.email.characters.first.toUpperCase()),
-                  ),
-                ),
-                title: Text(text.signedInAs, style: theme.textTheme.bodySmall),
+                leading: UserAvatar(widget.user),
+                title: Text(widget.user.name, style: theme.textTheme.bodyLarge),
                 subtitle: Text(
-                  widget.email,
+                  widget.user.email,
                   key: const Key('account-email'),
-                  style: theme.textTheme.bodyLarge,
                 ),
               ),
             ),
