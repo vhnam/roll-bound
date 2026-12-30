@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/lab.dart';
+import 'package:rollbound/ui/core/countries.dart';
+import 'package:rollbound/ui/core/design/app_select.dart';
+import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 /// A whole number from [min] to [max], optional unless [required].
@@ -194,6 +198,122 @@ class MoneyFields extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// One choice of a select, with an optional second line.
+DropdownMenuItem<T> choiceItem<T>(
+  BuildContext context,
+  String key,
+  T value,
+  String label, [
+  String? detail,
+]) {
+  final name = Text(label, overflow: TextOverflow.ellipsis);
+  return DropdownMenuItem(
+    key: Key(key),
+    value: value,
+    child: detail == null || detail.isEmpty
+        ? name
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              name,
+              Text(
+                detail,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+  );
+}
+
+/// The choice of a lab, or what stands in while the labs are not read.
+/// [currentId] is the lab the roll already names, which stays offered.
+class LabSelect extends StatelessWidget {
+  const LabSelect({
+    super.key,
+    required this.rolls,
+    required this.value,
+    required this.onChanged,
+    this.currentId,
+    this.currentName,
+    this.errorText,
+  });
+
+  final RollsViewModel rolls;
+  final String? value, currentId, currentName, errorText;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final labs = rolls.labs;
+    if (labs == null) {
+      return FormField<String>(
+        key: const Key('labs-unread'),
+        validator: (_) => value == null ? text.chooseLab : null,
+        builder: (field) => Column(
+          children: [
+            ChoicesUnread(
+              fetching: rolls.fetchingLabs,
+              message: text.labsFailed,
+              onRetry: rolls.loadLabs,
+            ),
+            if (field.errorText case final message?)
+              Text(
+                message,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+          ],
+        ),
+      );
+    }
+    final choices = labChoices(labs, currentId);
+    final countries =
+        countryNames[Localizations.localeOf(context).languageCode]!;
+    final places = {
+      for (final lab in choices)
+        lab.id: [
+          lab.city,
+          countries[lab.country] ?? lab.country,
+        ].nonNulls.join(', '),
+    };
+    String tagged(String name, List<String> tags) =>
+        tags.isEmpty ? name : '$name (${tags.join(', ')})';
+    final labels = {
+      for (final lab in choices)
+        lab.id: tagged(lab.name, [
+          if (lab.personal) text.mine,
+          if (lab.permanentlyClosed) text.permanentlyClosed,
+          if (lab.archived) text.archived,
+        ]),
+    };
+    // The list leaves out an archived public lab; the roll keeps it.
+    if (currentId case final id? when !labels.containsKey(id)) {
+      labels[id] = tagged(currentName ?? '', [text.archived]);
+    }
+    return Labeled(
+      label: text.lab,
+      child: AppSelect<String>(
+        initialValue: labels.containsKey(value) ? value : null,
+        // As tall as a name with its place needs.
+        isDense: false,
+        itemHeight: null,
+        decoration: InputDecoration(
+          hintText: text.labPlaceholder,
+          errorText: errorText,
+        ),
+        validator: (chosen) => chosen == null ? text.chooseLab : null,
+        items: [
+          for (final MapEntry(:key, :value) in labels.entries)
+            choiceItem(context, 'lab-$key', key, value, places[key]),
+        ],
+        onChanged: onChanged,
+      ),
     );
   }
 }

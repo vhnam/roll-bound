@@ -7,7 +7,6 @@ import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
-import 'package:rollbound/ui/core/countries.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
@@ -166,14 +165,34 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
               initialValue: _provider,
               decoration: InputDecoration(errorText: errorFor('selfDeveloped')),
               items: [
-                _item('by-unknown', _Provider.unknown, text.notRecorded),
-                _item('by-lab', _Provider.lab, text.lab),
-                _item('by-self', _Provider.self, text.selfDeveloped),
+                choiceItem(
+                  context,
+                  'by-unknown',
+                  _Provider.unknown,
+                  text.notRecorded,
+                ),
+                choiceItem(context, 'by-lab', _Provider.lab, text.lab),
+                choiceItem(
+                  context,
+                  'by-self',
+                  _Provider.self,
+                  text.selfDeveloped,
+                ),
               ],
               onChanged: (provider) => setState(() => _provider = provider!),
             ),
           ),
-          if (_provider == _Provider.lab) _labChoice(text, errorFor),
+          if (_provider == _Provider.lab)
+            LabSelect(
+              key: const Key('developmentLabId'),
+              rolls: widget.rolls,
+              value: _labId,
+              // A lab the roll already names can be saved without the list.
+              currentId: _shown.developmentLabId,
+              currentName: _shown.developmentLabName,
+              errorText: errorFor('developmentLabId'),
+              onChanged: (id) => setState(() => _labId = id),
+            ),
           // A recorded value stays in sight, and in the save, for Self too.
           if (!self || _submissionDate != null)
             DateField(
@@ -191,9 +210,10 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
               initialValue: _process,
               decoration: InputDecoration(errorText: errorFor('process')),
               items: [
-                _item('process-none', null, text.notRecorded),
+                choiceItem(context, 'process-none', null, text.notRecorded),
                 for (final process in filmProcesses)
-                  _item(
+                  choiceItem(
+                    context,
                     'process-$process',
                     process,
                     text.processName(selectKey(process)),
@@ -219,7 +239,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
               ),
               items: [
                 for (var stops = -3; stops <= 3; stops++)
-                  _item('stops-$stops', stops, '$stops'),
+                  choiceItem(context, 'stops-$stops', stops, '$stops'),
               ],
               onChanged: (stops) => setState(() => _pushPull = stops!),
             ),
@@ -273,107 +293,6 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       },
     );
   }
-
-  DropdownMenuItem<T> _item<T>(
-    String key,
-    T value,
-    String label, [
-    String? detail,
-  ]) {
-    final name = Text(label, overflow: TextOverflow.ellipsis);
-    return DropdownMenuItem(
-      key: Key(key),
-      value: value,
-      child: detail == null || detail.isEmpty
-          ? name
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                name,
-                Text(
-                  detail,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-    );
-  }
-
-  Widget _labChoice(
-    AppLocalizations text,
-    String? Function(String field) errorFor,
-  ) {
-    final labs = widget.rolls.labs;
-    if (labs == null) {
-      return FormField<String>(
-        key: const Key('labs-unread'),
-        // A lab the roll already names can be saved without the list.
-        validator: (_) => _labId == null ? text.chooseLab : null,
-        builder: (field) => Column(
-          children: [
-            ChoicesUnread(
-              fetching: widget.rolls.fetchingLabs,
-              message: text.labsFailed,
-              onRetry: widget.rolls.loadLabs,
-            ),
-            if (field.errorText case final message?)
-              Text(
-                message,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-          ],
-        ),
-      );
-    }
-    final choices = labChoices(labs, _shown.developmentLabId);
-    final countries =
-        countryNames[Localizations.localeOf(context).languageCode]!;
-    final places = {
-      for (final lab in choices)
-        lab.id: [
-          lab.city,
-          countries[lab.country] ?? lab.country,
-        ].nonNulls.join(', '),
-    };
-    final labels = {
-      for (final lab in choices)
-        lab.id: _tagged(lab.name, [
-          if (lab.personal) text.mine,
-          if (lab.permanentlyClosed) text.permanentlyClosed,
-          if (lab.archived) text.archived,
-        ]),
-    };
-    // The list leaves out an archived public lab; the roll keeps it.
-    if (_shown.developmentLabId case final id? when !labels.containsKey(id)) {
-      labels[id] = _tagged(_shown.developmentLabName ?? '', [text.archived]);
-    }
-    final chosen = labels.containsKey(_labId) ? _labId : null;
-    return Labeled(
-      label: text.lab,
-      child: AppSelect<String>(
-        key: const Key('developmentLabId'),
-        initialValue: chosen,
-        // As tall as a name with its place needs.
-        isDense: false,
-        itemHeight: null,
-        decoration: InputDecoration(
-          hintText: text.labPlaceholder,
-          errorText: errorFor('developmentLabId'),
-        ),
-        validator: (value) => value == null ? text.chooseLab : null,
-        items: [
-          for (final MapEntry(:key, :value) in labels.entries)
-            _item('lab-$key', key, value, places[key]),
-        ],
-        onChanged: (id) => setState(() => _labId = id),
-      ),
-    );
-  }
-
-  String _tagged(String name, List<String> tags) =>
-      tags.isEmpty ? name : '$name (${tags.join(', ')})';
 
   /// The lab's confirmed services, for reference: they never stop a save.
   Widget _services(BuildContext context, AppLocalizations text, Lab lab) {
