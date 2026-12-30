@@ -6,6 +6,7 @@ enum RollAction {
   unload,
   sendToLab,
   markDeveloped,
+  addScan,
   discard,
   returnToStock,
 }
@@ -19,8 +20,12 @@ List<RollAction> actionsFor(String status) => switch (status) {
     RollAction.markDeveloped,
     RollAction.discard,
   ],
-  'sentToLab' => const [RollAction.markDeveloped, RollAction.discard],
-  'developed' => const [RollAction.discard],
+  'sentToLab' => const [
+    RollAction.markDeveloped,
+    RollAction.addScan,
+    RollAction.discard,
+  ],
+  'developed' => const [RollAction.addScan, RollAction.discard],
   'discarded' => const [RollAction.returnToStock],
   _ => const [],
 };
@@ -153,6 +158,33 @@ class DevelopmentInput extends ActionInput {
       roll.processingNotes == processingNotes &&
       roll.developedDate == developedDate &&
       roll.processingCost == processingCost;
+}
+
+/// One time the negatives were digitized. It never changes the status.
+class ScanInput extends ActionInput {
+  const ScanInput({
+    required this.scanId,
+    required this.method,
+    required this.labId,
+    required this.selfScanned,
+    required this.scannerId,
+    required this.scanDate,
+    required this.cost,
+    required this.notes,
+  });
+
+  /// The scan's ID, the same on every retry.
+  final String scanId, method;
+  final String? labId, scannerId, scanDate, notes;
+  final bool selfScanned;
+  final Money? cost;
+
+  @override
+  RollAction get action => RollAction.addScan;
+
+  @override
+  bool isRecordedOn(FilmRoll roll) =>
+      roll.scans.any((scan) => scan.id == scanId);
 }
 
 /// Why an action is not known to be recorded.

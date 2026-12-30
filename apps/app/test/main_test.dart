@@ -189,8 +189,13 @@ class FakeServer {
   bool camerasFail = false;
   var labs = <Map<String, Object?>>[lab('lab-1', 'Film Lab')];
   bool labsFail = false;
+  var scanners = <Map<String, Object?>>[];
   var stocks = <Map<String, Object?>>[stock('stock-portra', 'Portra 400')];
   bool stocksFail = false;
+
+  /// Stocks that only their own route answers, by ID.
+  var otherStocks = <String, Map<String, Object?>>{};
+  bool stockFails = false;
 
   /// Holds the film roll list back until completed.
   Completer<void>? held;
@@ -255,7 +260,10 @@ class FakeServer {
         if (request.method == 'POST') return _add(jsonDecode(request.body));
         if (rollsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
+      case '/api/scanners':
+        return http.Response.bytes(utf8.encode(jsonEncode(scanners)), 200);
       case '/api/film-stocks':
+        if (!alive) return http.Response('{}', 401);
         if (stocksFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(stocks)), 200);
       case '/api/gear/lenses':
@@ -271,6 +279,11 @@ class FakeServer {
         return http.Response(body, 200);
       default:
         final path = request.url.pathSegments;
+        if (path.length == 3 && path[1] == 'film-stocks') {
+          if (stockFails) return http.Response('{}', 500);
+          final body = jsonEncode(otherStocks[path.last]);
+          return http.Response.bytes(utf8.encode(body), 200);
+        }
         if (path.length == 4 && path.last == 'actions') {
           return _act(path[2], jsonDecode(request.body));
         }
@@ -401,6 +414,9 @@ class FakeServer {
           'notes': [found['notes'], body['reason']].nonNulls.join('\n\n'),
         },
         'returnToStock' => {'status': 'inStock'},
+        'addScan' => {
+          'scans': [...(found['scans'] as List), scan(body['scan'])],
+        },
         _ => throw StateError('action ${body['action']}'),
       },
     };
@@ -841,7 +857,25 @@ void main() {
         }
       });
 
-      testWidgets('shows what a roll records and marks the rest missing', (
+      testWidgets('opens the film stock of a roll, archived too', (
+        tester,
+      ) async {
+        server.rolls = [
+          roll('AAAAA1', {'filmStockId': 'stock-old'}),
+        ];
+        server.otherStocks = {
+          'stock-old': stock('stock-old', 'Old', {'status': 'archived'}),
+        };
+        await openRolls(tester);
+        await tap(tester, 'roll-id-AAAAA1');
+        await tap(tester, 'field-filmStock');
+
+        expect(find.byKey(const Key('stock-details')), findsOneWidget);
+        expect(find.byKey(const Key('stock-archived')), findsOneWidget);
+        expect(server.requests.last.url.path, '/api/film-stocks/stock-old');
+      });
+
+      testWidgets('shows what a roll records and leaves out the rest', (
         tester,
       ) async {
         tester.view.physicalSize = const Size(800, 6000);
@@ -866,7 +900,6 @@ void main() {
         await tester.pumpAndSettle();
 
         Finder field(String name) => find.byKey(Key('field-$name'));
-        Finder missing(String name) => within(field(name), 'missing');
         for (final (name, value) in [
           ('exposureCapacity', '36'),
           ('developmentBy', 'Corner Lab'),
@@ -877,7 +910,6 @@ void main() {
           ('scanner', 'Noritsu'),
         ]) {
           expect(shows(field(name), value), findsOneWidget, reason: name);
-          expect(missing(name), findsNothing, reason: name);
         }
         for (final name in [
           'shootingIso',
@@ -887,7 +919,7 @@ void main() {
           'lenses',
           'scanDate',
         ]) {
-          expect(missing(name), findsOneWidget, reason: name);
+          expect(field(name), findsNothing, reason: name);
         }
       });
 
@@ -1285,8 +1317,8 @@ void main() {
           ('inStock', ['load', 'discard']),
           ('loaded', ['unload', 'discard']),
           ('exposed', ['sendToLab', 'markDeveloped', 'discard']),
-          ('sentToLab', ['markDeveloped', 'discard']),
-          ('developed', ['discard']),
+          ('sentToLab', ['markDeveloped', 'addScan', 'discard']),
+          ('developed', ['addScan', 'discard']),
           ('discarded', ['returnToStock']),
         ]) {
           server.rolls = [
@@ -1299,6 +1331,7 @@ void main() {
             'unload',
             'sendToLab',
             'markDeveloped',
+            'addScan',
             'discard',
             'returnToStock',
           ]) {
@@ -1309,6 +1342,57 @@ void main() {
             );
           }
         }
+      });
+
+      testWidgets('adds a scan and keeps the status', (tester) async {
+        // Tall enough for every choice of each menu to be on screen.
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        server.rolls = [
+          roll('AAAAA1', {'status': 'developed'}),
+        ];
+        server.labs = [
+          lab('lab-1', 'Film Lab', {
+            'scanners': [
+              {'id': 'noritsu', 'name': 'Noritsu', 'status': 'active'},
+            ],
+            'defaultScannerId': 'noritsu',
+          }),
+        ];
+        server.scanners = [
+          {'id': 'epson', 'name': 'Epson', 'status': 'active'},
+          {'id': 'noritsu', 'name': 'Noritsu', 'status': 'active'},
+          {'id': 'gone', 'name': 'Gone', 'status': 'archived'},
+        ];
+        await openDetails(tester);
+        await tap(tester, 'action-addScan');
+        await tap(tester, 'method');
+        await tap(tester, 'method-scanner');
+        await tap(tester, 'scannedBy');
+        await tap(tester, 'by-lab');
+        await tap(tester, 'labId');
+        await tap(tester, 'lab-lab-1');
+        await tap(tester, 'scannerId');
+        expect(byKey('scanner-gone'), findsNothing);
+        await tap(tester, 'scanner-noritsu');
+        // A camera scan has no scanner model.
+        await tap(tester, 'method');
+        await tap(tester, 'method-camera');
+        expect(byKey('scanner-not-saved'), findsOneWidget);
+        await tap(tester, 'method');
+        await tap(tester, 'method-scanner');
+        await tap(tester, 'save');
+
+        final sent = server.actions.single['scan'] as Map;
+        expect(sent['id'], matches(_uuid));
+        expect(
+          (sent['method'], sent['labId'], sent['selfScanned']),
+          ('scanner', 'lab-1', false),
+        );
+        expect(sent['scannerId'], 'noritsu');
+        expect(server.rolls.single['status'], 'developed');
+        expect(byKey('save'), findsNothing);
       });
 
       testWidgets('loads a roll into a camera chosen from the usable ones', (
@@ -2525,6 +2609,176 @@ void main() {
         expect(byKey('add-rolls'), findsOneWidget);
         expect(byKey('rolls-added'), findsNothing);
         expect(server.rolls, hasLength(1));
+      });
+    });
+  }
+
+  for (final language in ['en', 'vi']) {
+    group('stocks in $language', () {
+      setUp(() {
+        server.language = language;
+        server.stocks = [
+          stock('stock-portra', 'Portra 400'),
+          stock('stock-ektar', 'Ektar 100'),
+          stock('stock-mine', 'Respooled', {'scope': 'personal'}),
+          stock('stock-old', 'Old', {
+            'scope': 'personal',
+            'status': 'archived',
+          }),
+          stock('stock-gone', 'Gone', {'status': 'archived'}),
+        ];
+      });
+
+      Future<void> openStocks(WidgetTester tester) async {
+        await open(tester);
+        await signIn(tester);
+        await tap(tester, 'nav-stocks');
+      }
+
+      Finder item(String id) => find.byKey(Key('stock-stock-$id'));
+      String tabCount(WidgetTester tester, String tab) =>
+          tester.widget<Text>(find.byKey(Key('stocks-count-$tab'))).data!;
+
+      testWidgets('puts each stock under its source, by title', (tester) async {
+        await openStocks(tester);
+
+        expect(
+          [
+            for (final tab in ['all', 'catalog', 'mine', 'archived'])
+              tabCount(tester, tab),
+          ],
+          ['3', '2', '1', '1'],
+        );
+        expect(item('old'), findsNothing);
+        expect(item('gone'), findsNothing);
+        expect(
+          tester.getTopLeft(item('ektar')).dy,
+          lessThan(tester.getTopLeft(item('portra')).dy),
+        );
+
+        await tap(tester, 'stocks-tab-archived');
+        expect(item('old'), findsOneWidget);
+        expect(item('gone'), findsNothing);
+      });
+
+      testWidgets('reads again when pulled', (tester) async {
+        await openStocks(tester);
+        server.stocks = [stock('stock-new', 'New')];
+        await pull(tester, 'stocks-all');
+
+        expect(item('new'), findsOneWidget);
+      });
+
+      testWidgets('tells failed and empty apart', (tester) async {
+        server.stocks = [];
+        server.stocksFail = true;
+        await openStocks(tester);
+        expect(find.byKey(const Key('stocks-failed')), findsOneWidget);
+        expect(find.byKey(const Key('stocks-empty')), findsNothing);
+
+        server.stocksFail = false;
+        await tap(tester, 'stocks-retry');
+        expect(find.byKey(const Key('stocks-empty')), findsOneWidget);
+      });
+
+      testWidgets('searches brand, name and manufacturer', (tester) async {
+        server.stocks = [
+          stock('stock-portra', 'Portra 400'),
+          stock('stock-nc', 'NC500', {
+            'brand': 'ORWO',
+            'manufacturer': 'InovisCoat GmbH',
+          }),
+          stock('stock-mine', 'Portra push', {'scope': 'personal'}),
+        ];
+        await openStocks(tester);
+        Future<void> searchFor(String value) async {
+          await tester.enterText(find.byKey(const Key('stocks-search')), value);
+          await tester.pumpAndSettle();
+        }
+
+        await searchFor('  PORTRA   400 ');
+        expect(item('portra'), findsOneWidget);
+        expect(item('nc'), findsNothing);
+        await searchFor('coat gmbh');
+        expect(item('nc'), findsOneWidget);
+        expect(item('portra'), findsNothing);
+        await searchFor('orwo');
+        expect(item('nc'), findsOneWidget);
+
+        await searchFor('portra');
+        expect(
+          [
+            for (final tab in ['all', 'catalog', 'mine', 'archived'])
+              tabCount(tester, tab),
+          ],
+          ['2', '1', '1', '0'],
+        );
+
+        await searchFor('nothing like it');
+        expect(find.byKey(const Key('stocks-none')), findsOneWidget);
+        await tap(tester, 'stocks-clear');
+        expect(item('nc'), findsOneWidget);
+        expect(tabCount(tester, 'all'), '3');
+      });
+
+      Finder field(String name) => find.byKey(Key('field-$name'));
+
+      testWidgets('shows what a stock records', (tester) async {
+        final text = lookupAppLocalizations(Locale(language));
+        server.stocks = [
+          stock('stock-bare', 'Bare', {'formats': <String>[]}),
+          stock('stock-full', 'Full', {
+            'scope': 'personal',
+            'boxIso': {'min': 320, 'max': 320, 'label': '320D'},
+            'processRecommendations': [
+              {'process': 'C-41', 'recommendedShootingIso': 320},
+              {'process': 'ECN-2', 'recommendedShootingIso': 250},
+              {'process': 'E-6', 'recommendedShootingIso': null},
+            ],
+            'originalStock': {
+              'id': 'stock-vision',
+              'brand': 'Kodak',
+              'name': 'Vision3',
+            },
+          }),
+        ];
+        server.otherStocks = {
+          'stock-vision': stock('stock-vision', 'Vision3', {
+            'status': 'archived',
+          }),
+        };
+        await openStocks(tester);
+
+        await tap(tester, 'stock-stock-bare');
+        for (final name in ['filmType', 'boxIso', 'processes']) {
+          expect(shows(field(name), text.notSet), findsOneWidget);
+        }
+        expect(field('formats'), findsNothing);
+        expect(field('manufacturer'), findsNothing);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+
+        await tap(tester, 'stock-stock-full');
+        expect(shows(field('boxIso'), '320D'), findsOneWidget);
+        expect(shows(field('processes'), 'C-41 · ISO 320'), findsOneWidget);
+        expect(shows(field('source'), text.mine), findsOneWidget);
+
+        server.stockFails = true;
+        await tap(tester, 'field-originalStock');
+        expect(find.byKey(const Key('stock-failed')), findsOneWidget);
+        server.stockFails = false;
+        await tap(tester, 'stock-retry');
+        expect(find.byKey(const Key('stock-archived')), findsOneWidget);
+        expect(server.requests.last.url.path, '/api/film-stocks/stock-vision');
+      });
+
+      testWidgets('asks to sign in when the session has ended', (tester) async {
+        await open(tester);
+        await signIn(tester);
+        server.alive = false;
+        await tap(tester, 'nav-stocks');
+
+        expect(signedOut(), findsOneWidget);
       });
     });
   }

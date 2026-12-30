@@ -10,7 +10,7 @@ I load, unload and drop off film while I am out, but my logbook is a desktop web
 
 A pocket companion for iOS and Android. It shows what is loaded, what is at a lab and what expires soon, finds any roll, records each step of a roll's life at the moment it happens, and adds newly bought film. Setting up the account and gear, and bookkeeping, stay on the web.
 
-The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) and the Home rules of the [MVP release](spec-mvp-release.md). This document only says what the app includes and where it differs.
+The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) and the Home rules of the [MVP release](spec-mvp-release.md). This document only says what the app includes and where it differs. Viewing film stocks is added by [View film stocks](spec-mobile-film-stocks.md).
 
 ## User Stories
 
@@ -43,7 +43,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 19. As a photographer, I want to search by short ID, film stock, camera or lab, so that I find the physical roll in my hand.
 20. As a photographer with identical rolls, I want to see their short IDs, so that I can tell them apart.
 21. As a photographer, I want to open a roll and read what is recorded about it, so that I know its history.
-22. As a photographer, I want unknown details shown as missing, so that nothing is guessed for me.
+22. As a photographer, I want details that were not recorded left out, so that nothing is guessed for me and the recorded ones are quick to read.
 
 ### Actions
 
@@ -56,6 +56,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 29. As a photographer, I want to mark a roll developed, by a lab or by myself, so that it leaves the outstanding list.
 30. As a photographer, I want to discard a damaged roll with a reason, so that it leaves my active film.
 31. As a photographer, I want to return a discarded roll to stock, so that I can undo a mistake.
+    - As a photographer, I want to add a scan to a roll that is at a lab or developed, including a second scan, so that each digitizing is on record.
 32. As a photographer, I want my entries kept when a save fails, so that a weak signal does not lose them.
 33. As a photographer, I want a retried save not to record a step twice, so that my history stays correct.
 34. As a photographer who also edited the roll on the web, I want to be told that it changed and see the current version, so that I do not overwrite it.
@@ -79,7 +80,9 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 
 - The app lives in the existing Flutter app folder, for iOS and Android, phone portrait first.
 - Screens: Sign in, Home, Rolls, Roll detail, one form per action, Add rolls, Account.
-- The actions are Load, Unload, Send to lab, Mark developed, Discard and Return to stock. **Add scan and Change lenses are not offered.**
+- The actions are Load, Unload, Send to lab, Mark developed, Add scan, Discard and Return to stock. **Change lenses is not offered.**
+- Add scan follows [Scanners](spec-scanners.md). The scanner and lab are chosen from existing records. Scans are not edited or removed in the app.
+- On a developed roll, Discard is a quiet button at the end of the details.
 - Loading into an interchangeable camera offers optional lenses, with the choices of the web. Change lenses is not offered. Cameras, lenses, film stocks and labs are chosen from existing records and never created or edited.
 - As on the web, loading into a camera that depends on its film back, or has another format, needs a confirmation of the back.
 - Home has no statistics and no first-use steps.
@@ -130,7 +133,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 - Sign-up, password reset and change, account archive and deletion.
 - The Admin Workspace.
 - Creating or editing cameras, lenses, mounts, film stocks, labs and scanners.
-- Scans, changing lenses, lab receipts and statistics.
+- Editing or removing scans, changing lenses, lab receipts and statistics.
 - Edit roll, corrections, recording a past roll and deleting a roll.
 - Offline use, notifications, barcode or short ID scanning, widgets, tablet layouts and choosing the theme in the app.
 - Publishing to the app stores and mentioning the app on the landing page.

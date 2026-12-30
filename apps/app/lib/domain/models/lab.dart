@@ -11,7 +11,13 @@ class Lab {
     required this.pushPull,
     required this.city,
     required this.country,
+    this.scannerIds = const {},
+    this.defaultScannerId,
   });
+
+  /// The scanner models the lab has, and the one it usually uses.
+  final Set<String> scannerIds;
+  final String? defaultScannerId;
 
   final String id, name;
 

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/design/app_select.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';

@@ -1201,6 +1201,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a date'**
   String get datePlaceholder;
+
+  /// No description provided for @stocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks'**
+  String get stocks;
+
+  /// No description provided for @filmStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Film stocks'**
+  String get filmStocks;
+
+  /// No description provided for @catalog.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog'**
+  String get catalog;
+
+  /// No description provided for @discontinued.
+  ///
+  /// In en, this message translates to:
+  /// **'Discontinued'**
+  String get discontinued;
+
+  /// No description provided for @notSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSet;
+
+  /// No description provided for @cineFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Cine: {format}'**
+  String cineFormat(String format);
+
+  /// No description provided for @filmType.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, colorNegative{Color} blackAndWhiteNegative{B&W} colorReversal{Slide} blackAndWhiteReversal{B&W slide} other{Other}}'**
+  String filmType(String code);
+
+  /// No description provided for @searchStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, name or manufacturer'**
+  String get searchStocks;
+
+  /// No description provided for @noStocksFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No film stocks found'**
+  String get noStocksFound;
+
+  /// No description provided for @manufacturer.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer'**
+  String get manufacturer;
+
+  /// No description provided for @originalStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Original film stock'**
+  String get originalStock;
+
+  /// No description provided for @filmTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Film type'**
+  String get filmTypeLabel;
+
+  /// No description provided for @boxIso.
+  ///
+  /// In en, this message translates to:
+  /// **'Box ISO'**
+  String get boxIso;
+
+  /// No description provided for @stillFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Still formats'**
+  String get stillFormats;
+
+  /// No description provided for @motionFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion-picture formats'**
+  String get motionFormats;
+
+  /// No description provided for @processRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Process recommendations'**
+  String get processRecommendations;
+
+  /// No description provided for @colorBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Color balance'**
+  String get colorBalance;
+
+  /// No description provided for @colorBalanceName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, daylight{Daylight} tungsten{Tungsten} other{Unspecified}}'**
+  String colorBalanceName(String code);
+
+  /// No description provided for @productionStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Production status'**
+  String get productionStatus;
+
+  /// No description provided for @productionStatusName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, inProduction{In production} discontinued{Discontinued} other{Unknown}}'**
+  String productionStatusName(String code);
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @productWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Product website'**
+  String get productWebsite;
+
+  /// No description provided for @stockWasArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'This film stock was archived.'**
+  String get stockWasArchived;
+
+  /// No description provided for @youArchivedStock.
+  ///
+  /// In en, this message translates to:
+  /// **'You archived this film stock.'**
+  String get youArchivedStock;
+
+  /// No description provided for @stocksOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Film stocks are added and edited on the web.'**
+  String get stocksOnWeb;
+
+  /// No description provided for @stockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load this film stock.'**
+  String get stockFailed;
+
+  /// No description provided for @stockSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get stockSource;
+
+  /// No description provided for @addScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add scan'**
+  String get addScan;
+
+  /// No description provided for @saveScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save scan'**
+  String get saveScan;
+
+  /// No description provided for @scanAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan added.'**
+  String get scanAdded;
+
+  /// No description provided for @scannedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned by'**
+  String get scannedBy;
+
+  /// No description provided for @scannerModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner model'**
+  String get scannerModel;
+
+  /// No description provided for @scannerPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a scanner'**
+  String get scannerPlaceholder;
+
+  /// No description provided for @scannersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load scanners.'**
+  String get scannersFailed;
+
+  /// No description provided for @scanKeepsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Adding a scan does not mark this roll developed.'**
+  String get scanKeepsStatus;
+
+  /// No description provided for @scannerNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected scanner will not be saved with this method.'**
+  String get scannerNotSaved;
+
+  /// No description provided for @atThisLab.
+  ///
+  /// In en, this message translates to:
+  /// **'At this lab'**
+  String get atThisLab;
+
+  /// No description provided for @defaultAtLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Default at this lab'**
+  String get defaultAtLab;
+
+  /// No description provided for @scanNotesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. High-resolution TIFF'**
+  String get scanNotesPlaceholder;
+
+  /// No description provided for @noStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No film stocks yet'**
+  String get noStocks;
+
+  /// No description provided for @noCatalogStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No catalog stocks yet'**
+  String get noCatalogStocks;
+
+  /// No description provided for @noOwnStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No film stocks of your own'**
+  String get noOwnStocks;
+
+  /// No description provided for @noArchivedStocks.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived film stocks'**
+  String get noArchivedStocks;
+
+  /// No description provided for @addStocksOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your own on the web to see it here.'**
+  String get addStocksOnWeb;
+
+  /// No description provided for @catalogStocksLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Film stocks added to the catalog show up here.'**
+  String get catalogStocksLater;
+
+  /// No description provided for @archivedStocksLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Stocks you archive show up here.'**
+  String get archivedStocksLater;
 }
 
 class _AppLocalizationsDelegate

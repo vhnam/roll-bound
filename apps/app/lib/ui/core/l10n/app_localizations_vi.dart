@@ -638,4 +638,171 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get datePlaceholder => 'Chọn ngày';
+
+  @override
+  String get stocks => 'Phim';
+
+  @override
+  String get filmStocks => 'Các loại phim';
+
+  @override
+  String get catalog => 'Danh mục';
+
+  @override
+  String get discontinued => 'Đã ngừng sản xuất';
+
+  @override
+  String get notSet => 'Chưa đặt';
+
+  @override
+  String cineFormat(String format) {
+    return 'Phim điện ảnh: $format';
+  }
+
+  @override
+  String filmType(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'colorNegative': 'Màu',
+      'blackAndWhiteNegative': 'Đen trắng',
+      'colorReversal': 'Slide',
+      'blackAndWhiteReversal': 'Slide đen trắng',
+      'other': 'Khác',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get searchStocks => 'Hãng, tên hoặc nhà sản xuất';
+
+  @override
+  String get noStocksFound => 'Không tìm thấy loại phim nào';
+
+  @override
+  String get manufacturer => 'Nhà sản xuất';
+
+  @override
+  String get originalStock => 'Phim gốc';
+
+  @override
+  String get filmTypeLabel => 'Loại phim';
+
+  @override
+  String get boxIso => 'ISO ghi trên hộp';
+
+  @override
+  String get stillFormats => 'Khổ phim ảnh tĩnh';
+
+  @override
+  String get motionFormats => 'Khổ phim điện ảnh';
+
+  @override
+  String get processRecommendations => 'Quy trình khuyến nghị';
+
+  @override
+  String get colorBalance => 'Cân bằng màu';
+
+  @override
+  String colorBalanceName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'daylight': 'Ánh sáng ban ngày',
+      'tungsten': 'Đèn tungsten',
+      'other': 'Không xác định',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get productionStatus => 'Tình trạng sản xuất';
+
+  @override
+  String productionStatusName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'inProduction': 'Đang sản xuất',
+      'discontinued': 'Đã ngừng sản xuất',
+      'other': 'Không rõ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get description => 'Mô tả';
+
+  @override
+  String get productWebsite => 'Trang web sản phẩm';
+
+  @override
+  String get stockWasArchived => 'Loại phim này đã được lưu trữ.';
+
+  @override
+  String get youArchivedStock => 'Bạn đã lưu trữ loại phim này.';
+
+  @override
+  String get stocksOnWeb => 'Thêm và sửa loại phim trên web.';
+
+  @override
+  String get stockFailed => 'Không tải được loại phim này.';
+
+  @override
+  String get stockSource => 'Nguồn';
+
+  @override
+  String get addScan => 'Thêm lần scan';
+
+  @override
+  String get saveScan => 'Lưu thông tin scan';
+
+  @override
+  String get scanAdded => 'Đã thêm lần scan.';
+
+  @override
+  String get scannedBy => 'Người scan';
+
+  @override
+  String get scannerModel => 'Mẫu máy scan';
+
+  @override
+  String get scannerPlaceholder => 'Chọn máy scan';
+
+  @override
+  String get scannersFailed => 'Không tải được danh sách máy scan.';
+
+  @override
+  String get scanKeepsStatus =>
+      'Thêm một lần scan không đánh dấu cuộn phim đã tráng.';
+
+  @override
+  String get scannerNotSaved =>
+      'Máy scan đã chọn sẽ không được lưu với cách scan này.';
+
+  @override
+  String get atThisLab => 'Tại lab này';
+
+  @override
+  String get defaultAtLab => 'Mặc định tại lab này';
+
+  @override
+  String get scanNotesPlaceholder => 'VD: File TIFF độ phân giải cao';
+
+  @override
+  String get noStocks => 'Chưa có loại phim nào';
+
+  @override
+  String get noCatalogStocks => 'Danh mục chưa có loại phim nào';
+
+  @override
+  String get noOwnStocks => 'Bạn chưa có loại phim riêng';
+
+  @override
+  String get noArchivedStocks => 'Không có loại phim đã lưu trữ';
+
+  @override
+  String get addStocksOnWeb =>
+      'Hãy thêm phim của bạn trên web để thấy nó ở đây.';
+
+  @override
+  String get catalogStocksLater =>
+      'Các loại phim được thêm vào danh mục sẽ hiện ở đây.';
+
+  @override
+  String get archivedStocksLater => 'Các loại phim bạn lưu trữ sẽ hiện ở đây.';
 }

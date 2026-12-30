@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/field_row.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/camera.dart';
@@ -61,6 +62,7 @@ class RollScreen extends StatelessWidget {
       RollAction.unload => text.unloadRoll,
       RollAction.sendToLab => text.sendToLab,
       RollAction.markDeveloped => text.markDeveloped,
+      RollAction.addScan => text.addScan,
       RollAction.discard => text.discardRoll,
       RollAction.returnToStock => text.returnToStock,
     });
@@ -110,23 +112,31 @@ class RollScreen extends StatelessWidget {
       Text(roll.shortId, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: Space.sm),
       RollBadges(roll: roll, today: rolls.today),
+      // A developed roll is finished: its Discard waits at the end, quietly.
       for (final action in actionsFor(roll.status))
-        Padding(
-          padding: const EdgeInsets.only(top: Space.md),
-          child: _actionButton(context, text, roll.id, action),
-        ),
-      _Section(text.roll, [
-        ('filmStock', text.filmStock, '${roll.stockBrand} ${roll.stockName}'),
-        ('exposureCapacity', text.exposureCapacity, capacity?.toString()),
-        ('shootingIso', text.shootingIso, roll.shootingIso?.toString()),
-        (
-          'process',
-          text.developmentProcess,
-          roll.process == null
-              ? null
-              : text.processName(selectKey(roll.process!)),
-        ),
-      ]),
+        if (roll.status != 'developed' || action != RollAction.discard)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.md),
+            child: _actionButton(context, text, roll.id, action),
+          ),
+      _Section(
+        links: {
+          'filmStock': () => rolls.openStock?.call(context, roll.filmStockId),
+        },
+        text.roll,
+        [
+          ('filmStock', text.filmStock, '${roll.stockBrand} ${roll.stockName}'),
+          ('exposureCapacity', text.exposureCapacity, capacity?.toString()),
+          ('shootingIso', text.shootingIso, roll.shootingIso?.toString()),
+          (
+            'process',
+            text.developmentProcess,
+            roll.process == null
+                ? null
+                : text.processName(selectKey(roll.process!)),
+          ),
+        ],
+      ),
       if (developing)
         _Section(key: const Key('section-development'), text.development, [
           ('developmentBy', text.developmentBy, developedBy(text, roll)),
@@ -204,49 +214,54 @@ class RollScreen extends StatelessWidget {
           ),
           ('shootingNotes', text.shootingNotes, loading.shootingNotes),
         ]),
+      if (roll.status == 'developed')
+        Padding(
+          padding: const EdgeInsets.only(top: Space.lg),
+          child: TextButton(
+            key: Key('action-${RollAction.discard.name}'),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () =>
+                openAction(context, rolls, roll.id, RollAction.discard),
+            child: Text(text.discardRoll),
+          ),
+        ),
     ];
   }
 }
 
-/// Label and value pairs; a missing value says so.
+/// Label and value pairs. A value that was not recorded has no row, and a
+/// section with none has no card.
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.fields, {super.key});
+  const _Section(this.title, this.fields, {super.key, this.links = const {}});
 
   final String title;
   final List<(String, String, String?)> fields;
 
+  /// The fields, by name, whose row opens something.
+  final Map<String, VoidCallback> links;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final quiet = theme.textTheme.bodyMedium!.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    if (fields.every((field) => field.$3 == null)) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.only(top: Space.lg),
       child: Section(
         title: title,
+        divided: true,
         children: [
           for (final (name, label, value) in fields)
-            MergeSemantics(
-              key: Key('field-$name'),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.md,
-                children: [
-                  Expanded(flex: 2, child: Text(label, style: quiet)),
-                  Expanded(
-                    flex: 3,
-                    child: value == null
-                        ? Text(
-                            AppLocalizations.of(context).notRecorded,
-                            key: const Key('missing'),
-                            style: quiet,
-                          )
-                        : Text(value),
-                  ),
-                ],
+            if (value != null)
+              FieldRow(
+                key: Key('field-$name'),
+                label: label,
+                onTap: links[name],
+                stacked: links[name] == null && FieldRow.isLong(value),
+                child: Text(value),
               ),
-            ),
         ],
       ),
     );

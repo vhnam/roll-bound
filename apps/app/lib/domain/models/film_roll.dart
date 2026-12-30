@@ -164,6 +164,7 @@ class Loading {
 
 class Scan {
   Scan({
+    required this.id,
     required this.method,
     required this.labName,
     required this.scannerName,
@@ -175,7 +176,7 @@ class Scan {
     required this.cost,
   });
 
-  final String method;
+  final String id, method;
   final String? labName, scannerName, scanDate, notes;
   final bool labArchived, selfScanned, scannerArchived;
   final Money? cost;

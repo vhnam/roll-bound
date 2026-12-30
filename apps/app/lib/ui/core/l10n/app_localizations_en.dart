@@ -650,4 +650,170 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get datePlaceholder => 'Choose a date';
+
+  @override
+  String get stocks => 'Stocks';
+
+  @override
+  String get filmStocks => 'Film stocks';
+
+  @override
+  String get catalog => 'Catalog';
+
+  @override
+  String get discontinued => 'Discontinued';
+
+  @override
+  String get notSet => 'Not set';
+
+  @override
+  String cineFormat(String format) {
+    return 'Cine: $format';
+  }
+
+  @override
+  String filmType(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'colorNegative': 'Color',
+      'blackAndWhiteNegative': 'B&W',
+      'colorReversal': 'Slide',
+      'blackAndWhiteReversal': 'B&W slide',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get searchStocks => 'Brand, name or manufacturer';
+
+  @override
+  String get noStocksFound => 'No film stocks found';
+
+  @override
+  String get manufacturer => 'Manufacturer';
+
+  @override
+  String get originalStock => 'Original film stock';
+
+  @override
+  String get filmTypeLabel => 'Film type';
+
+  @override
+  String get boxIso => 'Box ISO';
+
+  @override
+  String get stillFormats => 'Still formats';
+
+  @override
+  String get motionFormats => 'Motion-picture formats';
+
+  @override
+  String get processRecommendations => 'Process recommendations';
+
+  @override
+  String get colorBalance => 'Color balance';
+
+  @override
+  String colorBalanceName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'daylight': 'Daylight',
+      'tungsten': 'Tungsten',
+      'other': 'Unspecified',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get productionStatus => 'Production status';
+
+  @override
+  String productionStatusName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'inProduction': 'In production',
+      'discontinued': 'Discontinued',
+      'other': 'Unknown',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get productWebsite => 'Product website';
+
+  @override
+  String get stockWasArchived => 'This film stock was archived.';
+
+  @override
+  String get youArchivedStock => 'You archived this film stock.';
+
+  @override
+  String get stocksOnWeb => 'Film stocks are added and edited on the web.';
+
+  @override
+  String get stockFailed => 'Couldn\'t load this film stock.';
+
+  @override
+  String get stockSource => 'Source';
+
+  @override
+  String get addScan => 'Add scan';
+
+  @override
+  String get saveScan => 'Save scan';
+
+  @override
+  String get scanAdded => 'Scan added.';
+
+  @override
+  String get scannedBy => 'Scanned by';
+
+  @override
+  String get scannerModel => 'Scanner model';
+
+  @override
+  String get scannerPlaceholder => 'Choose a scanner';
+
+  @override
+  String get scannersFailed => 'Couldn\'t load scanners.';
+
+  @override
+  String get scanKeepsStatus =>
+      'Adding a scan does not mark this roll developed.';
+
+  @override
+  String get scannerNotSaved =>
+      'The selected scanner will not be saved with this method.';
+
+  @override
+  String get atThisLab => 'At this lab';
+
+  @override
+  String get defaultAtLab => 'Default at this lab';
+
+  @override
+  String get scanNotesPlaceholder => 'e.g. High-resolution TIFF';
+
+  @override
+  String get noStocks => 'No film stocks yet';
+
+  @override
+  String get noCatalogStocks => 'No catalog stocks yet';
+
+  @override
+  String get noOwnStocks => 'No film stocks of your own';
+
+  @override
+  String get noArchivedStocks => 'No archived film stocks';
+
+  @override
+  String get addStocksOnWeb => 'Add your own on the web to see it here.';
+
+  @override
+  String get catalogStocksLater =>
+      'Film stocks added to the catalog show up here.';
+
+  @override
+  String get archivedStocksLater => 'Stocks you archive show up here.';
 }
