@@ -279,7 +279,7 @@
   "purchasePrice": "Giá mua",
   "gearOnWeb": "Máy ảnh và ống kính được thêm và sửa trên web.",
   "myGear": "Đồ nghề của tôi",
-  "stocksHint": "Danh mục và phim của bạn",
+  "stocksHint": "Danh mục và của bạn",
   "rollsStat": "{count, plural, other {Cuộn}}",
   "@rollsStat": {"placeholders": {"count": {"type": "int"}}},
   "exposuresStat": "{count, plural, other {Kiểu}}",

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/core/design/user_avatar.dart';
+import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/theme.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -68,44 +69,31 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
                 ]),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Space.sm,
-                    Space.xl,
-                    Space.sm,
-                    Space.sm,
-                  ),
-                  child: Semantics(
-                    header: true,
-                    child: Text(
-                      text.myGear.toUpperCase(),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        letterSpacing: 2,
-                      ),
+                const SizedBox(height: Space.lg),
+                Section(
+                  title: text.myGear,
+                  divided: true,
+                  children: [
+                    _entry(
+                      key: 'nav-gear',
+                      icon: Icons.photo_camera_outlined,
+                      color: status.info,
+                      title: text.gear,
+                      subtitle: cameras == null
+                          ? null
+                          : text.cameraCount(cameras.length),
+                      onTap: onGear,
                     ),
-                  ),
+                    _entry(
+                      key: 'nav-stocks',
+                      icon: Icons.local_movies_outlined,
+                      color: status.warning,
+                      title: text.filmStocks,
+                      subtitle: text.stocksHint,
+                      onTap: onStocks,
+                    ),
+                  ],
                 ),
-                _card([
-                  _entry(
-                    key: 'nav-gear',
-                    icon: Icons.photo_camera_outlined,
-                    color: status.info,
-                    title: text.gear,
-                    subtitle: cameras == null
-                        ? null
-                        : text.cameraCount(cameras.length),
-                    onTap: onGear,
-                  ),
-                  const Divider(indent: 72),
-                  _entry(
-                    key: 'nav-stocks',
-                    icon: Icons.local_movies_outlined,
-                    color: status.warning,
-                    title: text.filmStocks,
-                    subtitle: text.stocksHint,
-                    onTap: onStocks,
-                  ),
-                ]),
                 const SizedBox(height: Space.lg),
                 Row(
                   spacing: Space.sm,

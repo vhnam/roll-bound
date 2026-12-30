@@ -949,7 +949,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get myGear => 'Đồ nghề của tôi';
 
   @override
-  String get stocksHint => 'Danh mục và phim của bạn';
+  String get stocksHint => 'Danh mục và của bạn';
 
   @override
   String rollsStat(int count) {

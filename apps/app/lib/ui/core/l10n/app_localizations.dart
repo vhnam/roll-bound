@@ -1721,7 +1721,7 @@ abstract class AppLocalizations {
   /// No description provided for @stocksHint.
   ///
   /// In en, this message translates to:
-  /// **'Catalog and your own film stocks'**
+  /// **'Catalog and yours'**
   String get stocksHint;
 
   /// No description provided for @rollsStat.

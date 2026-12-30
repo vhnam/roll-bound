@@ -960,7 +960,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myGear => 'My gear';
 
   @override
-  String get stocksHint => 'Catalog and your own film stocks';
+  String get stocksHint => 'Catalog and yours';
 
   @override
   String rollsStat(int count) {

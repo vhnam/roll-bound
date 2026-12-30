@@ -417,7 +417,7 @@
   "purchasePrice": "Purchase price",
   "gearOnWeb": "Cameras and lenses are added and edited on the web.",
   "myGear": "My gear",
-  "stocksHint": "Catalog and your own film stocks",
+  "stocksHint": "Catalog and yours",
   "rollsStat": "{count, plural, one {Roll} other {Rolls}}",
   "@rollsStat": {"placeholders": {"count": {"type": "int"}}},
   "exposuresStat": "{count, plural, one {Exposure} other {Exposures}}",
