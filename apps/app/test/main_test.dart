@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/app/app.dart';
 import 'package:rollbound/shared/config/server_url.dart';
+import 'package:rollbound/shared/format/format.dart';
 import 'package:rollbound/shared/session/google_auth.dart';
 
 const _cookie = 'better-auth.session_token=secret';
@@ -525,7 +526,7 @@ void main() {
           ('exposureCapacity', '36'),
           ('developmentBy', 'Corner Lab'),
           ('process', 'C-41'),
-          ('price', '12.50'),
+          ('price', formatMoney('12.50', 'USD', language)),
           ('camera', 'Mamiya 7'),
           ('exposedFrames', '24'),
           ('scanner', 'Noritsu'),

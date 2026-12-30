@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/features/film_rolls/film_roll.dart';
 import 'package:rollbound/features/film_rolls/film_rolls.dart';
 import 'package:rollbound/features/film_rolls/roll_widgets.dart';
+import 'package:rollbound/shared/format/format.dart';
 import 'package:rollbound/shared/l10n/app_localizations.dart';
 
 /// Everything recorded about one roll, in the web's sections.
@@ -53,12 +54,11 @@ class RollScreen extends StatelessWidget {
     AppLocalizations text,
     FilmRoll roll,
   ) {
-    String? date(String? iso) => iso == null
+    final locale = Localizations.localeOf(context).languageCode;
+    String? date(String? iso) => iso == null ? null : formatDate(iso, locale);
+    String? money(Money? value) => value == null
         ? null
-        : MaterialLocalizations.of(context)
-              .formatShortDate(DateTime.parse(iso));
-    String? money(Money? value) =>
-        value == null ? null : '${value.amount} ${value.currency}';
+        : formatMoney(value.amount, value.currency, locale);
     String? named(String? name, bool archived) =>
         name == null || !archived ? name : '$name (${text.archived})';
     final loading = roll.loading;
