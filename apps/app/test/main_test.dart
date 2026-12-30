@@ -1534,10 +1534,17 @@ void main() {
       ) async {
         server.rolls = [loaded()];
         await openDetails(tester);
+        expect(
+          shows(byKey('action-discard'), text.discardRoll),
+          findsOneWidget,
+        );
         await tap(tester, 'action-discard');
+        expect(shows(byKey('save'), text.saveDiscard), findsOneWidget);
+        expect(shows(byKey('reason'), text.discardReason), findsOneWidget);
         await enter(tester, 'reason', '  ');
         await tap(tester, 'save');
         expect(server.actions, isEmpty, reason: 'no reason');
+        expect(shows(byKey('reason'), text.enterReason), findsOneWidget);
 
         await enter(tester, 'reason', ' Fogged ');
         await tap(tester, 'save');
@@ -1548,6 +1555,7 @@ void main() {
           'reason': 'Fogged',
           'unloadedDate': '2026-06-30',
         });
+        expect(find.text(text.rollDiscarded), findsOneWidget);
         expect(byKey('action-returnToStock'), findsOneWidget);
       });
 
@@ -1586,13 +1594,19 @@ void main() {
           roll('AAAAA1', {'status': 'discarded'}),
         ];
         await openDetails(tester);
+        expect(
+          shows(byKey('action-returnToStock'), text.returnToStock),
+          findsOneWidget,
+        );
         await tap(tester, 'action-returnToStock');
+        expect(shows(byKey('save'), text.returnToStock), findsOneWidget);
         await tap(tester, 'save');
 
         expect(server.actions.single, {
           'action': 'returnToStock',
           'expectedVersion': 1,
         });
+        expect(find.text(text.rollReturned), findsOneWidget);
         expect(byKey('action-load'), findsOneWidget);
       });
 
