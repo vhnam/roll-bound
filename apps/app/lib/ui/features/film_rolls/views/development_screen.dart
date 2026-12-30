@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/app_select.dart';
 import 'package:rollbound/ui/core/design/date_field.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
@@ -160,11 +161,9 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
         return [
           Labeled(
             label: text.developmentBy,
-            child: DropdownButtonFormField<_Provider>(
-              iconSize: 20,
+            child: AppSelect<_Provider>(
               key: const Key('developmentBy'),
               initialValue: _provider,
-              isExpanded: true,
               decoration: InputDecoration(errorText: errorFor('selfDeveloped')),
               items: [
                 _item('by-unknown', _Provider.unknown, text.notRecorded),
@@ -187,11 +186,9 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             ),
           Labeled(
             label: text.developmentProcess,
-            child: DropdownButtonFormField<String?>(
-              iconSize: 20,
+            child: AppSelect<String?>(
               key: const Key('process'),
               initialValue: _process,
-              isExpanded: true,
               decoration: InputDecoration(errorText: errorFor('process')),
               items: [
                 _item('process-none', null, text.notRecorded),
@@ -209,8 +206,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             _services(context, text, lab),
           Labeled(
             label: text.pushPull,
-            child: DropdownButtonFormField<int>(
-              iconSize: 20,
+            child: AppSelect<int>(
               key: const Key('pushPull'),
               initialValue: _pushPull,
               decoration: InputDecoration(
@@ -356,11 +352,9 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
     final chosen = labels.containsKey(_labId) ? _labId : null;
     return Labeled(
       label: text.lab,
-      child: DropdownButtonFormField<String>(
-        iconSize: 20,
+      child: AppSelect<String>(
         key: const Key('developmentLabId'),
         initialValue: chosen,
-        isExpanded: true,
         // As tall as a name with its place needs.
         isDense: false,
         itemHeight: null,

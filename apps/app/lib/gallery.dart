@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/app_select.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/buttons.dart';
 import 'package:rollbound/ui/core/design/date_field.dart';
@@ -116,8 +117,8 @@ class _Components extends StatelessWidget {
             ),
             Labeled(
               label: 'Select',
-              child: DropdownButtonFormField<String>(
-                iconSize: iconSize,
+              child: AppSelect<String>(
+                initialValue: 'c41',
                 decoration: const InputDecoration(hintText: 'Choose process'),
                 items: const [
                   DropdownMenuItem(value: 'c41', child: Text('C-41')),

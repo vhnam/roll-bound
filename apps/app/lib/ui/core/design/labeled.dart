@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/app_select.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 
 /// A form control under its label, always shown, as on the web.
@@ -51,7 +52,7 @@ class FieldText extends StatelessWidget {
         ),
         iconTheme: theme.iconTheme.copyWith(size: 20),
         // A dropdown is at least 24 tall inside, where a text line is 20.
-        inputDecorationTheme: child is DropdownButtonFormField
+        inputDecorationTheme: child is AppSelect
             ? theme.inputDecorationTheme.copyWith(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 12,

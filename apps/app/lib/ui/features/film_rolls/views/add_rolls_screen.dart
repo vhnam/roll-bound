@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/app_select.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
@@ -128,11 +129,9 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
           key: ValueKey(_stock?.id),
           child: Labeled(
             label: text.format,
-            child: DropdownButtonFormField<String>(
-              iconSize: 20,
+            child: AppSelect<String>(
               key: const Key('format'),
               initialValue: _format,
-              isExpanded: true,
               decoration: InputDecoration(
                 hintText: text.formatPlaceholder,
                 errorText: errorFor('format'),
@@ -195,8 +194,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
         ),
         Labeled(
           label: text.expiryMonth,
-          child: DropdownButtonFormField<int?>(
-            iconSize: 20,
+          child: AppSelect<int?>(
             key: const Key('expiryMonth'),
             initialValue: _month,
             decoration: InputDecoration(errorText: errorFor('expiryMonth')),
