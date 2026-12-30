@@ -552,4 +552,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get alreadyAdded =>
       'Some of these rolls were already added. Check Film rolls before adding more.';
+
+  @override
+  String get leaveTitle => 'Leave without saving?';
+
+  @override
+  String get leaveLost => 'Your changes on this page will be lost.';
+
+  @override
+  String get leaveUnconfirmed =>
+      'Your last save isn’t confirmed and may still take effect.';
+
+  @override
+  String get stay => 'Stay';
+
+  @override
+  String get leave => 'Leave';
 }

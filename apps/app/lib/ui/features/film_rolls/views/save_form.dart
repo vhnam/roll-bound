@@ -56,6 +56,9 @@ class _SaveFormState extends State<SaveForm> {
   /// Checks what Save last sent, while its result is unknown.
   Future<ActionFailure?> Function()? _check;
 
+  /// A save whose result was never learned can still take effect.
+  bool _unconfirmed = false;
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final request = widget.request();
@@ -71,11 +74,55 @@ class _SaveFormState extends State<SaveForm> {
     final failure = await request();
     // The session may have ended, which closes this screen.
     if (!mounted) return;
-    if (failure == null) return widget.onSaved(context);
+    if (failure == null) return _saved();
     setState(() {
       _saving = false;
       _failure = failure;
+      _unconfirmed = switch (failure.problem) {
+        ActionProblem.unconfirmed || ActionProblem.unchanged => true,
+        // The version or the IDs are used up: nothing earlier can apply.
+        ActionProblem.changed || ActionProblem.alreadyAdded => false,
+        _ => _unconfirmed,
+      };
     });
+  }
+
+  void _saved() {
+    final route = ModalRoute.of(context)!;
+    // Left while the save was in flight: there is nothing to close.
+    if (!route.isActive) return;
+    // The leave prompt or a picker may be open over the form.
+    Navigator.of(context).popUntil((top) => top == route);
+    widget.onSaved(context);
+  }
+
+  Future<void> _confirmLeave() async {
+    final text = AppLocalizations.of(context);
+    final leave = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(text.leaveTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [Text(text.leaveLost), Text(text.leaveUnconfirmed)],
+        ),
+        actions: [
+          TextButton(
+            key: const Key('stay'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(text.stay),
+          ),
+          TextButton(
+            key: const Key('leave'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(text.leave),
+          ),
+        ],
+      ),
+    );
+    if (leave == true && mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -90,7 +137,7 @@ class _SaveFormState extends State<SaveForm> {
           ActionProblem.unconfirmed || ActionProblem.alreadyAdded => true,
           _ => false,
         };
-        return Scaffold(
+        final scaffold = Scaffold(
           appBar: AppBar(title: Text(widget.title)),
           body: SafeArea(
             // Not a lazy list: a field scrolled away must still be validated.
@@ -163,6 +210,13 @@ class _SaveFormState extends State<SaveForm> {
                     ),
             ),
           ),
+        );
+        return PopScope(
+          canPop: unavailable != null || !(_saving || _unconfirmed),
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _confirmLeave();
+          },
+          child: scaffold,
         );
       },
     );

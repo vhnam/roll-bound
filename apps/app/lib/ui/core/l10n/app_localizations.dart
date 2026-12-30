@@ -1009,6 +1009,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some of these rolls were already added. Check Film rolls before adding more.'**
   String get alreadyAdded;
+
+  /// No description provided for @leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get leaveTitle;
+
+  /// No description provided for @leaveLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes on this page will be lost.'**
+  String get leaveLost;
+
+  /// No description provided for @leaveUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last save isn’t confirmed and may still take effect.'**
+  String get leaveUnconfirmed;
+
+  /// No description provided for @stay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get stay;
+
+  /// No description provided for @leave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
 }
 
 class _AppLocalizationsDelegate

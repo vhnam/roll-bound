@@ -263,5 +263,10 @@
       }
     }
   },
-  "alreadyAdded": "Some of these rolls were already added. Check Film rolls before adding more."
+  "alreadyAdded": "Some of these rolls were already added. Check Film rolls before adding more.",
+  "leaveTitle": "Leave without saving?",
+  "leaveLost": "Your changes on this page will be lost.",
+  "leaveUnconfirmed": "Your last save isn’t confirmed and may still take effect.",
+  "stay": "Stay",
+  "leave": "Leave"
 }

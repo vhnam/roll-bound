@@ -540,4 +540,20 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get alreadyAdded =>
       'Một số cuộn trong lần này đã được thêm. Hãy kiểm tra danh sách cuộn phim trước khi thêm nữa.';
+
+  @override
+  String get leaveTitle => 'Rời đi mà không lưu?';
+
+  @override
+  String get leaveLost => 'Các thay đổi của bạn trên trang này sẽ bị mất.';
+
+  @override
+  String get leaveUnconfirmed =>
+      'Chưa xác nhận được lần lưu gần nhất. Các thay đổi vẫn có thể được lưu.';
+
+  @override
+  String get stay => 'Ở lại';
+
+  @override
+  String get leave => 'Rời đi';
 }

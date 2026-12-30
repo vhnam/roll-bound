@@ -160,5 +160,10 @@
       }
     }
   },
-  "alreadyAdded": "Một số cuộn trong lần này đã được thêm. Hãy kiểm tra danh sách cuộn phim trước khi thêm nữa."
+  "alreadyAdded": "Một số cuộn trong lần này đã được thêm. Hãy kiểm tra danh sách cuộn phim trước khi thêm nữa.",
+  "leaveTitle": "Rời đi mà không lưu?",
+  "leaveLost": "Các thay đổi của bạn trên trang này sẽ bị mất.",
+  "leaveUnconfirmed": "Chưa xác nhận được lần lưu gần nhất. Các thay đổi vẫn có thể được lưu.",
+  "stay": "Ở lại",
+  "leave": "Rời đi"
 }

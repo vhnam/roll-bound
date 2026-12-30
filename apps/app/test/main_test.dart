@@ -2252,6 +2252,68 @@ void main() {
         expect(find.text(text.invalidValue), findsOneWidget);
         expect(find.text('XXQ'), findsOneWidget);
       });
+
+      Future<void> back(WidgetTester tester) async {
+        await tester.binding.handlePopRoute();
+        // Not settled: the spinner of a save in flight never does.
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      testWidgets('asks before leaving an unconfirmed save', (tester) async {
+        await openForm(tester);
+        await fill(tester);
+        server.loseNext = true;
+        await tap(tester, 'save');
+        // Checking found nothing, but the save can still arrive.
+        await tap(tester, 'check');
+
+        await back(tester);
+        expect(find.text(text.leaveUnconfirmed), findsOneWidget);
+        await tap(tester, 'stay');
+        expect(byKey('save'), findsOneWidget);
+
+        await back(tester);
+        await tap(tester, 'leave');
+        expect(byKey('save'), findsNothing);
+        expect(byKey('add-rolls'), findsOneWidget);
+      });
+
+      /// Saves with the answer held back.
+      Future<Completer<void>> saveHeld(WidgetTester tester) async {
+        await openForm(tester);
+        await fill(tester);
+        final held = server.held = Completer<void>();
+        await tester.tap(byKey('save'));
+        await tester.pump();
+        await back(tester);
+        expect(find.text(text.leaveUnconfirmed), findsOneWidget);
+        return held;
+      }
+
+      testWidgets('closes the leave prompt when the save succeeds', (
+        tester,
+      ) async {
+        final held = await saveHeld(tester);
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(byKey('leave'), findsNothing);
+        expect(byKey('rolls-added'), findsOneWidget);
+      });
+
+      testWidgets('stays away when left while the save was in flight', (
+        tester,
+      ) async {
+        final held = await saveHeld(tester);
+        await tester.tap(byKey('leave'));
+        await tester.pump();
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(byKey('add-rolls'), findsOneWidget);
+        expect(byKey('rolls-added'), findsNothing);
+        expect(server.rolls, hasLength(1));
+      });
     });
   }
 }
