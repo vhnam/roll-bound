@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/empty_state.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
@@ -42,7 +44,6 @@ class RollsScreen extends StatelessWidget {
                 : TabBar(
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
-                    labelColor: Theme.of(context).colorScheme.onSurface,
                     tabs: [
                       for (final tab in rollTabs)
                         Tab(
@@ -54,7 +55,7 @@ class RollsScreen extends StatelessWidget {
                                 'all' => text.allRolls,
                                 _ => text.rollStatus(tab),
                               }),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: Space.sm),
                               Text(
                                 '${rolls.inTab(tab).length}',
                                 key: Key('count-$tab'),
@@ -99,7 +100,7 @@ class RollsScreen extends StatelessWidget {
   }
 
   Widget _searchField(AppLocalizations text) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+    padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xs),
     child: FieldText(
       child: TextField(
         key: const Key('search'),
@@ -134,15 +135,12 @@ class RollsScreen extends StatelessWidget {
         separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           if (rows.isEmpty) {
-            return Padding(
+            return EmptyState(
               key: Key(all.isEmpty ? 'rolls-empty' : 'rolls-none'),
-              padding: const EdgeInsets.all(32),
-              child: Text(
-                rolls.search.trim().isEmpty && tab == 'inStock'
-                    ? text.noStock
-                    : text.noRollsFound,
-                textAlign: TextAlign.center,
-              ),
+              icon: Icons.camera_roll_outlined,
+              title: rolls.search.trim().isEmpty && tab == 'inStock'
+                  ? text.noStock
+                  : text.noRollsFound,
             );
           }
           return RollRow(rolls: rolls, roll: rows[index]);

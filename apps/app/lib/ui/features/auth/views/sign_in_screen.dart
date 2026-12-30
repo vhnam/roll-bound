@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/domain/models/session.dart';
@@ -51,7 +53,7 @@ class _SignInScreenState extends State<SignInScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Row(
-          spacing: 12,
+          spacing: Space.md,
           children: [
             Image.asset('assets/logo.png', width: 32, height: 32),
             const Text('Rollbound'),
@@ -63,7 +65,7 @@ class _SignInScreenState extends State<SignInScreen> {
           child: Form(
             key: _form,
             child: ListView(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(Space.xl),
               children: [
                 Labeled(
                   label: text.email,
@@ -78,7 +80,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         value!.trim().isEmpty ? text.emailRequired : null,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: Space.lg),
                 Labeled(
                   label: text.password,
                   child: TextFormField(
@@ -91,19 +93,19 @@ class _SignInScreenState extends State<SignInScreen> {
                         value!.isEmpty ? text.passwordRequired : null,
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: Space.xl),
                 if (failure != null) ...[
                   Semantics(
                     liveRegion: true,
-                    child: Text(
-                      failure,
-                      key: Key('failure-${_viewModel.failure!.name}'),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    child: Notice(
+                      error: true,
+                      child: Text(
+                        failure,
+                        key: Key('failure-${_viewModel.failure!.name}'),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: Space.lg),
                 ],
                 FilledButton(
                   key: const Key('sign-in'),
@@ -112,7 +114,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 ),
                 // iOS has no OAuth client yet.
                 if (defaultTargetPlatform == TargetPlatform.android) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Space.md),
                   OutlinedButton(
                     key: const Key('google'),
                     onPressed: _viewModel.busy
@@ -121,7 +123,7 @@ class _SignInScreenState extends State<SignInScreen> {
                     child: Text(text.continueWithGoogle),
                   ),
                 ],
-                const SizedBox(height: 16),
+                const SizedBox(height: Space.lg),
                 Text(text.webAccountHint, textAlign: TextAlign.center),
               ],
             ),

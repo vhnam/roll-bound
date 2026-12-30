@@ -9,6 +9,8 @@ import 'package:rollbound/ui/core/design/buttons.dart';
 import 'package:rollbound/ui/core/design/date_field.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
+import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/theme.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -186,6 +188,15 @@ class _Components extends StatelessWidget {
                 trailing: AppBadge('Loaded', tone: BadgeTone.primary),
               ),
             ),
+          ]),
+          section('Section and notice', const [
+            Section(
+              title: 'Roll',
+              divided: true,
+              children: [ListTile(title: Text('A row'))],
+            ),
+            Notice(child: Text('Add a camera on the web.')),
+            Notice(error: true, child: Text('The roll was not saved.')),
           ]),
           section('Empty state', [
             Card(

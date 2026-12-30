@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
@@ -36,7 +38,7 @@ class AddedScreen extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(Space.lg),
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
@@ -48,8 +50,8 @@ class AddedScreen extends StatelessWidget {
                   // Added, but not read back: a pull reads them.
                   if (added.length < ids.length)
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(text.rollsFailed),
+                      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                      child: Notice(child: Text(text.rollsFailed)),
                     ),
                   for (final roll in added) RollRow(rolls: rolls, roll: roll),
                 ],

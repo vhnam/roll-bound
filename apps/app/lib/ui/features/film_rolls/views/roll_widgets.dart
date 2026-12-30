@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_screen.dart';
@@ -109,7 +110,7 @@ class RollRow extends StatelessWidget {
               developedBy(text, roll) ?? text.labNotRecorded,
             ].join(' · '),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: Space.xs),
           RollBadges(roll: roll, today: rolls.today),
         ],
       ),
@@ -130,18 +131,15 @@ class RollsUnread extends StatelessWidget {
     return Center(
       child: rolls.fetching
           ? const CircularProgressIndicator(key: Key('rolls-loading'))
-          : Column(
+          : EmptyState(
               key: const Key('rolls-failed'),
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(text.rollsFailed, textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                FilledButton(
-                  key: const Key('retry'),
-                  onPressed: rolls.load,
-                  child: Text(text.retry),
-                ),
-              ],
+              icon: Icons.cloud_off_outlined,
+              title: text.rollsFailed,
+              action: FilledButton(
+                key: const Key('retry'),
+                onPressed: rolls.load,
+                child: Text(text.retry),
+              ),
             ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/new_id.dart';
@@ -165,7 +166,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
         ),
         if (_format == '135')
           Wrap(
-            spacing: 8,
+            spacing: Space.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(text.fillWith),
@@ -296,11 +297,11 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
     // Not a helper text, which an error would replace.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
+      spacing: Space.xs,
       children: [
         field,
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
           child: Text(
             text.stockHelp,
             style: Theme.of(context).textTheme.bodySmall,
