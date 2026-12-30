@@ -125,6 +125,8 @@ void main() {
     await tester.enterText(find.byKey(const Key('password')), password);
     await tap('sign-in');
 
+    await waitFor('nav-rolls');
+    await tap('nav-rolls');
     await waitFor('roll-$rollId');
     await tap('roll-$rollId');
     await waitFor('field-filmStock');

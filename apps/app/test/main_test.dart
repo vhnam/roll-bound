@@ -10,6 +10,7 @@ import 'package:rollbound/ui/app/app.dart';
 import 'package:rollbound/config/server_url.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/data/services/google_auth.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
 const _cookie = 'better-auth.session_token=secret';
 
@@ -109,7 +110,11 @@ class FakeServer {
   bool refusesLink = false;
   final requests = <http.Request>[];
   var rolls = <Map<String, Object?>>[];
+  var cameras = <Map<String, Object?>>[
+    {'id': 'camera-1', 'ownership': 'owned'},
+  ];
   bool rollsFail = false;
+  bool camerasFail = false;
 
   /// Holds the film roll list back until completed.
   Completer<void>? held;
@@ -160,6 +165,9 @@ class FakeServer {
         }
         if (rollsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
+      case '/api/gear/cameras':
+        if (camerasFail) return http.Response('{}', 500);
+        return http.Response(jsonEncode(cameras), 200);
       default:
         return http.Response('{}', 404);
     }
@@ -362,6 +370,7 @@ void main() {
         await open(tester);
         await signIn(tester);
         expect(locale(tester), language);
+        await tap(tester, 'nav-rolls');
       }
 
       testWidgets('has status tabs with counts, Available first', (
@@ -375,8 +384,9 @@ void main() {
         ];
         await openRolls(tester);
 
-        final sent = server.requests.last;
-        expect((sent.method, sent.url.path), ('GET', '/api/film-rolls'));
+        expect([
+          for (final sent in server.requests) (sent.method, sent.url.path),
+        ], contains(('GET', '/api/film-rolls')));
         expect(row('AAAAA1'), findsOneWidget);
         expect(row('LOADED'), findsNothing);
         expect(
@@ -613,6 +623,7 @@ void main() {
         server.rollsFail = true;
         server.held!.complete();
         await tester.pumpAndSettle();
+        await tap(tester, 'nav-rolls');
         expect(find.byKey(const Key('rolls-failed')), findsOneWidget);
         expect(find.byKey(const Key('rolls-empty')), findsNothing);
         expect(signedIn(), findsOneWidget);
@@ -644,6 +655,214 @@ void main() {
         await pull(tester, 'roll-details');
 
         expect(signedOut(), findsOneWidget);
+      });
+    });
+  }
+
+  for (final language in ['en', 'vi']) {
+    group('home in $language', () {
+      setUp(() => server.language = language);
+      final text = lookupAppLocalizations(Locale(language));
+
+      Future<void> openHome(WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 1200);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await open(tester);
+        await signIn(tester);
+        expect(locale(tester), language);
+      }
+
+      Finder home(String shortId) => find.byKey(Key('home-roll-id-$shortId'));
+
+      testWidgets('shows what is in each camera', (tester) async {
+        server.rolls = [
+          roll('LOADED', {
+            'status': 'loaded',
+            'loading': loading('Mamiya 7'),
+            'shootingIso': 800,
+          }),
+          roll('BARE00', {'status': 'loaded'}),
+          roll('AAAAA1'),
+        ];
+        await openHome(tester);
+
+        for (final value in ['Mamiya 7', 'Kodak Portra 400', 'LOADED', '800']) {
+          expect(shows(home('LOADED'), value), findsOneWidget, reason: value);
+        }
+        expect(shows(home('BARE00'), text.cameraNotRecorded), findsOneWidget);
+        expect(
+          shows(home('BARE00'), text.shootingIsoNotRecorded),
+          findsOneWidget,
+        );
+        expect(home('AAAAA1'), findsNothing);
+
+        await tap(tester, 'home-roll-id-LOADED');
+        expect(find.byKey(const Key('roll-details')), findsOneWidget);
+      });
+
+      testWidgets('shows where a roll is being developed and for how long', (
+        tester,
+      ) async {
+        Map<String, Object?> sent(String? date, [String? lab]) => {
+          'status': 'sentToLab',
+          'submissionDate': date,
+          'developmentLabName': lab,
+        };
+        server.rolls = [
+          roll('WEEK00', sent('2026-06-23', 'Corner Lab')),
+          roll('TODAY0', sent('2026-06-30')),
+          roll('UNSENT', sent(null)),
+          roll('FUTURE', sent('2026-07-01')),
+        ];
+        await openHome(tester);
+
+        expect(shows(home('WEEK00'), 'Corner Lab'), findsOneWidget);
+        expect(shows(home('TODAY0'), text.labNotRecorded), findsOneWidget);
+        for (final (shortId, days) in [
+          ('WEEK00', 7),
+          ('TODAY0', 0),
+          ('UNSENT', null),
+          ('FUTURE', null),
+        ]) {
+          expect(
+            find.descendant(
+              of: home(shortId),
+              matching: find.byKey(const Key('days-at-lab')),
+            ),
+            days == null ? findsNothing : findsOneWidget,
+            reason: shortId,
+          );
+          if (days != null) {
+            expect(shows(home(shortId), text.daysAtLab(days)), findsOneWidget);
+          }
+        }
+        expect(
+          shows(home('UNSENT'), text.submissionDateNotRecorded),
+          findsOneWidget,
+        );
+      });
+
+      testWidgets('groups film expiring soon and opens its rolls', (
+        tester,
+      ) async {
+        Map<String, Object?> expiring(int? month, [String format = '120']) => {
+          'expiryYear': 2026,
+          'expiryMonth': month,
+          'format': format,
+        };
+        server.rolls = [
+          roll('SEP026', expiring(9)),
+          roll('AUG026', expiring(8)),
+          roll('SHEET0', expiring(7, 'sheet')),
+          roll('MAY026', expiring(5)),
+          roll('OCT026', expiring(10)),
+          roll('YEAR26', expiring(null)),
+          roll('LOADED', {...expiring(7), 'status': 'loaded'}),
+        ];
+        await openHome(tester);
+
+        Finder group(String format) =>
+            find.byKey(Key('expiring-stock-portra-$format'));
+        expect(
+          shows(group('120'), text.expiringGroup(2, '08/2026')),
+          findsOneWidget,
+        );
+        expect(
+          shows(group('sheet'), text.expiringGroup(1, '07/2026')),
+          findsOneWidget,
+        );
+
+        await tap(tester, 'expiring-stock-portra-120');
+        expect(row('AUG026'), findsOneWidget);
+        expect(row('SEP026'), findsOneWidget);
+        for (final other in ['SHEET0', 'MAY026', 'OCT026', 'LOADED']) {
+          expect(row(other), findsNothing, reason: other);
+        }
+      });
+
+      testWidgets('counts rolls by status and opens the matching tab', (
+        tester,
+      ) async {
+        server.rolls = [
+          roll('STOCK1'),
+          roll('STOCK2'),
+          roll('EXPOSE', {'status': 'exposed'}),
+          roll('DONE00', {'status': 'developed'}),
+          roll('GONE00', {'status': 'discarded'}),
+        ];
+        await openHome(tester);
+
+        for (final (status, value) in [
+          ('inStock', '2'),
+          ('loaded', '0'),
+          ('exposed', '1'),
+          ('sentToLab', '0'),
+          ('developed', '1'),
+        ]) {
+          expect(
+            shows(find.byKey(Key('home-count-$status')), value),
+            findsOneWidget,
+            reason: status,
+          );
+        }
+        expect(find.byKey(const Key('home-count-discarded')), findsNothing);
+
+        // A search left on the list must not filter what a count opens.
+        await tap(tester, 'nav-rolls');
+        await search(tester, 'nothing like it');
+        for (final (status, shortId) in [
+          ('developed', 'DONE00'),
+          ('exposed', 'EXPOSE'),
+          ('inStock', 'STOCK1'),
+        ]) {
+          await tap(tester, 'nav-home');
+          await tap(tester, 'home-count-$status');
+          expect(row(shortId), findsOneWidget, reason: status);
+        }
+      });
+
+      testWidgets('tells a photographer without a camera to add one', (
+        tester,
+      ) async {
+        final notice = find.byKey(const Key('no-camera'));
+        server.cameras = [
+          {'id': 'camera-9', 'ownership': 'previouslyOwned'},
+        ];
+        await openHome(tester);
+        expect(notice, findsOneWidget);
+
+        server.cameras = [
+          {'id': 'camera-1', 'ownership': 'owned'},
+        ];
+        await pull(tester, 'home');
+        expect(notice, findsNothing);
+      });
+
+      testWidgets('does not say there is no camera when unread', (
+        tester,
+      ) async {
+        server.camerasFail = true;
+        server.rolls = [roll('AAAAA1')];
+        await openHome(tester);
+
+        expect(find.byKey(const Key('home-count-inStock')), findsOneWidget);
+        expect(find.byKey(const Key('no-camera')), findsNothing);
+      });
+
+      testWidgets('tells failed and empty apart', (tester) async {
+        server.rollsFail = true;
+        await openHome(tester);
+        expect(find.byKey(const Key('rolls-failed')), findsOneWidget);
+        expect(find.byKey(const Key('home-empty')), findsNothing);
+
+        server.rollsFail = false;
+        await tap(tester, 'retry');
+        expect(find.byKey(const Key('home-empty')), findsOneWidget);
+
+        server.rolls = [roll('AAAAA1')];
+        await pull(tester, 'home');
+        expect(find.byKey(const Key('home-empty')), findsNothing);
       });
     });
   }

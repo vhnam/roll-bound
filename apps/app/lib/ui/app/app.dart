@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/ui/app/unreachable_screen.dart';
 import 'package:rollbound/ui/features/account/views/account_screen.dart';
 import 'package:rollbound/ui/features/auth/views/sign_in_screen.dart';
-import 'package:rollbound/ui/features/film_rolls/views/rolls_screen.dart';
+import 'package:rollbound/ui/app/signed_in_screen.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/data/services/google_auth.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
@@ -89,7 +89,7 @@ class _MainAppState extends State<MainApp> {
           SessionStatus.signedOut => SignInScreen(
             createViewModel: () => SignInViewModel(_session),
           ),
-          SessionStatus.signedIn => RollsScreen(
+          SessionStatus.signedIn => SignedInScreen(
             createViewModel: () => RollsViewModel(
               repository: FilmRollRepository(_api),
               session: _session,

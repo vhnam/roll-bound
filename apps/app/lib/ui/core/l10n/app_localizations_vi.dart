@@ -276,4 +276,40 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get roll => 'Cuộn phim';
+
+  @override
+  String get home => 'Trang chủ';
+
+  @override
+  String shootingIsoValue(String iso) {
+    return 'ISO chụp $iso';
+  }
+
+  @override
+  String get shootingIsoNotRecorded => 'Chưa ghi nhận ISO chụp';
+
+  @override
+  String get submissionDateNotRecorded => 'Chưa ghi nhận ngày gửi';
+
+  @override
+  String daysAtLab(int days) {
+    return 'Đã gửi $days ngày';
+  }
+
+  @override
+  String get completed => 'Hoàn thành';
+
+  @override
+  String get shootFirst => 'Nên chụp trước';
+
+  @override
+  String expiringGroup(int count, String date) {
+    return '$count cuộn · hạn sớm nhất $date';
+  }
+
+  @override
+  String get noCamera => 'Hãy thêm máy ảnh trên trang web để có thể lắp phim.';
+
+  @override
+  String get noRollsYet => 'Chưa có cuộn phim nào';
 }

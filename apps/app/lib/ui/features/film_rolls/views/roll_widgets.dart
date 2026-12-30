@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
+import 'package:rollbound/ui/features/film_rolls/views/roll_screen.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/core/theme.dart';
 
@@ -101,7 +102,75 @@ class RollBadges extends StatelessWidget {
   }
 }
 
-/// Pull to refresh, on the list and on one roll.
+void openRoll(BuildContext context, RollsViewModel rolls, String id) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RollScreen(rolls: rolls, id: id),
+      ),
+    );
+
+/// One roll in a list, opening its details.
+class RollRow extends StatelessWidget {
+  const RollRow({super.key, required this.rolls, required this.roll});
+
+  final RollsViewModel rolls;
+  final FilmRoll roll;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return ListTile(
+      key: Key('roll-${roll.id}'),
+      title: Text(rollTitle(text, roll)),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text([roll.shortId, ?roll.expiryLabel].join(' · ')),
+          Text(
+            [
+              roll.loading?.cameraTitle ?? text.cameraNotRecorded,
+              developedBy(text, roll) ?? text.labNotRecorded,
+            ].join(' · '),
+          ),
+          const SizedBox(height: 4),
+          RollBadges(roll: roll, today: rolls.today),
+        ],
+      ),
+      onTap: () => openRoll(context, rolls, roll.id),
+    );
+  }
+}
+
+/// In place of the rolls while none are read: loading, or failed with a retry.
+class RollsUnread extends StatelessWidget {
+  const RollsUnread({super.key, required this.rolls});
+
+  final RollsViewModel rolls;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return Center(
+      child: rolls.fetching
+          ? const CircularProgressIndicator(key: Key('rolls-loading'))
+          : Column(
+              key: const Key('rolls-failed'),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(text.rollsFailed, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                FilledButton(
+                  key: const Key('retry'),
+                  onPressed: rolls.load,
+                  child: Text(text.retry),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// Pull to refresh, on Home, the list and one roll.
 class RollsRefresh extends StatelessWidget {
   const RollsRefresh({super.key, required this.rolls, required this.child});
 

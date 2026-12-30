@@ -275,4 +275,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roll => 'Roll';
+
+  @override
+  String get home => 'Home';
+
+  @override
+  String shootingIsoValue(String iso) {
+    return 'ISO $iso';
+  }
+
+  @override
+  String get shootingIsoNotRecorded => 'Shooting ISO not recorded';
+
+  @override
+  String get submissionDateNotRecorded => 'Submission date not recorded';
+
+  @override
+  String daysAtLab(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '$days day',
+    );
+    return '$_temp0 since submission';
+  }
+
+  @override
+  String get completed => 'Completed';
+
+  @override
+  String get shootFirst => 'Shoot first';
+
+  @override
+  String expiringGroup(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rolls',
+      one: '$count roll',
+    );
+    return '$_temp0 · earliest expiry $date';
+  }
+
+  @override
+  String get noCamera => 'Add a camera on the web before you can load film.';
+
+  @override
+  String get noRollsYet => 'No film rolls yet';
 }

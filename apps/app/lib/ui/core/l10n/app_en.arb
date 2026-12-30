@@ -112,5 +112,39 @@
       }
     }
   },
-  "roll": "Roll"
+  "roll": "Roll",
+  "home": "Home",
+  "shootingIsoValue": "ISO {iso}",
+  "@shootingIsoValue": {
+    "placeholders": {
+      "iso": {
+        "type": "String"
+      }
+    }
+  },
+  "shootingIsoNotRecorded": "Shooting ISO not recorded",
+  "submissionDateNotRecorded": "Submission date not recorded",
+  "daysAtLab": "{days, plural, one {{days} day} other {{days} days}} since submission",
+  "@daysAtLab": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "completed": "Completed",
+  "shootFirst": "Shoot first",
+  "expiringGroup": "{count, plural, one {{count} roll} other {{count} rolls}} · earliest expiry {date}",
+  "@expiringGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noCamera": "Add a camera on the web before you can load film.",
+  "noRollsYet": "No film rolls yet"
 }

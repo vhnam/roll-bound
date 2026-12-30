@@ -16,12 +16,16 @@ class RollsViewModel extends ChangeNotifier {
   final SessionRepository _session;
   final DateTime Function() _now;
   List<FilmRoll>? _all;
+  bool? _ownsCamera;
   bool _fetching = false;
   String _search = '';
   bool _disposed = false;
 
   /// Null until a read succeeds, which is not the same as empty.
   List<FilmRoll>? get all => _all == null ? null : List.unmodifiable(_all!);
+
+  /// Null until the cameras are read: not knowing is not having none.
+  bool? get ownsCamera => _ownsCamera;
   bool get fetching => _fetching;
   String get search => _search;
   DateTime get today => _now();
@@ -46,17 +50,22 @@ class RollsViewModel extends ChangeNotifier {
 
   FilmRoll? roll(String id) => _all?.where((roll) => roll.id == id).firstOrNull;
 
-  /// False when the read failed; the rolls read before stay.
+  /// False when the rolls could not be read; what was read before stays.
   Future<bool> load() async {
     _fetching = true;
     _notify();
     var read = false;
+    final ownsCamera = _repository.ownsCamera().then<bool?>(
+      (owns) => owns,
+      onError: (_) => _ownsCamera,
+    );
     try {
       _all = await _repository.fetchAll();
       read = true;
     } catch (_) {
       // No connection, or an answer that is not a roll list.
     }
+    _ownsCamera = await ownsCamera;
     _fetching = false;
     _notify();
     return read;
