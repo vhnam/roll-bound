@@ -5,6 +5,7 @@ A pnpm + Turborepo monorepo with a Next.js web app, a Next.js landing page, a Ne
 | Path                         | Package                         | What it is                              |
 | ---------------------------- | ------------------------------- | --------------------------------------- |
 | `apps/web`                   | `@roll-bound/web`               | Next.js app                             |
+| `apps/app`                   | -                               | Flutter mobile app (needs Flutter)      |
 | `apps/landing`               | `@roll-bound/landing`           | Next.js landing page                    |
 | `apps/api`                   | `@roll-bound/api`               | NestJS API                              |
 | `apps/storybook`             | `@roll-bound/storybook`         | Storybook for the UI components         |

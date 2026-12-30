@@ -7,12 +7,24 @@ ignorePaths:
   - graphify-out/**
   - .claude/**
   - '**/*.svg'
+  # Files that `flutter create` and the native IDEs write.
+  - apps/app/android/**
+  - apps/app/ios/**
+  - apps/app/.metadata
+  - apps/app/analysis_options.yaml
+  - apps/app/pubspec.lock
+  # Font licenses, as published.
+  - apps/app/assets/fonts/*-ofl.txt
   # Vietnamese translations: the en-US dictionary cannot check them.
   - apps/web/src/i18n/messages/vi.json
+  - apps/app/lib/shared/l10n/app_vi.arb
+  - apps/app/lib/shared/l10n/app_localizations*.dart
 # Percent-encoded characters in URLs, such as %3Ffrom.
 ignoreRegExpList:
   - /%[0-9A-F]{2}/gi
 words:
+  - gradlew
+  - vhnam
   - Nokton
   - Sonnar
   - Voigtlander
@@ -99,6 +111,7 @@ words:
   - tabler
   - thallesp
   - tsgolint
+  - pubspec
   - turbopack
   - vite
   - vitest
