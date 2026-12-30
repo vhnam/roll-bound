@@ -158,9 +158,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scans => 'Lịch sử scan';
 
   @override
-  String get noScans => 'Chưa ghi nhận lần scan nào.';
-
-  @override
   String get scan => 'Lần scan';
 
   @override

@@ -47,7 +47,6 @@
   "developedDate": "Developed date",
   "processingCost": "Processing cost",
   "scans": "Scans",
-  "noScans": "No scans have been recorded.",
   "scan": "Scan",
   "method": "Method",
   "provider": "Provider",

@@ -386,12 +386,6 @@ abstract class AppLocalizations {
   /// **'Scans'**
   String get scans;
 
-  /// No description provided for @noScans.
-  ///
-  /// In en, this message translates to:
-  /// **'No scans have been recorded.'**
-  String get noScans;
-
   /// No description provided for @scan.
   ///
   /// In en, this message translates to:

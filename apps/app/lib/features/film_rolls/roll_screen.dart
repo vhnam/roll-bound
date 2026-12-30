@@ -64,6 +64,19 @@ class RollScreen extends StatelessWidget {
     final loading = roll.loading;
     final frames = loading?.exposedFrames;
     final capacity = roll.exposureCapacity;
+    // The web's “has reached Processing”; a push/pull of 0 is the default.
+    final developing =
+        roll.status == 'sentToLab' ||
+        roll.status == 'developed' ||
+        roll.pushPull != 0 ||
+        developedBy(text, roll) != null ||
+        [
+          roll.submissionDate,
+          roll.negativeCode,
+          roll.processingNotes,
+          roll.developedDate,
+          roll.processingCost,
+        ].any((value) => value != null);
     return [
       // Not in the app bar, which cuts a long title off.
       Semantics(
@@ -88,17 +101,16 @@ class RollScreen extends StatelessWidget {
               : text.processName(selectKey(roll.process!)),
         ),
       ]),
-      _Section(text.development, [
-        ('developmentBy', text.developmentBy, developedBy(text, roll)),
-        ('submissionDate', text.submissionDate, date(roll.submissionDate)),
-        ('pushPull', text.pushPull, '${roll.pushPull}'),
-        ('negativeCode', text.negativeCode, roll.negativeCode),
-        ('processingNotes', text.processingNotes, roll.processingNotes),
-        ('developedDate', text.developedDate, date(roll.developedDate)),
-        ('processingCost', text.processingCost, money(roll.processingCost)),
-      ]),
-      if (roll.scans.isEmpty)
-        _Section(text.scans, const [], note: text.noScans),
+      if (developing)
+        _Section(key: const Key('section-development'), text.development, [
+          ('developmentBy', text.developmentBy, developedBy(text, roll)),
+          ('submissionDate', text.submissionDate, date(roll.submissionDate)),
+          ('pushPull', text.pushPull, '${roll.pushPull}'),
+          ('negativeCode', text.negativeCode, roll.negativeCode),
+          ('processingNotes', text.processingNotes, roll.processingNotes),
+          ('developedDate', text.developedDate, date(roll.developedDate)),
+          ('processingCost', text.processingCost, money(roll.processingCost)),
+        ]),
       for (final scan in roll.scans)
         _Section(text.scan, [
           ('method', text.method, text.scanMethod(scan.method)),
@@ -173,11 +185,10 @@ class RollScreen extends StatelessWidget {
 
 /// Label and value pairs; a missing value says so.
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.fields, {this.note});
+  const _Section(this.title, this.fields, {super.key});
 
   final String title;
   final List<(String, String, String?)> fields;
-  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -197,10 +208,6 @@ class _Section extends StatelessWidget {
                 header: true,
                 child: Text(title, style: theme.textTheme.titleMedium),
               ),
-              if (note case final note?) ...[
-                const SizedBox(height: 8),
-                Text(note),
-              ],
               for (final (name, label, value) in fields)
                 MergeSemantics(
                   key: Key('field-$name'),

@@ -69,6 +69,22 @@ Map<String, Object?> roll(
   ...fields,
 };
 
+Map<String, Object?> scan(Map<String, Object?> fields) => {
+  'id': 'scan-1',
+  'method': 'scanner',
+  'labId': null,
+  'labName': null,
+  'labStatus': null,
+  'selfScanned': false,
+  'scannerId': null,
+  'scannerName': null,
+  'scannerStatus': null,
+  'scanDate': null,
+  'cost': null,
+  'notes': null,
+  ...fields,
+};
+
 Map<String, Object?> loading(String camera) => {
   'id': 'loading-1',
   'cameraId': 'camera-1',
@@ -490,20 +506,7 @@ void main() {
             'purchasePrice': {'amount': '12.50', 'currency': 'USD'},
             'loading': {...loading('Mamiya 7'), 'exposedFrames': 24},
             'scans': [
-              {
-                'id': 'scan-1',
-                'method': 'scanner',
-                'labId': null,
-                'labName': null,
-                'labStatus': null,
-                'selfScanned': true,
-                'scannerId': 'scanner-1',
-                'scannerName': 'Noritsu',
-                'scannerStatus': 'active',
-                'scanDate': null,
-                'cost': null,
-                'notes': null,
-              },
+              scan({'selfScanned': true, 'scannerName': 'Noritsu'}),
             ],
           }),
         ];
@@ -535,6 +538,38 @@ void main() {
           'scanDate',
         ]) {
           expect(missing(name), findsOneWidget, reason: name);
+        }
+      });
+
+      testWidgets('leaves out development and scans with nothing recorded', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(800, 6000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        server.rolls = [
+          roll('AAAAA1'),
+          roll('PUSHED', {'pushPull': 1}),
+          roll('SENT00', {'status': 'sentToLab'}),
+        ];
+        await openRolls(tester);
+
+        for (final (tab, shortId, shown) in [
+          ('inStock', 'AAAAA1', false),
+          ('inStock', 'PUSHED', true),
+          ('sentToLab', 'SENT00', true),
+        ]) {
+          await tap(tester, 'tab-$tab');
+          await tester.tap(row(shortId));
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const Key('section-development')),
+            shown ? findsOneWidget : findsNothing,
+            reason: shortId,
+          );
+          expect(find.byKey(const Key('section-scans')), findsNothing);
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
         }
       });
 

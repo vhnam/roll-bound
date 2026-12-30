@@ -157,9 +157,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scans => 'Scans';
 
   @override
-  String get noScans => 'No scans have been recorded.';
-
-  @override
   String get scan => 'Scan';
 
   @override

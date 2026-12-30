@@ -47,7 +47,6 @@
   "developedDate": "Ngày tráng xong",
   "processingCost": "Chi phí tráng phim",
   "scans": "Lịch sử scan",
-  "noScans": "Chưa ghi nhận lần scan nào.",
   "scan": "Lần scan",
   "method": "Cách scan",
   "provider": "Bên thực hiện",
