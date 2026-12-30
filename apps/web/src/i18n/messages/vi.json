@@ -1847,6 +1847,7 @@
     "lineTypes": {
       "development": "Tráng phim",
       "scanning": "Quét phim",
+      "developmentScanning": "Tráng + quét phim",
       "surcharge": "Phụ phí",
       "discount": "Giảm giá"
     },

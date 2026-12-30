@@ -32,7 +32,7 @@ This specification depends on [Film Rolls](spec-film-rolls.md) and [Labs](spec-l
 
 | Field  | Required | Values and rules                                                                     |
 | ------ | -------- | ------------------------------------------------------------------------------------ |
-| Type   | Yes      | Development, Scanning, Surcharge or Discount.                                        |
+| Type   | Yes      | Development, Scanning, Develop + Scan, Surcharge or Discount.                        |
 | Amount | Yes      | Zero or more, in the receipt's currency. A discount is entered as a positive number. |
 | Rolls  | No       | Any of the receipt's linked rolls, each listed once.                                 |
 

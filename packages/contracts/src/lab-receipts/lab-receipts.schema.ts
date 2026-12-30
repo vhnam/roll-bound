@@ -16,6 +16,7 @@ import { LAB_STATUSES } from '#/labs/labs.constants';
 export const LAB_RECEIPT_LINE_TYPES = [
   'development',
   'scanning',
+  'developmentScanning',
   'surcharge',
   'discount',
 ] as const;

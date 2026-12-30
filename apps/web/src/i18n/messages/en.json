@@ -1847,6 +1847,7 @@
     "lineTypes": {
       "development": "Development",
       "scanning": "Scanning",
+      "developmentScanning": "Develop + Scan",
       "surcharge": "Surcharge",
       "discount": "Discount"
     },
