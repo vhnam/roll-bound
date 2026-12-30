@@ -271,5 +271,13 @@
   "leaveLost": "Your changes on this page will be lost.",
   "leaveUnconfirmed": "Your last save isn’t confirmed and may still take effect.",
   "stay": "Stay",
-  "leave": "Leave"
+  "leave": "Leave",
+  "discardRoll": "Discard roll",
+  "discardReason": "Reason",
+  "enterReason": "Enter a reason.",
+  "reasonTooLong": "The notes and this reason together exceed 2,000 characters. Shorten the reason.",
+  "saveDiscard": "Save discard",
+  "rollDiscarded": "Roll discarded.",
+  "returnToStock": "Return to stock",
+  "rollReturned": "Roll returned to stock."
 }

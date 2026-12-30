@@ -168,5 +168,13 @@
   "leaveLost": "Các thay đổi của bạn trên trang này sẽ bị mất.",
   "leaveUnconfirmed": "Chưa xác nhận được lần lưu gần nhất. Các thay đổi vẫn có thể được lưu.",
   "stay": "Ở lại",
-  "leave": "Rời đi"
+  "leave": "Rời đi",
+  "discardRoll": "Bỏ cuộn phim",
+  "discardReason": "Lý do",
+  "enterReason": "Nhập lý do.",
+  "reasonTooLong": "Ghi chú và lý do cộng lại vượt quá 2.000 ký tự. Hãy rút ngắn lý do.",
+  "saveDiscard": "Xác nhận bỏ cuộn phim",
+  "rollDiscarded": "Đã bỏ cuộn phim.",
+  "returnToStock": "Trả về kho",
+  "rollReturned": "Đã trả cuộn phim về kho."
 }

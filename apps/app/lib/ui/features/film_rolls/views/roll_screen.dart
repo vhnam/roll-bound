@@ -46,6 +46,28 @@ class RollScreen extends StatelessWidget {
     );
   }
 
+  Widget _actionButton(
+    BuildContext context,
+    AppLocalizations text,
+    String rollId,
+    RollAction action,
+  ) {
+    final key = Key('action-${action.name}');
+    void open() => openAction(context, rolls, rollId, action);
+    final label = Text(switch (action) {
+      RollAction.load => text.loadRoll,
+      RollAction.unload => text.unloadRoll,
+      RollAction.sendToLab => text.sendToLab,
+      RollAction.markDeveloped => text.markDeveloped,
+      RollAction.discard => text.discardRoll,
+      RollAction.returnToStock => text.returnToStock,
+    });
+    // Discard is offered on most rolls, and is not the usual next step.
+    return action == RollAction.discard
+        ? OutlinedButton(key: key, onPressed: open, child: label)
+        : FilledButton(key: key, onPressed: open, child: label);
+  }
+
   List<Widget> _sections(
     BuildContext context,
     AppLocalizations text,
@@ -89,16 +111,7 @@ class RollScreen extends StatelessWidget {
       for (final action in actionsFor(roll.status))
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: FilledButton(
-            key: Key('action-${action.name}'),
-            onPressed: () => openAction(context, rolls, roll.id, action),
-            child: Text(switch (action) {
-              RollAction.load => text.loadRoll,
-              RollAction.unload => text.unloadRoll,
-              RollAction.sendToLab => text.sendToLab,
-              RollAction.markDeveloped => text.markDeveloped,
-            }),
-          ),
+          child: _actionButton(context, text, roll.id, action),
         ),
       _Section(text.roll, [
         ('filmStock', text.filmStock, '${roll.stockBrand} ${roll.stockName}'),

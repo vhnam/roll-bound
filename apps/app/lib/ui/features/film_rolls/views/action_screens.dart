@@ -27,6 +27,11 @@ void openAction(
         rollId: rollId,
         action: action,
       ),
+      RollAction.discard => _DiscardScreen(rolls: rolls, rollId: rollId),
+      RollAction.returnToStock => _ReturnToStockScreen(
+        rolls: rolls,
+        rollId: rollId,
+      ),
     },
   ),
 );
@@ -354,6 +359,78 @@ class _UnloadScreenState extends State<_UnloadScreen> {
           errorText: errorFor('shootingNotes'),
         ),
       ],
+    );
+  }
+}
+
+class _DiscardScreen extends StatefulWidget {
+  const _DiscardScreen({required this.rolls, required this.rollId});
+
+  final RollsViewModel rolls;
+  final String rollId;
+
+  @override
+  State<_DiscardScreen> createState() => _DiscardScreenState();
+}
+
+class _DiscardScreenState extends State<_DiscardScreen> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return ActionForm(
+      rolls: widget.rolls,
+      rollId: widget.rollId,
+      action: RollAction.discard,
+      title: text.discardRoll,
+      saveLabel: text.saveDiscard,
+      savedMessage: text.rollDiscarded,
+      input: () => DiscardInput(
+        reason: _reason.text.trim(),
+        roll: widget.rolls.roll(widget.rollId)!,
+        today: isoDate(widget.rolls.today),
+      ),
+      fields: (context, errorFor) => [
+        NotesField(
+          key: const Key('reason'),
+          controller: _reason,
+          label: text.discardReason,
+          maxLength: 2000,
+          requiredMessage: text.enterReason,
+          // The entry is checked here, so the server refuses the reason only
+          // when it does not fit after the roll's notes.
+          errorText: errorFor('reason') == null ? null : text.reasonTooLong,
+        ),
+      ],
+    );
+  }
+}
+
+class _ReturnToStockScreen extends StatelessWidget {
+  const _ReturnToStockScreen({required this.rolls, required this.rollId});
+
+  final RollsViewModel rolls;
+  final String rollId;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    return ActionForm(
+      rolls: rolls,
+      rollId: rollId,
+      action: RollAction.returnToStock,
+      title: text.returnToStock,
+      saveLabel: text.returnToStock,
+      savedMessage: text.rollReturned,
+      input: ReturnToStockInput.new,
+      fields: (context, errorFor) => const [],
     );
   }
 }

@@ -95,27 +95,35 @@ class NumberField extends StatelessWidget {
 String? trimmedOrNull(TextEditingController field) =>
     field.text.trim().isEmpty ? null : field.text.trim();
 
-/// Optional notes, up to 1,000 characters.
+/// Notes, optional unless there is a [requiredMessage].
 class NotesField extends StatelessWidget {
   const NotesField({
     super.key,
     required this.controller,
     required this.label,
     this.errorText,
+    this.maxLength = 1000,
+    this.requiredMessage,
   });
 
   final TextEditingController controller;
   final String label;
-  final String? errorText;
+  final String? errorText, requiredMessage;
+  final int maxLength;
 
   @override
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
-    maxLength: 1000,
+    validator: (value) => value!.trim().isEmpty ? requiredMessage : null,
+    maxLength: maxLength,
     minLines: 3,
     maxLines: null,
     textCapitalization: TextCapitalization.sentences,
-    decoration: InputDecoration(labelText: label, errorText: errorText),
+    decoration: InputDecoration(
+      labelText: label,
+      errorText: errorText,
+      errorMaxLines: 3,
+    ),
   );
 }
 
