@@ -29,30 +29,42 @@ String? developedBy(AppLocalizations text, FilmRoll roll) =>
 
 /// A short status in words; color is never the only cue.
 class _Badge extends StatelessWidget {
-  const _Badge(this.label, this.background, this.foreground, {super.key});
+  const _Badge(
+    this.label, {
+    super.key,
+    this.background,
+    this.foreground,
+    this.border = Colors.transparent,
+  });
 
-  /// The theme's secondary colors.
-  const _Badge.neutral(this.label) : background = null, foreground = null;
-
-  _Badge.tinted(String label, Color color, {Key? key})
-    : this(label, color.withValues(alpha: 0.12), color, key: key);
+  /// The web's `bg-<color>/10`, `/20` on a dark page.
+  _Badge.tinted(String label, Color color, Brightness brightness, {Key? key})
+    : this(
+        label,
+        key: key,
+        background: color.withValues(
+          alpha: brightness == Brightness.dark ? 0.2 : 0.1,
+        ),
+        foreground: color,
+      );
 
   final String label;
   final Color? background;
   final Color? foreground;
+  final Color border;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      color: background ?? Theme.of(context).colorScheme.secondary,
-      borderRadius: BorderRadius.circular(999),
+      color: background,
+      border: Border.all(color: border),
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall!.copyWith(
-          color: foreground ?? Theme.of(context).colorScheme.onSecondary,
+          color: foreground ?? Theme.of(context).colorScheme.onSurface,
         ),
       ),
     ),
@@ -73,28 +85,40 @@ class RollBadges extends StatelessWidget {
     final colors = theme.colorScheme;
     final status = theme.extension<StatusColors>()!;
     final label = text.rollStatus(roll.status);
+    _Badge tinted(String label, Color color, {Key? key}) =>
+        _Badge.tinted(label, color, theme.brightness, key: key);
+    _Badge outline(String label) =>
+        _Badge(label, border: colors.outlineVariant);
     return Wrap(
       spacing: 8,
       runSpacing: 4,
       children: [
         switch (roll.status) {
-          'loaded' => _Badge(label, colors.primary, colors.onPrimary),
-          'exposed' => _Badge.tinted(label, status.warning),
-          'sentToLab' => _Badge.tinted(label, status.info),
-          'developed' => _Badge.tinted(label, status.success),
-          'discarded' => _Badge.tinted(label, colors.error),
-          _ => _Badge.neutral(label),
+          'loaded' => _Badge(
+            label,
+            background: colors.primary,
+            foreground: colors.onPrimary,
+          ),
+          'exposed' => tinted(label, status.warning),
+          'sentToLab' => tinted(label, status.info),
+          'developed' => tinted(label, status.success),
+          'discarded' => tinted(label, colors.error),
+          _ => _Badge(
+            label,
+            background: colors.secondary,
+            foreground: colors.onSecondary,
+          ),
         },
         ...switch (roll.expiryStatus(today)) {
           ExpiryStatus.expired => [
-            _Badge.tinted(
+            tinted(
               text.expired,
               colors.error,
               key: const Key('expiry-expired'),
             ),
           ],
           ExpiryStatus.expiresSoon => [
-            _Badge.tinted(
+            tinted(
               text.expiresSoon,
               status.warning,
               key: const Key('expiry-expiresSoon'),
@@ -102,8 +126,8 @@ class RollBadges extends StatelessWidget {
           ],
           null => const <Widget>[],
         },
-        if (roll.scans.isNotEmpty) _Badge.neutral(text.digitized),
-        if (roll.stockArchived) _Badge.neutral(text.stockArchived),
+        if (roll.scans.isNotEmpty) outline(text.digitized),
+        if (roll.stockArchived) outline(text.stockArchived),
       ],
     );
   }

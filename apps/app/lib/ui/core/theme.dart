@@ -1,14 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-// The web theme, copied from packages/ui: globals.css (oklch there) and fonts.ts.
+// The web theme, copied from packages/ui: globals.css (oklch there), fonts.ts and
+// the square, thin-bordered shapes of its components. Sizes stay the phone's.
 // shortcut: copied by hand, so a theme change on the web must be copied too;
 // generate this file when that is missed once.
 
 const _bodyFont = 'Geist Mono';
 const _headingFont = 'Space Grotesk';
 
-/// `--radius`: cards, fields and buttons.
-const _radius = BorderRadius.all(Radius.circular(10));
+/// The web's components are `rounded-none`.
+const _shape = RoundedRectangleBorder();
 
 /// The web's `--success`, `--warning` and `--info`, which Material has no role for.
 class StatusColors extends ThemeExtension<StatusColors> {
@@ -97,11 +98,14 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
   final text = base.textTheme;
   // The web's text links and outline buttons are foreground colored: primary on
   // a dark page is too faint for text.
-  const shape = RoundedRectangleBorder(borderRadius: _radius);
+  // The web's `dark:bg-input/30` on fields and outline buttons.
+  final fill = colors.brightness == Brightness.dark
+      ? const Color(0x0BFFFFFF)
+      : null;
   const buttonSize = Size(64, 48);
   OutlineInputBorder field(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: _radius,
+        borderRadius: BorderRadius.zero,
         borderSide: BorderSide(color: color, width: width),
       );
   return base.copyWith(
@@ -124,12 +128,27 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
+      // The web's `ring-foreground/10`.
       shape: RoundedRectangleBorder(
-        borderRadius: _radius,
-        side: BorderSide(color: colors.outlineVariant),
+        side: BorderSide(color: colors.onSurface.withValues(alpha: 0.1)),
       ),
     ),
+    chipTheme: const ChipThemeData(shape: _shape),
+    dialogTheme: const DialogThemeData(shape: _shape),
+    datePickerTheme: const DatePickerThemeData(
+      shape: _shape,
+      dayShape: WidgetStatePropertyAll(_shape),
+      yearShape: WidgetStatePropertyAll(_shape),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: colors.primary,
+      foregroundColor: colors.onPrimary,
+      shape: _shape,
+    ),
+    navigationBarTheme: const NavigationBarThemeData(indicatorShape: _shape),
     inputDecorationTheme: InputDecorationThemeData(
+      filled: fill != null,
+      fillColor: fill,
       border: field(colors.outline),
       enabledBorder: field(colors.outline),
       // The web's `--ring`.
@@ -139,18 +158,19 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
     ),
     textSelectionTheme: TextSelectionThemeData(cursorColor: colors.onSurface),
     filledButtonTheme: FilledButtonThemeData(
-      style: FilledButton.styleFrom(shape: shape, minimumSize: buttonSize),
+      style: FilledButton.styleFrom(shape: _shape, minimumSize: buttonSize),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        shape: shape,
+        shape: _shape,
         minimumSize: buttonSize,
         foregroundColor: colors.onSurface,
+        backgroundColor: fill,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        shape: shape,
+        shape: _shape,
         minimumSize: buttonSize,
         foregroundColor: colors.onSurface,
       ),

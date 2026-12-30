@@ -6,7 +6,7 @@ Flutter mobile app for iOS and Android. The root `AGENTS.md` applies, except its
 - `integration_test/` runs on a device against a local API and creates a throwaway account: `flutter test integration_test --dart-define-from-file=env.json`. It removes the app from the device afterwards.
 - Dart cannot import `@roll-bound/contracts`. When you write a Dart model for an API request or response, copy the shape from `packages/contracts/src/`.
 - `docs/rules/design.md` and the layouts of `packages/ui` are for the web. Do not assume they apply here.
-- `lib/ui/core/theme.dart` copies the web's colors, radius and fonts from `packages/ui`. Change both together, and take colors from the theme, not from literals.
+- `lib/ui/core/theme.dart` copies the web's colors, fonts and component shapes from `packages/ui`. Change both together, and take colors from the theme, not from literals.
 
 ## Structure
 
