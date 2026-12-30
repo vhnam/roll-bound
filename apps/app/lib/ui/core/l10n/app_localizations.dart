@@ -1105,6 +1105,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Roll returned to stock.'**
   String get rollReturned;
+
+  /// No description provided for @emailPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. hello@example.com'**
+  String get emailPlaceholder;
+
+  /// No description provided for @passwordPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get passwordPlaceholder;
+
+  /// No description provided for @filmStockPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Search film stocks'**
+  String get filmStockPlaceholder;
+
+  /// No description provided for @formatPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose format…'**
+  String get formatPlaceholder;
+
+  /// No description provided for @quantityPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1'**
+  String get quantityPlaceholder;
+
+  /// No description provided for @framesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 36'**
+  String get framesPlaceholder;
+
+  /// No description provided for @isoPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 400'**
+  String get isoPlaceholder;
+
+  /// No description provided for @expiryYearPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 2028'**
+  String get expiryYearPlaceholder;
+
+  /// No description provided for @sourcePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Camera store or gift'**
+  String get sourcePlaceholder;
+
+  /// No description provided for @pricePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 12.50'**
+  String get pricePlaceholder;
+
+  /// No description provided for @shootingNotesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Shot in low light'**
+  String get shootingNotesPlaceholder;
+
+  /// No description provided for @processingNotesPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Scratches on two frames'**
+  String get processingNotesPlaceholder;
+
+  /// No description provided for @discardReasonPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Light leak'**
+  String get discardReasonPlaceholder;
+
+  /// No description provided for @negativeCodePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. A-1024'**
+  String get negativeCodePlaceholder;
+
+  /// No description provided for @labPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a lab'**
+  String get labPlaceholder;
+
+  /// No description provided for @datePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date'**
+  String get datePlaceholder;
 }
 
 class _AppLocalizationsDelegate

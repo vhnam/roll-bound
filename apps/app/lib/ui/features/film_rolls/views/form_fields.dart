@@ -11,6 +11,7 @@ class NumberField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
+    required this.placeholder,
     required this.min,
     required this.max,
     this.errorText,
@@ -18,7 +19,7 @@ class NumberField extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final String label;
+  final String label, placeholder;
   final int min, max;
   final String? errorText;
   final bool required;
@@ -29,7 +30,7 @@ class NumberField extends StatelessWidget {
     child: TextFormField(
       controller: controller,
       keyboardType: TextInputType.number,
-      decoration: InputDecoration(errorText: errorText),
+      decoration: InputDecoration(hintText: placeholder, errorText: errorText),
       validator: (value) {
         if (value!.trim().isEmpty && !required) return null;
         final number = int.tryParse(value.trim());
@@ -51,13 +52,14 @@ class NotesField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.label,
+    required this.placeholder,
     this.errorText,
     this.maxLength = 1000,
     this.requiredMessage,
   });
 
   final TextEditingController controller;
-  final String label;
+  final String label, placeholder;
   final String? errorText, requiredMessage;
   final int maxLength;
 
@@ -71,7 +73,11 @@ class NotesField extends StatelessWidget {
       minLines: 3,
       maxLines: null,
       textCapitalization: TextCapitalization.sentences,
-      decoration: InputDecoration(errorText: errorText, errorMaxLines: 3),
+      decoration: InputDecoration(
+        hintText: placeholder,
+        errorText: errorText,
+        errorMaxLines: 3,
+      ),
     ),
   );
 }
@@ -111,6 +117,7 @@ class MoneyFields extends StatelessWidget {
     super.key,
     required this.name,
     required this.label,
+    required this.placeholder,
     required this.bothMessage,
     required this.amountKey,
     required this.currencyKey,
@@ -119,7 +126,7 @@ class MoneyFields extends StatelessWidget {
     required this.errorFor,
   });
 
-  final String name, label, bothMessage;
+  final String name, label, placeholder, bothMessage;
   final Key amountKey, currencyKey;
   final TextEditingController amount, currency;
   final String? Function(String field) errorFor;
@@ -152,6 +159,7 @@ class MoneyFields extends StatelessWidget {
             controller: amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
+              hintText: placeholder,
               errorText: errorFor(name) ?? errorFor('$name.amount'),
               errorMaxLines: 3,
             ),

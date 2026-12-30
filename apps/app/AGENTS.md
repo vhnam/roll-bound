@@ -6,7 +6,7 @@ Flutter mobile app for iOS and Android. The root `AGENTS.md` applies, except its
 - `integration_test/` runs on a device against a local API and creates a throwaway account: `flutter test integration_test --dart-define-from-file=env.json`. It removes the app from the device afterwards.
 - Dart cannot import `@roll-bound/contracts`. When you write a Dart model for an API request or response, copy the shape from `packages/contracts/src/`.
 - `docs/rules/design.md` and the layouts of `packages/ui` are for the web. Do not assume they apply here.
-- `lib/ui/core/design/` is the design system: sizes in `tokens.dart`, the web's colors in `theme.dart` (change both together), and the components. Screens take text styles, spacing and colors from it, not literals. Add a new component to `lib/gallery.dart` (`flutter run -t lib/gallery.dart`).
+- `lib/ui/core/design/` is the design system: sizes in `tokens.dart`, the web's colors in `theme.dart` (change both together), and the components. Screens take text styles, spacing and colors from it, not literals. Every input, textarea, select and number field has a placeholder. Add a new component to `lib/gallery.dart` (`flutter run -t lib/gallery.dart`).
 
 ## Structure
 

@@ -133,7 +133,10 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
               key: const Key('format'),
               initialValue: _format,
               isExpanded: true,
-              decoration: InputDecoration(errorText: errorFor('format')),
+              decoration: InputDecoration(
+                hintText: text.formatPlaceholder,
+                errorText: errorFor('format'),
+              ),
               validator: (value) => value == null ? text.chooseFormat : null,
               items: [
                 for (final format in _stock?.formats ?? const <String>[])
@@ -151,6 +154,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
           key: const Key('quantity'),
           controller: _quantity,
           label: text.quantity,
+          placeholder: text.quantityPlaceholder,
           min: 1,
           max: 100,
           required: true,
@@ -160,6 +164,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
           key: const Key('exposureCapacity'),
           controller: _capacity,
           label: text.exposureCapacity,
+          placeholder: text.framesPlaceholder,
           min: 1,
           max: 999,
           errorText: errorFor('exposureCapacity'),
@@ -183,6 +188,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
           key: const Key('expiryYear'),
           controller: _year,
           label: text.expiryYear,
+          placeholder: text.expiryYearPlaceholder,
           min: 1,
           max: 9999,
           errorText: errorFor('expiryYear'),
@@ -218,12 +224,16 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
             key: const Key('source'),
             controller: _source,
             maxLength: 200,
-            decoration: InputDecoration(errorText: errorFor('source')),
+            decoration: InputDecoration(
+              hintText: text.sourcePlaceholder,
+              errorText: errorFor('source'),
+            ),
           ),
         ),
         MoneyFields(
           name: 'purchasePrice',
           label: text.price,
+          placeholder: text.pricePlaceholder,
           bothMessage: text.priceBoth,
           amountKey: const Key('price'),
           currencyKey: const Key('currency'),
@@ -280,6 +290,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
               autocorrect: false,
               decoration: InputDecoration(
                 prefixIcon: const Icon(Icons.search),
+                hintText: text.filmStockPlaceholder,
                 errorText: refused,
               ),
               // Edited text is no longer the chosen stock.

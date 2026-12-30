@@ -101,7 +101,9 @@ class _Components extends StatelessWidget {
           section('Fields', [
             Labeled(
               label: 'Text',
-              child: TextFormField(initialValue: 'Kodak Portra 400'),
+              child: TextFormField(
+                decoration: const InputDecoration(hintText: 'e.g. Portra 400'),
+              ),
             ),
             Labeled(
               label: 'With an error',
@@ -116,7 +118,7 @@ class _Components extends StatelessWidget {
               label: 'Select',
               child: DropdownButtonFormField<String>(
                 iconSize: iconSize,
-                initialValue: 'c41',
+                decoration: const InputDecoration(hintText: 'Choose process'),
                 items: const [
                   DropdownMenuItem(value: 'c41', child: Text('C-41')),
                   DropdownMenuItem(value: 'e6', child: Text('E-6')),
@@ -132,7 +134,13 @@ class _Components extends StatelessWidget {
             ),
             Labeled(
               label: 'Textarea',
-              child: TextFormField(minLines: 3, maxLines: null),
+              child: TextFormField(
+                minLines: 3,
+                maxLines: null,
+                decoration: const InputDecoration(
+                  hintText: 'e.g. Shot in low light',
+                ),
+              ),
             ),
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,

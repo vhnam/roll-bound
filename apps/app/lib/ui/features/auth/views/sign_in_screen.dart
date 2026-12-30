@@ -73,6 +73,9 @@ class _SignInScreenState extends State<SignInScreen> {
                     key: const Key('email'),
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      hintText: text.emailPlaceholder,
+                    ),
                     autocorrect: false,
                     autofillHints: const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
@@ -87,6 +90,9 @@ class _SignInScreenState extends State<SignInScreen> {
                     key: const Key('password'),
                     controller: _password,
                     obscureText: true,
+                    decoration: InputDecoration(
+                      hintText: text.passwordPlaceholder,
+                    ),
                     autofillHints: const [AutofillHints.password],
                     onFieldSubmitted: (_) => _submit(),
                     validator: (value) =>

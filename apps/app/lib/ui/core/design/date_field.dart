@@ -44,6 +44,7 @@ class DateField extends StatelessWidget {
         },
         child: InputDecorator(
           decoration: InputDecoration(
+            hintText: text.datePlaceholder,
             errorText: errorText,
             suffixIcon: value == null
                 ? const Icon(Icons.calendar_today_outlined)

@@ -602,4 +602,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rollReturned => 'Roll returned to stock.';
+
+  @override
+  String get emailPlaceholder => 'e.g. hello@example.com';
+
+  @override
+  String get passwordPlaceholder => 'Your password';
+
+  @override
+  String get filmStockPlaceholder => 'Search film stocks';
+
+  @override
+  String get formatPlaceholder => 'Choose format…';
+
+  @override
+  String get quantityPlaceholder => 'e.g. 1';
+
+  @override
+  String get framesPlaceholder => 'e.g. 36';
+
+  @override
+  String get isoPlaceholder => 'e.g. 400';
+
+  @override
+  String get expiryYearPlaceholder => 'e.g. 2028';
+
+  @override
+  String get sourcePlaceholder => 'e.g. Camera store or gift';
+
+  @override
+  String get pricePlaceholder => 'e.g. 12.50';
+
+  @override
+  String get shootingNotesPlaceholder => 'e.g. Shot in low light';
+
+  @override
+  String get processingNotesPlaceholder => 'e.g. Scratches on two frames';
+
+  @override
+  String get discardReasonPlaceholder => 'e.g. Light leak';
+
+  @override
+  String get negativeCodePlaceholder => 'e.g. A-1024';
+
+  @override
+  String get labPlaceholder => 'Choose a lab';
+
+  @override
+  String get datePlaceholder => 'Choose a date';
 }

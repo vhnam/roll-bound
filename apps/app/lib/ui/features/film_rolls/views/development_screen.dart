@@ -238,6 +238,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
                 controller: _negativeCode,
                 maxLength: 200,
                 decoration: InputDecoration(
+                  hintText: text.negativeCodePlaceholder,
                   errorText: errorFor('negativeCode'),
                 ),
               ),
@@ -246,6 +247,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             key: const Key('processingNotes'),
             controller: _notes,
             label: text.processingNotes,
+            placeholder: text.processingNotesPlaceholder,
             errorText: errorFor('processingNotes'),
           ),
           // Sending keeps a recorded value, so it stays in sight to be fixed
@@ -263,6 +265,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             MoneyFields(
               name: 'processingCost',
               label: text.processingCost,
+              placeholder: text.pricePlaceholder,
               bothMessage: text.costBoth,
               amountKey: const Key('costAmount'),
               currencyKey: const Key('costCurrency'),
@@ -361,7 +364,10 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
         // As tall as a name with its place needs.
         isDense: false,
         itemHeight: null,
-        decoration: InputDecoration(errorText: errorFor('developmentLabId')),
+        decoration: InputDecoration(
+          hintText: text.labPlaceholder,
+          errorText: errorFor('developmentLabId'),
+        ),
         validator: (value) => value == null ? text.chooseLab : null,
         items: [
           for (final MapEntry(:key, :value) in labels.entries)
