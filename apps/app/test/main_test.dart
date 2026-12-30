@@ -1235,6 +1235,7 @@ void main() {
   for (final language in ['en', 'vi']) {
     group('actions in $language', () {
       setUp(() => server.language = language);
+      final text = lookupAppLocalizations(Locale(language));
 
       Finder byKey(String key) => find.byKey(Key(key));
 
@@ -1562,6 +1563,22 @@ void main() {
           'expectedVersion': 1,
           'reason': 'Damaged',
         });
+      });
+
+      testWidgets('asks to shorten a reason that the notes leave no room for', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        await openDetails(tester);
+        await tap(tester, 'action-discard');
+        await enter(tester, 'reason', 'Damaged');
+        server.refusal = http.Response(
+          '{"code":"INVALID_INPUT","fields":{"reason":"Too long."}}',
+          400,
+        );
+        await tap(tester, 'save');
+
+        expect(shows(byKey('reason'), text.reasonTooLong), findsOneWidget);
       });
 
       testWidgets('returns a discarded roll to stock', (tester) async {

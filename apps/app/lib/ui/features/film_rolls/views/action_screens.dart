@@ -402,7 +402,9 @@ class _DiscardScreenState extends State<_DiscardScreen> {
           label: text.discardReason,
           maxLength: 2000,
           requiredMessage: text.enterReason,
-          errorText: errorFor('reason'),
+          // The entry is checked here, so the server refuses the reason only
+          // when it does not fit after the roll's notes.
+          errorText: errorFor('reason') == null ? null : text.reasonTooLong,
         ),
       ],
     );

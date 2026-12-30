@@ -119,7 +119,11 @@ class NotesField extends StatelessWidget {
     minLines: 3,
     maxLines: null,
     textCapitalization: TextCapitalization.sentences,
-    decoration: InputDecoration(labelText: label, errorText: errorText),
+    decoration: InputDecoration(
+      labelText: label,
+      errorText: errorText,
+      errorMaxLines: 3,
+    ),
   );
 }
 

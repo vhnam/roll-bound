@@ -588,6 +588,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterReason => 'Enter a reason.';
 
   @override
+  String get reasonTooLong =>
+      'The notes and this reason together exceed 2,000 characters. Shorten the reason.';
+
+  @override
   String get saveDiscard => 'Save discard';
 
   @override

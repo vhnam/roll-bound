@@ -576,6 +576,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get enterReason => 'Nhập lý do.';
 
   @override
+  String get reasonTooLong =>
+      'Ghi chú và lý do cộng lại vượt quá 2.000 ký tự. Hãy rút ngắn lý do.';
+
+  @override
   String get saveDiscard => 'Xác nhận bỏ cuộn phim';
 
   @override

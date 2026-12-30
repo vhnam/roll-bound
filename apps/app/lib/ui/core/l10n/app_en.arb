@@ -275,6 +275,7 @@
   "discardRoll": "Discard roll",
   "discardReason": "Reason",
   "enterReason": "Enter a reason.",
+  "reasonTooLong": "The notes and this reason together exceed 2,000 characters. Shorten the reason.",
   "saveDiscard": "Save discard",
   "rollDiscarded": "Roll discarded.",
   "returnToStock": "Return to stock",

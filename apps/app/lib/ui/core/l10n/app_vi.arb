@@ -172,6 +172,7 @@
   "discardRoll": "Bỏ cuộn phim",
   "discardReason": "Lý do",
   "enterReason": "Nhập lý do.",
+  "reasonTooLong": "Ghi chú và lý do cộng lại vượt quá 2.000 ký tự. Hãy rút ngắn lý do.",
   "saveDiscard": "Xác nhận bỏ cuộn phim",
   "rollDiscarded": "Đã bỏ cuộn phim.",
   "returnToStock": "Trả về kho",

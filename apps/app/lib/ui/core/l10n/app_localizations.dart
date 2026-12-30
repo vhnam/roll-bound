@@ -1076,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Enter a reason.'**
   String get enterReason;
 
+  /// No description provided for @reasonTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The notes and this reason together exceed 2,000 characters. Shorten the reason.'**
+  String get reasonTooLong;
+
   /// No description provided for @saveDiscard.
   ///
   /// In en, this message translates to:
