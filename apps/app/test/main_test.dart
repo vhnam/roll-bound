@@ -195,6 +195,9 @@ class FakeServer {
   /// Holds the film roll list back until completed.
   Completer<void>? held;
 
+  /// Holds the session back; it answers as of when it was asked.
+  Completer<void>? heldSession;
+
   /// Holds the camera list back; it answers as of when it was asked.
   Completer<void>? heldCameras;
 
@@ -224,7 +227,7 @@ class FakeServer {
         return http.Response('{}', 200, headers: {'set-cookie': _cookie});
       case '/api/auth/get-session':
         final signedIn = alive && request.headers['cookie'] == _cookie;
-        return http.Response(
+        final session = http.Response(
           jsonEncode(
             signedIn
                 ? {
@@ -234,10 +237,13 @@ class FakeServer {
           ),
           200,
         );
+        await heldSession?.future;
+        return session;
       case '/api/auth/sign-out':
         alive = false;
         return http.Response('{}', 200);
       case '/api/account/language':
+        if (!alive) return http.Response('{}', 401);
         if (languageFails) return http.Response('{}', 500);
         language = (jsonDecode(request.body) as Map)['language'] as String;
         return http.Response('', 204);
@@ -614,6 +620,59 @@ void main() {
     await tap(tester, 'language-vi');
     expect(find.byKey(const Key('language-failed')), findsNothing);
     expect(locale(tester), 'vi');
+  });
+
+  testWidgets('keeps a saved language that the phone cannot store', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'account');
+    // Every write throws from here on.
+    FlutterSecureStorage.setMockInitialValues(Map.unmodifiable({}));
+    await tap(tester, 'language-vi');
+
+    expect(locale(tester), 'vi');
+    expect(find.byKey(const Key('language-failed')), findsNothing);
+    // The choices work again.
+    await tap(tester, 'language-en');
+    expect(server.language, 'en');
+  });
+
+  testWidgets('asks to sign in when the session ended before the save', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'account');
+    server.alive = false;
+    await tap(tester, 'language-vi');
+
+    expect(signedOut(), findsOneWidget);
+    expect(locale(tester), 'en');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ignores a session read that a language save overtook', (
+    tester,
+  ) async {
+    server.language = 'en';
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'account');
+    server.heldSession = Completer<void>();
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tap(tester, 'language-vi');
+    server.heldSession!.complete();
+    await tester.pumpAndSettle();
+
+    expect(locale(tester), 'vi');
+    expect(await const FlutterSecureStorage().read(key: 'language'), 'vi');
   });
 
   Finder row(String shortId) => find.byKey(Key('roll-id-$shortId'));
