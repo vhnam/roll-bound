@@ -11,7 +11,6 @@ import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.da
 import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
 import 'package:rollbound/ui/features/film_rolls/views/form_fields.dart';
 import 'package:rollbound/ui/features/film_rolls/views/development_screen.dart';
-import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 
 void openAction(
   BuildContext context,

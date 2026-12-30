@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
@@ -7,13 +8,6 @@ import 'package:rollbound/ui/features/film_rolls/views/roll_screen.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
-
-/// The contract's code “other” is also the fallback of a select message.
-String selectKey(String code) => code == 'other' ? 'otherCode' : code;
-
-/// “135”, “120”, “Sheet film”, “16 mm”.
-String formatLabel(AppLocalizations text, String format) =>
-    text.formatName(selectKey(format.replaceFirst('mm', ' mm')));
 
 String stockTitle(
   AppLocalizations text,

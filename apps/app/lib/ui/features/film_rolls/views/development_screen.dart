@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/design/app_select.dart';
 import 'package:rollbound/ui/core/design/date_field.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
@@ -11,7 +12,6 @@ import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
 import 'package:rollbound/ui/features/film_rolls/views/form_fields.dart';
-import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 
 /// The web's Development by.
 enum _Provider { unknown, lab, self }
