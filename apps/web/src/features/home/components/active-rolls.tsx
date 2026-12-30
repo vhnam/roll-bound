@@ -67,7 +67,8 @@ export function ActiveRolls({ rolls }: { rolls: FilmRoll[] }) {
   const statusLabels = useRollStatusLabels();
   const today = todayIsoDate();
   return (
-    <>
+    // Side by side; a lone section takes the row, and none leaves no gap.
+    <div className="grid grid-cols-2 items-start gap-6 *:only:col-span-2 empty:hidden">
       <RollSection
         title={statusLabels.loaded}
         rolls={rolls.filter((roll) => roll.status === 'loaded')}
@@ -96,6 +97,6 @@ export function ActiveRolls({ rolls }: { rolls: FilmRoll[] }) {
             .join(' · ');
         }}
       />
-    </>
+    </div>
   );
 }
