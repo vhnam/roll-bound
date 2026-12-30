@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { ActiveRolls } from '#/features/home/components/active-rolls';
 import { ExpiringFilm } from '#/features/home/components/expiring-film';
 import { RollCounts } from '#/features/home/components/roll-counts';
+import { RollStats } from '#/features/home/components/roll-stats';
 import { SetupGuidance } from '#/features/home/components/setup-guidance';
 import { useHome } from '#/features/home/hooks/use-home';
 
@@ -44,6 +45,7 @@ export function Home() {
               <RollCounts rolls={data} />
               <ActiveRolls rolls={data} />
               <ExpiringFilm rolls={data} />
+              <RollStats rolls={data} />
             </>
           ))}
       </div>

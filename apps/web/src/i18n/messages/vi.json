@@ -1773,7 +1773,20 @@
     "submissionDateNotRecorded": "Chưa ghi nhận ngày gửi",
     "daysAtLab": "Đã gửi {days, number} ngày",
     "expiringTitle": "Nên chụp trước",
-    "expiringGroup": "{count, number} cuộn · hạn sớm nhất {date}"
+    "expiringGroup": "{count, number} cuộn · hạn sớm nhất {date}",
+    "stats": {
+      "totalSpent": "Tổng tiền",
+      "rolls": "Số cuộn",
+      "brandTitle": "Phim theo hãng",
+      "brand": "Hãng",
+      "sourceTitle": "Tiền mua phim theo nơi mua",
+      "source": "Nơi mua",
+      "sourceNotRecorded": "Chưa ghi nhận nơi mua",
+      "rollCount": "{count, number} cuộn",
+      "spent": "Đã chi {amount}",
+      "average": "Trung bình {amount} mỗi cuộn có giá"
+    },
+    "completed": "Hoàn thành"
   },
   "labReceipts": {
     "title": "Biên lai",
