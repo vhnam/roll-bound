@@ -111,6 +111,7 @@ class RollScreen extends StatelessWidget {
       Text(roll.shortId, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: Space.sm),
       RollBadges(roll: roll, today: rolls.today),
+      // A developed roll is finished: its Discard waits at the end, quietly.
       for (final action in actionsFor(roll.status))
         if (roll.status != 'developed')
           Padding(
@@ -212,6 +213,19 @@ class RollScreen extends StatelessWidget {
           ),
           ('shootingNotes', text.shootingNotes, loading.shootingNotes),
         ]),
+      if (roll.status == 'developed')
+        Padding(
+          padding: const EdgeInsets.only(top: Space.lg),
+          child: TextButton(
+            key: Key('action-${RollAction.discard.name}'),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            onPressed: () =>
+                openAction(context, rolls, roll.id, RollAction.discard),
+            child: Text(text.discardRoll),
+          ),
+        ),
     ];
   }
 }
