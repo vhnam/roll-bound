@@ -1,0 +1,18 @@
+{
+  "email": "Email",
+  "password": "Password",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "account": "Account",
+  "webAccountHint": "Create your account and reset your password on the web.",
+  "emailRequired": "Enter your email.",
+  "passwordRequired": "Enter your password.",
+  "wrongCredentials": "The email or password is incorrect.",
+  "noConnection": "Cannot reach Rollbound. Check your connection.",
+  "somethingWrong": "Something went wrong. Try again.",
+  "retry": "Retry",
+  "restored": "Your archived account was restored.",
+  "continueWithGoogle": "Continue with Google",
+  "googleFailed": "Google sign-in failed. Try again.",
+  "usePassword": "This email already has a password account. Sign in with your password."
+}

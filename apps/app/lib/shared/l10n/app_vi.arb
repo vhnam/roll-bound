@@ -1,0 +1,18 @@
+{
+  "email": "Email",
+  "password": "Mật khẩu",
+  "signIn": "Đăng nhập",
+  "signOut": "Đăng xuất",
+  "account": "Tài khoản",
+  "webAccountHint": "Tạo tài khoản và đặt lại mật khẩu trên trang web.",
+  "emailRequired": "Nhập email của bạn.",
+  "passwordRequired": "Nhập mật khẩu của bạn.",
+  "wrongCredentials": "Email hoặc mật khẩu không đúng.",
+  "noConnection": "Không kết nối được với Rollbound. Hãy kiểm tra mạng.",
+  "somethingWrong": "Đã xảy ra lỗi. Hãy thử lại.",
+  "retry": "Thử lại",
+  "restored": "Tài khoản đã lưu trữ của bạn đã được khôi phục.",
+  "continueWithGoogle": "Tiếp tục với Google",
+  "googleFailed": "Đăng nhập bằng Google không thành công. Hãy thử lại.",
+  "usePassword": "Email này đã có tài khoản dùng mật khẩu. Hãy đăng nhập bằng mật khẩu."
+}
