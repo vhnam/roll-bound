@@ -47,6 +47,7 @@ class FilmRoll {
     required this.receivedDate,
     required this.source,
     required this.process,
+    required this.developmentLabId,
     required this.developmentLabName,
     required this.submissionDate,
     required this.negativeCode,
@@ -68,6 +69,7 @@ class FilmRoll {
   final String id, shortId, createdAt, status, format, stockBrand, stockName;
   final String filmStockId;
   final String? stockManufacturer, notes, receivedDate, source, process;
+  final String? developmentLabId;
   final String? developmentLabName, submissionDate, negativeCode;
   final String? processingNotes, developedDate;
   final bool stockArchived, selfDeveloped;

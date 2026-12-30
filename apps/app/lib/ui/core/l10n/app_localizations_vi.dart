@@ -400,4 +400,74 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get invalidValue => 'Hãy kiểm tra giá trị này.';
+
+  @override
+  String get sendToLab => 'Gửi đến lab';
+
+  @override
+  String get markDeveloped => 'Đánh dấu đã tráng';
+
+  @override
+  String get saveAsSent => 'Xác nhận đã gửi lab';
+
+  @override
+  String get saveAsDeveloped => 'Xác nhận đã tráng phim';
+
+  @override
+  String get rollSentToLab => 'Đã gửi cuộn phim đến lab.';
+
+  @override
+  String get rollDeveloped => 'Đã đánh dấu cuộn phim là đã tráng.';
+
+  @override
+  String get lab => 'Lab';
+
+  @override
+  String get chooseLab => 'Chọn một lab.';
+
+  @override
+  String get labsFailed => 'Không tải được các lab.';
+
+  @override
+  String get mine => 'Của tôi';
+
+  @override
+  String get permanentlyClosed => 'Đóng cửa vĩnh viễn';
+
+  @override
+  String labConfirmed(String processes, String pushPull) {
+    return 'Đã xác nhận tại đây: $processes. Push/pull: $pushPull.';
+  }
+
+  @override
+  String get developmentNotRecorded => 'chưa ghi nhận việc tráng phim';
+
+  @override
+  String get notConfirmed => 'Chưa được xác nhận tại lab này';
+
+  @override
+  String serviceAnswer(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'yes': 'có',
+      'no': 'không',
+      'other': 'chưa ghi nhận',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get currency => 'Đơn vị tiền tệ';
+
+  @override
+  String get currencyHint => 'VD: USD';
+
+  @override
+  String get costBoth =>
+      'Nhập cả chi phí và đơn vị tiền tệ, hoặc để trống cả hai.';
+
+  @override
+  String get amountFormat => 'Nhập một số, ví dụ 12.50.';
+
+  @override
+  String get currencyFormat => 'Nhập mã ba chữ cái, ví dụ USD.';
 }

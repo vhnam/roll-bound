@@ -195,5 +195,42 @@
   "checkFields": "The server refused this. Check the marked fields.",
   "actionForbidden": "Not saved. You are not allowed to do this.",
   "actionRefused": "Not saved. Something went wrong. Try again.",
-  "invalidValue": "Check this value."
+  "invalidValue": "Check this value.",
+  "sendToLab": "Send to lab",
+  "markDeveloped": "Mark developed",
+  "saveAsSent": "Save as sent",
+  "saveAsDeveloped": "Save as developed",
+  "rollSentToLab": "Roll sent to lab.",
+  "rollDeveloped": "Roll marked developed.",
+  "lab": "Lab",
+  "chooseLab": "Choose a lab.",
+  "labsFailed": "Couldn't load your labs.",
+  "mine": "Mine",
+  "permanentlyClosed": "Permanently closed",
+  "labConfirmed": "Confirmed here: {processes}. Push/pull: {pushPull}.",
+  "@labConfirmed": {
+    "placeholders": {
+      "processes": {
+        "type": "String"
+      },
+      "pushPull": {
+        "type": "String"
+      }
+    }
+  },
+  "developmentNotRecorded": "development not recorded",
+  "notConfirmed": "Not confirmed at this lab",
+  "serviceAnswer": "{code, select, yes{yes} no{no} other{not recorded}}",
+  "@serviceAnswer": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "currency": "Currency",
+  "currencyHint": "e.g. USD",
+  "costBoth": "Enter both cost and currency, or leave both empty.",
+  "amountFormat": "Enter a number such as 12.50.",
+  "currencyFormat": "Enter a three-letter code, such as USD."
 }

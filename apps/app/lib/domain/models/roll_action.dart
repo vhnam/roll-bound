@@ -1,12 +1,14 @@
 import 'package:rollbound/domain/models/film_roll.dart';
 
 /// The actions the app records.
-enum RollAction { load, unload }
+enum RollAction { load, unload, sendToLab, markDeveloped }
 
 /// The contract's `FILM_ROLL_ACTIONS_BY_STATUS`, for the actions the app has.
 List<RollAction> actionsFor(String status) => switch (status) {
   'inStock' => const [RollAction.load],
   'loaded' => const [RollAction.unload],
+  'exposed' => const [RollAction.sendToLab, RollAction.markDeveloped],
+  'sentToLab' => const [RollAction.markDeveloped],
   _ => const [],
 };
 
@@ -59,6 +61,45 @@ class UnloadInput extends ActionInput {
       roll.loading?.unloadedDate == unloadedDate &&
       roll.loading?.exposedFrames == exposedFrames &&
       roll.loading?.shootingNotes == shootingNotes;
+}
+
+/// Send to lab and Mark developed, which send the same fields: every one of the
+/// roll's processing fields, so those not shown keep the roll's value.
+class DevelopmentInput extends ActionInput {
+  const DevelopmentInput({
+    required this.action,
+    required this.developmentLabId,
+    required this.selfDeveloped,
+    required this.submissionDate,
+    required this.process,
+    required this.pushPull,
+    required this.negativeCode,
+    required this.processingNotes,
+    required this.developedDate,
+    required this.processingCost,
+  });
+
+  @override
+  final RollAction action;
+  final String? developmentLabId, submissionDate, process;
+  final String? negativeCode, processingNotes, developedDate;
+  final bool selfDeveloped;
+  final int pushPull;
+  final Money? processingCost;
+
+  @override
+  bool isRecordedOn(FilmRoll roll) =>
+      roll.status ==
+          (action == RollAction.sendToLab ? 'sentToLab' : 'developed') &&
+      roll.developmentLabId == developmentLabId &&
+      roll.selfDeveloped == selfDeveloped &&
+      roll.submissionDate == submissionDate &&
+      roll.process == process &&
+      roll.pushPull == pushPull &&
+      roll.negativeCode == negativeCode &&
+      roll.processingNotes == processingNotes &&
+      roll.developedDate == developedDate &&
+      roll.processingCost == processingCost;
 }
 
 /// Why an action is not known to be recorded.

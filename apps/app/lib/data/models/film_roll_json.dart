@@ -30,6 +30,7 @@ FilmRoll filmRollFromJson(Map<String, dynamic> json) => FilmRoll(
   expiryMonth: json['expiryMonth'] as int?,
   shootingIso: json['shootingIso'] as int?,
   process: json['process'] as String?,
+  developmentLabId: json['developmentLabId'] as String?,
   developmentLabName: json['developmentLabName'] as String?,
   selfDeveloped: json['selfDeveloped'] as bool,
   submissionDate: json['submissionDate'] as String?,

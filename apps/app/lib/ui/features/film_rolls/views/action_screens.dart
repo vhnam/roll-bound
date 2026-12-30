@@ -7,6 +7,7 @@ import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
+import 'package:rollbound/ui/features/film_rolls/views/development_screen.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 
 void openAction(
@@ -19,6 +20,11 @@ void openAction(
     builder: (_) => switch (action) {
       RollAction.load => _LoadScreen(rolls: rolls, rollId: rollId),
       RollAction.unload => _UnloadScreen(rolls: rolls, rollId: rollId),
+      RollAction.sendToLab || RollAction.markDeveloped => DevelopmentScreen(
+        rolls: rolls,
+        rollId: rollId,
+        action: action,
+      ),
     },
   ),
 );

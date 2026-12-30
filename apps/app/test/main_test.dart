@@ -121,6 +121,23 @@ Map<String, Object?> camera(
   ...fields,
 };
 
+/// A lab as `labListItemSchema` sends it, with the fields the app reads.
+Map<String, Object?> lab(
+  String id,
+  String name, [
+  Map<String, Object?> fields = const {},
+]) => {
+  'id': id,
+  'name': name,
+  'scope': 'public',
+  'status': 'active',
+  'favorite': false,
+  'operatingStatus': 'open',
+  'developmentProcesses': null,
+  'pushPull': 'unknown',
+  ...fields,
+};
+
 /// The API's routes, as far as the app sees them.
 class FakeServer {
   bool online = true;
@@ -133,6 +150,8 @@ class FakeServer {
   var cameras = <Map<String, Object?>>[camera('camera-1', 'Mamiya 7')];
   bool rollsFail = false;
   bool camerasFail = false;
+  var labs = <Map<String, Object?>>[lab('lab-1', 'Film Lab')];
+  bool labsFail = false;
 
   /// Holds the film roll list back until completed.
   Completer<void>? held;
@@ -186,6 +205,9 @@ class FakeServer {
         }
         if (rollsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
+      case '/api/labs':
+        if (labsFail) return http.Response('{}', 500);
+        return http.Response.bytes(utf8.encode(jsonEncode(labs)), 200);
       case '/api/gear/cameras':
         if (camerasFail) return http.Response('{}', 500);
         final body = jsonEncode(cameras);
@@ -253,6 +275,21 @@ class FakeServer {
             'shootingNotes': body['shootingNotes'],
             'open': false,
           },
+        },
+        'sendToLab' || 'markDeveloped' => {
+          'status': body['action'] == 'sendToLab' ? 'sentToLab' : 'developed',
+          for (final key in const [
+            'developmentLabId',
+            'selfDeveloped',
+            'submissionDate',
+            'process',
+            'pushPull',
+            'negativeCode',
+            'processingNotes',
+            'developedDate',
+            'processingCost',
+          ])
+            key: body[key],
         },
         _ => throw StateError('action ${body['action']}'),
       },
@@ -1039,7 +1076,9 @@ void main() {
         for (final (status, offered) in [
           ('inStock', ['load']),
           ('loaded', ['unload']),
-          ('exposed', <String>[]),
+          ('exposed', ['sendToLab', 'markDeveloped']),
+          ('sentToLab', ['markDeveloped']),
+          ('developed', <String>[]),
           ('discarded', <String>[]),
         ]) {
           server.rolls = [
@@ -1047,7 +1086,12 @@ void main() {
           ];
           FlutterSecureStorage.setMockInitialValues({});
           await openDetails(tester);
-          for (final action in ['load', 'unload']) {
+          for (final action in [
+            'load',
+            'unload',
+            'sendToLab',
+            'markDeveloped',
+          ]) {
             expect(
               byKey('action-$action'),
               offered.contains(action) ? findsOneWidget : findsNothing,
@@ -1366,6 +1410,287 @@ void main() {
         await tap(tester, 'back-confirmed');
         await tap(tester, 'save');
         expect(server.actions.single['cameraId'], 'backs');
+      });
+
+      Future<void> choose(WidgetTester tester, String key, String item) async {
+        await tap(tester, key);
+        await tester.tap(byKey(item).last);
+        await tester.pumpAndSettle();
+      }
+
+      /// Picks today, which the fixed clock puts at 2026-06-30.
+      Future<void> pickToday(WidgetTester tester, String key) async {
+        await tap(tester, key);
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> openAction(
+        WidgetTester tester,
+        String action, [
+        Map<String, Object?> fields = const {'status': 'exposed'},
+      ]) async {
+        server.rolls = [roll('AAAAA1', fields)];
+        await openDetails(tester);
+        await tap(tester, 'action-$action');
+      }
+
+      testWidgets('sends an exposed roll to a lab', (tester) async {
+        await openAction(tester, 'sendToLab');
+
+        await choose(tester, 'developmentBy', 'by-lab');
+        await tap(tester, 'save');
+        expect(server.actions, isEmpty, reason: 'no lab chosen');
+
+        await choose(tester, 'developmentLabId', 'lab-lab-1');
+        await pickToday(tester, 'submissionDate');
+        await choose(tester, 'process', 'process-C-41');
+        await choose(tester, 'pushPull', 'stops-1');
+        await enter(tester, 'processingNotes', ' No cut ');
+        // Not developed yet, so there is nothing to record about that.
+        expect(byKey('developedDate'), findsNothing);
+        expect(byKey('costAmount'), findsNothing);
+        await tap(tester, 'save');
+
+        expect(server.actions.single, {
+          'action': 'sendToLab',
+          'expectedVersion': 1,
+          'developmentLabId': 'lab-1',
+          'selfDeveloped': false,
+          'submissionDate': '2026-06-30',
+          'process': 'C-41',
+          'pushPull': 1,
+          'negativeCode': null,
+          'processingNotes': 'No cut',
+          'developedDate': null,
+          'processingCost': null,
+        });
+        expect(byKey('action-markDeveloped'), findsOneWidget);
+        expect(byKey('action-sendToLab'), findsNothing);
+      });
+
+      testWidgets('marks a roll developed by oneself from Exposed', (
+        tester,
+      ) async {
+        await openAction(tester, 'markDeveloped');
+        await choose(tester, 'developmentBy', 'by-self');
+        // Neither is needed for self-development, and neither is filled.
+        expect(byKey('submissionDate'), findsNothing);
+        expect(byKey('negativeCode'), findsNothing);
+        expect(byKey('developmentLabId'), findsNothing);
+        await pickToday(tester, 'developedDate');
+
+        await enter(tester, 'costAmount', '12,5');
+        await tap(tester, 'save');
+        await enter(tester, 'costAmount', '12.5');
+        await tap(tester, 'save');
+        expect(server.actions, isEmpty, reason: 'no currency');
+        await enter(tester, 'costCurrency', 'usd');
+        await tap(tester, 'save');
+
+        final sent = server.actions.single;
+        expect(sent['action'], 'markDeveloped');
+        expect(sent['selfDeveloped'], true);
+        expect(sent['developmentLabId'], null);
+        expect(sent['developedDate'], '2026-06-30');
+        expect(sent['processingCost'], {'amount': '12.5', 'currency': 'USD'});
+        expect(byKey('action-markDeveloped'), findsNothing);
+      });
+
+      /// A roll at a lab, with every processing field that precedes its return.
+      Map<String, Object?> atLab([Map<String, Object?> fields = const {}]) => {
+        'status': 'sentToLab',
+        'developmentLabId': 'lab-1',
+        'developmentLabName': 'Film Lab',
+        'submissionDate': '2026-06-01',
+        'negativeCode': 'N-7',
+        'process': 'C-41',
+        'pushPull': -1,
+        'processingNotes': 'No cut',
+        ...fields,
+      };
+
+      testWidgets('marks a roll at a lab developed and keeps its record', (
+        tester,
+      ) async {
+        await openAction(tester, 'markDeveloped', atLab());
+        await tap(tester, 'save');
+
+        expect(server.actions.single, {
+          'action': 'markDeveloped',
+          'expectedVersion': 1,
+          'developmentLabId': 'lab-1',
+          'selfDeveloped': false,
+          'submissionDate': '2026-06-01',
+          'process': 'C-41',
+          'pushPull': -1,
+          'negativeCode': 'N-7',
+          'processingNotes': 'No cut',
+          'developedDate': null,
+          'processingCost': null,
+        });
+      });
+
+      testWidgets('keeps filled fields when Development by changes', (
+        tester,
+      ) async {
+        await openAction(tester, 'markDeveloped', atLab());
+        await choose(tester, 'developmentBy', 'by-self');
+        expect(byKey('submissionDate'), findsOneWidget);
+        expect(value(tester, 'negativeCode'), 'N-7');
+        await tap(tester, 'save');
+
+        final sent = server.actions.single;
+        expect(sent['submissionDate'], '2026-06-01');
+        expect(sent['negativeCode'], 'N-7');
+      });
+
+      testWidgets('offers labs by the web rules', (tester) async {
+        server.labs = [
+          lab('own', 'Attic', {'scope': 'personal'}),
+          lab('shelved', 'Basement', {
+            'scope': 'personal',
+            'status': 'archived',
+          }),
+          lab('closed', 'Closed', {'operatingStatus': 'permanentlyClosed'}),
+          lab('loved', 'Zoom', {'favorite': true}),
+          lab('lab-1', 'Acme', {
+            'developmentProcesses': ['E-6'],
+            'pushPull': 'no',
+          }),
+        ];
+        await openAction(tester, 'sendToLab');
+        await choose(tester, 'developmentBy', 'by-lab');
+
+        List<String?> offered() => [
+          for (final item
+              in tester
+                  .widget<DropdownButton<String>>(
+                    find.descendant(
+                      of: byKey('developmentLabId'),
+                      matching: find.byType(DropdownButton<String>),
+                    ),
+                  )
+                  .items!)
+            item.value,
+        ];
+
+        expect(offered(), ['loved', 'lab-1', 'closed', 'own']);
+        await choose(tester, 'developmentLabId', 'lab-lab-1');
+        await choose(tester, 'process', 'process-C-41');
+        // A reference only: the unconfirmed process still saves.
+        expect(byKey('not-confirmed'), findsOneWidget);
+        await tap(tester, 'save');
+        expect(server.actions.single['developmentLabId'], 'lab-1');
+        // Labs are only read.
+        expect(
+          server.requests
+              .where((request) => request.url.path.startsWith('/api/labs'))
+              .map((request) => request.method)
+              .toSet(),
+          {'GET'},
+        );
+      });
+
+      testWidgets('keeps the archived lab that the roll names', (tester) async {
+        for (final listed in [
+          // An archived personal lab is listed; an archived public one is not.
+          [
+            lab('gone', 'Old Lab', {'scope': 'personal', 'status': 'archived'}),
+          ],
+          <Map<String, Object?>>[],
+        ]) {
+          server.labs = listed;
+          FlutterSecureStorage.setMockInitialValues({});
+          await openAction(
+            tester,
+            'markDeveloped',
+            atLab({
+              'developmentLabId': 'gone',
+              'developmentLabName': 'Old Lab',
+            }),
+          );
+          expect(
+            shows(
+              byKey('developmentLabId'),
+              lookupAppLocalizations(Locale(language)).archived,
+            ),
+            findsOneWidget,
+          );
+          await tap(tester, 'save');
+          expect(server.actions.last['developmentLabId'], 'gone');
+        }
+      });
+
+      testWidgets('offers a retry when the labs cannot be read', (
+        tester,
+      ) async {
+        server.labsFail = true;
+        await openAction(tester, 'sendToLab');
+        await choose(tester, 'developmentBy', 'by-lab');
+        await tap(tester, 'save');
+        expect(server.actions, isEmpty);
+
+        server.labsFail = false;
+        await tap(tester, 'retry');
+        expect(byKey('developmentLabId'), findsOneWidget);
+      });
+
+      testWidgets('shows a change made elsewhere in the untouched fields', (
+        tester,
+      ) async {
+        await openAction(tester, 'markDeveloped', atLab());
+        await enter(tester, 'processingNotes', 'Mine');
+        server.rolls = [
+          roll(
+            'AAAAA1',
+            atLab({
+              'version': 2,
+              'pushPull': 2,
+              'process': 'E-6',
+              'negativeCode': 'N-8',
+              'processingNotes': 'Theirs',
+            }),
+          ),
+        ];
+        await tap(tester, 'save');
+        expect(byKey('failure-changed'), findsOneWidget);
+        expect(value(tester, 'negativeCode'), 'N-8');
+        expect(value(tester, 'processingNotes'), 'Mine');
+
+        await tap(tester, 'save');
+        final sent = server.actions.last;
+        expect(sent['expectedVersion'], 2);
+        expect(sent['pushPull'], 2);
+        expect(sent['process'], 'E-6');
+        expect(sent['processingNotes'], 'Mine');
+      });
+
+      testWidgets('takes a sending read back as recorded for saved', (
+        tester,
+      ) async {
+        await openAction(tester, 'sendToLab');
+        await choose(tester, 'developmentBy', 'by-self');
+        await enter(tester, 'processingNotes', 'Mine ');
+        server.loseNextAnswer = true;
+        await tap(tester, 'save');
+
+        expect(byKey('save'), findsNothing);
+        expect(server.actions, hasLength(1));
+      });
+
+      testWidgets('marks a developed date that the server refuses', (
+        tester,
+      ) async {
+        await openAction(tester, 'markDeveloped', atLab());
+        server.refusal = http.Response(
+          '{"code":"INVALID_INPUT","fields":{"developedDate":"Too early."}}',
+          400,
+        );
+        await tap(tester, 'save');
+
+        expect(byKey('failure-invalid'), findsOneWidget);
+        expect(marked(tester, 'developedDate'), isTrue);
       });
 
       testWidgets('offers a retry when the cameras cannot be read', (

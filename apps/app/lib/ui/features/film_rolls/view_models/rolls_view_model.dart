@@ -4,6 +4,7 @@ import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/lab.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 
 /// The rolls and cameras as last read, the search over the rolls, and the
@@ -23,6 +24,8 @@ class RollsViewModel extends ChangeNotifier {
   Future<List<Camera>>? _camerasRead;
   bool _fetchingCameras = false;
   bool _fetching = false;
+  List<Lab>? _labs;
+  bool _fetchingLabs = false;
   String _search = '';
   bool _disposed = false;
 
@@ -34,6 +37,10 @@ class RollsViewModel extends ChangeNotifier {
   bool? get ownsCamera => _cameras?.any((camera) => camera.owned);
   bool get fetchingCameras => _fetchingCameras;
   bool get fetching => _fetching;
+
+  /// Null until the labs are read, which only the processing forms ask for.
+  List<Lab>? get labs => _labs;
+  bool get fetchingLabs => _fetchingLabs;
   String get search => _search;
   DateTime get today => _now();
 
@@ -87,6 +94,21 @@ class RollsViewModel extends ChangeNotifier {
     _fetching = false;
     _notify();
     return read;
+  }
+
+  /// What was read before stays when the labs cannot be read again.
+  Future<void> loadLabs() async {
+    _fetchingLabs = true;
+    // Told after a gap, as a screen asks while it is being built.
+    await null;
+    _notify();
+    try {
+      _labs = await _repository.fetchLabs();
+    } catch (_) {
+      // No connection, or an answer that is not a lab list.
+    }
+    _fetchingLabs = false;
+    _notify();
   }
 
   /// Records an action against the version of the roll shown. Null when it is
