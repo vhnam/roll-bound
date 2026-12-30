@@ -187,6 +187,8 @@
     }
   },
   "saveFailed": "Couldn't confirm the save. Your entries are kept. Try again.",
+  "saveUncertain": "The save could not be confirmed. Check again before retrying.",
+  "checkSave": "Check save",
   "rollChanged": "This roll changed elsewhere. Review it before trying again.",
   "cameraInUse": "This camera already has a roll loaded.",
   "actionNotAllowed": "This action is not available.",

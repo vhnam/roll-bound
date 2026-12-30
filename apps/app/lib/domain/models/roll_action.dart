@@ -66,8 +66,12 @@ enum ActionProblem {
   /// The roll was changed elsewhere, and has been read again.
   changed,
 
-  /// No answer that says either way. Sending the same input again is safe.
+  /// Not known to be recorded or not. It is checked before anything is sent
+  /// again.
   unconfirmed,
+
+  /// Checked: the roll is as it was, so sending again is safe.
+  unchanged,
   cameraInUse,
   notAllowed,
   invalid,

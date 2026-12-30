@@ -101,6 +101,8 @@
   "clearDate": "Xóa ngày",
   "numberBetween": "Nhập số nguyên từ {min} đến {max}.",
   "saveFailed": "Chưa rõ thay đổi đã được lưu hay chưa. Thông tin đã nhập vẫn được giữ. Hãy thử lại.",
+  "saveUncertain": "Chưa rõ thay đổi đã được lưu hay chưa. Hãy kiểm tra trước khi thử lại.",
+  "checkSave": "Kiểm tra kết quả lưu",
   "rollChanged": "Thông tin cuộn phim đã thay đổi. Hãy kiểm tra trước khi thử lại.",
   "cameraInUse": "Máy ảnh này đang lắp một cuộn phim khác.",
   "actionNotAllowed": "Không thể thực hiện thao tác này.",

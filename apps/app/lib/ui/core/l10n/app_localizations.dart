@@ -710,6 +710,18 @@ abstract class AppLocalizations {
   /// **'Couldn\'t confirm the save. Your entries are kept. Try again.'**
   String get saveFailed;
 
+  /// No description provided for @saveUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'The save could not be confirmed. Check again before retrying.'**
+  String get saveUncertain;
+
+  /// No description provided for @checkSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Check save'**
+  String get checkSave;
+
   /// No description provided for @rollChanged.
   ///
   /// In en, this message translates to:

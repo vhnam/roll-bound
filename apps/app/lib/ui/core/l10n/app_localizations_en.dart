@@ -382,6 +382,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t confirm the save. Your entries are kept. Try again.';
 
   @override
+  String get saveUncertain =>
+      'The save could not be confirmed. Check again before retrying.';
+
+  @override
+  String get checkSave => 'Check save';
+
+  @override
   String get rollChanged =>
       'This roll changed elsewhere. Review it before trying again.';
 

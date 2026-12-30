@@ -1013,6 +1013,9 @@ void main() {
         await tap(tester, 'action-load');
       }
 
+      bool canSave(WidgetTester tester) =>
+          tester.widget<FilledButton>(byKey('save')).onPressed != null;
+
       bool marked(WidgetTester tester, String key) =>
           tester
               .widget<InputDecorator>(
@@ -1162,7 +1165,10 @@ void main() {
 
         expect(byKey('failure-unconfirmed'), findsOneWidget);
         expect(value(tester, 'shootingIso'), '800');
+        expect(canSave(tester), isFalse);
 
+        await tap(tester, 'check');
+        expect(byKey('failure-unchanged'), findsOneWidget);
         await tap(tester, 'save');
         expect(server.actions.map((sent) => sent['sessionId']).toSet(), {
           server.actions.first['sessionId'],
@@ -1172,23 +1178,66 @@ void main() {
         expect(byKey('action-unload'), findsOneWidget);
       });
 
-      testWidgets('records a step once when only the answer was lost', (
+      /// The save is applied, but neither its answer nor the roll comes back.
+      Future<void> saveUnseen(WidgetTester tester) async {
+        server.loseNextAnswer = true;
+        server.rollsFail = true;
+        await tap(tester, 'save');
+        expect(byKey('failure-unconfirmed'), findsOneWidget);
+        expect(canSave(tester), isFalse);
+
+        await tap(tester, 'check');
+        expect(byKey('failure-unconfirmed'), findsOneWidget);
+        server.rollsFail = false;
+      }
+
+      testWidgets('checks a lost loading before anything is sent again', (
         tester,
       ) async {
         server.rolls = [roll('AAAAA1')];
         await openLoad(tester);
         await tap(tester, 'camera-camera-1');
-        // The roll cannot be read back either, so the person retries.
-        server.loseNextAnswer = true;
+        await saveUnseen(tester);
+        await enter(tester, 'shootingIso', '800');
+        await tap(tester, 'check');
+
+        expect(server.actions, hasLength(1));
+        expect(byKey('action-unload'), findsOneWidget);
+      });
+
+      testWidgets('checks a lost unloading against what was sent', (
+        tester,
+      ) async {
+        server.rolls = [loaded()];
+        await openDetails(tester);
+        await tap(tester, 'action-unload');
+        await saveUnseen(tester);
+        await enter(tester, 'exposedFrames', '12');
+        await tap(tester, 'check');
+
+        expect(byKey('failure-changed'), findsNothing);
+        expect(byKey('save'), findsNothing);
+        expect(server.actions, hasLength(1));
+      });
+
+      testWidgets('does not claim a change that it could not read', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        server.rolls = [
+          roll('AAAAA1', {'version': 2}),
+        ];
         server.rollsFail = true;
         await tap(tester, 'save');
+        expect(byKey('failure-changed'), findsNothing);
         expect(byKey('failure-unconfirmed'), findsOneWidget);
 
         server.rollsFail = false;
-        await tap(tester, 'save');
-        expect(byKey('failure-changed'), findsNothing);
-        expect(byKey('action-unload'), findsOneWidget);
-        expect(server.rolls.single['version'], 2);
+        await tap(tester, 'check');
+        expect(byKey('failure-changed'), findsOneWidget);
+        expect(canSave(tester), isTrue);
       });
 
       testWidgets('takes a roll read back as recorded for saved', (
@@ -1237,7 +1286,7 @@ void main() {
         await tap(tester, 'save');
 
         expect(byKey('failure-changed'), findsOneWidget);
-        expect(tester.widget<FilledButton>(byKey('save')).onPressed, isNull);
+        expect(canSave(tester), isFalse);
       });
 
       testWidgets('shows what the server refuses', (tester) async {

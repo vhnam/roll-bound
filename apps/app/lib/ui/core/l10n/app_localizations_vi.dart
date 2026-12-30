@@ -371,6 +371,13 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chưa rõ thay đổi đã được lưu hay chưa. Thông tin đã nhập vẫn được giữ. Hãy thử lại.';
 
   @override
+  String get saveUncertain =>
+      'Chưa rõ thay đổi đã được lưu hay chưa. Hãy kiểm tra trước khi thử lại.';
+
+  @override
+  String get checkSave => 'Kiểm tra kết quả lưu';
+
+  @override
   String get rollChanged =>
       'Thông tin cuộn phim đã thay đổi. Hãy kiểm tra trước khi thử lại.';
 

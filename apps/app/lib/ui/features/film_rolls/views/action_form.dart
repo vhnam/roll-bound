@@ -46,15 +46,28 @@ class _ActionFormState extends State<ActionForm> {
   bool _saving = false;
   ActionFailure? _failure;
 
+  /// What Save last sent, to check while its result is unknown.
+  ({int version, ActionInput input})? _sent;
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
+    final input = widget.input();
+    _sent = (version: widget.rolls.roll(widget.rollId)!.version, input: input);
+    await _run(() => widget.rolls.act(widget.rollId, input));
+  }
+
+  Future<void> _check() => _run(
+    () => widget.rolls.check(widget.rollId, _sent!.version, _sent!.input),
+  );
+
+  Future<void> _run(Future<ActionFailure?> Function() request) async {
     setState(() {
       _saving = true;
       _failure = null;
     });
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final failure = await widget.rolls.act(widget.rollId, widget.input());
+    final failure = await request();
     // The session may have ended, which closes this screen.
     if (!mounted) return;
     if (failure == null) {
@@ -108,7 +121,9 @@ class _ActionFormState extends State<ActionForm> {
                               child: Text(
                                 switch (failure.problem) {
                                   ActionProblem.changed => text.rollChanged,
-                                  ActionProblem.unconfirmed => text.saveFailed,
+                                  ActionProblem.unconfirmed =>
+                                    text.saveUncertain,
+                                  ActionProblem.unchanged => text.saveFailed,
                                   ActionProblem.cameraInUse => text.cameraInUse,
                                   ActionProblem.notAllowed =>
                                     text.actionNotAllowed,
@@ -123,10 +138,18 @@ class _ActionFormState extends State<ActionForm> {
                                 ),
                               ),
                             ),
+                          if (_failure?.problem == ActionProblem.unconfirmed)
+                            OutlinedButton(
+                              key: const Key('check'),
+                              onPressed: _check,
+                              child: Text(text.checkSave),
+                            ),
                           FilledButton(
                             key: const Key('save'),
                             onPressed:
                                 _saving ||
+                                    _failure?.problem ==
+                                        ActionProblem.unconfirmed ||
                                     !actionsFor(roll.status)
                                         .contains(widget.action)
                                 ? null

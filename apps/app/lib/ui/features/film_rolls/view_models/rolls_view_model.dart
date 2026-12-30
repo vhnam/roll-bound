@@ -90,23 +90,51 @@ class RollsViewModel extends ChangeNotifier {
   }
 
   /// Records an action against the version of the roll shown. Null when it is
-  /// recorded. Otherwise the rolls are read again, so that a retry, or an answer
-  /// that was lost, is never mistaken for a change made elsewhere.
+  /// recorded. Otherwise the rolls are read again, so that an answer that was
+  /// lost is never mistaken for a change made elsewhere.
   Future<ActionFailure?> act(String rollId, ActionInput input) async {
     final version = roll(rollId)!.version;
     ActionFailure? failure;
     try {
       failure = await _repository.act(rollId, version, input);
     } catch (_) {
-      failure = (problem: ActionProblem.unconfirmed, fields: const <String>{});
+      failure = _failed(ActionProblem.unconfirmed);
     }
-    final read = await load();
-    if (failure == null) return null;
-    final latest = roll(rollId);
-    if (!read || latest == null || latest.version == version) return failure;
-    if (input.isRecordedOn(latest)) return null;
-    return (problem: ActionProblem.changed, fields: const <String>{});
+    if (failure != null) return _settle(rollId, version, input, failure);
+    await load();
+    return null;
   }
+
+  /// Reads whether an [input] sent against [version], with an unknown result,
+  /// was recorded. It sends nothing.
+  Future<ActionFailure?> check(String rollId, int version, ActionInput input) =>
+      _settle(rollId, version, input, _failed(ActionProblem.unchanged));
+
+  /// What the roll, read again, says about a [failure].
+  Future<ActionFailure?> _settle(
+    String rollId,
+    int version,
+    ActionInput input,
+    ActionFailure failure,
+  ) async {
+    if (!await load()) {
+      // Without a read, neither a change nor its absence can be claimed.
+      return switch (failure.problem) {
+        ActionProblem.changed ||
+        ActionProblem.unchanged => _failed(ActionProblem.unconfirmed),
+        _ => failure,
+      };
+    }
+    final latest = roll(rollId);
+    if (latest == null || latest.version == version) return failure;
+    // shortcut: compared with the last input only. A request that the server
+    // applies after a check found nothing is then not matched to its own entries.
+    if (input.isRecordedOn(latest)) return null;
+    return _failed(ActionProblem.changed);
+  }
+
+  ActionFailure _failed(ActionProblem problem) =>
+      (problem: problem, fields: const <String>{});
 
   void _notify() {
     if (!_disposed) notifyListeners();
