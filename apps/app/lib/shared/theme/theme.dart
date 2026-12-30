@@ -10,7 +10,42 @@ const _headingFont = 'Space Grotesk';
 /// `--radius`: cards, fields and buttons.
 const _radius = BorderRadius.all(Radius.circular(10));
 
+/// The web's `--success`, `--warning` and `--info`, which Material has no role for.
+class StatusColors extends ThemeExtension<StatusColors> {
+  const StatusColors({
+    required this.success,
+    required this.warning,
+    required this.info,
+  });
+
+  final Color success;
+  final Color warning;
+  final Color info;
+
+  @override
+  StatusColors copyWith({Color? success, Color? warning, Color? info}) =>
+      StatusColors(
+        success: success ?? this.success,
+        warning: warning ?? this.warning,
+        info: info ?? this.info,
+      );
+
+  @override
+  StatusColors lerp(StatusColors? other, double t) => other == null
+      ? this
+      : StatusColors(
+          success: Color.lerp(success, other.success, t)!,
+          warning: Color.lerp(warning, other.warning, t)!,
+          info: Color.lerp(info, other.info, t)!,
+        );
+}
+
 final lightTheme = _theme(
+  const StatusColors(
+    success: Color(0xFF016630),
+    warning: Color(0xFF894B00),
+    info: Color(0xFF1447E6),
+  ),
   const ColorScheme.light(
     primary: Color(0xFFCA3500),
     onPrimary: Color(0xFFFFF7ED),
@@ -31,6 +66,11 @@ final lightTheme = _theme(
 );
 
 final darkTheme = _theme(
+  const StatusColors(
+    success: Color(0xFF05DF72),
+    warning: Color(0xFFFDC700),
+    info: Color(0xFF51A2FF),
+  ),
   const ColorScheme.dark(
     primary: Color(0xFF9F2D00),
     onPrimary: Color(0xFFFFF7ED),
@@ -50,7 +90,7 @@ final darkTheme = _theme(
   ),
 );
 
-ThemeData _theme(ColorScheme colors) {
+ThemeData _theme(StatusColors status, ColorScheme colors) {
   final base = ThemeData(colorScheme: colors, fontFamily: _bodyFont);
   TextStyle heading(TextStyle? style) =>
       style!.copyWith(fontFamily: _headingFont);
@@ -65,6 +105,7 @@ ThemeData _theme(ColorScheme colors) {
         borderSide: BorderSide(color: color, width: width),
       );
   return base.copyWith(
+    extensions: [status],
     textTheme: text.copyWith(
       displayLarge: heading(text.displayLarge),
       displayMedium: heading(text.displayMedium),

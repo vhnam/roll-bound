@@ -193,6 +193,372 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This email already has a password account. Sign in with your password.'**
   String get usePassword;
+
+  /// No description provided for @rolls.
+  ///
+  /// In en, this message translates to:
+  /// **'Film rolls'**
+  String get rolls;
+
+  /// No description provided for @searchRolls.
+  ///
+  /// In en, this message translates to:
+  /// **'Short ID, stock, camera or lab'**
+  String get searchRolls;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get available;
+
+  /// No description provided for @allRolls.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allRolls;
+
+  /// No description provided for @rollsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load film rolls.'**
+  String get rollsFailed;
+
+  /// No description provided for @noStock.
+  ///
+  /// In en, this message translates to:
+  /// **'No film in stock'**
+  String get noStock;
+
+  /// No description provided for @noRollsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No rolls found'**
+  String get noRollsFound;
+
+  /// No description provided for @rollGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This film roll was not found. It may have been deleted.'**
+  String get rollGone;
+
+  /// No description provided for @expired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get expired;
+
+  /// No description provided for @expiresSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires soon'**
+  String get expiresSoon;
+
+  /// No description provided for @digitized.
+  ///
+  /// In en, this message translates to:
+  /// **'Digitized'**
+  String get digitized;
+
+  /// No description provided for @stockArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock archived'**
+  String get stockArchived;
+
+  /// No description provided for @notRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get notRecorded;
+
+  /// No description provided for @cameraNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera not recorded'**
+  String get cameraNotRecorded;
+
+  /// No description provided for @labNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab not recorded'**
+  String get labNotRecorded;
+
+  /// No description provided for @selfDeveloped.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-developed'**
+  String get selfDeveloped;
+
+  /// No description provided for @selfScanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Self'**
+  String get selfScanned;
+
+  /// No description provided for @archived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// No description provided for @filmStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Film stock'**
+  String get filmStock;
+
+  /// No description provided for @exposureCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure capacity'**
+  String get exposureCapacity;
+
+  /// No description provided for @shootingIso.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting ISO'**
+  String get shootingIso;
+
+  /// No description provided for @developmentProcess.
+  ///
+  /// In en, this message translates to:
+  /// **'Development process'**
+  String get developmentProcess;
+
+  /// No description provided for @development.
+  ///
+  /// In en, this message translates to:
+  /// **'Development'**
+  String get development;
+
+  /// No description provided for @developmentBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Development by'**
+  String get developmentBy;
+
+  /// No description provided for @submissionDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission date'**
+  String get submissionDate;
+
+  /// No description provided for @pushPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Push/pull'**
+  String get pushPull;
+
+  /// No description provided for @negativeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Lab negative code'**
+  String get negativeCode;
+
+  /// No description provided for @processingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing notes'**
+  String get processingNotes;
+
+  /// No description provided for @developedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Developed date'**
+  String get developedDate;
+
+  /// No description provided for @processingCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing cost'**
+  String get processingCost;
+
+  /// No description provided for @scans.
+  ///
+  /// In en, this message translates to:
+  /// **'Scans'**
+  String get scans;
+
+  /// No description provided for @noScans.
+  ///
+  /// In en, this message translates to:
+  /// **'No scans have been recorded.'**
+  String get noScans;
+
+  /// No description provided for @scan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get scan;
+
+  /// No description provided for @method.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get method;
+
+  /// No description provided for @provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get provider;
+
+  /// No description provided for @scanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanner'**
+  String get scanner;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get cost;
+
+  /// No description provided for @notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notes;
+
+  /// No description provided for @purchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase, expiry and notes'**
+  String get purchase;
+
+  /// No description provided for @dateReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Date received'**
+  String get dateReceived;
+
+  /// No description provided for @source.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you got it'**
+  String get source;
+
+  /// No description provided for @price.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per roll'**
+  String get price;
+
+  /// No description provided for @expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry'**
+  String get expiry;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get loading;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @cameraMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded camera mount'**
+  String get cameraMount;
+
+  /// No description provided for @lenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenses'**
+  String get lenses;
+
+  /// No description provided for @lensMounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded lens mounts'**
+  String get lensMounts;
+
+  /// No description provided for @cameraFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded camera format'**
+  String get cameraFormat;
+
+  /// No description provided for @loadedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded date'**
+  String get loadedDate;
+
+  /// No description provided for @unloadedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Unloaded date'**
+  String get unloadedDate;
+
+  /// No description provided for @exposedFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposed frames'**
+  String get exposedFrames;
+
+  /// No description provided for @shootingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Shooting notes'**
+  String get shootingNotes;
+
+  /// No description provided for @rollStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, inStock{In stock} loaded{Loaded} exposed{Exposed} sentToLab{Sent to lab} developed{Developed} discarded{Discarded} other{{code}}}'**
+  String rollStatus(String code);
+
+  /// No description provided for @formatName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, sheet{Sheet film} perBack{Depends on the film back} otherCode{Other} other{{code}}}'**
+  String formatName(String code);
+
+  /// No description provided for @processName.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, blackAndWhite{Black-and-white} otherCode{Other} other{{code}}}'**
+  String processName(String code);
+
+  /// No description provided for @scanMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'{code, select, scanner{Scanner} camera{Camera} unknown{Unknown} other{Other}}'**
+  String scanMethod(String code);
+
+  /// No description provided for @framesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{frames} of {capacity}'**
+  String framesOf(int frames, int capacity);
+
+  /// No description provided for @roll.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll'**
+  String get roll;
 }
 
 class _AppLocalizationsDelegate

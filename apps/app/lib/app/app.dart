@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/app/unreachable_screen.dart';
 import 'package:rollbound/features/account/account_screen.dart';
 import 'package:rollbound/features/auth/sign_in_screen.dart';
+import 'package:rollbound/features/film_rolls/rolls_screen.dart';
 import 'package:rollbound/shared/l10n/app_localizations.dart';
 import 'package:rollbound/shared/session/google_auth.dart';
 import 'package:rollbound/shared/session/session.dart';
@@ -14,11 +15,15 @@ class MainApp extends StatefulWidget {
     required this.serverUrl,
     required this.client,
     required this.google,
+    this.now = DateTime.now,
   });
 
   final Uri serverUrl;
   final http.Client client;
   final GoogleAuth google;
+
+  /// Today, for expiry.
+  final DateTime Function() now;
 
   @override
   State<MainApp> createState() => _MainAppState();
@@ -56,6 +61,8 @@ class _MainAppState extends State<MainApp> {
     return ListenableBuilder(
       listenable: _session,
       builder: (context, _) => MaterialApp(
+        // Signing out must also close the screens opened on top.
+        key: ValueKey(_session.status == SessionStatus.signedIn),
         title: 'Rollbound',
         theme: lightTheme,
         darkTheme: darkTheme,
@@ -72,7 +79,11 @@ class _MainAppState extends State<MainApp> {
           ),
           SessionStatus.unreachable => UnreachableScreen(session: _session),
           SessionStatus.signedOut => SignInScreen(session: _session),
-          SessionStatus.signedIn => AccountScreen(session: _session),
+          SessionStatus.signedIn => RollsScreen(
+            session: _session,
+            now: widget.now,
+            account: (_) => AccountScreen(session: _session),
+          ),
         },
       ),
     );

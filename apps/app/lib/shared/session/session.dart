@@ -80,6 +80,9 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A read with the session. A refused session signs out.
+  Future<http.Response> get(String path) => _send('GET', path);
+
   Future<SignInFailure?> signIn(String address, String password) => _signIn(
     '/api/auth/sign-in/email',
     {'email': address, 'password': password},

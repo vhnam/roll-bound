@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -25,7 +26,64 @@ class FakeGoogle implements GoogleAuth {
   Future<void> signOut() async => signedOut = true;
 }
 
-/// The API's auth routes, as far as the app sees them.
+/// A roll as `filmRollSchema` in `packages/contracts` sends it.
+Map<String, Object?> roll(
+  String shortId, [
+  Map<String, Object?> fields = const {},
+]) => {
+  'id': 'id-$shortId',
+  'shortId': shortId,
+  'createdAt': '2026-01-01T00:00:00.000Z',
+  'status': 'inStock',
+  'version': 1,
+  'filmStockId': 'stock-portra',
+  'format': '120',
+  'exposureCapacity': null,
+  'notes': null,
+  'receivedDate': null,
+  'source': null,
+  'purchasePrice': null,
+  'expiryYear': null,
+  'expiryMonth': null,
+  'shootingIso': null,
+  'process': null,
+  'developmentLabId': null,
+  'developmentLabName': null,
+  'selfDeveloped': false,
+  'submissionDate': null,
+  'pushPull': 0,
+  'negativeCode': null,
+  'processingNotes': null,
+  'developedDate': null,
+  'processingCost': null,
+  'loading': null,
+  'scans': <Object?>[],
+  'stock': {
+    'id': 'stock-portra',
+    'brand': 'Kodak',
+    'name': 'Portra 400',
+    'manufacturer': 'Eastman',
+    'filmType': 'colorNegative',
+    'status': 'active',
+  },
+  ...fields,
+};
+
+Map<String, Object?> loading(String camera) => {
+  'id': 'loading-1',
+  'cameraId': 'camera-1',
+  'cameraTitle': camera,
+  'cameraFormat': '120',
+  'cameraMountName': null,
+  'lenses': <Object?>[],
+  'loadedDate': '2026-06-01',
+  'unloadedDate': null,
+  'exposedFrames': null,
+  'shootingNotes': null,
+  'open': true,
+};
+
+/// The API's routes, as far as the app sees them.
 class FakeServer {
   bool online = true;
   bool alive = true;
@@ -33,6 +91,11 @@ class FakeServer {
   String? language;
   bool refusesLink = false;
   final requests = <http.Request>[];
+  var rolls = <Map<String, Object?>>[];
+  bool rollsFail = false;
+
+  /// Holds the film roll list back until completed.
+  Completer<void>? held;
 
   late final client = MockClient((request) async {
     requests.add(request);
@@ -73,6 +136,13 @@ class FakeServer {
       case '/api/auth/sign-out':
         alive = false;
         return http.Response('{}', 200);
+      case '/api/film-rolls':
+        await held?.future;
+        if (!alive || request.headers['cookie'] != _cookie) {
+          return http.Response('{}', 401);
+        }
+        if (rollsFail) return http.Response('{}', 500);
+        return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
       default:
         return http.Response('{}', 404);
     }
@@ -97,6 +167,8 @@ void main() {
         serverUrl: Uri.parse('https://roll.example'),
         client: server.client,
         google: google,
+        // Rolls that expire this month or in three months sit on the edge.
+        now: () => DateTime(2026, 6, 30, 23),
       ),
     );
     await tester.pumpAndSettle();
@@ -110,7 +182,18 @@ void main() {
   }
 
   Finder signedOut() => find.byKey(const Key('sign-in'));
-  Finder signedIn() => find.byKey(const Key('sign-out'));
+  Finder signedIn() => find.byKey(const Key('account'));
+
+  Future<void> tap(WidgetTester tester, String key) async {
+    await tester.tap(find.byKey(Key(key)));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> signOut(WidgetTester tester) async {
+    await tap(tester, 'account');
+    await tap(tester, 'sign-out');
+  }
+
   String locale(WidgetTester tester) =>
       Localizations.localeOf(tester.element(find.byType(Scaffold).first))
           .languageCode;
@@ -145,8 +228,8 @@ void main() {
       'idToken': {'token': 'google-token'},
     });
 
-    await tester.tap(signedIn());
-    await tester.pumpAndSettle();
+    await signOut(tester);
+    expect(signedOut(), findsOneWidget);
     expect(google.signedOut, isTrue);
   });
 
@@ -180,8 +263,7 @@ void main() {
     await open(tester);
     await signIn(tester);
     server.online = false;
-    await tester.tap(signedIn());
-    await tester.pumpAndSettle();
+    await signOut(tester);
     server.online = true;
 
     await open(tester);
@@ -234,10 +316,297 @@ void main() {
     expect(locale(tester), 'en');
 
     // Signed-out screens keep the last language.
-    await tester.tap(signedIn());
-    await tester.pumpAndSettle();
+    await signOut(tester);
     expect(locale(tester), 'en');
   });
+
+  Finder row(String shortId) => find.byKey(Key('roll-id-$shortId'));
+  Finder within(Finder parent, String key) =>
+      find.descendant(of: parent, matching: find.byKey(Key(key)));
+  Finder shows(Finder parent, String value) =>
+      find.descendant(of: parent, matching: find.textContaining(value));
+  String count(WidgetTester tester, String status) =>
+      tester.widget<Text>(find.byKey(Key('count-$status'))).data!;
+  Future<void> pull(WidgetTester tester, String key) async {
+    await tester.fling(find.byKey(Key(key)), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> search(WidgetTester tester, String value) async {
+    await tester.enterText(find.byKey(const Key('search')), value);
+    await tester.pumpAndSettle();
+  }
+
+  for (final language in ['en', 'vi']) {
+    group('rolls in $language', () {
+      setUp(() => server.language = language);
+
+      Future<void> openRolls(WidgetTester tester) async {
+        await open(tester);
+        await signIn(tester);
+        expect(locale(tester), language);
+      }
+
+      testWidgets('has status tabs with counts, Available first', (
+        tester,
+      ) async {
+        server.rolls = [
+          roll('AAAAA1'),
+          roll('AAAAA2'),
+          roll('LOADED', {'status': 'loaded', 'loading': loading('Mamiya 7')}),
+          roll('GONE00', {'status': 'discarded'}),
+        ];
+        await openRolls(tester);
+
+        final sent = server.requests.last;
+        expect((sent.method, sent.url.path), ('GET', '/api/film-rolls'));
+        expect(row('AAAAA1'), findsOneWidget);
+        expect(row('LOADED'), findsNothing);
+        expect(
+          {
+            for (final status in [
+              'inStock',
+              'loaded',
+              'exposed',
+              'sentToLab',
+              'developed',
+              'discarded',
+              'all',
+            ])
+              status: count(tester, status),
+          },
+          {
+            'inStock': '2',
+            'loaded': '1',
+            'exposed': '0',
+            'sentToLab': '0',
+            'developed': '0',
+            'discarded': '1',
+            'all': '4',
+          },
+        );
+
+        await tap(tester, 'tab-loaded');
+        expect(row('LOADED'), findsOneWidget);
+        expect(row('AAAAA1'), findsNothing);
+        await tap(tester, 'tab-exposed');
+        expect(find.byKey(const Key('rolls-none')), findsOneWidget);
+      });
+
+      testWidgets('tells identical rolls apart by short ID', (tester) async {
+        server.rolls = [roll('AAAAA1'), roll('AAAAA2')];
+        await openRolls(tester);
+
+        expect(shows(row('AAAAA1'), 'AAAAA1'), findsOneWidget);
+        expect(shows(row('AAAAA2'), 'AAAAA2'), findsOneWidget);
+        // A contract code without a translation shows as it is, not as “Other”.
+        expect(shows(row('AAAAA1'), '120'), findsOneWidget);
+      });
+
+      testWidgets('searches short ID, stock, camera and lab', (tester) async {
+        server.rolls = [
+          roll('AAAAA1'),
+          roll('BBBBB2', {
+            'loading': loading('Mamiya 7'),
+            'developmentLabName': 'Corner Lab',
+          }),
+          roll('CCCCC3', {
+            'stock': {
+              'id': 'stock-hp5',
+              'brand': 'Ilford',
+              'name': 'HP5',
+              'manufacturer': null,
+              'filmType': null,
+              'status': 'active',
+            },
+          }),
+        ];
+        await openRolls(tester);
+
+        for (final (term, found) in [
+          ('bbbbb', 'BBBBB2'),
+          (' ilford hp5 ', 'CCCCC3'),
+          ('mamiya', 'BBBBB2'),
+          ('corner lab', 'BBBBB2'),
+        ]) {
+          await search(tester, term);
+          expect(row(found), findsOneWidget, reason: term);
+          expect(row('AAAAA1'), findsNothing, reason: term);
+        }
+        await search(tester, 'nothing like it');
+        expect(find.byKey(const Key('rolls-none')), findsOneWidget);
+      });
+
+      testWidgets('marks expiry with words, by the web rules', (tester) async {
+        server.rolls = [
+          roll('MAY026', {'expiryYear': 2026, 'expiryMonth': 5}),
+          roll('JUN026', {'expiryYear': 2026, 'expiryMonth': 6}),
+          roll('SEP026', {'expiryYear': 2026, 'expiryMonth': 9}),
+          roll('OCT026', {'expiryYear': 2026, 'expiryMonth': 10}),
+          roll('YEAR20', {'expiryYear': 2020}),
+          roll('NONE00'),
+        ];
+        await openRolls(tester);
+
+        const expected = {
+          'MAY026': 'expired',
+          'JUN026': 'expiresSoon',
+          'SEP026': 'expiresSoon',
+          'OCT026': null,
+          'YEAR20': null,
+          'NONE00': null,
+        };
+        for (final MapEntry(key: shortId, value: status) in expected.entries) {
+          await search(tester, shortId);
+          for (final badge in ['expired', 'expiresSoon']) {
+            final found = within(row(shortId), 'expiry-$badge');
+            expect(
+              found,
+              badge == status ? findsOneWidget : findsNothing,
+              reason: '$shortId $badge',
+            );
+            if (badge == status) {
+              expect(
+                find.descendant(of: found, matching: find.byType(Text)),
+                findsOneWidget,
+              );
+            }
+          }
+        }
+      });
+
+      testWidgets('shows what a roll records and marks the rest missing', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(800, 6000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        server.rolls = [
+          roll('AAAAA1', {
+            'status': 'developed',
+            'process': 'C-41',
+            'exposureCapacity': 36,
+            'developmentLabName': 'Corner Lab',
+            'purchasePrice': {'amount': '12.50', 'currency': 'USD'},
+            'loading': {...loading('Mamiya 7'), 'exposedFrames': 24},
+            'scans': [
+              {
+                'id': 'scan-1',
+                'method': 'scanner',
+                'labId': null,
+                'labName': null,
+                'labStatus': null,
+                'selfScanned': true,
+                'scannerId': 'scanner-1',
+                'scannerName': 'Noritsu',
+                'scannerStatus': 'active',
+                'scanDate': null,
+                'cost': null,
+                'notes': null,
+              },
+            ],
+          }),
+        ];
+        await openRolls(tester);
+        await tap(tester, 'tab-developed');
+        await tester.tap(row('AAAAA1'));
+        await tester.pumpAndSettle();
+
+        Finder field(String name) => find.byKey(Key('field-$name'));
+        Finder missing(String name) => within(field(name), 'missing');
+        for (final (name, value) in [
+          ('exposureCapacity', '36'),
+          ('developmentBy', 'Corner Lab'),
+          ('process', 'C-41'),
+          ('price', '12.50'),
+          ('camera', 'Mamiya 7'),
+          ('exposedFrames', '24'),
+          ('scanner', 'Noritsu'),
+        ]) {
+          expect(shows(field(name), value), findsOneWidget, reason: name);
+          expect(missing(name), findsNothing, reason: name);
+        }
+        for (final name in [
+          'shootingIso',
+          'developedDate',
+          'expiry',
+          'unloadedDate',
+          'lenses',
+          'scanDate',
+        ]) {
+          expect(missing(name), findsOneWidget, reason: name);
+        }
+      });
+
+      testWidgets('picks up web changes on pull to refresh', (tester) async {
+        server.rolls = [roll('AAAAA1')];
+        await openRolls(tester);
+        server.rolls = [roll('AAAAA1'), roll('BBBBB2')];
+        await pull(tester, 'rolls-inStock');
+        expect(row('BBBBB2'), findsOneWidget);
+
+        await tester.tap(row('BBBBB2'));
+        await tester.pumpAndSettle();
+        server.rolls = [
+          roll('BBBBB2', {'source': 'B&H'}),
+        ];
+        await pull(tester, 'roll-details');
+        expect(shows(find.byKey(const Key('field-source')), 'B&H'), findsOne);
+
+        server.rolls = [];
+        await pull(tester, 'roll-details');
+        expect(find.byKey(const Key('roll-gone')), findsOneWidget);
+      });
+
+      testWidgets('tells loading, failed and empty apart', (tester) async {
+        server.held = Completer();
+        await open(tester);
+        await tester.enterText(find.byKey(const Key('email')), 'a@example.com');
+        await tester.enterText(find.byKey(const Key('password')), 'right');
+        await tester.tap(find.byKey(const Key('sign-in')));
+        for (var frame = 0; frame < 5; frame++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        expect(find.byKey(const Key('rolls-loading')), findsOneWidget);
+        expect(find.byKey(const Key('rolls-empty')), findsNothing);
+
+        server.rollsFail = true;
+        server.held!.complete();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('rolls-failed')), findsOneWidget);
+        expect(find.byKey(const Key('rolls-empty')), findsNothing);
+        expect(signedIn(), findsOneWidget);
+
+        server.rollsFail = false;
+        await tap(tester, 'retry');
+        expect(find.byKey(const Key('rolls-empty')), findsOneWidget);
+        expect(find.byKey(const Key('rolls-failed')), findsNothing);
+      });
+
+      testWidgets('keeps the rolls when a refresh fails', (tester) async {
+        server.rolls = [roll('AAAAA1')];
+        await openRolls(tester);
+        server.rollsFail = true;
+        await pull(tester, 'rolls-inStock');
+
+        expect(row('AAAAA1'), findsOneWidget);
+        expect(find.byKey(const Key('refresh-failed')), findsOneWidget);
+      });
+
+      testWidgets('asks to sign in again when the session has ended', (
+        tester,
+      ) async {
+        server.rolls = [roll('AAAAA1')];
+        await openRolls(tester);
+        await tester.tap(row('AAAAA1'));
+        await tester.pumpAndSettle();
+        server.alive = false;
+        await pull(tester, 'roll-details');
+
+        expect(signedOut(), findsOneWidget);
+      });
+    });
+  }
 
   test('a release build accepts only https', () {
     expect(

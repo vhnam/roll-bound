@@ -60,4 +60,223 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get usePassword =>
       'Email này đã có tài khoản dùng mật khẩu. Hãy đăng nhập bằng mật khẩu.';
+
+  @override
+  String get rolls => 'Cuộn phim';
+
+  @override
+  String get searchRolls => 'Mã ngắn, loại phim, máy ảnh hoặc lab';
+
+  @override
+  String get clearSearch => 'Xóa tìm kiếm';
+
+  @override
+  String get available => 'Có sẵn';
+
+  @override
+  String get allRolls => 'Tất cả';
+
+  @override
+  String get rollsFailed => 'Không tải được các cuộn phim.';
+
+  @override
+  String get noStock => 'Không có phim trong kho';
+
+  @override
+  String get noRollsFound => 'Không tìm thấy cuộn phim';
+
+  @override
+  String get rollGone => 'Không tìm thấy cuộn phim này. Có thể nó đã bị xóa.';
+
+  @override
+  String get expired => 'Hết hạn';
+
+  @override
+  String get expiresSoon => 'Sắp hết hạn';
+
+  @override
+  String get digitized => 'Đã số hóa';
+
+  @override
+  String get stockArchived => 'Loại phim đã lưu trữ';
+
+  @override
+  String get notRecorded => 'Chưa ghi nhận';
+
+  @override
+  String get cameraNotRecorded => 'Chưa ghi nhận máy ảnh';
+
+  @override
+  String get labNotRecorded => 'Chưa ghi nhận lab';
+
+  @override
+  String get selfDeveloped => 'Tự tráng';
+
+  @override
+  String get selfScanned => 'Tự scan';
+
+  @override
+  String get archived => 'Đã lưu trữ';
+
+  @override
+  String get filmStock => 'Loại phim';
+
+  @override
+  String get exposureCapacity => 'Số kiểu chụp';
+
+  @override
+  String get shootingIso => 'ISO chụp';
+
+  @override
+  String get developmentProcess => 'Quy trình tráng phim';
+
+  @override
+  String get development => 'Tráng phim';
+
+  @override
+  String get developmentBy => 'Nơi tráng phim';
+
+  @override
+  String get submissionDate => 'Ngày gửi';
+
+  @override
+  String get pushPull => 'Push/pull';
+
+  @override
+  String get negativeCode => 'Mã âm bản của lab';
+
+  @override
+  String get processingNotes => 'Ghi chú khi tráng';
+
+  @override
+  String get developedDate => 'Ngày tráng xong';
+
+  @override
+  String get processingCost => 'Chi phí tráng phim';
+
+  @override
+  String get scans => 'Lịch sử scan';
+
+  @override
+  String get noScans => 'Chưa ghi nhận lần scan nào.';
+
+  @override
+  String get scan => 'Lần scan';
+
+  @override
+  String get method => 'Cách scan';
+
+  @override
+  String get provider => 'Bên thực hiện';
+
+  @override
+  String get scanner => 'Máy scan';
+
+  @override
+  String get date => 'Ngày';
+
+  @override
+  String get cost => 'Chi phí';
+
+  @override
+  String get notes => 'Ghi chú';
+
+  @override
+  String get purchase => 'Mua, hạn dùng và ghi chú';
+
+  @override
+  String get dateReceived => 'Ngày nhận';
+
+  @override
+  String get source => 'Nơi mua hoặc nhận phim';
+
+  @override
+  String get price => 'Giá mỗi cuộn';
+
+  @override
+  String get expiry => 'Hạn dùng';
+
+  @override
+  String get loading => 'Lắp phim';
+
+  @override
+  String get camera => 'Máy ảnh';
+
+  @override
+  String get cameraMount => 'Ngàm máy ảnh đã ghi';
+
+  @override
+  String get lenses => 'Ống kính';
+
+  @override
+  String get lensMounts => 'Ngàm ống kính đã ghi';
+
+  @override
+  String get cameraFormat => 'Khổ phim của máy ảnh đã ghi';
+
+  @override
+  String get loadedDate => 'Ngày lắp phim';
+
+  @override
+  String get unloadedDate => 'Ngày tháo phim';
+
+  @override
+  String get exposedFrames => 'Số kiểu đã chụp';
+
+  @override
+  String get shootingNotes => 'Ghi chú khi chụp';
+
+  @override
+  String rollStatus(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'inStock': 'Trong kho',
+      'loaded': 'Đã lắp',
+      'exposed': 'Đã chụp',
+      'sentToLab': 'Đã gửi lab',
+      'developed': 'Đã tráng',
+      'discarded': 'Đã bỏ',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String formatName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'sheet': 'Phim tấm',
+      'perBack': 'Tùy loại lưng phim',
+      'otherCode': 'Khác',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String processName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'blackAndWhite': 'Đen trắng',
+      'otherCode': 'Khác',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String scanMethod(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'scanner': 'Máy scan',
+      'camera': 'Máy ảnh',
+      'unknown': 'Không rõ',
+      'other': 'Khác',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String framesOf(int frames, int capacity) {
+    return '$frames trên $capacity';
+  }
+
+  @override
+  String get roll => 'Cuộn phim';
 }

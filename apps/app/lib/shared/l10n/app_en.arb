@@ -14,5 +14,104 @@
   "restored": "Your archived account was restored.",
   "continueWithGoogle": "Continue with Google",
   "googleFailed": "Google sign-in failed. Try again.",
-  "usePassword": "This email already has a password account. Sign in with your password."
+  "usePassword": "This email already has a password account. Sign in with your password.",
+  "rolls": "Film rolls",
+  "searchRolls": "Short ID, stock, camera or lab",
+  "clearSearch": "Clear search",
+  "available": "Available",
+  "allRolls": "All",
+  "rollsFailed": "Couldn't load film rolls.",
+  "noStock": "No film in stock",
+  "noRollsFound": "No rolls found",
+  "rollGone": "This film roll was not found. It may have been deleted.",
+  "expired": "Expired",
+  "expiresSoon": "Expires soon",
+  "digitized": "Digitized",
+  "stockArchived": "Stock archived",
+  "notRecorded": "Not recorded",
+  "cameraNotRecorded": "Camera not recorded",
+  "labNotRecorded": "Lab not recorded",
+  "selfDeveloped": "Self-developed",
+  "selfScanned": "Self",
+  "archived": "Archived",
+  "filmStock": "Film stock",
+  "exposureCapacity": "Exposure capacity",
+  "shootingIso": "Shooting ISO",
+  "developmentProcess": "Development process",
+  "development": "Development",
+  "developmentBy": "Development by",
+  "submissionDate": "Submission date",
+  "pushPull": "Push/pull",
+  "negativeCode": "Lab negative code",
+  "processingNotes": "Processing notes",
+  "developedDate": "Developed date",
+  "processingCost": "Processing cost",
+  "scans": "Scans",
+  "noScans": "No scans have been recorded.",
+  "scan": "Scan",
+  "method": "Method",
+  "provider": "Provider",
+  "scanner": "Scanner",
+  "date": "Date",
+  "cost": "Cost",
+  "notes": "Notes",
+  "purchase": "Purchase, expiry and notes",
+  "dateReceived": "Date received",
+  "source": "Where you got it",
+  "price": "Price per roll",
+  "expiry": "Expiry",
+  "loading": "Loading",
+  "camera": "Camera",
+  "cameraMount": "Recorded camera mount",
+  "lenses": "Lenses",
+  "lensMounts": "Recorded lens mounts",
+  "cameraFormat": "Recorded camera format",
+  "loadedDate": "Loaded date",
+  "unloadedDate": "Unloaded date",
+  "exposedFrames": "Exposed frames",
+  "shootingNotes": "Shooting notes",
+  "rollStatus": "{code, select, inStock{In stock} loaded{Loaded} exposed{Exposed} sentToLab{Sent to lab} developed{Developed} discarded{Discarded} other{{code}}}",
+  "@rollStatus": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "formatName": "{code, select, sheet{Sheet film} perBack{Depends on the film back} otherCode{Other} other{{code}}}",
+  "@formatName": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "processName": "{code, select, blackAndWhite{Black-and-white} otherCode{Other} other{{code}}}",
+  "@processName": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scanMethod": "{code, select, scanner{Scanner} camera{Camera} unknown{Unknown} other{Other}}",
+  "@scanMethod": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "framesOf": "{frames} of {capacity}",
+  "@framesOf": {
+    "placeholders": {
+      "frames": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "roll": "Roll"
 }

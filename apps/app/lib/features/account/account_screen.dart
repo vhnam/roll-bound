@@ -17,16 +17,6 @@ class AccountScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            if (session.restored) ...[
-              Card(
-                key: const Key('restored'),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(text.restored),
-                ),
-              ),
-              const SizedBox(height: 16),
-            ],
             Text(session.email, key: const Key('account-email')),
             const SizedBox(height: 24),
             OutlinedButton(
