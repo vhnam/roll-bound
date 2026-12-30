@@ -1014,6 +1014,18 @@ void main() {
         await tap(tester, 'action-load');
       }
 
+      bool marked(WidgetTester tester, String key) =>
+          tester
+              .widget<InputDecorator>(
+                find.descendant(
+                  of: byKey(key),
+                  matching: find.byType(InputDecorator),
+                ),
+              )
+              .decoration
+              .errorText !=
+          null;
+
       Future<void> enter(WidgetTester tester, String key, String value) async {
         await tester.enterText(byKey(key), value);
         await tester.pumpAndSettle();
@@ -1071,15 +1083,9 @@ void main() {
           [for (final tile in tiles) (tile.value, tile.enabled)],
           [('loved', true), ('plain', true), ('busy', false), ('sold', false)],
         );
-        expect(
-          shows(byKey('camera-busy'), text.cameraHasLoaded('Kodak Portra 400')),
-          findsOneWidget,
-        );
-        expect(
-          shows(byKey('camera-sold'), text.previouslyOwned),
-          findsOneWidget,
-        );
-        expect(find.textContaining(text.lenses), findsNothing);
+        // The reason: the roll in the camera, or that it is no longer owned.
+        expect(shows(byKey('camera-busy'), 'Kodak Portra 400'), findsOneWidget);
+        expect(within(byKey('camera-sold'), 'not-owned'), findsOneWidget);
         expect(
           shows(byKey('loadedDate'), formatDate('2026-06-30', language)),
           findsOneWidget,
@@ -1249,7 +1255,37 @@ void main() {
         );
         await tap(tester, 'save');
         expect(byKey('failure-invalid'), findsOneWidget);
-        expect(shows(byKey('loadedDate'), text.invalidValue), findsOneWidget);
+        expect(marked(tester, 'loadedDate'), isTrue);
+      });
+
+      testWidgets('sends again after the server refused a field', (
+        tester,
+      ) async {
+        Future<void> refuse(String field) async {
+          server.refusal = http.Response(
+            '{"code":"INVALID_INPUT","fields":{"$field":"No."}}',
+            400,
+          );
+          await tap(tester, 'save');
+          expect(byKey('failure-invalid'), findsOneWidget, reason: field);
+        }
+
+        server.rolls = [roll('AAAAA1')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        await refuse('cameraId');
+        await refuse('shootingIso');
+        await tap(tester, 'save');
+        expect(server.actions, hasLength(3));
+        expect(byKey('action-unload'), findsOneWidget);
+
+        await tap(tester, 'action-unload');
+        await refuse('exposedFrames');
+        await refuse('shootingNotes');
+        await enter(tester, 'shootingNotes', 'Corrected');
+        await tap(tester, 'save');
+        expect(server.actions.last['shootingNotes'], 'Corrected');
+        expect(byKey('action-unload'), findsNothing);
       });
 
       testWidgets('asks to confirm the back of a camera', (tester) async {

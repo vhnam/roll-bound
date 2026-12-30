@@ -29,8 +29,13 @@ class ActionForm extends StatefulWidget {
   /// Read only after the fields are found valid.
   final ActionInput Function() input;
 
-  /// Told which request fields the server refused.
-  final List<Widget> Function(BuildContext context, Set<String> refused) fields;
+  /// [errorFor] is the message for a request field that the server refused. It
+  /// is only shown: it must not keep Save from sending the field again.
+  final List<Widget> Function(
+    BuildContext context,
+    String? Function(String field) errorFor,
+  )
+  fields;
 
   @override
   State<ActionForm> createState() => _ActionFormState();
@@ -93,7 +98,9 @@ class _ActionFormState extends State<ActionForm> {
                           RollBadges(roll: roll, today: widget.rolls.today),
                           ...widget.fields(
                             context,
-                            _failure?.fields ?? const {},
+                            (field) => _failure?.fields.contains(field) == true
+                                ? text.invalidValue
+                                : null,
                           ),
                           if (_failure case final failure?)
                             Semantics(
@@ -215,8 +222,7 @@ class NumberField extends StatelessWidget {
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
     keyboardType: TextInputType.number,
-    decoration: InputDecoration(labelText: label),
-    forceErrorText: errorText,
+    decoration: InputDecoration(labelText: label, errorText: errorText),
     validator: (value) {
       if (value!.trim().isEmpty) return null;
       final number = int.tryParse(value.trim());

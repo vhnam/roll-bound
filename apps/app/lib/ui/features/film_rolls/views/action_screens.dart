@@ -64,14 +64,14 @@ class _LoadScreenState extends State<_LoadScreen> {
         loadedDate: _loadedDate,
         shootingIso: int.tryParse(_iso.text.trim()),
       ),
-      fields: (context, refused) => [
-        _cameras(context, text, refused.contains('cameraId')),
+      fields: (context, errorFor) => [
+        _cameras(context, text, errorFor('cameraId')),
         DateField(
           key: const Key('loadedDate'),
           label: text.loadedDate,
           value: _loadedDate,
           today: widget.rolls.today,
-          errorText: refused.contains('loadedDate') ? text.invalidValue : null,
+          errorText: errorFor('loadedDate'),
           onChanged: (day) => setState(() => _loadedDate = day),
         ),
         NumberField(
@@ -80,13 +80,17 @@ class _LoadScreenState extends State<_LoadScreen> {
           label: text.shootingIso,
           min: 1,
           max: 25600,
-          errorText: refused.contains('shootingIso') ? text.invalidValue : null,
+          errorText: errorFor('shootingIso'),
         ),
       ],
     );
   }
 
-  Widget _cameras(BuildContext context, AppLocalizations text, bool refused) {
+  Widget _cameras(
+    BuildContext context,
+    AppLocalizations text,
+    String? refused,
+  ) {
     final cameras = widget.rolls.cameras;
     if (cameras == null) {
       return widget.rolls.fetchingCameras
@@ -102,23 +106,20 @@ class _LoadScreenState extends State<_LoadScreen> {
               ],
             );
     }
-    final choices = cameraChoices(
-      cameras,
-      widget.rolls.all!,
-      widget.rolls.roll(widget.rollId)!.format,
-    );
+    final format = widget.rolls.roll(widget.rollId)!.format;
+    final choices = cameraChoices(cameras, widget.rolls.all!, format);
     // A camera that has since been taken is no longer chosen.
     Camera? chosen() => choices
         .where((choice) => choice.isUsable && choice.camera.id == _cameraId)
         .firstOrNull
         ?.camera;
     final theme = Theme.of(context);
-    final error = TextStyle(color: theme.colorScheme.error);
+    Widget error(String message) =>
+        Text(message, style: TextStyle(color: theme.colorScheme.error));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FormField<String>(
-          forceErrorText: refused ? text.invalidValue : null,
           validator: (_) => chosen() == null ? text.chooseCamera : null,
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,6 +150,7 @@ class _LoadScreenState extends State<_LoadScreen> {
                         subtitle: switch (choice) {
                           (camera: Camera(owned: false), loadedRoll: _) => Text(
                             text.previouslyOwned,
+                            key: const Key('not-owned'),
                           ),
                           (camera: _, loadedRoll: final roll?) => Text(
                             text.cameraHasLoaded(
@@ -161,8 +163,8 @@ class _LoadScreenState extends State<_LoadScreen> {
                   ],
                 ),
               ),
-              if (field.errorText case final message?)
-                Text(message, style: error),
+              if (field.errorText ?? refused case final message?)
+                error(message),
             ],
           ),
         ),
@@ -179,21 +181,13 @@ class _LoadScreenState extends State<_LoadScreen> {
                   value: _backConfirmed,
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
-                  title: Text(
-                    text.backConfirmed(
-                      formatLabel(
-                        text,
-                        widget.rolls.roll(widget.rollId)!.format,
-                      ),
-                    ),
-                  ),
+                  title: Text(text.backConfirmed(formatLabel(text, format))),
                   onChanged: (checked) {
                     setState(() => _backConfirmed = checked!);
                     field.didChange(checked);
                   },
                 ),
-                if (field.errorText case final message?)
-                  Text(message, style: error),
+                if (field.errorText case final message?) error(message),
               ],
             ),
           ),
@@ -240,15 +234,13 @@ class _UnloadScreenState extends State<_UnloadScreen> {
         // Trimmed as the server stores it, so a retry can recognize it.
         shootingNotes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       ),
-      fields: (context, refused) => [
+      fields: (context, errorFor) => [
         DateField(
           key: const Key('unloadedDate'),
           label: text.unloadedDate,
           value: _unloadedDate,
           today: widget.rolls.today,
-          errorText: refused.contains('unloadedDate')
-              ? text.invalidValue
-              : null,
+          errorText: errorFor('unloadedDate'),
           onChanged: (day) => setState(() => _unloadedDate = day),
         ),
         NumberField(
@@ -257,9 +249,7 @@ class _UnloadScreenState extends State<_UnloadScreen> {
           label: text.exposedFrames,
           min: 0,
           max: 999,
-          errorText: refused.contains('exposedFrames')
-              ? text.invalidValue
-              : null,
+          errorText: errorFor('exposedFrames'),
         ),
         TextFormField(
           key: const Key('shootingNotes'),
@@ -268,10 +258,10 @@ class _UnloadScreenState extends State<_UnloadScreen> {
           minLines: 3,
           maxLines: null,
           textCapitalization: TextCapitalization.sentences,
-          decoration: InputDecoration(labelText: text.shootingNotes),
-          forceErrorText: refused.contains('shootingNotes')
-              ? text.invalidValue
-              : null,
+          decoration: InputDecoration(
+            labelText: text.shootingNotes,
+            errorText: errorFor('shootingNotes'),
+          ),
         ),
       ],
     );
