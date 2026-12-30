@@ -5,7 +5,7 @@ Flutter mobile app for iOS and Android. The root `AGENTS.md` applies, except its
 - It is not a pnpm or Turborepo package. Run Flutter in this folder: `flutter run`, `flutter analyze`, `flutter test`.
 - Dart cannot import `@roll-bound/contracts`. When you write a Dart model for an API request or response, copy the shape from `packages/contracts/src/`.
 - `docs/rules/design.md` and the layouts of `packages/ui` are for the web. Do not assume they apply here.
-- `lib/theme.dart` copies the web's colors, radius and fonts from `packages/ui`. Change both together, and take colors from the theme, not from literals.
+- `lib/shared/theme/theme.dart` copies the web's colors, radius and fonts from `packages/ui`. Change both together, and take colors from the theme, not from literals.
 
 ## Structure
 
