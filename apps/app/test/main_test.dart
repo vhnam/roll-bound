@@ -119,6 +119,9 @@ class FakeServer {
   /// Holds the film roll list back until completed.
   Completer<void>? held;
 
+  /// Holds the camera list back; it answers as of when it was asked.
+  Completer<void>? heldCameras;
+
   late final client = MockClient((request) async {
     requests.add(request);
     if (!online) throw http.ClientException('offline');
@@ -167,7 +170,9 @@ class FakeServer {
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
       case '/api/gear/cameras':
         if (camerasFail) return http.Response('{}', 500);
-        return http.Response(jsonEncode(cameras), 200);
+        final body = jsonEncode(cameras);
+        await heldCameras?.future;
+        return http.Response(body, 200);
       default:
         return http.Response('{}', 404);
     }
@@ -837,6 +842,40 @@ void main() {
         ];
         await pull(tester, 'home');
         expect(notice, findsNothing);
+      });
+
+      testWidgets('shows the rolls before the cameras are read', (
+        tester,
+      ) async {
+        server.heldCameras = Completer();
+        server.cameras = [];
+        server.rolls = [roll('AAAAA1')];
+        await openHome(tester);
+        expect(find.byKey(const Key('home-count-inStock')), findsOneWidget);
+
+        await pull(tester, 'home');
+        expect(find.byType(RefreshProgressIndicator), findsNothing);
+
+        server.heldCameras!.complete();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('no-camera')), findsOneWidget);
+      });
+
+      testWidgets('ignores a camera read that a later one overtook', (
+        tester,
+      ) async {
+        final first = server.heldCameras = Completer();
+        server.cameras = [];
+        await openHome(tester);
+
+        server.heldCameras = null;
+        server.cameras = [
+          {'id': 'camera-1', 'ownership': 'owned'},
+        ];
+        await pull(tester, 'home');
+        first.complete();
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('no-camera')), findsNothing);
       });
 
       testWidgets('does not say there is no camera when unread', (

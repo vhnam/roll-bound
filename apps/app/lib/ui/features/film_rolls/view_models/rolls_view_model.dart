@@ -17,6 +17,7 @@ class RollsViewModel extends ChangeNotifier {
   final DateTime Function() _now;
   List<FilmRoll>? _all;
   bool? _ownsCamera;
+  Future<bool>? _camerasRead;
   bool _fetching = false;
   String _search = '';
   bool _disposed = false;
@@ -55,17 +56,19 @@ class RollsViewModel extends ChangeNotifier {
     _fetching = true;
     _notify();
     var read = false;
-    final ownsCamera = _repository.ownsCamera().then<bool?>(
-      (owns) => owns,
-      onError: (_) => _ownsCamera,
-    );
+    // Not awaited: the rolls do not wait for the cameras.
+    final cameras = _camerasRead = _repository.ownsCamera();
+    cameras.then((owns) {
+      if (cameras != _camerasRead) return;
+      _ownsCamera = owns;
+      _notify();
+    }, onError: (_) {});
     try {
       _all = await _repository.fetchAll();
       read = true;
     } catch (_) {
       // No connection, or an answer that is not a roll list.
     }
-    _ownsCamera = await ownsCamera;
     _fetching = false;
     _notify();
     return read;
