@@ -1,24 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/design/tokens.dart';
+
 // The web theme, copied from packages/ui: globals.css (oklch there), fonts.ts and
 // the shapes of its components. Sizes are a phone's: 48 px controls and 14 px
 // text, where the web has 32 and 12.
 // shortcut: copied by hand, so a theme change on the web must be copied too;
 // generate this file when that is missed once.
-
-const _bodyFont = 'Geist Mono';
-const _headingFont = 'Space Grotesk';
-
-/// The web's components are `rounded-none`.
-const _shape = RoundedRectangleBorder();
-
-/// Of buttons, labels and fields.
-const fieldTextStyle = TextStyle(
-  fontFamily: _bodyFont,
-  fontSize: 14,
-  height: 10 / 7,
-  letterSpacing: 0,
-);
 
 /// The web's `--success`, `--warning` and `--info`, which Material has no role for.
 class StatusColors extends ThemeExtension<StatusColors> {
@@ -101,10 +89,10 @@ final darkTheme = _theme(
 );
 
 ThemeData _theme(StatusColors status, ColorScheme colors) {
-  final base = ThemeData(colorScheme: colors, fontFamily: _bodyFont);
-  TextStyle heading(TextStyle? style) =>
-      style!.copyWith(fontFamily: _headingFont);
-  final text = base.textTheme;
+  final base = ThemeData(colorScheme: colors, fontFamily: bodyFont);
+  TextStyle role(TextStyle style, [Color? color]) =>
+      style.copyWith(color: color ?? colors.onSurface);
+  final muted = colors.onSurfaceVariant;
   // The web's text links and outline buttons are foreground colored: primary on
   // a dark page is too faint for text.
   // The web's `dark:bg-input/30` on fields and outline buttons.
@@ -117,13 +105,13 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
     Color? background,
     BorderSide? side,
   }) => ButtonStyle(
-    shape: const WidgetStatePropertyAll(_shape),
-    minimumSize: const WidgetStatePropertyAll(Size(64, 48)),
+    shape: const WidgetStatePropertyAll(squareShape),
+    minimumSize: const WidgetStatePropertyAll(Size(64, controlHeight)),
     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
     textStyle: WidgetStatePropertyAll(
       fieldTextStyle.copyWith(fontWeight: FontWeight.w500),
     ),
-    iconSize: const WidgetStatePropertyAll(20),
+    iconSize: const WidgetStatePropertyAll(iconSize),
     foregroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)
           ? foreground.withValues(alpha: 0.5)
@@ -143,44 +131,88 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
         borderRadius: BorderRadius.zero,
         borderSide: BorderSide(color: color, width: width),
       );
+  // The web's `ring-1 ring-foreground/10`.
+  final ring = RoundedRectangleBorder(
+    side: BorderSide(color: colors.onSurface.withValues(alpha: 0.1)),
+  );
   return base.copyWith(
     extensions: [status],
-    textTheme: text.copyWith(
-      displayLarge: heading(text.displayLarge),
-      displayMedium: heading(text.displayMedium),
-      displaySmall: heading(text.displaySmall),
-      headlineLarge: heading(text.headlineLarge),
-      headlineMedium: heading(text.headlineMedium),
-      headlineSmall: heading(text.headlineSmall),
-      titleLarge: heading(text.titleLarge),
-      titleMedium: heading(text.titleMedium),
-      titleSmall: heading(text.titleSmall),
+    textTheme: base.textTheme.copyWith(
+      headlineSmall: role(titleStyle),
+      titleLarge: role(titleStyle),
+      titleMedium: role(headingStyle),
+      titleSmall: role(headingStyle.copyWith(fontSize: 14, height: 10 / 7)),
+      bodyLarge: role(fieldTextStyle),
+      bodyMedium: role(fieldTextStyle),
+      bodySmall: role(captionStyle, muted),
+      labelLarge: role(fieldTextStyle.copyWith(fontWeight: FontWeight.w500)),
+      labelMedium: role(captionStyle),
+      labelSmall: role(captionStyle),
     ),
-    appBarTheme: const AppBarThemeData(
+    appBarTheme: AppBarThemeData(
       backgroundColor: Colors.transparent,
       scrolledUnderElevation: 0,
+      titleTextStyle: role(titleStyle),
+      // The web's header has a line under it.
+      shape: Border(bottom: BorderSide(color: colors.outlineVariant)),
     ),
     cardTheme: CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
-      // The web's `ring-foreground/10`.
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: colors.onSurface.withValues(alpha: 0.1)),
-      ),
+      shape: ring,
     ),
-    chipTheme: const ChipThemeData(shape: _shape),
-    dialogTheme: const DialogThemeData(shape: _shape),
+    chipTheme: const ChipThemeData(shape: squareShape),
+    // The web's `AlertDialog`: popover colors and a thin ring.
+    dialogTheme: DialogThemeData(
+      backgroundColor: colors.surfaceContainerLow,
+      elevation: 0,
+      shape: ring,
+      titleTextStyle: role(headingStyle),
+      contentTextStyle: role(fieldTextStyle, muted),
+    ),
+    // The web's `Toast`.
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: colors.surfaceContainerLow,
+      contentTextStyle: role(fieldTextStyle),
+      shape: ring,
+    ),
+    checkboxTheme: CheckboxThemeData(
+      shape: squareShape,
+      side: BorderSide(color: colors.outline, width: 1.5),
+    ),
+    listTileTheme: ListTileThemeData(
+      contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
+      titleTextStyle: role(
+        fieldTextStyle.copyWith(fontWeight: FontWeight.w500),
+      ),
+      subtitleTextStyle: role(captionStyle, muted),
+    ),
+    dividerTheme: DividerThemeData(color: colors.outlineVariant, space: 1),
+    tabBarTheme: TabBarThemeData(
+      indicator: UnderlineTabIndicator(
+        borderSide: BorderSide(color: colors.primary, width: 2),
+      ),
+      indicatorSize: TabBarIndicatorSize.tab,
+      dividerColor: colors.outlineVariant,
+      labelColor: colors.onSurface,
+      unselectedLabelColor: muted,
+      labelStyle: fieldTextStyle.copyWith(fontWeight: FontWeight.w500),
+      unselectedLabelStyle: fieldTextStyle,
+    ),
     datePickerTheme: const DatePickerThemeData(
-      shape: _shape,
-      dayShape: WidgetStatePropertyAll(_shape),
-      yearShape: WidgetStatePropertyAll(_shape),
+      shape: squareShape,
+      dayShape: WidgetStatePropertyAll(squareShape),
+      yearShape: WidgetStatePropertyAll(squareShape),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: colors.primary,
       foregroundColor: colors.onPrimary,
-      shape: _shape,
+      shape: squareShape,
     ),
-    navigationBarTheme: const NavigationBarThemeData(indicatorShape: _shape),
+    navigationBarTheme: const NavigationBarThemeData(
+      indicatorShape: squareShape,
+    ),
     inputDecorationTheme: InputDecorationThemeData(
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -213,7 +245,7 @@ ThemeData _theme(StatusColors status, ColorScheme colors) {
       style: button(foreground: colors.onSurface),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: IconButton.styleFrom(shape: _shape),
+      style: IconButton.styleFrom(shape: squareShape),
     ),
   );
 }

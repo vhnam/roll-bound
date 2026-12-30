@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/ui/core/theme.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 
 /// A form control under its label, always shown, as on the web.
 class Labeled extends StatelessWidget {

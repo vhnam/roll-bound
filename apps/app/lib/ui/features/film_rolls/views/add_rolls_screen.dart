@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/ui/core/labeled.dart';
+import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';

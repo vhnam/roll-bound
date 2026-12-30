@@ -4,7 +4,8 @@ import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_screen.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
-import 'package:rollbound/ui/core/theme.dart';
+import 'package:rollbound/ui/core/design/app_badge.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
 
 /// The contract's code “other” is also the fallback of a select message.
 String selectKey(String code) => code == 'other' ? 'otherCode' : code;
@@ -27,50 +28,6 @@ String rollTitle(AppLocalizations text, FilmRoll roll) =>
 String? developedBy(AppLocalizations text, FilmRoll roll) =>
     roll.selfDeveloped ? text.selfDeveloped : roll.developmentLabName;
 
-/// A short status in words; color is never the only cue.
-class _Badge extends StatelessWidget {
-  const _Badge(
-    this.label, {
-    super.key,
-    this.background,
-    this.foreground,
-    this.border = Colors.transparent,
-  });
-
-  /// The web's `bg-<color>/10`, `/20` on a dark page.
-  _Badge.tinted(String label, Color color, Brightness brightness, {Key? key})
-    : this(
-        label,
-        key: key,
-        background: color.withValues(
-          alpha: brightness == Brightness.dark ? 0.2 : 0.1,
-        ),
-        foreground: color,
-      );
-
-  final String label;
-  final Color? background;
-  final Color? foreground;
-  final Color border;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: background,
-      border: Border.all(color: border),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall!.copyWith(
-          color: foreground ?? Theme.of(context).colorScheme.onSurface,
-        ),
-      ),
-    ),
-  );
-}
-
 /// The status, expiry and other marks of a roll, in the web's badge colors.
 class RollBadges extends StatelessWidget {
   const RollBadges({super.key, required this.roll, required this.today});
@@ -81,53 +38,42 @@ class RollBadges extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final status = theme.extension<StatusColors>()!;
-    final label = text.rollStatus(roll.status);
-    _Badge tinted(String label, Color color, {Key? key}) =>
-        _Badge.tinted(label, color, theme.brightness, key: key);
-    _Badge outline(String label) =>
-        _Badge(label, border: colors.outlineVariant);
     return Wrap(
-      spacing: 8,
-      runSpacing: 4,
+      spacing: Space.sm,
+      runSpacing: Space.xs,
       children: [
-        switch (roll.status) {
-          'loaded' => _Badge(
-            label,
-            background: colors.primary,
-            foreground: colors.onPrimary,
-          ),
-          'exposed' => tinted(label, status.warning),
-          'sentToLab' => tinted(label, status.info),
-          'developed' => tinted(label, status.success),
-          'discarded' => tinted(label, colors.error),
-          _ => _Badge(
-            label,
-            background: colors.secondary,
-            foreground: colors.onSecondary,
-          ),
-        },
+        AppBadge(
+          text.rollStatus(roll.status),
+          tone: switch (roll.status) {
+            'loaded' => BadgeTone.primary,
+            'exposed' => BadgeTone.warning,
+            'sentToLab' => BadgeTone.info,
+            'developed' => BadgeTone.success,
+            'discarded' => BadgeTone.destructive,
+            _ => BadgeTone.secondary,
+          },
+        ),
         ...switch (roll.expiryStatus(today)) {
           ExpiryStatus.expired => [
-            tinted(
+            AppBadge(
               text.expired,
-              colors.error,
               key: const Key('expiry-expired'),
+              tone: BadgeTone.destructive,
             ),
           ],
           ExpiryStatus.expiresSoon => [
-            tinted(
+            AppBadge(
               text.expiresSoon,
-              status.warning,
               key: const Key('expiry-expiresSoon'),
+              tone: BadgeTone.warning,
             ),
           ],
           null => const <Widget>[],
         },
-        if (roll.scans.isNotEmpty) outline(text.digitized),
-        if (roll.stockArchived) outline(text.stockArchived),
+        if (roll.scans.isNotEmpty)
+          AppBadge(text.digitized, tone: BadgeTone.outline),
+        if (roll.stockArchived)
+          AppBadge(text.stockArchived, tone: BadgeTone.outline),
       ],
     );
   }
