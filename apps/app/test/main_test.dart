@@ -178,6 +178,7 @@ class FakeServer {
   bool alive = true;
   bool restores = false;
   String? language;
+  bool languageFails = false;
   bool refusesLink = false;
   final requests = <http.Request>[];
   var rolls = <Map<String, Object?>>[];
@@ -236,6 +237,10 @@ class FakeServer {
       case '/api/auth/sign-out':
         alive = false;
         return http.Response('{}', 200);
+      case '/api/account/language':
+        if (languageFails) return http.Response('{}', 500);
+        language = (jsonDecode(request.body) as Map)['language'] as String;
+        return http.Response('', 204);
       case '/api/film-rolls':
         await held?.future;
         if (!alive || request.headers['cookie'] != _cookie) {
@@ -565,6 +570,50 @@ void main() {
     // Signed-out screens keep the last language.
     await signOut(tester);
     expect(locale(tester), 'en');
+  });
+
+  testWidgets('changes the language at once and saves it to the account', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'account');
+    await tap(tester, 'language-vi');
+
+    expect(locale(tester), 'vi');
+    final sent = server.requests.last;
+    expect((sent.method, sent.url.path), ('PUT', '/api/account/language'));
+    expect(sent.headers['origin'], 'https://roll.example');
+    expect(jsonDecode(sent.body), {'language': 'vi'});
+
+    // A restart without a connection still has it.
+    server.online = false;
+    await open(tester);
+    expect(locale(tester), 'vi');
+  });
+
+  testWidgets('keeps the language and says so when the save fails', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'account');
+    for (final fail in [
+      () => server.languageFails = true,
+      () => server.online = false,
+    ]) {
+      fail();
+      await tap(tester, 'language-vi');
+
+      expect(find.byKey(const Key('language-failed')), findsOneWidget);
+      expect(locale(tester), 'en');
+    }
+
+    server.online = true;
+    server.languageFails = false;
+    await tap(tester, 'language-vi');
+    expect(find.byKey(const Key('language-failed')), findsNothing);
+    expect(locale(tester), 'vi');
   });
 
   Finder row(String shortId) => find.byKey(Key('roll-id-$shortId'));

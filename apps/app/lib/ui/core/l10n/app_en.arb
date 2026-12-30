@@ -2,6 +2,8 @@
   "email": "Email",
   "password": "Password",
   "signIn": "Sign in",
+  "language": "Language",
+  "languageFailed": "Could not save the language. Try again.",
   "signOut": "Sign out",
   "account": "Account",
   "webAccountHint": "Create your account and reset your password on the web.",

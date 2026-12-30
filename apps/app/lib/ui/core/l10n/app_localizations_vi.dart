@@ -19,6 +19,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get signIn => 'Đăng nhập';
 
   @override
+  String get language => 'Ngôn ngữ';
+
+  @override
+  String get languageFailed => 'Không thể lưu ngôn ngữ. Hãy thử lại.';
+
+  @override
   String get signOut => 'Đăng xuất';
 
   @override

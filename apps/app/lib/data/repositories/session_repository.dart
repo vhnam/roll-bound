@@ -54,11 +54,7 @@ class SessionRepository extends ChangeNotifier {
       final user = body['user'] as Map<String, dynamic>;
       email = user['email'] as String;
       language = user['language'] as String?;
-      if (language == null) {
-        await _storage.delete(key: 'language');
-      } else {
-        await _storage.write(key: 'language', value: language);
-      }
+      await _saveLanguage();
       status = SessionStatus.signedIn;
     } catch (_) {
       if (status == SessionStatus.signedIn) return;
@@ -66,6 +62,26 @@ class SessionRepository extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Saves it to the account. False leaves the previous language.
+  Future<bool> setLanguage(String value) async {
+    try {
+      final response = await _api.put('/api/account/language', {
+        'language': value,
+      });
+      if (response.statusCode != 204) return false;
+    } catch (_) {
+      return false;
+    }
+    language = value;
+    notifyListeners();
+    await _saveLanguage();
+    return true;
+  }
+
+  // Deleting is what a null value does.
+  Future<void> _saveLanguage() =>
+      _storage.write(key: 'language', value: language);
 
   Future<SignInFailure?> signIn(String address, String password) => _signIn(
     '/api/auth/sign-in/email',

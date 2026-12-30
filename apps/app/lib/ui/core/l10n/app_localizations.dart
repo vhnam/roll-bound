@@ -116,6 +116,18 @@ abstract class AppLocalizations {
   /// **'Sign in'**
   String get signIn;
 
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the language. Try again.'**
+  String get languageFailed;
+
   /// No description provided for @signOut.
   ///
   /// In en, this message translates to:
