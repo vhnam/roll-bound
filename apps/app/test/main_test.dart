@@ -2106,6 +2106,8 @@ void main() {
         await tap(tester, 'save');
 
         expect(find.text(text.chooseStock), findsOneWidget);
+        // Where to add a missing stock stays in sight under the error.
+        expect(find.text(text.stockHelp), findsOneWidget);
         expect(server.adds, isEmpty);
       });
 

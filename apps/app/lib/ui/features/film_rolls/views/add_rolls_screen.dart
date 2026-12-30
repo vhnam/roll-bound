@@ -253,7 +253,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
         ),
       );
     }
-    return Autocomplete<FilmStock>(
+    final field = Autocomplete<FilmStock>(
       textEditingController: _search,
       focusNode: _searchFocus,
       displayStringForOption: (stock) => _label(text, stock),
@@ -275,8 +275,6 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
             decoration: InputDecoration(
               labelText: text.filmStock,
               prefixIcon: const Icon(Icons.search),
-              helperText: text.stockHelp,
-              helperMaxLines: 3,
               errorText: refused,
             ),
             // Edited text is no longer the chosen stock.
@@ -288,6 +286,21 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
             onFieldSubmitted: (_) => onSubmitted(),
             validator: (_) => _stock == null ? text.chooseStock : null,
           ),
+    );
+    // Not a helper text, which an error would replace.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        field,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(
+            text.stockHelp,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+      ],
     );
   }
 }
