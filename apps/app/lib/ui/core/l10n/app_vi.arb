@@ -305,5 +305,6 @@
   "manageAccountHint": "Đổi mật khẩu hoặc đóng tài khoản trên trang web.",
   "about": "Giới thiệu",
   "helpAndFaq": "Trợ giúp và câu hỏi thường gặp",
-  "version": "Phiên bản"
+  "version": "Phiên bản",
+  "help": "Trợ giúp"
 }

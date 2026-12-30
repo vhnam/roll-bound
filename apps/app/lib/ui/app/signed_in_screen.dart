@@ -105,6 +105,13 @@ class _SignedInScreenState extends State<SignedInScreen> {
     ),
   );
 
+  Future<void> _openHelp() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context).linkFailed;
+    if (await widget.onHelp()) return;
+    messenger.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
@@ -124,6 +131,7 @@ class _SignedInScreenState extends State<SignedInScreen> {
           rolls: _rolls,
           onProfile: () => _openFromDrawer(_openProfile),
           onSettings: () => _openFromDrawer(_openSettings),
+          onHelp: () => _openFromDrawer(_openHelp),
           onGear: () => _openFromDrawer(_openGear),
           onStocks: () => _openFromDrawer(_openStocks),
         ),

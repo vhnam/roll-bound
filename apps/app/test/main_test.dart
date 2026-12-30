@@ -702,6 +702,15 @@ void main() {
     expect(opened, [Uri.parse('https://site.example/support')]);
   });
 
+  testWidgets("opens the website's help from the drawer", (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'drawer-help');
+
+    expect(opened, [Uri.parse('https://site.example/support')]);
+  });
+
   testWidgets('keeps the language and says so when the save fails', (
     tester,
   ) async {

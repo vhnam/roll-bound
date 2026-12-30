@@ -15,13 +15,14 @@ class AppDrawer extends StatelessWidget {
     required this.rolls,
     required this.onProfile,
     required this.onSettings,
+    required this.onHelp,
     required this.onGear,
     required this.onStocks,
   });
 
   final SessionUser user;
   final RollsViewModel rolls;
-  final VoidCallback onProfile, onSettings, onGear, onStocks;
+  final VoidCallback onProfile, onSettings, onHelp, onGear, onStocks;
 
   @override
   Widget build(BuildContext context) {
@@ -106,11 +107,26 @@ class AppDrawer extends StatelessWidget {
                   ),
                 ]),
                 const SizedBox(height: Space.lg),
-                OutlinedButton.icon(
-                  key: const Key('settings'),
-                  icon: const Icon(Icons.tune),
-                  label: Text(text.settings),
-                  onPressed: onSettings,
+                Row(
+                  spacing: Space.sm,
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('settings'),
+                        icon: const Icon(Icons.tune),
+                        label: Text(text.settings),
+                        onPressed: onSettings,
+                      ),
+                    ),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('drawer-help'),
+                        icon: const Icon(Icons.help_outline),
+                        label: Text(text.help),
+                        onPressed: onHelp,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             );

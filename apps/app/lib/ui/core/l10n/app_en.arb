@@ -443,5 +443,6 @@
   "manageAccountHint": "Change your password or close your account on the web.",
   "about": "About",
   "helpAndFaq": "Help & FAQ",
-  "version": "Version"
+  "version": "Version",
+  "help": "Help"
 }

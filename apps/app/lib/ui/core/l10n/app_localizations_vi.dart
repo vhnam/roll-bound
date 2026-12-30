@@ -1045,4 +1045,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get version => 'Phiên bản';
+
+  @override
+  String get help => 'Trợ giúp';
 }
