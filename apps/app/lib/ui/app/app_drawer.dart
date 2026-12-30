@@ -13,6 +13,7 @@ class AppDrawer extends StatelessWidget {
     super.key,
     required this.user,
     required this.rolls,
+    required this.onProfile,
     required this.onSettings,
     required this.onGear,
     required this.onStocks,
@@ -20,7 +21,7 @@ class AppDrawer extends StatelessWidget {
 
   final SessionUser user;
   final RollsViewModel rolls;
-  final VoidCallback onSettings, onGear, onStocks;
+  final VoidCallback onProfile, onSettings, onGear, onStocks;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +40,8 @@ class AppDrawer extends StatelessWidget {
               children: [
                 _card([
                   ListTile(
+                    key: const Key('profile'),
+                    onTap: onProfile,
                     contentPadding: const EdgeInsets.all(Space.lg),
                     leading: UserAvatar(user),
                     title: Text(user.name),

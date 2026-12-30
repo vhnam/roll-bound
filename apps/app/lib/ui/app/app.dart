@@ -137,7 +137,9 @@ class _MainAppState extends State<MainApp> {
               createStocksViewModel: () => StocksViewModel(repository: _stocks),
               createGearViewModel: () => GearViewModel(repository: _gear),
               user: _session.user,
-              settings: (_) => SettingsScreen(
+              onHelp: () => _openPage('/support'),
+              settings: (_, onProfile) => SettingsScreen(
+                onProfile: onProfile,
                 user: _session.user,
                 theme: _theme,
                 onTheme: _theme.choose,

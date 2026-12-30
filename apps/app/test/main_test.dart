@@ -686,6 +686,22 @@ void main() {
     expect(opened, [Uri.parse('https://site.example/privacy')]);
   });
 
+  testWidgets("opens the website's help from the profile", (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'profile');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('help')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'help');
+
+    expect(opened, [Uri.parse('https://site.example/support')]);
+  });
+
   testWidgets('keeps the language and says so when the save fails', (
     tester,
   ) async {

@@ -1038,4 +1038,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkFailed => 'Couldn\'t open the page.';
+
+  @override
+  String get profile => 'Profile';
+
+  @override
+  String get account => 'Account';
+
+  @override
+  String get manageAccount => 'Manage account';
+
+  @override
+  String get manageAccountHint =>
+      'Change your password or close your account on the web.';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get helpAndFaq => 'Help & FAQ';
+
+  @override
+  String get version => 'Version';
 }

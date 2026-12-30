@@ -298,5 +298,12 @@
   "termsOfService": "Điều khoản dịch vụ",
   "privacyPolicy": "Chính sách quyền riêng tư",
   "notAvailableYet": "Chưa có",
-  "linkFailed": "Không mở được trang."
+  "linkFailed": "Không mở được trang.",
+  "profile": "Hồ sơ",
+  "account": "Tài khoản",
+  "manageAccount": "Quản lý tài khoản",
+  "manageAccountHint": "Đổi mật khẩu hoặc đóng tài khoản trên trang web.",
+  "about": "Giới thiệu",
+  "helpAndFaq": "Trợ giúp và câu hỏi thường gặp",
+  "version": "Phiên bản"
 }

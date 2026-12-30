@@ -436,5 +436,12 @@
   "termsOfService": "Terms of Service",
   "privacyPolicy": "Privacy Policy",
   "notAvailableYet": "Not available yet",
-  "linkFailed": "Couldn't open the page."
+  "linkFailed": "Couldn't open the page.",
+  "profile": "Profile",
+  "account": "Account",
+  "manageAccount": "Manage account",
+  "manageAccountHint": "Change your password or close your account on the web.",
+  "about": "About",
+  "helpAndFaq": "Help & FAQ",
+  "version": "Version"
 }

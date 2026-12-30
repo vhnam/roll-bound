@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/session.dart';
-import 'package:rollbound/ui/core/design/user_avatar.dart';
+import 'package:rollbound/ui/core/design/profile_card.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
@@ -15,6 +15,7 @@ class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
     super.key,
     required this.user,
+    required this.onProfile,
     required this.theme,
     required this.onTheme,
     required this.onLanguage,
@@ -23,6 +24,7 @@ class SettingsScreen extends StatefulWidget {
   });
 
   final SessionUser user;
+  final VoidCallback onProfile;
   final ValueListenable<ThemeMode> theme;
   final ValueChanged<ThemeMode> onTheme;
 
@@ -72,14 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(Space.lg),
           children: [
-            Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(Space.lg),
-                leading: UserAvatar(widget.user),
-                title: Text(widget.user.name),
-                subtitle: Text(widget.user.email),
-              ),
-            ),
+            ProfileCard(widget.user, onTap: widget.onProfile),
             const SizedBox(height: Space.xl),
             _heading(text.appearance, theme),
             ValueListenableBuilder(

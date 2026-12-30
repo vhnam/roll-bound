@@ -1023,4 +1023,26 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get linkFailed => 'Không mở được trang.';
+
+  @override
+  String get profile => 'Hồ sơ';
+
+  @override
+  String get account => 'Tài khoản';
+
+  @override
+  String get manageAccount => 'Quản lý tài khoản';
+
+  @override
+  String get manageAccountHint =>
+      'Đổi mật khẩu hoặc đóng tài khoản trên trang web.';
+
+  @override
+  String get about => 'Giới thiệu';
+
+  @override
+  String get helpAndFaq => 'Trợ giúp và câu hỏi thường gặp';
+
+  @override
+  String get version => 'Phiên bản';
 }

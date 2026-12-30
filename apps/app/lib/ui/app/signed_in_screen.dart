@@ -11,9 +11,11 @@ import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.
 import 'package:rollbound/ui/features/film_stocks/views/stocks_screen.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 import 'package:rollbound/ui/features/gear/views/gear_screen.dart';
+import 'package:rollbound/ui/features/profile/views/manage_account_screen.dart';
+import 'package:rollbound/ui/features/profile/views/profile_screen.dart';
 
 /// Home and Film rolls, over one read of the rolls, behind the bottom bar.
-/// Gear, Film stocks and Settings open from the drawer.
+/// Profile, Gear, Film stocks and Settings open from the drawer.
 class SignedInScreen extends StatefulWidget {
   const SignedInScreen({
     super.key,
@@ -22,14 +24,17 @@ class SignedInScreen extends StatefulWidget {
     required this.createGearViewModel,
     required this.settings,
     required this.user,
+    required this.onHelp,
   });
 
   final RollsViewModel Function() createViewModel;
   final StocksViewModel Function() createStocksViewModel;
   final GearViewModel Function() createGearViewModel;
 
-  final WidgetBuilder settings;
+  /// [onProfile] is the tap on who is signed in.
+  final Widget Function(BuildContext context, VoidCallback onProfile) settings;
   final SessionUser user;
+  final Future<bool> Function() onHelp;
 
   @override
   State<SignedInScreen> createState() => _SignedInScreenState();
@@ -66,8 +71,6 @@ class _SignedInScreenState extends State<SignedInScreen> {
     setState(() => _screen = 1);
   }
 
-  void _openSettings() => _push(widget.settings);
-
   void _push(WidgetBuilder builder) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
 
@@ -87,6 +90,21 @@ class _SignedInScreenState extends State<SignedInScreen> {
     _push((_) => StocksScreen(stocks: _stocks));
   }
 
+  void _openSettings() =>
+      _push((context) => widget.settings(context, _openProfile));
+
+  void _openProfile() => _push(
+    (_) => ProfileScreen(
+      user: widget.user,
+      onGear: _openGear,
+      onStocks: _openStocks,
+      onManageAccount: () =>
+          _push((_) => ManageAccountScreen(user: widget.user)),
+      onSettings: _openSettings,
+      onHelp: widget.onHelp,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
@@ -104,6 +122,7 @@ class _SignedInScreenState extends State<SignedInScreen> {
         drawer: AppDrawer(
           user: widget.user,
           rolls: _rolls,
+          onProfile: () => _openFromDrawer(_openProfile),
           onSettings: () => _openFromDrawer(_openSettings),
           onGear: () => _openFromDrawer(_openGear),
           onStocks: () => _openFromDrawer(_openStocks),
