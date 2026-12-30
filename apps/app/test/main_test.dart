@@ -118,6 +118,7 @@ Map<String, Object?> camera(
   'model': 'Model',
   'format': '120',
   'favorite': false,
+  'loaded': false,
   ...fields,
 };
 
@@ -273,6 +274,7 @@ class FakeServer {
         if (labsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(labs)), 200);
       case '/api/gear/cameras':
+        if (!alive) return http.Response('{}', 401);
         if (camerasFail) return http.Response('{}', 500);
         final body = jsonEncode(cameras);
         await heldCameras?.future;
@@ -2779,6 +2781,101 @@ void main() {
         await tap(tester, 'nav-stocks');
 
         expect(signedOut(), findsOneWidget);
+      });
+    });
+  }
+
+  for (final language in ['en', 'vi']) {
+    group('gear in $language', () {
+      setUp(() => server.language = language);
+
+      Future<void> openGear(WidgetTester tester) async {
+        await open(tester);
+        await signIn(tester);
+        await tap(tester, 'nav-gear');
+      }
+
+      testWidgets('lists cameras by brand and model, previously owned apart', (
+        tester,
+      ) async {
+        server.cameras = [
+          camera('old', 'Sold', {'ownership': 'previouslyOwned'}),
+          camera('second-0001', 'Twin', {'brand': 'Zeiss'}),
+          camera('second-0002', 'Twin', {'brand': 'Zeiss'}),
+          camera('fixed', 'Pocket', {
+            'brand': 'Canon',
+            'loaded': true,
+            'favorite': true,
+            'serialNumber': 'C-1',
+            'builtInLens': {
+              'focalMinMm': 40,
+              'focalMaxMm': 40,
+              'maxApertureWide': 1.7,
+              'maxApertureTele': null,
+              'serialNumber': 'L-2',
+            },
+          }),
+        ];
+        await openGear(tester);
+        final text = lookupAppLocalizations(Locale(language));
+        final pocket = find.byKey(const Key('camera-fixed'));
+
+        expect(
+          tester.widget<Text>(find.byKey(const Key('gear-count-cameras'))).data,
+          '4',
+        );
+        for (final value in [
+          '40 mm f/1.7',
+          text.cameraSerial('C-1'),
+          text.lensSerial('L-2'),
+          text.favorite,
+          text.loadedBadge,
+          'Canon Model',
+        ]) {
+          expect(shows(pocket, value), findsWidgets, reason: value);
+        }
+        expect(
+          within(find.byKey(const Key('gear-previous')), 'camera-old'),
+          findsOneWidget,
+        );
+        expect(
+          within(find.byKey(const Key('gear-owned')), 'camera-old'),
+          findsNothing,
+        );
+        expect(
+          tester.getTopLeft(pocket).dy,
+          lessThan(
+            tester.getTopLeft(find.byKey(const Key('camera-second-0001'))).dy,
+          ),
+        );
+        expect(find.textContaining(text.shortIdValue('0001')), findsOneWidget);
+        expect(find.textContaining(text.shortIdValue('0002')), findsOneWidget);
+      });
+
+      testWidgets('tells failed and empty apart, and refreshes', (
+        tester,
+      ) async {
+        server.camerasFail = true;
+        await openGear(tester);
+        expect(find.byKey(const Key('gear-failed')), findsOneWidget);
+        expect(find.byKey(const Key('cameras-empty')), findsNothing);
+
+        server.camerasFail = false;
+        server.cameras = [];
+        await tap(tester, 'gear-retry');
+        expect(find.byKey(const Key('cameras-empty')), findsOneWidget);
+
+        server.cameras = [camera('camera-1', 'Mamiya 7')];
+        await pull(tester, 'cameras');
+        expect(find.byKey(const Key('camera-camera-1')), findsOneWidget);
+      });
+
+      testWidgets('asks to sign in when the session has ended', (tester) async {
+        await open(tester);
+        await signIn(tester);
+        server.alive = false;
+        await tap(tester, 'nav-gear');
+        expect(find.byKey(const Key('nav-gear')), findsNothing);
       });
     });
   }

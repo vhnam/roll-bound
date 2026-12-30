@@ -1,13 +1,29 @@
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/gear.dart';
 
 /// The roll format of a camera format: a camera's “35mm” is a roll's “135”.
 String rollFormatOf(String cameraFormat) =>
     cameraFormat == '35mm' ? '135' : cameraFormat;
 
-class Camera {
+/// The lens that is part of a camera.
+typedef BuiltInLens = ({
+  num focalMinMm,
+  num focalMaxMm,
+  num maxApertureWide,
+  num? maxApertureTele,
+  String? serialNumber,
+});
+
+class Camera with OwnedGear {
   Camera({
     required this.id,
-    required this.title,
+    required this.brand,
+    required this.model,
+    this.nickname,
+    this.serialNumber,
+    this.mountName,
+    this.builtInLens,
+    this.loaded = false,
     required this.format,
     required this.favorite,
     required this.owned,
@@ -15,7 +31,23 @@ class Camera {
     required this.mountId,
   });
 
-  final String id, title, format;
+  @override
+  final String id, brand, model;
+  final String format;
+  final String? nickname, serialNumber, mountName;
+
+  /// Null for an interchangeable camera.
+  final BuiltInLens? builtInLens;
+
+  /// Holds a film now.
+  final bool loaded;
+
+  @override
+  String get title => nickname ?? '$brand $model';
+
+  @override
+  String get serialNumbers =>
+      [?serialNumber, ?builtInLens?.serialNumber].join(' ');
   final bool favorite, owned;
 
   /// Takes separate lenses, unlike a camera with a fixed one.

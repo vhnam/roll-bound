@@ -238,5 +238,19 @@
   "noArchivedStocks": "Không có loại phim đã lưu trữ",
   "addStocksOnWeb": "Hãy thêm phim của bạn trên web để thấy nó ở đây.",
   "catalogStocksLater": "Các loại phim được thêm vào danh mục sẽ hiện ở đây.",
-  "archivedStocksLater": "Các loại phim bạn lưu trữ sẽ hiện ở đây."
+  "archivedStocksLater": "Các loại phim bạn lưu trữ sẽ hiện ở đây.",
+  "gear": "Thiết bị",
+  "cameras": "Máy ảnh",
+  "owned": "Đang sở hữu",
+  "noCameras": "Chưa có máy ảnh",
+  "addCamerasOnWeb": "Thêm máy ảnh trên web.",
+  "favorite": "Yêu thích",
+  "loadedBadge": "Đang có phim",
+  "unknownMount": "Ngàm không rõ",
+  "mountNamed": "Ngàm {name}",
+  "builtInLens": "Ống kính liền {focal} {aperture}",
+  "serialValue": "Số sê-ri {serial}",
+  "cameraSerial": "Máy {serial}",
+  "lensSerial": "Ống kính {serial}",
+  "shortIdValue": "ID {id}"
 }

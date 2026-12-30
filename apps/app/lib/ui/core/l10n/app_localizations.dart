@@ -1477,6 +1477,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stocks you archive show up here.'**
   String get archivedStocksLater;
+
+  /// No description provided for @gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear'**
+  String get gear;
+
+  /// No description provided for @cameras.
+  ///
+  /// In en, this message translates to:
+  /// **'Cameras'**
+  String get cameras;
+
+  /// No description provided for @owned.
+  ///
+  /// In en, this message translates to:
+  /// **'Owned'**
+  String get owned;
+
+  /// No description provided for @noCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'No cameras yet'**
+  String get noCameras;
+
+  /// No description provided for @addCamerasOnWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Add cameras on the web.'**
+  String get addCamerasOnWeb;
+
+  /// No description provided for @favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get favorite;
+
+  /// No description provided for @loadedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded'**
+  String get loadedBadge;
+
+  /// No description provided for @unknownMount.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown mount'**
+  String get unknownMount;
+
+  /// No description provided for @mountNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} mount'**
+  String mountNamed(String name);
+
+  /// No description provided for @builtInLens.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in {focal} {aperture}'**
+  String builtInLens(String focal, String aperture);
+
+  /// No description provided for @serialValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial {serial}'**
+  String serialValue(String serial);
+
+  /// No description provided for @cameraSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera {serial}'**
+  String cameraSerial(String serial);
+
+  /// No description provided for @lensSerial.
+  ///
+  /// In en, this message translates to:
+  /// **'Lens {serial}'**
+  String lensSerial(String serial);
+
+  /// No description provided for @shortIdValue.
+  ///
+  /// In en, this message translates to:
+  /// **'ID {id}'**
+  String shortIdValue(String id);
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/film_stock_repository.dart';
 import 'package:rollbound/data/repositories/gear_repository.dart';
+import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/features/auth/view_models/sign_in_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
@@ -109,6 +110,7 @@ class _MainAppState extends State<MainApp> {
                 now: widget.now,
               ),
               createStocksViewModel: () => StocksViewModel(repository: _stocks),
+              createGearViewModel: () => GearViewModel(repository: _gear),
               account: (_) => AccountScreen(
                 email: _session.email,
                 onLanguage: _session.setLanguage,

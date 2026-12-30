@@ -805,4 +805,58 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get archivedStocksLater => 'Các loại phim bạn lưu trữ sẽ hiện ở đây.';
+
+  @override
+  String get gear => 'Thiết bị';
+
+  @override
+  String get cameras => 'Máy ảnh';
+
+  @override
+  String get owned => 'Đang sở hữu';
+
+  @override
+  String get noCameras => 'Chưa có máy ảnh';
+
+  @override
+  String get addCamerasOnWeb => 'Thêm máy ảnh trên web.';
+
+  @override
+  String get favorite => 'Yêu thích';
+
+  @override
+  String get loadedBadge => 'Đang có phim';
+
+  @override
+  String get unknownMount => 'Ngàm không rõ';
+
+  @override
+  String mountNamed(String name) {
+    return 'Ngàm $name';
+  }
+
+  @override
+  String builtInLens(String focal, String aperture) {
+    return 'Ống kính liền $focal $aperture';
+  }
+
+  @override
+  String serialValue(String serial) {
+    return 'Số sê-ri $serial';
+  }
+
+  @override
+  String cameraSerial(String serial) {
+    return 'Máy $serial';
+  }
+
+  @override
+  String lensSerial(String serial) {
+    return 'Ống kính $serial';
+  }
+
+  @override
+  String shortIdValue(String id) {
+    return 'ID $id';
+  }
 }
