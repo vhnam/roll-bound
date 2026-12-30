@@ -12,6 +12,7 @@ import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
+import 'package:rollbound/ui/features/gear/views/camera_screen.dart';
 
 /// The account's cameras and lenses: the owned ones, then those previously owned.
 class GearScreen extends StatefulWidget {
@@ -95,7 +96,7 @@ class _GearScreenState extends State<GearScreen> {
                           description: text.addCamerasOnWeb,
                         ),
                         row: (camera, shortId) =>
-                            _cameraRow(text, camera, shortId),
+                            _cameraRow(context, text, camera, shortId),
                       ),
                       _list(
                         context,
@@ -207,7 +208,12 @@ class _GearScreenState extends State<GearScreen> {
     );
   }
 
-  Widget _cameraRow(AppLocalizations text, Camera camera, String? shortId) {
+  Widget _cameraRow(
+    BuildContext context,
+    AppLocalizations text,
+    Camera camera,
+    String? shortId,
+  ) {
     final lens = camera.builtInLens;
     final serials = [
       if (camera.serialNumber case final serial?)
@@ -218,6 +224,7 @@ class _GearScreenState extends State<GearScreen> {
       text,
       camera,
       key: 'camera-${camera.id}',
+      onTap: () => openCamera(context, camera),
       details: [
         [
           text.formatName(selectKey(camera.format)),
@@ -260,8 +267,10 @@ class _GearScreenState extends State<GearScreen> {
     required List<String> details,
     required String? shortId,
     bool loaded = false,
+    VoidCallback? onTap,
   }) => ListTile(
     key: Key(key),
+    onTap: onTap,
     title: Text(item.title),
     subtitle: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

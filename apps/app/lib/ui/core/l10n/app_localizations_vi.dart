@@ -874,4 +874,83 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get noLensesFound => 'Không tìm thấy ống kính';
+
+  @override
+  String get specifications => 'Thông số';
+
+  @override
+  String get brand => 'Hãng';
+
+  @override
+  String get model => 'Mẫu';
+
+  @override
+  String get nickname => 'Tên bạn đặt';
+
+  @override
+  String get serialNumber => 'Số sê-ri';
+
+  @override
+  String get cameraSerialNumber => 'Số sê-ri máy ảnh';
+
+  @override
+  String get lensSerialNumber => 'Số sê-ri ống kính';
+
+  @override
+  String get lensType => 'Loại ống kính';
+
+  @override
+  String get interchangeableLens => 'Ống kính rời';
+
+  @override
+  String get fixedLens => 'Ống kính liền';
+
+  @override
+  String get mount => 'Ngàm';
+
+  @override
+  String get builtInLensName => 'Tên ống kính liền';
+
+  @override
+  String get focalLength => 'Tiêu cự';
+
+  @override
+  String get maxAperture => 'Khẩu độ lớn nhất';
+
+  @override
+  String get apertureMarkings => 'Các mức khẩu độ';
+
+  @override
+  String get shutterSpeeds => 'Tốc độ màn trập';
+
+  @override
+  String get ownership => 'Sở hữu';
+
+  @override
+  String get status => 'Trạng thái';
+
+  @override
+  String get condition => 'Tình trạng';
+
+  @override
+  String conditionName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'mint': 'Như mới',
+      'excellent': 'Rất tốt',
+      'good': 'Tốt',
+      'fair': 'Trung bình',
+      'poor': 'Kém',
+      'other': '$code',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get purchaseDate => 'Ngày mua';
+
+  @override
+  String get purchasePrice => 'Giá mua';
+
+  @override
+  String get gearOnWeb => 'Máy ảnh và ống kính được thêm và sửa trên web.';
 }

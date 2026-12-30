@@ -7,6 +7,8 @@ String rollFormatOf(String cameraFormat) =>
 
 /// The lens that is part of a camera.
 typedef BuiltInLens = ({
+  String name,
+  List<num> apertures,
   num focalMinMm,
   num focalMaxMm,
   num maxApertureWide,
@@ -24,6 +26,13 @@ class Camera with OwnedGear {
     this.mountName,
     this.builtInLens,
     this.loaded = false,
+    this.shutterSpeeds = const [],
+    this.hasBulb = false,
+    this.hasTime = false,
+    this.purchaseDate,
+    this.purchasePrice,
+    this.condition,
+    this.notes,
     required this.format,
     required this.favorite,
     required this.owned,
@@ -40,6 +49,14 @@ class Camera with OwnedGear {
 
   /// Null for an interchangeable camera.
   final BuiltInLens? builtInLens;
+
+  /// Reduced fractions of a second, such as “1/125”, longest first.
+  final List<String> shutterSpeeds;
+  final bool hasBulb, hasTime;
+
+  /// Null when not recorded.
+  final String? purchaseDate, condition, notes;
+  final Money? purchasePrice;
 
   /// Holds a film now.
   final bool loaded;

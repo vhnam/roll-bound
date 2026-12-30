@@ -119,6 +119,9 @@ Map<String, Object?> camera(
   'format': '120',
   'favorite': false,
   'loaded': false,
+  'shutterSpeeds': <String>[],
+  'hasBulb': false,
+  'hasTime': false,
   ...fields,
 };
 
@@ -2817,6 +2820,8 @@ void main() {
             'favorite': true,
             'serialNumber': 'C-1',
             'builtInLens': {
+              'name': 'Pocket Lens',
+              'apertures': <num>[],
               'focalMinMm': 40,
               'focalMaxMm': 40,
               'maxApertureWide': 1.7,
@@ -2956,6 +2961,8 @@ void main() {
           camera('pocket', 'Pocket', {
             'brand': 'Canon',
             'builtInLens': {
+              'name': 'Pocket Lens',
+              'apertures': <num>[],
               'focalMinMm': 40,
               'focalMaxMm': 40,
               'maxApertureWide': 1.7,
@@ -2997,6 +3004,85 @@ void main() {
         await tap(tester, 'lenses-clear');
         expect(find.byKey(const Key('lens-wide')), findsOneWidget);
         expect((number('cameras'), number('lenses')), ('2', '2'));
+      });
+
+      testWidgets('shows what a fixed-lens camera records', (tester) async {
+        server.cameras = [
+          camera('fixed', 'Pocket', {
+            'ownership': 'previouslyOwned',
+            'serialNumber': 'C-1',
+            'builtInLens': {
+              'name': 'Canon 40mm',
+              'apertures': [1.7, 2.8],
+              'focalMinMm': 40,
+              'focalMaxMm': 40,
+              'maxApertureWide': 1.7,
+              'maxApertureTele': null,
+              'serialNumber': 'L-2',
+            },
+            'shutterSpeeds': ['2/1', '7/10', '1/125'],
+            'hasBulb': true,
+            'hasTime': true,
+            'condition': 'good',
+            'purchaseDate': '2024-03-12',
+            'purchasePrice': {'amount': '120', 'currency': 'USD'},
+            'notes': '**Sticky** shutter',
+          }),
+        ];
+        await openGear(tester);
+        final sent = server.requests.length;
+        await tap(tester, 'camera-fixed');
+        final text = lookupAppLocalizations(Locale(language));
+        final details = find.byKey(const Key('camera-details'));
+
+        for (final value in [
+          text.previouslyOwned,
+          'Canon 40mm',
+          '40 mm',
+          'f/1.7',
+          'f/2.8',
+          'C-1',
+          'L-2',
+          '2s',
+          '0.7s',
+          '1/125',
+          'B',
+          'T',
+          text.conditionName('good'),
+          formatDate('2024-03-12', language),
+          formatMoney('120', 'USD', language),
+          '**Sticky** shutter',
+          text.gearOnWeb,
+        ]) {
+          expect(shows(details, value), findsWidgets, reason: value);
+        }
+        expect(find.byKey(const Key('field-mount')), findsNothing);
+        expect(server.requests, hasLength(sent));
+      });
+
+      testWidgets('leaves out what an interchangeable camera has not', (
+        tester,
+      ) async {
+        server.cameras = [
+          camera('body', 'Body', {'mountName': 'Leica M'}),
+        ];
+        await openGear(tester);
+        await tap(tester, 'camera-body');
+
+        expect(
+          shows(find.byKey(const Key('field-mount')), 'Leica M'),
+          findsOneWidget,
+        );
+        for (final absent in [
+          'field-serial',
+          'field-lensName',
+          'field-condition',
+          'field-notes',
+          'section-speeds',
+          'section-markings',
+        ]) {
+          expect(find.byKey(Key(absent)), findsNothing, reason: absent);
+        }
       });
     });
   }

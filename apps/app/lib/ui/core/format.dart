@@ -36,3 +36,11 @@ String formatFocalLength(num min, num max) =>
 /// “f/1.8”, “f/3.5–4.5”.
 String formatMaxAperture(num wide, num? tele) =>
     tele == null || tele == wide ? 'f/$wide' : 'f/$wide–$tele';
+
+/// The web's `formatSpeed`: a speed as written on a dial, “1/125”, “0.7s”.
+String formatSpeed(String speed) {
+  final [numerator, denominator] = speed.split('/').map(int.parse).toList();
+  if (numerator == 1 && denominator > 1) return speed;
+  final seconds = double.parse((numerator / denominator).toStringAsFixed(3));
+  return '${seconds == seconds.roundToDouble() ? seconds.round() : seconds}s';
+}

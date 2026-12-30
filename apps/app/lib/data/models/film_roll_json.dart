@@ -2,7 +2,7 @@ import 'package:rollbound/domain/models/film_roll.dart';
 
 // The fields the app shows of `filmRollSchema`, in packages/contracts.
 
-Money? _money(Object? json) => json == null
+Money? moneyFromJson(Object? json) => json == null
     ? null
     : (
         amount: (json as Map)['amount'].toString(),
@@ -25,7 +25,7 @@ FilmRoll filmRollFromJson(Map<String, dynamic> json) => FilmRoll(
   notes: json['notes'] as String?,
   receivedDate: json['receivedDate'] as String?,
   source: json['source'] as String?,
-  purchasePrice: _money(json['purchasePrice']),
+  purchasePrice: moneyFromJson(json['purchasePrice']),
   expiryYear: json['expiryYear'] as int?,
   expiryMonth: json['expiryMonth'] as int?,
   shootingIso: json['shootingIso'] as int?,
@@ -38,7 +38,7 @@ FilmRoll filmRollFromJson(Map<String, dynamic> json) => FilmRoll(
   negativeCode: json['negativeCode'] as String?,
   processingNotes: json['processingNotes'] as String?,
   developedDate: json['developedDate'] as String?,
-  processingCost: _money(json['processingCost']),
+  processingCost: moneyFromJson(json['processingCost']),
   loading: json['loading'] == null
       ? null
       : _loading(json['loading'] as Map<String, dynamic>),
@@ -78,6 +78,6 @@ Scan _scan(Map<String, dynamic> json) => Scan(
   scannerName: json['scannerName'] as String?,
   scannerArchived: json['scannerStatus'] == 'archived',
   scanDate: json['scanDate'] as String?,
-  cost: _money(json['cost']),
+  cost: moneyFromJson(json['cost']),
   notes: json['notes'] as String?,
 );
