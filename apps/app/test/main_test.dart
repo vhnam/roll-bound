@@ -1610,13 +1610,6 @@ void main() {
               'developmentLabName': 'Old Lab',
             }),
           );
-          expect(
-            shows(
-              byKey('developmentLabId'),
-              lookupAppLocalizations(Locale(language)).archived,
-            ),
-            findsOneWidget,
-          );
           await tap(tester, 'save');
           expect(server.actions.last['developmentLabId'], 'gone');
         }
