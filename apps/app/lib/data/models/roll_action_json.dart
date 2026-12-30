@@ -18,6 +18,11 @@ Map<String, Object?> actionToJson(ActionInput input, int expectedVersion) => {
       'exposedFrames': input.exposedFrames,
       'shootingNotes': input.shootingNotes,
     },
+    DiscardInput() => {
+      'reason': input.reason,
+      'unloadedDate': ?input.unloadedDate,
+    },
+    ReturnToStockInput() => const <String, Object?>{},
     DevelopmentInput() => {
       'developmentLabId': input.developmentLabId,
       'selfDeveloped': input.selfDeveloped,

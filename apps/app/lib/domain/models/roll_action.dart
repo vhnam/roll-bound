@@ -1,14 +1,27 @@
 import 'package:rollbound/domain/models/film_roll.dart';
 
 /// The actions the app records.
-enum RollAction { load, unload, sendToLab, markDeveloped }
+enum RollAction {
+  load,
+  unload,
+  sendToLab,
+  markDeveloped,
+  discard,
+  returnToStock,
+}
 
 /// The contract's `FILM_ROLL_ACTIONS_BY_STATUS`, for the actions the app has.
 List<RollAction> actionsFor(String status) => switch (status) {
-  'inStock' => const [RollAction.load],
-  'loaded' => const [RollAction.unload],
-  'exposed' => const [RollAction.sendToLab, RollAction.markDeveloped],
-  'sentToLab' => const [RollAction.markDeveloped],
+  'inStock' => const [RollAction.load, RollAction.discard],
+  'loaded' => const [RollAction.unload, RollAction.discard],
+  'exposed' => const [
+    RollAction.sendToLab,
+    RollAction.markDeveloped,
+    RollAction.discard,
+  ],
+  'sentToLab' => const [RollAction.markDeveloped, RollAction.discard],
+  'developed' => const [RollAction.discard],
+  'discarded' => const [RollAction.returnToStock],
   _ => const [],
 };
 
@@ -68,6 +81,34 @@ class UnloadInput extends ActionInput {
       roll.loading?.unloadedDate == unloadedDate &&
       roll.loading?.exposedFrames == exposedFrames &&
       roll.loading?.shootingNotes == shootingNotes;
+}
+
+class DiscardInput extends ActionInput {
+  const DiscardInput({required this.reason, required this.unloadedDate});
+
+  final String reason;
+
+  /// Only for a loaded roll: the photographer's day, which the server cannot
+  /// know.
+  final String? unloadedDate;
+
+  @override
+  RollAction get action => RollAction.discard;
+
+  /// The server appends the reason to the roll's notes.
+  @override
+  bool isRecordedOn(FilmRoll roll) =>
+      roll.status == 'discarded' && roll.notes?.endsWith(reason) == true;
+}
+
+class ReturnToStockInput extends ActionInput {
+  const ReturnToStockInput();
+
+  @override
+  RollAction get action => RollAction.returnToStock;
+
+  @override
+  bool isRecordedOn(FilmRoll roll) => roll.status == 'inStock';
 }
 
 /// Send to lab and Mark developed, which send the same fields: every one of the

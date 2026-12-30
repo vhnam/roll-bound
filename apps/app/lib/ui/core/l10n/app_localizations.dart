@@ -1057,6 +1057,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave'**
   String get leave;
+
+  /// No description provided for @discardRoll.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard roll'**
+  String get discardRoll;
+
+  /// No description provided for @discardReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get discardReason;
+
+  /// No description provided for @enterReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reason.'**
+  String get enterReason;
+
+  /// No description provided for @saveDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Save discard'**
+  String get saveDiscard;
+
+  /// No description provided for @rollDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll discarded.'**
+  String get rollDiscarded;
+
+  /// No description provided for @returnToStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to stock'**
+  String get returnToStock;
+
+  /// No description provided for @rollReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll returned to stock.'**
+  String get rollReturned;
 }
 
 class _AppLocalizationsDelegate

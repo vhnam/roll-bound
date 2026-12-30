@@ -577,4 +577,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leave => 'Leave';
+
+  @override
+  String get discardRoll => 'Discard roll';
+
+  @override
+  String get discardReason => 'Reason';
+
+  @override
+  String get enterReason => 'Enter a reason.';
+
+  @override
+  String get saveDiscard => 'Save discard';
+
+  @override
+  String get rollDiscarded => 'Roll discarded.';
+
+  @override
+  String get returnToStock => 'Return to stock';
+
+  @override
+  String get rollReturned => 'Roll returned to stock.';
 }

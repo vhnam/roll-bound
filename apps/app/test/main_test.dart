@@ -396,6 +396,11 @@ class FakeServer {
           ])
             key: body[key],
         },
+        'discard' => {
+          'status': 'discarded',
+          'notes': [found['notes'], body['reason']].nonNulls.join('\n\n'),
+        },
+        'returnToStock' => {'status': 'inStock'},
         _ => throw StateError('action ${body['action']}'),
       },
     };
@@ -1276,12 +1281,12 @@ void main() {
         tester,
       ) async {
         for (final (status, offered) in [
-          ('inStock', ['load']),
-          ('loaded', ['unload']),
-          ('exposed', ['sendToLab', 'markDeveloped']),
-          ('sentToLab', ['markDeveloped']),
-          ('developed', <String>[]),
-          ('discarded', <String>[]),
+          ('inStock', ['load', 'discard']),
+          ('loaded', ['unload', 'discard']),
+          ('exposed', ['sendToLab', 'markDeveloped', 'discard']),
+          ('sentToLab', ['markDeveloped', 'discard']),
+          ('developed', ['discard']),
+          ('discarded', ['returnToStock']),
         ]) {
           server.rolls = [
             roll('AAAAA1', {'status': status}),
@@ -1293,6 +1298,8 @@ void main() {
             'unload',
             'sendToLab',
             'markDeveloped',
+            'discard',
+            'returnToStock',
           ]) {
             expect(
               byKey('action-$action'),
@@ -1519,6 +1526,72 @@ void main() {
         });
         expect(shows(byKey('field-exposedFrames'), '10'), findsOneWidget);
         expect(byKey('action-unload'), findsNothing);
+      });
+
+      testWidgets('discards a loaded roll with a reason and today', (
+        tester,
+      ) async {
+        server.rolls = [loaded()];
+        await openDetails(tester);
+        await tap(tester, 'action-discard');
+        await enter(tester, 'reason', '  ');
+        await tap(tester, 'save');
+        expect(server.actions, isEmpty, reason: 'no reason');
+
+        await enter(tester, 'reason', ' Fogged ');
+        await tap(tester, 'save');
+
+        expect(server.actions.single, {
+          'action': 'discard',
+          'expectedVersion': 1,
+          'reason': 'Fogged',
+          'unloadedDate': '2026-06-30',
+        });
+        expect(byKey('action-returnToStock'), findsOneWidget);
+      });
+
+      testWidgets('discards an unloaded roll without a date', (tester) async {
+        server.rolls = [roll('AAAAA1')];
+        await openDetails(tester);
+        await tap(tester, 'action-discard');
+        await enter(tester, 'reason', 'Damaged');
+        await tap(tester, 'save');
+
+        expect(server.actions.single, {
+          'action': 'discard',
+          'expectedVersion': 1,
+          'reason': 'Damaged',
+        });
+      });
+
+      testWidgets('returns a discarded roll to stock', (tester) async {
+        server.rolls = [
+          roll('AAAAA1', {'status': 'discarded'}),
+        ];
+        await openDetails(tester);
+        await tap(tester, 'action-returnToStock');
+        await tap(tester, 'save');
+
+        expect(server.actions.single, {
+          'action': 'returnToStock',
+          'expectedVersion': 1,
+        });
+        expect(byKey('action-load'), findsOneWidget);
+      });
+
+      testWidgets('takes a lost discard or return for saved', (tester) async {
+        server.rolls = [
+          roll('AAAAA1', {'notes': 'Bought in Hanoi'}),
+        ];
+        await openDetails(tester);
+        for (final action in ['discard', 'returnToStock']) {
+          await tap(tester, 'action-$action');
+          if (action == 'discard') await enter(tester, 'reason', 'Damaged');
+          server.loseNextAnswer = true;
+          await tap(tester, 'save');
+          expect(byKey('save'), findsNothing, reason: action);
+        }
+        expect(server.actions, hasLength(2));
       });
 
       testWidgets('keeps the entries of a failed save and retries it', (

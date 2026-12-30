@@ -565,4 +565,25 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get leave => 'Rời đi';
+
+  @override
+  String get discardRoll => 'Bỏ cuộn phim';
+
+  @override
+  String get discardReason => 'Lý do';
+
+  @override
+  String get enterReason => 'Nhập lý do.';
+
+  @override
+  String get saveDiscard => 'Xác nhận bỏ cuộn phim';
+
+  @override
+  String get rollDiscarded => 'Đã bỏ cuộn phim.';
+
+  @override
+  String get returnToStock => 'Trả về kho';
+
+  @override
+  String get rollReturned => 'Đã trả cuộn phim về kho.';
 }
