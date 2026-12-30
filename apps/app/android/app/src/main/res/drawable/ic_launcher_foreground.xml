@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Paths from apps/app/icon/icon.svg, scaled into the adaptive icon safe zone. -->
+    <group android:scaleX="0.064" android:scaleY="0.064" android:translateX="21.2" android:translateY="22.4">
+        <path android:fillColor="#FF6300" android:pathData="M280 146q0-10 10-10h174q10 0 10 10v66h114q20 0 20 20v46H146v-46q0-20 20-20h114zM169 297h401v471H169zM146 786h462v46q0 20-20 20H166q-20 0-20-20z" />
+        <path android:fillColor="#F7ECD5" android:fillType="evenOdd" android:pathData="M594 317h264q20 0 20 20v216q0 20-20 20h-30C700 573 650 640 594 750zM639 359h72v75h-72zM769 359h72v75h-72z" />
+    </group>
+</vector>

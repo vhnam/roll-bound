@@ -11,6 +11,7 @@ ignorePaths:
   - apps/app/android/**
   - apps/app/ios/**
   - apps/app/.metadata
+  - apps/app/.gitignore
   - apps/app/analysis_options.yaml
   - apps/app/pubspec.lock
   # Font licenses, as published.
