@@ -20,6 +20,7 @@ import type { RollFormValues } from '#/features/film-rolls/lib/roll-values';
 import { CurrencyField } from '#/shared/components/form/currency-field';
 import { DatePickerField } from '#/shared/components/form/date-picker-field';
 import { InputField } from '#/shared/components/form/input-field';
+import { RichTextField } from '#/shared/components/form/rich-text-field';
 import { SelectField } from '#/shared/components/form/select-field';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -125,11 +126,14 @@ export function ShootingFields({
             placeholder={translate('framesPlaceholder')}
             type="number"
           />
-          <InputField
+          <RichTextField
             control={form.control}
             name="shootingNotes"
             label={translate('shootingNotes')}
             placeholder={translate('shootingNotesPlaceholder')}
+            description={translate('notesHelp')}
+            maxLength={1000}
+            variant="notes"
           />
         </>
       )}
@@ -197,10 +201,13 @@ export function ProcessingFields({
           label={translate('negativeCode')}
         />
       )}
-      <InputField
+      <RichTextField
         control={form.control}
         name="processingNotes"
         label={translate('processingNotes')}
+        description={translate('notesHelp')}
+        maxLength={1000}
+        variant="notes"
       />
       <DatePickerField
         control={form.control}
