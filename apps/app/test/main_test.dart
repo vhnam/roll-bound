@@ -427,6 +427,9 @@ void main() {
             'developmentLabName': 'Corner Lab',
           }),
           roll('CCCCC3', {
+            'scans': [
+              scan({'labName': 'Pixel Lab'}),
+            ],
             'stock': {
               'id': 'stock-hp5',
               'brand': 'Ilford',
@@ -444,6 +447,7 @@ void main() {
           (' ilford hp5 ', 'CCCCC3'),
           ('mamiya', 'BBBBB2'),
           ('corner lab', 'BBBBB2'),
+          ('pixel lab', 'CCCCC3'),
         ]) {
           await search(tester, term);
           expect(row(found), findsOneWidget, reason: term);
