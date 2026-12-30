@@ -1773,7 +1773,19 @@
     "submissionDateNotRecorded": "Submission date not recorded",
     "daysAtLab": "{days, plural, one {# day} other {# days}} since submission",
     "expiringTitle": "Shoot first",
-    "expiringGroup": "{count, plural, one {# roll} other {# rolls}} · earliest expiry {date}"
+    "expiringGroup": "{count, plural, one {# roll} other {# rolls}} · earliest expiry {date}",
+    "stats": {
+      "totalSpent": "Total spent",
+      "rolls": "Rolls",
+      "brandTitle": "Film by brand",
+      "brand": "Brand",
+      "sourceTitle": "Film spending by source",
+      "source": "Source",
+      "sourceNotRecorded": "Source not recorded",
+      "rollCount": "{count, plural, one {# roll} other {# rolls}}",
+      "spent": "{amount} spent",
+      "average": "{amount} average per priced roll"
+    }
   },
   "labReceipts": {
     "title": "Receipts",

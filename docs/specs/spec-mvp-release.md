@@ -63,6 +63,7 @@ Photographers can choose a shared mount when adding gear and use the entire web 
 - Keep rolls with unknown details visible. Indicate missing information without guessing. A scan's lab never substitutes for the development lab. Adding a scan alone does not remove a roll from Sent to lab.
 - Group In stock rolls classified as Expires soon by stock and format. Show the count and earliest applicable expiry per group. Link to the matching available rolls with the expiry filter applied. Reuse inventory's three-month rule. Never infer a missing month.
 - In By roll inventory, restore the recorded Camera column and show the development lab when known. Distinguish Self-developed from an unknown lab. Keep historical camera titles after unloading or renaming. Preserve By stock grouping, search, filters, sorting and navigation state.
+- Show statistics from the same rolls. See [Home Statistics](spec-home-statistics.md).
 - Home and inventory use the existing shared film roll list query. Home can ship independently of the cleanup of other readers in [Web Bundle Size](spec-web-bundle-size.md) 04. Reuse existing query refresh and confirmed action behavior. Do not maintain separate dashboard totals.
 
 ### Adding a missing camera
@@ -125,7 +126,7 @@ Before inviting beta users, run the following checks on the same release candida
 
 - Native mobile apps, a full responsive redesign, per-frame logging, image hosting and social features.
 - Lab Receipts and User Management remain deferred until after the MVP. Existing account settings and administrator access to Mounts stay in scope.
-- Spending reports, subscriptions and languages beyond English and Vietnamese.
+- Spending reports beyond Home's film purchase totals by source, subscriptions and languages beyond English and Vietnamese.
 - CSV export, new quick actions, analytics infrastructure and automated reminders. Reconsider these with beta evidence.
 - Changes to the one-loading rule, scan history, camera eligibility or workspace permissions.
 
