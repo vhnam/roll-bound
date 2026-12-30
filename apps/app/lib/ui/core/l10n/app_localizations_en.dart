@@ -690,6 +690,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noStocksFound => 'No film stocks found';
 
   @override
+  String get manufacturer => 'Manufacturer';
+
+  @override
+  String get originalStock => 'Original film stock';
+
+  @override
+  String get filmTypeLabel => 'Film type';
+
+  @override
+  String get boxIso => 'Box ISO';
+
+  @override
+  String get stillFormats => 'Still formats';
+
+  @override
+  String get motionFormats => 'Motion-picture formats';
+
+  @override
+  String get processRecommendations => 'Process recommendations';
+
+  @override
+  String get colorBalance => 'Color balance';
+
+  @override
+  String colorBalanceName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'daylight': 'Daylight',
+      'tungsten': 'Tungsten',
+      'other': 'Unspecified',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get productionStatus => 'Production status';
+
+  @override
+  String productionStatusName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'inProduction': 'In production',
+      'discontinued': 'Discontinued',
+      'other': 'Unknown',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get productWebsite => 'Product website';
+
+  @override
+  String get stockWasArchived => 'This film stock was archived.';
+
+  @override
+  String get youArchivedStock => 'You archived this film stock.';
+
+  @override
+  String get stocksOnWeb => 'Film stocks are added and edited on the web.';
+
+  @override
+  String get stockFailed => 'Couldn\'t load this film stock.';
+
+  @override
+  String get stockSource => 'Source';
+
+  @override
   String get noStocks => 'No film stocks yet';
 
   @override

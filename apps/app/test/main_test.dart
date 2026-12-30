@@ -192,6 +192,10 @@ class FakeServer {
   var stocks = <Map<String, Object?>>[stock('stock-portra', 'Portra 400')];
   bool stocksFail = false;
 
+  /// Stocks that only their own route answers, by ID.
+  var otherStocks = <String, Map<String, Object?>>{};
+  bool stockFails = false;
+
   /// Holds the film roll list back until completed.
   Completer<void>? held;
 
@@ -272,6 +276,11 @@ class FakeServer {
         return http.Response(body, 200);
       default:
         final path = request.url.pathSegments;
+        if (path.length == 3 && path[1] == 'film-stocks') {
+          if (stockFails) return http.Response('{}', 500);
+          final body = jsonEncode(otherStocks[path.last]);
+          return http.Response.bytes(utf8.encode(body), 200);
+        }
         if (path.length == 4 && path.last == 'actions') {
           return _act(path[2], jsonDecode(request.body));
         }
@@ -2636,6 +2645,57 @@ void main() {
         await tap(tester, 'stocks-clear');
         expect(item('nc'), findsOneWidget);
         expect(tabCount(tester, 'all'), '3');
+      });
+
+      Finder field(String name) => find.byKey(Key('field-$name'));
+
+      testWidgets('shows what a stock records', (tester) async {
+        final text = lookupAppLocalizations(Locale(language));
+        server.stocks = [
+          stock('stock-bare', 'Bare', {'formats': <String>[]}),
+          stock('stock-full', 'Full', {
+            'scope': 'personal',
+            'boxIso': {'min': 320, 'max': 320, 'label': '320D'},
+            'processRecommendations': [
+              {'process': 'C-41', 'recommendedShootingIso': 320},
+              {'process': 'ECN-2', 'recommendedShootingIso': 250},
+              {'process': 'E-6', 'recommendedShootingIso': null},
+            ],
+            'originalStock': {
+              'id': 'stock-vision',
+              'brand': 'Kodak',
+              'name': 'Vision3',
+            },
+          }),
+        ];
+        server.otherStocks = {
+          'stock-vision': stock('stock-vision', 'Vision3', {
+            'status': 'archived',
+          }),
+        };
+        await openStocks(tester);
+
+        await tap(tester, 'stock-stock-bare');
+        for (final name in ['filmType', 'boxIso', 'processes']) {
+          expect(shows(field(name), text.notSet), findsOneWidget);
+        }
+        expect(field('formats'), findsNothing);
+        expect(field('manufacturer'), findsNothing);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+
+        await tap(tester, 'stock-stock-full');
+        expect(shows(field('boxIso'), '320D'), findsOneWidget);
+        expect(shows(field('processes'), 'C-41 · ISO 320'), findsOneWidget);
+        expect(shows(field('source'), text.mine), findsOneWidget);
+
+        server.stockFails = true;
+        await tap(tester, 'original-stock');
+        expect(find.byKey(const Key('stock-failed')), findsOneWidget);
+        server.stockFails = false;
+        await tap(tester, 'stock-retry');
+        expect(find.byKey(const Key('stock-archived')), findsOneWidget);
+        expect(server.requests.last.url.path, '/api/film-stocks/stock-vision');
       });
 
       testWidgets('asks to sign in when the session has ended', (tester) async {

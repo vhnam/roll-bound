@@ -319,6 +319,38 @@
   },
   "searchStocks": "Brand, name or manufacturer",
   "noStocksFound": "No film stocks found",
+  "manufacturer": "Manufacturer",
+  "originalStock": "Original film stock",
+  "filmTypeLabel": "Film type",
+  "boxIso": "Box ISO",
+  "stillFormats": "Still formats",
+  "motionFormats": "Motion-picture formats",
+  "processRecommendations": "Process recommendations",
+  "colorBalance": "Color balance",
+  "colorBalanceName": "{code, select, daylight{Daylight} tungsten{Tungsten} other{Unspecified}}",
+  "@colorBalanceName": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "productionStatus": "Production status",
+  "productionStatusName": "{code, select, inProduction{In production} discontinued{Discontinued} other{Unknown}}",
+  "@productionStatusName": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "description": "Description",
+  "productWebsite": "Product website",
+  "stockWasArchived": "This film stock was archived.",
+  "youArchivedStock": "You archived this film stock.",
+  "stocksOnWeb": "Film stocks are added and edited on the web.",
+  "stockFailed": "Couldn't load this film stock.",
+  "stockSource": "Source",
   "noStocks": "No film stocks yet",
   "noCatalogStocks": "No catalog stocks yet",
   "noOwnStocks": "No film stocks of your own",

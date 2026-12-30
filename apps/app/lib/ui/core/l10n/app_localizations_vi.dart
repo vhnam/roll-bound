@@ -678,6 +678,74 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noStocksFound => 'Không tìm thấy loại phim nào';
 
   @override
+  String get manufacturer => 'Nhà sản xuất';
+
+  @override
+  String get originalStock => 'Phim gốc';
+
+  @override
+  String get filmTypeLabel => 'Loại phim';
+
+  @override
+  String get boxIso => 'ISO ghi trên hộp';
+
+  @override
+  String get stillFormats => 'Khổ phim ảnh tĩnh';
+
+  @override
+  String get motionFormats => 'Khổ phim điện ảnh';
+
+  @override
+  String get processRecommendations => 'Quy trình khuyến nghị';
+
+  @override
+  String get colorBalance => 'Cân bằng màu';
+
+  @override
+  String colorBalanceName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'daylight': 'Ánh sáng ban ngày',
+      'tungsten': 'Đèn tungsten',
+      'other': 'Không xác định',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get productionStatus => 'Tình trạng sản xuất';
+
+  @override
+  String productionStatusName(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'inProduction': 'Đang sản xuất',
+      'discontinued': 'Đã ngừng sản xuất',
+      'other': 'Không rõ',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get description => 'Mô tả';
+
+  @override
+  String get productWebsite => 'Trang web sản phẩm';
+
+  @override
+  String get stockWasArchived => 'Loại phim này đã được lưu trữ.';
+
+  @override
+  String get youArchivedStock => 'Bạn đã lưu trữ loại phim này.';
+
+  @override
+  String get stocksOnWeb => 'Thêm và sửa loại phim trên web.';
+
+  @override
+  String get stockFailed => 'Không tải được loại phim này.';
+
+  @override
+  String get stockSource => 'Nguồn';
+
+  @override
   String get noStocks => 'Chưa có loại phim nào';
 
   @override

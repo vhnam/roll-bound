@@ -27,6 +27,19 @@ class StocksViewModel extends ChangeNotifier {
     _notify();
   }
 
+  /// One of the stocks already read, else null.
+  FilmStock? find(String id) =>
+      _all?.where((stock) => stock.id == id).firstOrNull;
+
+  /// One stock that is not in the list. Null when it cannot be read.
+  Future<FilmStock?> fetch(String id) async {
+    try {
+      return await _repository.fetchStock(id);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Those that match the search, ordered by title. Archived stocks are only the account's own, under
   /// “archived”.
   List<FilmStock> inTab(String tab) => [

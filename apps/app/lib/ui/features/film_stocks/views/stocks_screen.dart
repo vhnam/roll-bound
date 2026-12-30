@@ -9,6 +9,7 @@ import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.dart';
+import 'package:rollbound/ui/features/film_stocks/views/stock_screen.dart';
 
 /// The catalog and the account's own film stocks, in source tabs, by brand.
 class StocksScreen extends StatefulWidget {
@@ -166,7 +167,7 @@ class _StocksScreenState extends State<StocksScreen> {
             Section(
               title: _heading(group),
               divided: true,
-              children: [for (final stock in group) _row(text, stock)],
+              children: [for (final stock in group) _row(context, text, stock)],
             ),
         ],
       ),
@@ -210,7 +211,7 @@ class _StocksScreenState extends State<StocksScreen> {
     return shared ? '$brand · $manufacturer' : brand;
   }
 
-  Widget _row(AppLocalizations text, FilmStock stock) {
+  Widget _row(BuildContext context, AppLocalizations text, FilmStock stock) {
     // Still formats are tagged only beside motion-picture ones.
     final formats = [
       for (final format in stock.listedFormats)
@@ -221,6 +222,7 @@ class _StocksScreenState extends State<StocksScreen> {
     return ListTile(
       key: Key('stock-${stock.id}'),
       title: Text(stock.name),
+      onTap: () => openStock(context, stocks, stock.id),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

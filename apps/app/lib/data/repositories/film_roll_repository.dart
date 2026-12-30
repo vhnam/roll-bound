@@ -47,6 +47,16 @@ class FilmRollRepository {
   Future<List<FilmStock>> fetchStocks() =>
       _fetchList('/api/film-stocks', filmStockFromJson);
 
+  /// One stock, archived catalog ones too. Throws when it cannot be read.
+  Future<FilmStock> fetchStock(String id) async {
+    final path = '/api/film-stocks/$id';
+    final response = await _api.get(path);
+    if (response.statusCode != 200) throw http.ClientException(path);
+    return filmStockFromJson(
+      jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
+    );
+  }
+
   Future<List<T>> _fetchList<T>(
     String path,
     T Function(Map<String, dynamic> json) fromJson,
