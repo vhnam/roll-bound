@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/ui/core/design/tokens.dart';
 
-// The web theme, copied from packages/ui: globals.css (oklch there), fonts.ts and
+// The web theme, copied from packages/ui: globals.css (oklch there, in Display P3
+// here where sRGB cannot hold the color), fonts.ts and
 // the shapes of its components. Sizes are a phone's: 48 px controls and 14 px
 // text, where the web has 32 and 12.
 // shortcut: copied by hand, so a theme change on the web must be copied too;
@@ -41,11 +42,23 @@ class StatusColors extends ThemeExtension<StatusColors> {
 final lightTheme = _theme(
   const StatusColors(
     success: Color(0xFF016630),
-    warning: Color(0xFF894B00),
+    warning: Color.from(
+      alpha: 1,
+      red: 0.503,
+      green: 0.305,
+      blue: 0.076,
+      colorSpace: ColorSpace.displayP3,
+    ),
     info: Color(0xFF1447E6),
   ),
   const ColorScheme.light(
-    primary: Color(0xFFCA3500),
+    primary: Color.from(
+      alpha: 1,
+      red: 0.73,
+      green: 0.257,
+      blue: 0.051,
+      colorSpace: ColorSpace.displayP3,
+    ),
     onPrimary: Color(0xFFFFF7ED),
     secondary: Color(0xFFF4F4F5),
     onSecondary: Color(0xFF18181B),
@@ -56,7 +69,13 @@ final lightTheme = _theme(
     surfaceContainerLow: Color(0xFFFFFFFF),
     surfaceContainerHighest: Color(0xFFF3F1F1),
     onSurfaceVariant: Color(0xFF7C6D67),
-    error: Color(0xFFC10007),
+    error: Color.from(
+      alpha: 1,
+      red: 0.693,
+      green: 0.116,
+      blue: 0.105,
+      colorSpace: ColorSpace.displayP3,
+    ),
     onError: Color(0xFFFFFFFF),
     outline: Color(0xFFE8E4E3),
     outlineVariant: Color(0xFFE8E4E3),
@@ -66,8 +85,20 @@ final lightTheme = _theme(
 final darkTheme = _theme(
   const StatusColors(
     success: Color(0xFF05DF72),
-    warning: Color(0xFFFDC700),
-    info: Color(0xFF51A2FF),
+    warning: Color.from(
+      alpha: 1,
+      red: 0.96,
+      green: 0.79,
+      blue: 0.059,
+      colorSpace: ColorSpace.displayP3,
+    ),
+    info: Color.from(
+      alpha: 1,
+      red: 0.397,
+      green: 0.628,
+      blue: 0.992,
+      colorSpace: ColorSpace.displayP3,
+    ),
   ),
   const ColorScheme.dark(
     primary: Color(0xFF9F2D00),
@@ -81,7 +112,13 @@ final darkTheme = _theme(
     surfaceContainerLow: Color(0xFF1D1816),
     surfaceContainerHighest: Color(0xFF2B2422),
     onSurfaceVariant: Color(0xFFABA09C),
-    error: Color(0xFFFF6467),
+    error: Color.from(
+      alpha: 1,
+      red: 0.934,
+      green: 0.432,
+      blue: 0.423,
+      colorSpace: ColorSpace.displayP3,
+    ),
     onError: Color(0xFF0C0A09),
     outline: Color(0x26FFFFFF),
     outlineVariant: Color(0x1AFFFFFF),
