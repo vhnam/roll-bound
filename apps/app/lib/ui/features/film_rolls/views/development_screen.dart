@@ -8,12 +8,12 @@ import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.da
 import 'package:rollbound/ui/features/film_rolls/views/action_form.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 
-/// The contract's `FILM_PROCESSES`.
-const _processes = ['C-41', 'E-6', 'ECN-2', 'blackAndWhite', 'other'];
+/// The web's Development by.
+enum _Provider { unknown, lab, self }
 
 /// The fields of one processing form, as the photographer sees them.
 typedef _Entries = ({
-  String provider,
+  _Provider provider,
   String? labId,
   String? submissionDate,
   String? process,
@@ -27,10 +27,10 @@ typedef _Entries = ({
 
 _Entries _recorded(FilmRoll roll) => (
   provider: roll.selfDeveloped
-      ? 'self'
+      ? _Provider.self
       : roll.developmentLabId != null
-      ? 'lab'
-      : 'unknown',
+      ? _Provider.lab
+      : _Provider.unknown,
   labId: roll.developmentLabId,
   submissionDate: roll.submissionDate,
   process: roll.process,
@@ -63,7 +63,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
   /// The roll that the untouched fields show.
   late FilmRoll _shown = widget.rolls.roll(widget.rollId)!;
   late final _first = _recorded(_shown);
-  late String _provider = _first.provider;
+  late _Provider _provider = _first.provider;
   late String? _labId = _first.labId;
   late String? _submissionDate = _first.submissionDate;
   late String? _process = _first.process;
@@ -122,21 +122,17 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
     });
   }
 
-  /// Trimmed as the server stores it, so a retry can recognize it.
-  String? _trimmed(TextEditingController field) =>
-      field.text.trim().isEmpty ? null : field.text.trim();
-
   DevelopmentInput _input() {
-    final amount = _trimmed(_amount);
+    final amount = trimmedOrNull(_amount);
     return DevelopmentInput(
       action: widget.action,
-      developmentLabId: _provider == 'lab' ? _labId : null,
-      selfDeveloped: _provider == 'self',
+      developmentLabId: _provider == _Provider.lab ? _labId : null,
+      selfDeveloped: _provider == _Provider.self,
       submissionDate: _submissionDate,
       process: _process,
       pushPull: _pushPull,
-      negativeCode: _trimmed(_negativeCode),
-      processingNotes: _trimmed(_notes),
+      negativeCode: trimmedOrNull(_negativeCode),
+      processingNotes: trimmedOrNull(_notes),
       developedDate: _developedDate,
       processingCost: amount == null
           ? null
@@ -156,12 +152,12 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       savedMessage: _marking ? text.rollDeveloped : text.rollSentToLab,
       input: _input,
       fields: (context, errorFor) {
-        final self = _provider == 'self';
+        final self = _provider == _Provider.self;
         final lab = widget.rolls.labs
             ?.where((lab) => lab.id == _labId)
             .firstOrNull;
         return [
-          DropdownButtonFormField<String>(
+          DropdownButtonFormField<_Provider>(
             key: const Key('developmentBy'),
             initialValue: _provider,
             isExpanded: true,
@@ -170,13 +166,13 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
               errorText: errorFor('selfDeveloped'),
             ),
             items: [
-              _item('by-unknown', 'unknown', text.notRecorded),
-              _item('by-lab', 'lab', text.lab),
-              _item('by-self', 'self', text.selfDeveloped),
+              _item('by-unknown', _Provider.unknown, text.notRecorded),
+              _item('by-lab', _Provider.lab, text.lab),
+              _item('by-self', _Provider.self, text.selfDeveloped),
             ],
             onChanged: (provider) => setState(() => _provider = provider!),
           ),
-          if (_provider == 'lab') _labChoice(text, errorFor),
+          if (_provider == _Provider.lab) _labChoice(text, errorFor),
           // A recorded value stays in sight, and in the save, for Self too.
           if (!self || _submissionDate != null)
             DateField(
@@ -197,7 +193,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             ),
             items: [
               _item('process-none', null, text.notRecorded),
-              for (final process in _processes)
+              for (final process in filmProcesses)
                 _item(
                   'process-$process',
                   process,
@@ -206,7 +202,8 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
             ],
             onChanged: (process) => setState(() => _process = process),
           ),
-          if (_provider == 'lab' && lab != null) _services(context, text, lab),
+          if (_provider == _Provider.lab && lab != null)
+            _services(context, text, lab),
           DropdownButtonFormField<int>(
             key: const Key('pushPull'),
             initialValue: _pushPull,
@@ -232,17 +229,11 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
                 errorText: errorFor('negativeCode'),
               ),
             ),
-          TextFormField(
+          NotesField(
             key: const Key('processingNotes'),
             controller: _notes,
-            maxLength: 1000,
-            minLines: 3,
-            maxLines: null,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-              labelText: text.processingNotes,
-              errorText: errorFor('processingNotes'),
-            ),
+            label: text.processingNotes,
+            errorText: errorFor('processingNotes'),
           ),
           if (_marking) ...[
             DateField(
@@ -279,16 +270,11 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
         validator: (_) => _labId == null ? text.chooseLab : null,
         builder: (field) => Column(
           children: [
-            if (widget.rolls.fetchingLabs)
-              const CircularProgressIndicator()
-            else ...[
-              Text(text.labsFailed),
-              TextButton(
-                key: const Key('retry'),
-                onPressed: widget.rolls.loadLabs,
-                child: Text(text.retry),
-              ),
-            ],
+            ChoicesUnread(
+              fetching: widget.rolls.fetchingLabs,
+              message: text.labsFailed,
+              onRetry: widget.rolls.loadLabs,
+            ),
             if (field.errorText case final message?)
               Text(
                 message,

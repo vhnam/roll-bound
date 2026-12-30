@@ -258,3 +258,59 @@ class NumberField extends StatelessWidget {
     },
   );
 }
+
+/// Trimmed as the server stores it, so a retry can recognize it.
+String? trimmedOrNull(TextEditingController field) =>
+    field.text.trim().isEmpty ? null : field.text.trim();
+
+/// Optional notes, up to 1,000 characters.
+class NotesField extends StatelessWidget {
+  const NotesField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.errorText,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+    controller: controller,
+    maxLength: 1000,
+    minLines: 3,
+    maxLines: null,
+    textCapitalization: TextCapitalization.sentences,
+    decoration: InputDecoration(labelText: label, errorText: errorText),
+  );
+}
+
+/// In place of choices that are being read, or could not be.
+class ChoicesUnread extends StatelessWidget {
+  const ChoicesUnread({
+    super.key,
+    required this.fetching,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final bool fetching;
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => fetching
+      ? const Center(child: CircularProgressIndicator())
+      : Column(
+          children: [
+            Text(message),
+            TextButton(
+              key: const Key('retry'),
+              onPressed: onRetry,
+              child: Text(AppLocalizations.of(context).retry),
+            ),
+          ],
+        );
+}

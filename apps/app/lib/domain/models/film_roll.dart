@@ -7,6 +7,9 @@ const rollStatuses = [
   'discarded',
 ];
 
+/// The contract's `FILM_PROCESSES`.
+const filmProcesses = ['C-41', 'E-6', 'ECN-2', 'blackAndWhite', 'other'];
+
 enum ExpiryStatus { expired, expiresSoon }
 
 typedef Money = ({String amount, String currency});
