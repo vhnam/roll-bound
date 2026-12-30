@@ -56,7 +56,7 @@ Receipts are independent of a roll's processing cost ([Film Rolls](spec-film-rol
 
 - **Receipts** is in the User Workspace navigation, in the Film group, at `/film/receipts`.
 - It lists the photographer's receipts, newest date first, with undated receipts last and then the most recently added first. It uses the list frame and pagination of the other lists.
-- Each row shows the date, lab, order code, total and number of rolls. A value that is not recorded shows as the other lists show it.
+- Each row shows the order code, date, lab, total and number of rolls. A value that is not recorded shows as the other lists show it.
 - The page has **Add receipt**. Each row opens Edit receipt, and its menu has Edit and Delete.
 
 ### Add and edit
