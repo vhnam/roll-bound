@@ -191,5 +191,7 @@
   "cameraInUse": "This camera already has a roll loaded.",
   "actionNotAllowed": "This action is not available.",
   "checkFields": "The server refused this. Check the marked fields.",
+  "actionForbidden": "Not saved. You are not allowed to do this.",
+  "actionRefused": "Not saved. Something went wrong. Try again.",
   "invalidValue": "Check this value."
 }

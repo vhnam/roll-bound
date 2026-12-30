@@ -734,6 +734,18 @@ abstract class AppLocalizations {
   /// **'The server refused this. Check the marked fields.'**
   String get checkFields;
 
+  /// No description provided for @actionForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. You are not allowed to do this.'**
+  String get actionForbidden;
+
+  /// No description provided for @actionRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Something went wrong. Try again.'**
+  String get actionRefused;
+
   /// No description provided for @invalidValue.
   ///
   /// In en, this message translates to:

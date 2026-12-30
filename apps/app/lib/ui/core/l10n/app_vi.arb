@@ -105,5 +105,7 @@
   "cameraInUse": "Máy ảnh này đang lắp một cuộn phim khác.",
   "actionNotAllowed": "Không thể thực hiện thao tác này.",
   "checkFields": "Máy chủ từ chối. Hãy kiểm tra các trường được đánh dấu.",
+  "actionForbidden": "Chưa lưu. Bạn không có quyền thực hiện việc này.",
+  "actionRefused": "Chưa lưu. Đã xảy ra lỗi. Hãy thử lại.",
   "invalidValue": "Hãy kiểm tra giá trị này."
 }

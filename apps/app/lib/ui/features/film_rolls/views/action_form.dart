@@ -113,6 +113,9 @@ class _ActionFormState extends State<ActionForm> {
                                   ActionProblem.notAllowed =>
                                     text.actionNotAllowed,
                                   ActionProblem.invalid => text.checkFields,
+                                  ActionProblem.forbidden =>
+                                    text.actionForbidden,
+                                  ActionProblem.refused => text.actionRefused,
                                 },
                                 key: Key('failure-${failure.problem.name}'),
                                 style: TextStyle(

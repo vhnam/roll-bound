@@ -395,5 +395,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkFields => 'The server refused this. Check the marked fields.';
 
   @override
+  String get actionForbidden => 'Not saved. You are not allowed to do this.';
+
+  @override
+  String get actionRefused => 'Not saved. Something went wrong. Try again.';
+
+  @override
   String get invalidValue => 'Check this value.';
 }

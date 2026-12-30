@@ -385,5 +385,12 @@ class AppLocalizationsVi extends AppLocalizations {
       'Máy chủ từ chối. Hãy kiểm tra các trường được đánh dấu.';
 
   @override
+  String get actionForbidden =>
+      'Chưa lưu. Bạn không có quyền thực hiện việc này.';
+
+  @override
+  String get actionRefused => 'Chưa lưu. Đã xảy ra lỗi. Hãy thử lại.';
+
+  @override
   String get invalidValue => 'Hãy kiểm tra giá trị này.';
 }

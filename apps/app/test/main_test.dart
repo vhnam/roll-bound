@@ -991,7 +991,6 @@ void main() {
   for (final language in ['en', 'vi']) {
     group('actions in $language', () {
       setUp(() => server.language = language);
-      final text = lookupAppLocalizations(Locale(language));
 
       Finder byKey(String key) => find.byKey(Key(key));
 
@@ -1286,6 +1285,23 @@ void main() {
         await tap(tester, 'save');
         expect(server.actions.last['shootingNotes'], 'Corrected');
         expect(byKey('action-unload'), findsNothing);
+      });
+
+      testWidgets('shows any other coded refusal as one', (tester) async {
+        server.rolls = [roll('AAAAA1')];
+        await openLoad(tester);
+        await tap(tester, 'camera-camera-1');
+        for (final (status, body, problem) in [
+          (403, '{"code":"FORBIDDEN"}', 'forbidden'),
+          (403, '{"code":"ORIGIN_DENIED"}', 'refused'),
+          (429, '{"code":"TOO_MANY_REQUESTS"}', 'refused'),
+          // No code, as from a proxy: the save may still take effect.
+          (429, '{}', 'unconfirmed'),
+        ]) {
+          server.refusal = http.Response(body, status);
+          await tap(tester, 'save');
+          expect(byKey('failure-$problem'), findsOneWidget, reason: body);
+        }
       });
 
       testWidgets('asks to confirm the back of a camera', (tester) async {

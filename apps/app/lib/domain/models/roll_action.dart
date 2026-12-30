@@ -71,6 +71,10 @@ enum ActionProblem {
   cameraInUse,
   notAllowed,
   invalid,
+  forbidden,
+
+  /// Refused for a reason that the app has no words for.
+  refused,
 }
 
 /// [fields] are the request fields that the server refused.

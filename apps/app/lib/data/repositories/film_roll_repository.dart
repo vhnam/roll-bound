@@ -58,7 +58,11 @@ class FilmRollRepository {
         'CAMERA_IN_USE' => ActionProblem.cameraInUse,
         'INVALID_STATUS' => ActionProblem.notAllowed,
         'INVALID_INPUT' => ActionProblem.invalid,
-        _ => ActionProblem.unconfirmed,
+        'FORBIDDEN' => ActionProblem.forbidden,
+        // As on the web: a roll that is gone is settled by reading it again, and
+        // an answer without a code does not say that nothing was written.
+        'NOT_FOUND' || null => ActionProblem.unconfirmed,
+        _ => ActionProblem.refused,
       },
       fields: {...?(body['fields'] as Map?)?.keys.cast<String>()},
     );
