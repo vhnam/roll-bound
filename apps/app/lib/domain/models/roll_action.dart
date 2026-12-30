@@ -84,7 +84,12 @@ class UnloadInput extends ActionInput {
 }
 
 class DiscardInput extends ActionInput {
-  const DiscardInput({required this.reason, required this.unloadedDate});
+  /// [today] is "yyyy-mm-dd".
+  DiscardInput({
+    required this.reason,
+    required FilmRoll roll,
+    required String today,
+  }) : unloadedDate = roll.status == 'loaded' ? today : null;
 
   final String reason;
 

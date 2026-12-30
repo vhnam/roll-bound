@@ -28,7 +28,10 @@ void openAction(
         action: action,
       ),
       RollAction.discard => _DiscardScreen(rolls: rolls, rollId: rollId),
-      RollAction.returnToStock => _ReturnScreen(rolls: rolls, rollId: rollId),
+      RollAction.returnToStock => _ReturnToStockScreen(
+        rolls: rolls,
+        rollId: rollId,
+      ),
     },
   ),
 );
@@ -391,9 +394,8 @@ class _DiscardScreenState extends State<_DiscardScreen> {
       savedMessage: text.rollDiscarded,
       input: () => DiscardInput(
         reason: _reason.text.trim(),
-        unloadedDate: widget.rolls.roll(widget.rollId)!.status == 'loaded'
-            ? isoDate(widget.rolls.today)
-            : null,
+        roll: widget.rolls.roll(widget.rollId)!,
+        today: isoDate(widget.rolls.today),
       ),
       fields: (context, errorFor) => [
         NotesField(
@@ -411,8 +413,8 @@ class _DiscardScreenState extends State<_DiscardScreen> {
   }
 }
 
-class _ReturnScreen extends StatelessWidget {
-  const _ReturnScreen({required this.rolls, required this.rollId});
+class _ReturnToStockScreen extends StatelessWidget {
+  const _ReturnToStockScreen({required this.rolls, required this.rollId});
 
   final RollsViewModel rolls;
   final String rollId;
