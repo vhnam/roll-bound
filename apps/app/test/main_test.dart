@@ -851,7 +851,25 @@ void main() {
         }
       });
 
-      testWidgets('shows what a roll records and marks the rest missing', (
+      testWidgets('opens the film stock of a roll, archived too', (
+        tester,
+      ) async {
+        server.rolls = [
+          roll('AAAAA1', {'filmStockId': 'stock-old'}),
+        ];
+        server.otherStocks = {
+          'stock-old': stock('stock-old', 'Old', {'status': 'archived'}),
+        };
+        await openRolls(tester);
+        await tap(tester, 'roll-id-AAAAA1');
+        await tap(tester, 'field-filmStock');
+
+        expect(find.byKey(const Key('stock-details')), findsOneWidget);
+        expect(find.byKey(const Key('stock-archived')), findsOneWidget);
+        expect(server.requests.last.url.path, '/api/film-stocks/stock-old');
+      });
+
+      testWidgets('shows what a roll records and leaves out the rest', (
         tester,
       ) async {
         tester.view.physicalSize = const Size(800, 6000);
@@ -876,7 +894,6 @@ void main() {
         await tester.pumpAndSettle();
 
         Finder field(String name) => find.byKey(Key('field-$name'));
-        Finder missing(String name) => within(field(name), 'missing');
         for (final (name, value) in [
           ('exposureCapacity', '36'),
           ('developmentBy', 'Corner Lab'),
@@ -887,7 +904,6 @@ void main() {
           ('scanner', 'Noritsu'),
         ]) {
           expect(shows(field(name), value), findsOneWidget, reason: name);
-          expect(missing(name), findsNothing, reason: name);
         }
         for (final name in [
           'shootingIso',
@@ -897,7 +913,7 @@ void main() {
           'lenses',
           'scanDate',
         ]) {
-          expect(missing(name), findsOneWidget, reason: name);
+          expect(field(name), findsNothing, reason: name);
         }
       });
 
@@ -2690,7 +2706,7 @@ void main() {
         expect(shows(field('source'), text.mine), findsOneWidget);
 
         server.stockFails = true;
-        await tap(tester, 'original-stock');
+        await tap(tester, 'field-originalStock');
         expect(find.byKey(const Key('stock-failed')), findsOneWidget);
         server.stockFails = false;
         await tap(tester, 'stock-retry');

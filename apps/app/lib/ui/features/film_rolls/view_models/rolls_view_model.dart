@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
@@ -28,6 +28,10 @@ class RollsViewModel extends ChangeNotifier {
   final FilmRollRepository _repository;
   final SessionRepository _session;
   final DateTime Function() _now;
+
+  /// Opens a film stock's details. The root wiring sets it, as features do not
+  /// import each other.
+  void Function(BuildContext context, String stockId)? openStock;
   List<FilmRoll>? _all;
   List<Camera>? _cameras;
   Future<List<Camera>>? _camerasRead;

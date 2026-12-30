@@ -112,22 +112,29 @@ class RollScreen extends StatelessWidget {
       const SizedBox(height: Space.sm),
       RollBadges(roll: roll, today: rolls.today),
       for (final action in actionsFor(roll.status))
-        Padding(
-          padding: const EdgeInsets.only(top: Space.md),
-          child: _actionButton(context, text, roll.id, action),
-        ),
-      _Section(text.roll, [
-        ('filmStock', text.filmStock, '${roll.stockBrand} ${roll.stockName}'),
-        ('exposureCapacity', text.exposureCapacity, capacity?.toString()),
-        ('shootingIso', text.shootingIso, roll.shootingIso?.toString()),
-        (
-          'process',
-          text.developmentProcess,
-          roll.process == null
-              ? null
-              : text.processName(selectKey(roll.process!)),
-        ),
-      ]),
+        if (roll.status != 'developed')
+          Padding(
+            padding: const EdgeInsets.only(top: Space.md),
+            child: _actionButton(context, text, roll.id, action),
+          ),
+      _Section(
+        links: {
+          'filmStock': () => rolls.openStock?.call(context, roll.filmStockId),
+        },
+        text.roll,
+        [
+          ('filmStock', text.filmStock, '${roll.stockBrand} ${roll.stockName}'),
+          ('exposureCapacity', text.exposureCapacity, capacity?.toString()),
+          ('shootingIso', text.shootingIso, roll.shootingIso?.toString()),
+          (
+            'process',
+            text.developmentProcess,
+            roll.process == null
+                ? null
+                : text.processName(selectKey(roll.process!)),
+          ),
+        ],
+      ),
       if (developing)
         _Section(key: const Key('section-development'), text.development, [
           ('developmentBy', text.developmentBy, developedBy(text, roll)),
@@ -209,36 +216,37 @@ class RollScreen extends StatelessWidget {
   }
 }
 
-/// Label and value pairs; a missing value says so.
+/// Label and value pairs. A value that was not recorded has no row, and a
+/// section with none has no card.
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.fields, {super.key});
+  const _Section(this.title, this.fields, {super.key, this.links = const {}});
 
   final String title;
   final List<(String, String, String?)> fields;
 
+  /// The fields, by name, whose row opens something.
+  final Map<String, VoidCallback> links;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final quiet = theme.textTheme.bodyMedium!.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
+    if (fields.every((field) => field.$3 == null)) {
+      return const SizedBox.shrink();
+    }
     return Padding(
       padding: const EdgeInsets.only(top: Space.lg),
       child: Section(
         title: title,
+        divided: true,
         children: [
           for (final (name, label, value) in fields)
-            FieldRow(
-              key: Key('field-$name'),
-              label: label,
-              child: value == null
-                  ? Text(
-                      AppLocalizations.of(context).notRecorded,
-                      key: const Key('missing'),
-                      style: quiet,
-                    )
-                  : Text(value),
-            ),
+            if (value != null)
+              FieldRow(
+                key: Key('field-$name'),
+                label: label,
+                onTap: links[name],
+                stacked: links[name] == null && FieldRow.isLong(value),
+                child: Text(value),
+              ),
         ],
       ),
     );

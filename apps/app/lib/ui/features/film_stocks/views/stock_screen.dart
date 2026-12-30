@@ -82,10 +82,15 @@ class _StockScreenState extends State<StockScreen> {
     FilmStock stock,
   ) {
     final theme = Theme.of(context);
-    Widget field(String name, String label, Widget value) =>
-        FieldRow(key: Key('field-$name'), label: label, child: value);
+    Widget field(String name, String label, String value, Widget child) =>
+        FieldRow(
+          key: Key('field-$name'),
+          label: label,
+          stacked: FieldRow.isLong(value),
+          child: child,
+        );
     Widget words(String name, String label, String value) =>
-        field(name, label, Text(value));
+        field(name, label, value, Text(value));
     // Names only for one or two recommendations, as on the web.
     final processes = [
       for (final (:process, :shootingIso) in stock.processes)
@@ -120,22 +125,16 @@ class _StockScreenState extends State<StockScreen> {
         ],
         Section(
           title: text.filmStock,
+          divided: true,
           children: [
             if (stock.manufacturer case final maker?)
               words('manufacturer', text.manufacturer, maker),
             if (original != null)
-              field(
-                'originalStock',
-                text.originalStock,
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    key: const Key('original-stock'),
-                    onPressed: () =>
-                        openStock(context, widget.stocks, original.id),
-                    child: Text(original.title),
-                  ),
-                ),
+              FieldRow(
+                key: const Key('field-originalStock'),
+                label: text.originalStock,
+                onTap: () => openStock(context, widget.stocks, original.id),
+                child: Text(original.title),
               ),
             words(
               'filmType',
@@ -173,7 +172,12 @@ class _StockScreenState extends State<StockScreen> {
               words('description', text.description, description),
             // shortcut: not opened, which would take a URL launcher.
             if (stock.productWebsite case final website?)
-              field('website', text.productWebsite, SelectableText(website)),
+              field(
+                'website',
+                text.productWebsite,
+                website,
+                SelectableText(website),
+              ),
             words(
               'source',
               text.stockSource,

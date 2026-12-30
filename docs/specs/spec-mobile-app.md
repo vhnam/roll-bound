@@ -43,7 +43,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 19. As a photographer, I want to search by short ID, film stock, camera or lab, so that I find the physical roll in my hand.
 20. As a photographer with identical rolls, I want to see their short IDs, so that I can tell them apart.
 21. As a photographer, I want to open a roll and read what is recorded about it, so that I know its history.
-22. As a photographer, I want unknown details shown as missing, so that nothing is guessed for me.
+22. As a photographer, I want details that were not recorded left out, so that nothing is guessed for me and the recorded ones are quick to read.
 
 ### Actions
 
