@@ -349,6 +349,24 @@ class RollQueue extends ChangeNotifier {
   ActionFailure _failed(ActionProblem problem) =>
       (problem: problem, fields: const <String>{});
 
+  /// Saves why each load of a taken camera is held, reached by this send or not:
+  /// a camera that is free later must not send it unasked. False when that
+  /// cannot be written.
+  Future<bool> _keepTaken() async {
+    for (final held in attention) {
+      if (held.problem != ActionProblem.cameraInUse) continue;
+      final change = _copy.pending
+          .where((change) => change['id'] == held.id)
+          .firstOrNull;
+      if (change == null || change['problem'] != null) continue;
+      final first = change['attempted'] != true;
+      if (!await _refuse(change, _failed(held.problem), first: first)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   /// Stops at the first change that gets no answer, or when the phone cannot be
   /// written.
   Future<void> _send(Object? session, List<FilmRoll> rolls) async {
@@ -356,22 +374,16 @@ class RollQueue extends ChangeNotifier {
     final behind = <String>{};
     for (final change in [..._copy.pending]) {
       if (session != _copy.session) return;
+      if (!await _keepTaken()) return;
       final id = change['id'] as String;
+      // Handed to its open form, or discarded.
+      if (!_copy.pending.any((now) => now['id'] == id)) continue;
       final rollId = change['rollId'] as String;
       if (behind.contains(rollId)) continue;
       final body = change['body'] as Map<String, dynamic>;
       final first = change['attempted'] != true;
       // Asked now: a change may have been discarded since the loop began.
-      final held = _walk().attention.where((now) => now.id == id).firstOrNull;
-      if (held != null) {
-        // Kept so: a camera that is free later must not send this unasked.
-        if (change['problem'] == null &&
-            held.problem == ActionProblem.cameraInUse &&
-            !await _refuse(change, _failed(held.problem), first: first)) {
-          return;
-        }
-        continue;
-      }
+      if (_attentionIds.contains(id)) continue;
       // The camera is not free before an earlier load or unload of it is
       // answered.
       if (body['action'] == RollAction.load.name &&

@@ -2390,6 +2390,57 @@ void main() {
         expect(pendingCount, findsNothing);
       });
 
+      /// Loaded on the web: a roll in the camera of a pending load.
+      void takeCamera() => server.rolls = [
+        ...server.rolls,
+        roll('WEB001', {
+          'status': 'loaded',
+          'loading': {...loading('Free'), 'cameraId': 'camera-3'},
+        }),
+      ];
+
+      testWidgets('keeps a load held for its taken camera when sending stops '
+          'before it', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await load(tester);
+        await back(tester);
+        takeCamera();
+        server.online = true;
+        // The earlier change of another roll gets no answer.
+        server.loseNext = true;
+        await openRolls(tester);
+        expect(problems(), [null, 'cameraInUse']);
+
+        // Freed on the web since.
+        server.rolls.removeLast();
+        await openRolls(tester);
+        expect(sentActions(), [('unload', 1), ('unload', 1)]);
+        expect(problems(), ['cameraInUse']);
+      });
+
+      testWidgets('does not send the load of an open form that an earlier send '
+          'found taken', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        server.online = true;
+        await tap(tester, 'roll-id-CCCCC1');
+        await tap(tester, 'action-load');
+        await tap(tester, 'camera-camera-3');
+        takeCamera();
+        await tap(tester, 'save');
+
+        expect(byKey('failure-cameraInUse'), findsOneWidget);
+        expect(sentActions(), [('unload', 1)]);
+        expect(kept(), isEmpty);
+      });
+
       testWidgets('keeps a refused change and what was entered, and says so on '
           'Home', (tester) async {
         await refusedUnload(tester);
