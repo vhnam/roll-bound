@@ -1,3 +1,4 @@
+import 'package:rollbound/config/website_page.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/film_stock_repository.dart';
@@ -88,9 +89,9 @@ class _MainAppState extends State<MainApp> {
     super.dispose();
   }
 
-  Future<bool> _openPage(String path) async {
+  Future<bool> _openPage(WebsitePage page) async {
     try {
-      return await widget.openUrl(widget.landingUrl.resolve(path));
+      return await widget.openUrl(widget.landingUrl.resolve(page.path));
     } catch (_) {
       return false;
     }
@@ -139,7 +140,7 @@ class _MainAppState extends State<MainApp> {
               createStocksViewModel: () => StocksViewModel(repository: _stocks),
               createGearViewModel: () => GearViewModel(repository: _gear),
               user: _session.user,
-              onHelp: () => _openPage('/support'),
+              onHelp: () => _openPage(WebsitePage.help),
               manageAccount: (_) => ManageAccountScreen(
                 user: _session.user,
                 createViewModel: () => ManageAccountViewModel(_session),
@@ -150,7 +151,8 @@ class _MainAppState extends State<MainApp> {
                 theme: _theme,
                 onTheme: _theme.choose,
                 onLanguage: _session.setLanguage,
-                onPrivacy: () => _openPage('/privacy'),
+                onTerms: () => _openPage(WebsitePage.terms),
+                onPrivacy: () => _openPage(WebsitePage.privacy),
                 onSignOut: _session.signOut,
               ),
             ),

@@ -18,6 +18,7 @@ const FOOTER_LINKS = [
   { label: 'Sign in', href: signInUrl },
   { label: 'Sign up', href: signUpUrl },
   { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
   { label: 'Support', href: '/support' },
 ];
 

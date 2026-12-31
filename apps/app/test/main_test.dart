@@ -702,6 +702,22 @@ void main() {
     expect(mode(), ThemeMode.dark);
   });
 
+  testWidgets("opens the website's terms of service", (tester) async {
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('terms')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tap(tester, 'terms');
+
+    expect(opened, [Uri.parse('https://site.example/terms')]);
+  });
+
   testWidgets("opens the website's privacy policy", (tester) async {
     await open(tester);
     await signIn(tester);

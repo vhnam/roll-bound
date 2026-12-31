@@ -1034,9 +1034,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyPolicy => 'Privacy Policy';
 
   @override
-  String get notAvailableYet => 'Not available yet';
-
-  @override
   String get linkFailed => 'Couldn\'t open the page.';
 
   @override
