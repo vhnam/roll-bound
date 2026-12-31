@@ -1606,7 +1606,7 @@ void main() {
         expect(shows(pendingCount, '1'), findsOneWidget);
         expect(count(tester, 'exposed'), '1');
         expect(
-          server.requests.where((r) => r.url.path.endsWith('/actions')),
+          server.requests.where((sent) => sent.url.path.endsWith('/actions')),
           isEmpty,
         );
 
