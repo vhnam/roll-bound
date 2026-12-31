@@ -19,6 +19,7 @@ class SettingsScreen extends StatefulWidget {
     required this.theme,
     required this.onTheme,
     required this.onLanguage,
+    required this.onTerms,
     required this.onPrivacy,
     required this.onSignOut,
   });
@@ -27,6 +28,9 @@ class SettingsScreen extends StatefulWidget {
   final VoidCallback onProfile;
   final ValueListenable<ThemeMode> theme;
   final ValueChanged<ThemeMode> onTheme;
+
+  /// Opens the terms of service. False when the phone could not.
+  final Future<bool> Function() onTerms;
 
   /// Opens the privacy policy. False when the phone could not.
   final Future<bool> Function() onPrivacy;
@@ -56,9 +60,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  Future<void> _openPrivacy(AppLocalizations text) async {
+  Future<void> _openPage(
+    AppLocalizations text,
+    Future<bool> Function() open,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
-    if (await widget.onPrivacy()) return;
+    if (await open()) return;
     messenger.showSnackBar(SnackBar(content: Text(text.linkFailed)));
   }
 
@@ -117,18 +124,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
-                  // shortcut: the website has no terms page; link it once it has.
                   ListTile(
-                    enabled: false,
+                    key: const Key('terms'),
                     title: Text(text.termsOfService),
-                    subtitle: Text(text.notAvailableYet),
+                    trailing: const Icon(Icons.open_in_new),
+                    onTap: () => _openPage(text, widget.onTerms),
                   ),
                   const Divider(),
                   ListTile(
                     key: const Key('privacy'),
                     title: Text(text.privacyPolicy),
                     trailing: const Icon(Icons.open_in_new),
-                    onTap: () => _openPrivacy(text),
+                    onTap: () => _openPage(text, widget.onPrivacy),
                   ),
                 ],
               ),

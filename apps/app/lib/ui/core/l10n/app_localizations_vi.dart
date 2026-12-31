@@ -1019,9 +1019,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get privacyPolicy => 'Chính sách quyền riêng tư';
 
   @override
-  String get notAvailableYet => 'Chưa có';
-
-  @override
   String get linkFailed => 'Không mở được trang.';
 
   @override

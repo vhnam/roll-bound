@@ -1802,12 +1802,6 @@ abstract class AppLocalizations {
   /// **'Privacy Policy'**
   String get privacyPolicy;
 
-  /// No description provided for @notAvailableYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Not available yet'**
-  String get notAvailableYet;
-
   /// No description provided for @linkFailed.
   ///
   /// In en, this message translates to:
