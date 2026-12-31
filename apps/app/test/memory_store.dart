@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,10 @@ class MemoryStore implements LocalStore {
   String? content;
   bool clearFails = false;
   bool writeFails = false;
+  bool failNextWrite = false;
+
+  /// Holds the next write back.
+  Completer<void>? heldWrite;
 
   @override
   Future<Map<String, dynamic>?> read(String accountId) async {
@@ -18,7 +23,13 @@ class MemoryStore implements LocalStore {
 
   @override
   Future<void> write(String accountId, Map<String, Object?> data) async {
-    if (writeFails) throw const FileSystemException('write');
+    final fails = failNextWrite;
+    failNextWrite = false;
+    if (heldWrite case final held?) {
+      heldWrite = null;
+      await held.future;
+    }
+    if (writeFails || fails) throw const FileSystemException('write');
     content = jsonEncode({...data, 'accountId': accountId});
   }
 

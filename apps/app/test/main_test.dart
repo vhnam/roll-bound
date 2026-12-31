@@ -1576,6 +1576,28 @@ void main() {
         expect(find.text(text.rollUnloaded), findsOneWidget);
       });
 
+      testWidgets('sends nothing that is not stored yet', (tester) async {
+        await openRolls(tester);
+        // A sync is on its way, waiting for the rolls.
+        final rolls = server.held = Completer();
+        await resume(tester);
+        await tap(tester, 'roll-id-AAAAA1');
+        await tap(tester, 'action-unload');
+        await tester.enterText(byKey('exposedFrames'), '10');
+        final write = store.heldWrite = Completer();
+        store.failNextWrite = true;
+        await tester.tap(byKey('save'));
+        await tester.pump();
+        rolls.complete();
+        await tester.pump();
+        await tester.pump();
+        write.complete();
+        await tester.pumpAndSettle();
+
+        expect(byKey('failure-notSaved'), findsOneWidget);
+        expect(server.actions, isEmpty);
+      });
+
       testWidgets('saves it on the phone with no connection, and sends it '
           'later', (tester) async {
         await openRolls(tester);

@@ -44,6 +44,7 @@ class SavedCopy {
   final DateTime Function() _now;
   _Account? _account;
   int _closes = 0;
+  Future<bool> _writing = Future.value(true);
 
   /// Changes with the account opened, so that late answers can be dropped.
   Object? get session => _account;
@@ -97,18 +98,12 @@ class SavedCopy {
   Future<void> replaceAll(String accountId) =>
       _store.write(accountId, const {});
 
-  /// Keeps [change] after the others. False, and not kept, when it cannot be
-  /// written.
+  /// Keeps [change] after the others, and only once it is written is it among
+  /// [pending]. False when it cannot be.
   Future<bool> addPending(Change change) async {
     final account = _account;
-    if (account == null || account.unreadable) return false;
-    account.pending = [...account.pending, change];
-    if (await _write(account)) return true;
-    account.pending = [
-      for (final other in account.pending)
-        if (other['id'] != change['id']) other,
-    ];
-    return false;
+    if (account == null) return false;
+    return _write(account, adding: change);
   }
 
   /// Puts [change] in the place of the one with its ID. False when it could not
@@ -145,16 +140,22 @@ class SavedCopy {
     return _write(account);
   }
 
-  Future<bool> _write(_Account account) async {
-    // A closed account is never written again: it may have been removed.
-    if (account != _account || account.unreadable) return false;
-    try {
-      await _store.write(account.id, account.content);
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
+  /// One write at a time, so that each holds what the ones before it added.
+  Future<bool> _write(_Account account, {Change? adding}) =>
+      _writing = _writing.then((_) async {
+        // A closed account is never written again: it may have been removed.
+        if (account != _account || account.unreadable) return false;
+        try {
+          await _store.write(account.id, {
+            ...account.content,
+            if (adding != null) 'pending': [...account.pending, adding],
+          });
+        } catch (_) {
+          return false;
+        }
+        if (adding != null) account.pending = [...account.pending, adding];
+        return true;
+      });
 
   /// The server's JSON of the copied [name], by item.
   Iterable<Map<String, dynamic>> items(Collection name) =>
