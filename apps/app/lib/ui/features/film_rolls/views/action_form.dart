@@ -61,7 +61,13 @@ class ActionForm extends StatelessWidget {
       onSaved: (context) {
         final messenger = ScaffoldMessenger.of(context);
         Navigator.of(context).pop();
-        messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              rolls.unsent(rollId) ? text.savedOnPhone : savedMessage,
+            ),
+          ),
+        );
       },
       fields: (context, errorFor) {
         final roll = rolls.roll(rollId)!;
@@ -71,7 +77,11 @@ class ActionForm extends StatelessWidget {
             style: Theme.of(context).textTheme.titleMedium,
           ),
           // The version shown: it changes under a conflict.
-          RollBadges(roll: roll, today: rolls.today),
+          RollBadges(
+            roll: roll,
+            today: rolls.today,
+            pending: rolls.pendingRolls.contains(rollId),
+          ),
           ...fields(context, errorFor),
         ];
       },

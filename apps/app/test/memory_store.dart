@@ -7,6 +7,7 @@ import 'package:rollbound/data/services/local_store.dart';
 class MemoryStore implements LocalStore {
   String? content;
   bool clearFails = false;
+  bool writeFails = false;
 
   @override
   Future<Map<String, dynamic>?> read(String accountId) async {
@@ -16,8 +17,10 @@ class MemoryStore implements LocalStore {
   }
 
   @override
-  Future<void> write(String accountId, Map<String, Object?> data) async =>
-      content = jsonEncode({...data, 'accountId': accountId});
+  Future<void> write(String accountId, Map<String, Object?> data) async {
+    if (writeFails) throw const FileSystemException('write');
+    content = jsonEncode({...data, 'accountId': accountId});
+  }
 
   @override
   Future<void> clear() async {

@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
 import 'package:rollbound/domain/models/roll_action.dart';
 
 // `filmRollActionSchema`, in packages/contracts.
@@ -54,3 +58,28 @@ Map<String, Object?> actionToJson(ActionInput input, int expectedVersion) => {
     },
   },
 };
+
+/// Why the server refused a write. Throws when the answer is not a refusal, so
+/// that it may or may not be recorded.
+ActionFailure failureFromResponse(http.Response response) {
+  if (response.statusCode < 400 || response.statusCode >= 500) {
+    throw http.ClientException('write');
+  }
+  final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
+  return (
+    problem: switch (body['code']) {
+      'STALE_VERSION' => ActionProblem.changed,
+      'CAMERA_IN_USE' => ActionProblem.cameraInUse,
+      'INVALID_STATUS' => ActionProblem.notAllowed,
+      'INVALID_INPUT' => ActionProblem.invalid,
+      'FORBIDDEN' => ActionProblem.forbidden,
+      // An action's loading ID is its own, so only an add is answered this.
+      'ID_IN_USE' => ActionProblem.alreadyAdded,
+      // As on the web: a roll that is gone is settled by reading it again, and
+      // an answer without a code does not say that nothing was written.
+      'NOT_FOUND' || null => ActionProblem.unconfirmed,
+      _ => ActionProblem.refused,
+    },
+    fields: {...?(body['fields'] as Map?)?.keys.cast<String>()},
+  );
+}

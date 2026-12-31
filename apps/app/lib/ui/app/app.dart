@@ -3,6 +3,7 @@ import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/film_stock_repository.dart';
 import 'package:rollbound/data/repositories/gear_repository.dart';
+import 'package:rollbound/data/repositories/roll_queue.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/local_store.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
@@ -73,7 +74,15 @@ class _MainAppState extends State<MainApp> {
     copy: _copy,
   );
   late final _stocks = FilmStockRepository(_api, _copy);
-  late final _gear = GearRepository(_copy);
+  late final _queue = RollQueue(api: _api, copy: _copy);
+  late final _gear = GearRepository(_copy, _queue);
+
+  /// Said before what is not yet sent is removed; null when there is nothing.
+  String? _unsentWarning(AppLocalizations text) => _queue.unreadable
+      ? text.unreadableLost
+      : _queue.count > 0
+      ? text.unsentLost(_queue.count)
+      : null;
   final _theme = ThemeRepository();
   late final AppLifecycleListener _lifecycle;
 
@@ -94,6 +103,7 @@ class _MainAppState extends State<MainApp> {
   void dispose() {
     _lifecycle.dispose();
     _session.dispose();
+    _queue.dispose();
     _theme.dispose();
     super.dispose();
   }
@@ -140,7 +150,7 @@ class _MainAppState extends State<MainApp> {
             ),
             SessionStatus.signedIn => SignedInScreen(
               createViewModel: () => RollsViewModel(
-                repository: FilmRollRepository(_api, _copy),
+                repository: FilmRollRepository(_api, _copy, _queue),
                 stockRepository: _stocks,
                 gearRepository: _gear,
                 session: _session,
@@ -153,6 +163,7 @@ class _MainAppState extends State<MainApp> {
               manageAccount: (_) => ManageAccountScreen(
                 user: _session.user,
                 createViewModel: () => ManageAccountViewModel(_session),
+                unsentWarning: _unsentWarning,
               ),
               settings: (_, onProfile) => SettingsScreen(
                 onProfile: onProfile,
@@ -163,6 +174,7 @@ class _MainAppState extends State<MainApp> {
                 onTerms: () => _openPage(WebsitePage.terms),
                 onPrivacy: () => _openPage(WebsitePage.privacy),
                 onSignOut: _session.signOut,
+                unsentWarning: _unsentWarning,
               ),
             ),
           },

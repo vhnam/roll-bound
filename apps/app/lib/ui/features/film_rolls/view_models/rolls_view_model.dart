@@ -30,7 +30,9 @@ class RollsViewModel extends ChangeNotifier {
     required this._gearRepository,
     required this._session,
     required this._now,
-  });
+  }) {
+    _repository.queue.addListener(_notify);
+  }
 
   final FilmRollRepository _repository;
   final FilmStockRepository _stockRepository;
@@ -69,10 +71,24 @@ class RollsViewModel extends ChangeNotifier {
   );
   String _search = '';
   bool _disposed = false;
+  List<FilmRoll>? _shown;
+
+  /// The rolls as last read, with the pending changes applied.
+  List<FilmRoll>? get _withPending => _rolls.list == null
+      ? null
+      : _shown ??= _repository.saved()?.list ?? _rolls.list;
+
+  int get pendingCount => _repository.queue.count;
+  Set<String> get pendingRolls => _repository.queue.rollIds;
+
+  bool unsent(String rollId) => _repository.queue.unsent(rollId);
+
+  /// Pending changes may be kept on the phone that cannot be read.
+  bool get pendingUnreadable => _repository.queue.unreadable;
 
   /// Null until a read succeeds, which is not the same as empty.
   List<FilmRoll>? get all =>
-      _rolls.list == null ? null : List.unmodifiable(_rolls.list!);
+      _withPending == null ? null : List.unmodifiable(_withPending!);
 
   /// Null until the cameras are read: not knowing is not having none.
   List<Camera>? get cameras => _cameras.list;
@@ -128,7 +144,7 @@ class RollsViewModel extends ChangeNotifier {
   }
 
   List<FilmRoll> inTab(String tab) => [
-    for (final roll in _rolls.list ?? const <FilmRoll>[])
+    for (final roll in _withPending ?? const <FilmRoll>[])
       if (tab == 'all' || roll.status == tab) roll,
   ];
 
@@ -138,7 +154,7 @@ class RollsViewModel extends ChangeNotifier {
   ];
 
   FilmRoll? roll(String id) =>
-      _rolls.list?.where((roll) => roll.id == id).firstOrNull;
+      _withPending?.where((roll) => roll.id == id).firstOrNull;
 
   /// Reads every list. False when the rolls could not be read; the copy, or
   /// what was read before, stays.
@@ -207,6 +223,10 @@ class RollsViewModel extends ChangeNotifier {
   /// lost is never mistaken for a change made elsewhere.
   Future<ActionFailure?> act(String rollId, ActionInput input) async {
     final version = roll(rollId)!.version;
+    // Unload goes through the queue, which works with no connection.
+    if (input is UnloadInput) {
+      return _repository.queue.record(rollId, version, input);
+    }
     ActionFailure? failure;
     try {
       failure = await _repository.act(rollId, version, input);
@@ -250,11 +270,13 @@ class RollsViewModel extends ChangeNotifier {
       (problem: problem, fields: const <String>{});
 
   void _notify() {
+    _shown = null;
     if (!_disposed) notifyListeners();
   }
 
   @override
   void dispose() {
+    _repository.queue.removeListener(_notify);
     _disposed = true;
     super.dispose();
   }

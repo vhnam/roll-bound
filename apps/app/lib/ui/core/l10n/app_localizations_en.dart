@@ -1187,4 +1187,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String pendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes not yet sent.',
+      one: '1 change not yet sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sendNow => 'Send now';
+
+  @override
+  String get notSent => 'Not sent';
+
+  @override
+  String get savedOnPhone => 'Saved on this phone. Not yet sent.';
+
+  @override
+  String get notSavedOnPhone =>
+      'Couldn\'t save on this phone. Your entries are kept.';
+
+  @override
+  String get pendingUnreadable =>
+      'The changes saved on this phone cannot be read. The file is kept, and new changes cannot be saved.';
+
+  @override
+  String unsentLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes not yet sent will be lost.',
+      one: '1 change not yet sent will be lost.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadableLost =>
+      'The changes saved on this phone that cannot be read will be lost.';
+
+  @override
+  String get signOutTitle => 'Sign out?';
 }

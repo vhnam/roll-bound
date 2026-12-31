@@ -83,14 +83,20 @@ void main() {
     expect(folder.listSync(), isEmpty);
   });
 
-  test('reads nothing from an unreadable or outdated file', () async {
+  test('reads nothing from an outdated file', () async {
+    await file('logbook.json')
+        .writeAsString('{"version":0,"accountId":"user-1","value":"old"}');
+    expect(await kept(), isNull);
+  });
+
+  test('fails on a file that may hold changes it cannot read', () async {
     for (final content in [
       'not json',
       '[]',
-      '{"version":0,"accountId":"user-1","value":"old"}',
+      '{"version":0,"accountId":"user-1","pending":[{}]}',
     ]) {
       await file('logbook.json').writeAsString(content);
-      expect(await kept(), isNull, reason: content);
+      await expectLater(kept(), throwsA(anything), reason: content);
     }
   });
 }

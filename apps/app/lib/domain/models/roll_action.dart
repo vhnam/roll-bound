@@ -209,6 +209,9 @@ enum ActionProblem {
 
   /// Refused for a reason that the app has no words for.
   refused,
+
+  /// The change could not be saved on the phone, so it was not sent.
+  notSaved,
 }
 
 /// [fields] are the request fields that the server refused.

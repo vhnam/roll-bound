@@ -343,5 +343,14 @@
   "passwordAlreadySet": "Tài khoản này đã có mật khẩu.",
   "signInAgain": "Đăng xuất, đăng nhập lại rồi xóa tài khoản.",
   "accountArchived": "Tài khoản đã được lưu trữ. Đăng nhập để khôi phục.",
-  "accountDeleted": "Tài khoản của bạn đã bị xóa."
+  "accountDeleted": "Tài khoản của bạn đã bị xóa.",
+  "pendingCount": "{count, plural, other{{count} thay đổi chưa gửi.}}",
+  "sendNow": "Gửi ngay",
+  "notSent": "Chưa gửi",
+  "savedOnPhone": "Đã lưu trên điện thoại này. Chưa gửi.",
+  "notSavedOnPhone": "Không lưu được trên điện thoại này. Thông tin bạn nhập vẫn còn.",
+  "pendingUnreadable": "Không đọc được các thay đổi đã lưu trên điện thoại này. Tệp được giữ lại và không thể lưu thay đổi mới.",
+  "unsentLost": "{count, plural, other{{count} thay đổi chưa gửi sẽ bị mất.}}",
+  "unreadableLost": "Các thay đổi đã lưu trên điện thoại này mà không đọc được sẽ bị mất.",
+  "signOutTitle": "Đăng xuất?"
 }

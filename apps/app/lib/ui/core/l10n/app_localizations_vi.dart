@@ -1171,4 +1171,48 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accountDeleted => 'Tài khoản của bạn đã bị xóa.';
+
+  @override
+  String pendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thay đổi chưa gửi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sendNow => 'Gửi ngay';
+
+  @override
+  String get notSent => 'Chưa gửi';
+
+  @override
+  String get savedOnPhone => 'Đã lưu trên điện thoại này. Chưa gửi.';
+
+  @override
+  String get notSavedOnPhone =>
+      'Không lưu được trên điện thoại này. Thông tin bạn nhập vẫn còn.';
+
+  @override
+  String get pendingUnreadable =>
+      'Không đọc được các thay đổi đã lưu trên điện thoại này. Tệp được giữ lại và không thể lưu thay đổi mới.';
+
+  @override
+  String unsentLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thay đổi chưa gửi sẽ bị mất.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadableLost =>
+      'Các thay đổi đã lưu trên điện thoại này mà không đọc được sẽ bị mất.';
+
+  @override
+  String get signOutTitle => 'Đăng xuất?';
 }

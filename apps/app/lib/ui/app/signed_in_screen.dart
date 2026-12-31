@@ -48,16 +48,20 @@ class _SignedInScreenState extends State<SignedInScreen> {
   final _search = TextEditingController();
   final _scaffold = GlobalKey<ScaffoldState>();
   int _screen = 0;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _search.addListener(() => _rolls.search = _search.text);
     _rolls.load();
+    // Pending changes are sent on return too.
+    _lifecycle = AppLifecycleListener(onResume: _rolls.load);
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _rolls.dispose();
     _stocks.dispose();
     _gear.dispose();

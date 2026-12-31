@@ -28,7 +28,15 @@ String? developedBy(AppLocalizations text, FilmRoll roll) =>
 
 /// The status, expiry and other marks of a roll, in the web's badge colors.
 class RollBadges extends StatelessWidget {
-  const RollBadges({super.key, required this.roll, required this.today});
+  const RollBadges({
+    super.key,
+    required this.roll,
+    required this.today,
+    this.pending = false,
+  });
+
+  /// A change of the roll is not yet sent.
+  final bool pending;
 
   final FilmRoll roll;
   final DateTime today;
@@ -51,6 +59,12 @@ class RollBadges extends StatelessWidget {
             _ => BadgeTone.secondary,
           },
         ),
+        if (pending)
+          AppBadge(
+            text.notSent,
+            key: const Key('pending-roll'),
+            tone: BadgeTone.warning,
+          ),
         ...switch (roll.expiryStatus(today)) {
           ExpiryStatus.expired => [
             AppBadge(
@@ -108,7 +122,11 @@ class RollRow extends StatelessWidget {
             ].join(' · '),
           ),
           const SizedBox(height: Space.xs),
-          RollBadges(roll: roll, today: rolls.today),
+          RollBadges(
+            roll: roll,
+            today: rolls.today,
+            pending: rolls.pendingRolls.contains(roll.id),
+          ),
         ],
       ),
       onTap: () => openRoll(context, rolls, roll.id),
@@ -144,8 +162,8 @@ class RollsUnread extends StatelessWidget {
   }
 }
 
-/// Over the rolls: that they are the phone's copy, and which lists of the forms
-/// this phone has never read.
+/// Over the rolls: that they are the phone's copy, the changes not yet sent, and
+/// which lists of the forms this phone has never read.
 class SavedCopyNotice extends StatelessWidget {
   const SavedCopyNotice({super.key, required this.rolls});
 
@@ -169,6 +187,30 @@ class SavedCopyNotice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SavedCopyTime(rolls.savedCopyReadAt),
+        if (rolls.pendingUnreadable)
+          Padding(
+            key: const Key('pending-unreadable'),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+            child: Notice(error: true, child: Text(text.pendingUnreadable)),
+          ),
+        if (rolls.pendingCount > 0)
+          Padding(
+            key: const Key('pending-count'),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+            child: Notice(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(text.pendingCount(rolls.pendingCount)),
+                  TextButton(
+                    key: const Key('send-now'),
+                    onPressed: rolls.fetching ? null : rolls.load,
+                    child: Text(text.sendNow),
+                  ),
+                ],
+              ),
+            ),
+          ),
         if (rolls.all != null && missing.isNotEmpty)
           Padding(
             key: const Key('missing-choices'),

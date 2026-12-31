@@ -483,5 +483,16 @@
   "passwordAlreadySet": "This account already has a password.",
   "signInAgain": "Sign out, sign in again, then delete your account.",
   "accountArchived": "Your account is archived. Sign in to restore it.",
-  "accountDeleted": "Your account was deleted."
+  "accountDeleted": "Your account was deleted.",
+  "pendingCount": "{count, plural, one{1 change not yet sent.} other{{count} changes not yet sent.}}",
+  "@pendingCount": {"placeholders": {"count": {"type": "int"}}},
+  "sendNow": "Send now",
+  "notSent": "Not sent",
+  "savedOnPhone": "Saved on this phone. Not yet sent.",
+  "notSavedOnPhone": "Couldn't save on this phone. Your entries are kept.",
+  "pendingUnreadable": "The changes saved on this phone cannot be read. The file is kept, and new changes cannot be saved.",
+  "unsentLost": "{count, plural, one{1 change not yet sent will be lost.} other{{count} changes not yet sent will be lost.}}",
+  "@unsentLost": {"placeholders": {"count": {"type": "int"}}},
+  "unreadableLost": "The changes saved on this phone that cannot be read will be lost.",
+  "signOutTitle": "Sign out?"
 }

@@ -350,7 +350,11 @@ class FakeServer {
           return http.Response.bytes(utf8.encode(body), 200);
         }
         if (path.length == 4 && path.last == 'actions') {
-          return _act(path[2], jsonDecode(request.body));
+          final answer = _act(path[2], jsonDecode(request.body));
+          final hold = heldAction;
+          heldAction = null;
+          await hold?.future;
+          return answer;
         }
         return http.Response('{}', 404);
     }
@@ -376,6 +380,9 @@ class FakeServer {
 
   /// Answers the next action with this instead.
   http.Response? refusal;
+
+  /// Holds the next action's answer back; it is applied when asked.
+  Completer<void>? heldAction;
 
   /// `POST /api/film-rolls`: all the rolls or none, and no ID twice.
   http.Response _add(Map<String, dynamic> body) {
@@ -489,7 +496,7 @@ class FakeServer {
       loseNextAnswer = false;
       throw http.ClientException('lost');
     }
-    return http.Response('{}', 200);
+    return http.Response.bytes(utf8.encode(jsonEncode(rolls[index])), 200);
   }
 }
 
@@ -1481,6 +1488,389 @@ void main() {
       });
     }
   });
+
+  for (final language in ['en', 'vi']) {
+    group('unloading offline in $language', () {
+      setUp(() {
+        server.language = language;
+        server.rolls = [
+          roll('AAAAA1', {'status': 'loaded', 'loading': loading('Mamiya 7')}),
+          roll('BBBBB1', {'status': 'loaded', 'loading': loading('Leica')}),
+        ];
+        server.cameras = [
+          camera('camera-1', 'Mamiya 7', {'loaded': true}),
+        ];
+      });
+      final text = lookupAppLocalizations(Locale(language));
+
+      Finder byKey(String key) => find.byKey(Key(key));
+      final pendingCount = find.byKey(const Key('pending-count'));
+
+      Future<void> openRolls(WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await open(tester);
+        if (signedOut().evaluate().isNotEmpty) await signIn(tester);
+        await tap(tester, 'nav-rolls');
+        await tester.ensureVisible(byKey('tab-all'));
+        await tap(tester, 'tab-all');
+      }
+
+      /// Fills the Unload form of a roll, from the list, and saves.
+      Future<void> unload(
+        WidgetTester tester, [
+        String shortId = 'AAAAA1',
+      ]) async {
+        await tap(tester, 'roll-id-$shortId');
+        await tap(tester, 'action-unload');
+        await tester.enterText(byKey('exposedFrames'), '10');
+        await tap(tester, 'save');
+      }
+
+      Future<void> back(WidgetTester tester) async {
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> resume(WidgetTester tester) async {
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pumpAndSettle();
+      }
+
+      String status(String id) =>
+          server.rolls.firstWhere((roll) => roll['id'] == id)['status']!
+              as String;
+
+      testWidgets('keeps the entries and sends nothing when the phone cannot '
+          'save', (tester) async {
+        await openRolls(tester);
+        store.writeFails = true;
+        await unload(tester);
+
+        expect(byKey('failure-notSaved'), findsOneWidget);
+        expect(
+          tester
+              .widget<EditableText>(
+                find.descendant(
+                  of: byKey('exposedFrames'),
+                  matching: find.byType(EditableText),
+                ),
+              )
+              .controller
+              .text,
+          '10',
+        );
+        expect(server.actions, isEmpty);
+
+        store.writeFails = false;
+        await tap(tester, 'save');
+        expect(server.actions, hasLength(1));
+        expect(status('id-AAAAA1'), 'exposed');
+        expect(pendingCount, findsNothing);
+        expect(find.text(text.rollUnloaded), findsOneWidget);
+      });
+
+      testWidgets('saves it on the phone with no connection, and sends it '
+          'later', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+
+        expect(find.text(text.savedOnPhone), findsOneWidget);
+        expect(byKey('action-unload'), findsNothing);
+        expect(byKey('pending-roll'), findsOneWidget);
+        expect(shows(pendingCount, '1'), findsOneWidget);
+        await back(tester);
+        expect(count(tester, 'exposed'), '1');
+        expect(count(tester, 'loaded'), '1');
+        // The copy itself stays as the server sent it.
+        expect(
+          ((jsonDecode(store.content!) as Map)['collections']['rolls']['items']
+                  as List)
+              .first['status'],
+          'loaded',
+        );
+        await tap(tester, 'menu');
+        await tap(tester, 'nav-gear');
+        expect(find.text(text.loadedBadge), findsNothing);
+        await back(tester);
+
+        // Closed and opened again, still with no connection.
+        await openRolls(tester);
+        expect(shows(pendingCount, '1'), findsOneWidget);
+        expect(count(tester, 'exposed'), '1');
+        expect(
+          server.requests.where((r) => r.url.path.endsWith('/actions')),
+          isEmpty,
+        );
+
+        server.online = true;
+        await resume(tester);
+        expect(server.actions.single['expectedVersion'], 1);
+        expect(server.actions.single['exposedFrames'], 10);
+        expect(status('id-AAAAA1'), 'exposed');
+        expect(pendingCount, findsNothing);
+        expect(byKey('pending-roll'), findsNothing);
+      });
+
+      testWidgets('sends on Send now, oldest first', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+        expect(shows(pendingCount, '2'), findsOneWidget);
+
+        server.online = true;
+        await tap(tester, 'send-now');
+        expect(
+          [
+            for (final request in server.requests)
+              if (request.url.path.endsWith('/actions'))
+                request.url.pathSegments[2],
+          ],
+          ['id-AAAAA1', 'id-BBBBB1'],
+        );
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('retries a lost request with the same entries after reading '
+          'the roll', (tester) async {
+        await openRolls(tester);
+        server.loseNext = true;
+        await unload(tester);
+        expect(find.text(text.savedOnPhone), findsOneWidget);
+        await back(tester);
+
+        await pull(tester, 'rolls-all');
+        expect(server.actions, hasLength(2));
+        expect(server.actions.last, server.actions.first);
+        expect(status('id-AAAAA1'), 'exposed');
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('never sends again what may be recorded', (tester) async {
+        await openRolls(tester);
+        server.loseNextAnswer = true;
+        await unload(tester);
+        await back(tester);
+
+        // The read fails: it waits for the next sync.
+        server.rollsFail = true;
+        await pull(tester, 'rolls-all');
+        expect(server.actions, hasLength(1));
+        server.rollsFail = false;
+        await pull(tester, 'rolls-all');
+        await openRolls(tester);
+        await pull(tester, 'rolls-all');
+
+        expect(server.actions, hasLength(1));
+        expect(shows(pendingCount, '1'), findsOneWidget);
+        expect(store.content, contains('"problem":"unconfirmed"'));
+      });
+
+      testWidgets('does not send again what it could not save as confirmed', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+
+        server.online = true;
+        final held = server.heldAction = Completer();
+        await tester.tap(byKey('send-now'));
+        await tester.pump();
+        await tester.pump();
+        store.writeFails = true;
+        held.complete();
+        await tester.pumpAndSettle();
+        // Sending stops until the phone can be written again.
+        expect(server.actions, hasLength(1));
+
+        store.writeFails = false;
+        // Closed before the confirmation was saved.
+        await openRolls(tester);
+        expect(server.actions, hasLength(2));
+        expect(status('id-BBBBB1'), 'exposed');
+        expect(shows(pendingCount, '1'), findsOneWidget);
+      });
+
+      testWidgets('runs one sync at a time, with what is recorded meanwhile', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+
+        server.online = true;
+        final held = server.heldAction = Completer();
+        await tap(tester, 'send-now');
+        // Another trigger and another change while the first is on its way.
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tap(tester, 'roll-id-BBBBB1');
+        await tap(tester, 'action-unload');
+        await tester.tap(byKey('save'));
+        await tester.pump();
+        await tester.pump();
+        expect(server.actions, hasLength(1));
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(server.actions, hasLength(2));
+        expect(status('id-BBBBB1'), 'exposed');
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('keeps a refusal of a saved change without applying it', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        await pull(tester, 'rolls-all');
+        await pull(tester, 'rolls-all');
+
+        expect(server.actions, hasLength(1));
+        expect(shows(pendingCount, '1'), findsOneWidget);
+        expect(count(tester, 'loaded'), '2');
+      });
+
+      testWidgets('ignores what the server answers after sign-out', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+
+        server.online = true;
+        final held = server.heldAction = Completer();
+        await tester.tap(byKey('send-now'));
+        await tester.pump();
+        await tester.pump();
+        await tap(tester, 'menu');
+        await tap(tester, 'settings');
+        await tester.scrollUntilVisible(
+          byKey('sign-out'),
+          100,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tap(tester, 'sign-out');
+        await tap(tester, 'confirm-sign-out');
+        server.userId = 'user-2';
+        await signIn(tester);
+        held.complete();
+        await tester.pumpAndSettle();
+
+        // The second change of the first account is never sent.
+        expect(server.actions, hasLength(1));
+        expect(pendingCount, findsNothing);
+        expect(store.content, isNot(contains('"rollId"')));
+      });
+
+      testWidgets('keeps a file that cannot be read and says so', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        store.content = 'not json';
+        await openRolls(tester);
+        expect(byKey('pending-unreadable'), findsOneWidget);
+        await unload(tester);
+        expect(byKey('failure-notSaved'), findsOneWidget);
+        expect(server.actions, isEmpty);
+        expect(store.content, 'not json');
+      });
+
+      testWidgets('warns before sign-out, which can be cancelled', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await tap(tester, 'menu');
+        await tap(tester, 'settings');
+        await tester.scrollUntilVisible(
+          byKey('sign-out'),
+          100,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tap(tester, 'sign-out');
+        expect(find.text(text.unsentLost(1)), findsOneWidget);
+        await tap(tester, 'cancel-sign-out');
+        expect(store.content, contains('"rollId"'));
+
+        await tap(tester, 'sign-out');
+        await tap(tester, 'confirm-sign-out');
+        expect(signedOut(), findsOneWidget);
+        expect(store.content, isNull);
+      });
+
+      for (final action in ['archive', 'delete']) {
+        testWidgets('warns before $action', (tester) async {
+          await openRolls(tester);
+          server.online = false;
+          await unload(tester);
+          await back(tester);
+          await tap(tester, 'menu');
+          await tap(tester, 'profile');
+          await tap(tester, 'manage-account');
+          await tester.scrollUntilVisible(
+            byKey(action),
+            100,
+            scrollable: find.byType(Scrollable).last,
+          );
+          await tap(tester, action);
+          expect(find.text(text.unsentLost(1)), findsOneWidget);
+        });
+      }
+
+      testWidgets('keeps the changes of a copy that could not be removed '
+          'before', (tester) async {
+        await openRolls(tester);
+        store.clearFails = true;
+        await tap(tester, 'menu');
+        await tap(tester, 'settings');
+        await tester.scrollUntilVisible(
+          byKey('sign-out'),
+          100,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tap(tester, 'sign-out');
+
+        server.alive = true;
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        // The removal would work now, and must not take the new changes.
+        store.clearFails = false;
+        await openRolls(tester);
+        expect(shows(pendingCount, '1'), findsOneWidget);
+      });
+    });
+  }
 
   for (final language in ['en', 'vi']) {
     group('rolls in $language', () {
@@ -2530,21 +2920,6 @@ void main() {
         expect(byKey('action-unload'), findsOneWidget);
       });
 
-      testWidgets('checks a lost unloading against what was sent', (
-        tester,
-      ) async {
-        server.rolls = [loaded()];
-        await openDetails(tester);
-        await tap(tester, 'action-unload');
-        await saveUnseen(tester);
-        await enter(tester, 'exposedFrames', '12');
-        await tap(tester, 'check');
-
-        expect(byKey('failure-changed'), findsNothing);
-        expect(byKey('save'), findsNothing);
-        expect(server.actions, hasLength(1));
-      });
-
       testWidgets('does not claim a change that it could not read', (
         tester,
       ) async {
@@ -2563,20 +2938,6 @@ void main() {
         await tap(tester, 'check');
         expect(byKey('failure-changed'), findsOneWidget);
         expect(canSave(tester), isTrue);
-      });
-
-      testWidgets('takes a roll read back as recorded for saved', (
-        tester,
-      ) async {
-        server.rolls = [loaded()];
-        await openDetails(tester);
-        await tap(tester, 'action-unload');
-        server.loseNextAnswer = true;
-        await tap(tester, 'save');
-
-        expect(byKey('save'), findsNothing);
-        expect(server.actions, hasLength(1));
-        expect(byKey('action-unload'), findsNothing);
       });
 
       testWidgets('says that the roll changed and keeps the entries', (

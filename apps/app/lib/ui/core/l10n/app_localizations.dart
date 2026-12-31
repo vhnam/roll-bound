@@ -2083,6 +2083,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account was deleted.'**
   String get accountDeleted;
+
+  /// No description provided for @pendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 change not yet sent.} other{{count} changes not yet sent.}}'**
+  String pendingCount(int count);
+
+  /// No description provided for @sendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get sendNow;
+
+  /// No description provided for @notSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get notSent;
+
+  /// No description provided for @savedOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. Not yet sent.'**
+  String get savedOnPhone;
+
+  /// No description provided for @notSavedOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save on this phone. Your entries are kept.'**
+  String get notSavedOnPhone;
+
+  /// No description provided for @pendingUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes saved on this phone cannot be read. The file is kept, and new changes cannot be saved.'**
+  String get pendingUnreadable;
+
+  /// No description provided for @unsentLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 change not yet sent will be lost.} other{{count} changes not yet sent will be lost.}}'**
+  String unsentLost(int count);
+
+  /// No description provided for @unreadableLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes saved on this phone that cannot be read will be lost.'**
+  String get unreadableLost;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutTitle;
 }
 
 class _AppLocalizationsDelegate

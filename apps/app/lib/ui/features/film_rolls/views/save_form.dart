@@ -184,6 +184,8 @@ class _SaveFormState extends State<SaveForm> {
                                   ActionProblem.alreadyAdded =>
                                     text.alreadyAdded,
                                   ActionProblem.refused => text.actionRefused,
+                                  ActionProblem.notSaved =>
+                                    text.notSavedOnPhone,
                                 }, key: Key('failure-${failure.problem.name}')),
                               ),
                             ),

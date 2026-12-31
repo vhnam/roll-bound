@@ -123,7 +123,11 @@ class RollScreen extends StatelessWidget {
       ),
       Text(roll.shortId, style: Theme.of(context).textTheme.titleMedium),
       const SizedBox(height: Space.sm),
-      RollBadges(roll: roll, today: rolls.today),
+      RollBadges(
+        roll: roll,
+        today: rolls.today,
+        pending: rolls.pendingRolls.contains(roll.id),
+      ),
       // A developed roll is finished: its Discard waits at the end, quietly.
       for (final action in actionsFor(roll.status))
         if (roll.status != 'developed' || action != RollAction.discard)

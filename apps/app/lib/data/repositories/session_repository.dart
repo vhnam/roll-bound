@@ -80,7 +80,7 @@ class SessionRepository extends ChangeNotifier {
       if (body == null) return await _end();
       final json = body['user'] as Map<String, dynamic>;
       final signedIn = _userFromJson(json);
-      await _copy.open(signedIn.id);
+      await _openCopy(signedIn.id);
       // Signed out meanwhile: the saved user must stay removed.
       if (ends != _ends) return;
       try {
@@ -102,6 +102,24 @@ class SessionRepository extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Opens the copy for the account that the server named. A copy still to be
+  /// removed is replaced first, so that a later removal cannot take the changes
+  /// recorded from now on. While that fails, the copy stays closed.
+  Future<void> _openCopy(String accountId) async {
+    final ends = _ends;
+    try {
+      if (await _storage.read(key: _removeCopyKey) != null) {
+        _copy.close();
+        await _copy.replaceAll(accountId);
+        await _storage.delete(key: _removeCopyKey);
+      }
+    } catch (_) {
+      return;
+    }
+    // Signed out meanwhile: the copy stays closed.
+    if (ends == _ends) await _copy.open(accountId);
+  }
+
   /// Whether the saved user and their saved logbook could be opened.
   Future<bool> _openSaved() async {
     try {
@@ -109,7 +127,8 @@ class SessionRepository extends ChangeNotifier {
       if (saved == null) return false;
       final kept = _userFromJson(jsonDecode(saved) as Map<String, dynamic>);
       await _copy.open(kept.id);
-      if (!_copy.has(Collection.rolls)) return false;
+      // An unreadable copy opens too, to say so.
+      if (!_copy.has(Collection.rolls) && !_copy.unreadable) return false;
       user = kept;
       return true;
     } catch (_) {
@@ -292,6 +311,8 @@ class SessionRepository extends ChangeNotifier {
     final sent = _api
         .post('/api/auth/sign-out', {})
         .then<void>((_) {}, onError: (_) {});
+    // Sync stops here: nothing more is sent or kept for this account.
+    _copy.close();
     await _forget();
     try {
       // So that the next sign-in asks which account.

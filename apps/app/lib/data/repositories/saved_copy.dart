@@ -7,13 +7,29 @@ typedef Copied<T> = ({List<T> list, DateTime readAt});
 /// The lists that the phone keeps a copy of.
 enum Collection { rolls, cameras, lenses, stocks, labs, scanners }
 
+/// A change not yet confirmed by the server: its `id`, the `rollId`, the `body`
+/// to send, whether it was `attempted`, and the `problem` that stops it from
+/// being sent or applied, if any.
+typedef Change = Map<String, dynamic>;
+
 class _Account {
-  _Account(this.id, this.collections);
+  _Account(this.id, this.collections, this.pending, {required this.unreadable});
 
   final String id;
 
   /// By name: the server's JSON as received, and when.
   final Map<String, dynamic> collections;
+
+  /// Oldest first. Replaced, never changed in place.
+  List<Change> pending;
+
+  /// What the phone keeps cannot be read, so nothing is written over it.
+  final bool unreadable;
+
+  Map<String, Object?> get content => {
+    'collections': {...collections},
+    'pending': pending,
+  };
 
   /// The latest read asked of each.
   final reads = <Collection, Future<List<dynamic>>>{};
@@ -29,21 +45,123 @@ class SavedCopy {
   _Account? _account;
   int _closes = 0;
 
+  /// Changes with the account opened, so that late answers can be dropped.
+  Object? get session => _account;
+
+  /// Whether what the phone keeps, pending changes too, cannot be read.
+  bool get unreadable => _account?.unreadable ?? false;
+
+  List<Change> get pending => _account?.pending ?? const [];
+
   Future<void> open(String accountId) async {
     if (_account?.id == accountId) return;
     final closes = _closes;
-    Map<String, dynamic>? kept;
+    var collections = <String, dynamic>{};
+    var pending = <Change>[];
+    var unreadable = false;
     try {
-      kept = await _store.read(accountId);
+      final kept = await _store.read(accountId);
+      if (kept?['collections'] case final Map<String, dynamic> found) {
+        collections = {...found};
+      }
+      pending = [
+        for (final change in (kept?['pending'] ?? const []) as List)
+          _readChange(change as Change),
+      ];
     } catch (_) {
-      // A copy that cannot be reached must not stop the signed-in app.
+      // It must not stop the signed-in app.
+      unreadable = true;
     }
     if (closes != _closes) return;
-    final collections = kept?['collections'];
-    _account = _Account(accountId, {
-      if (collections is Map<String, dynamic>) ...collections,
-    });
+    _account = _Account(
+      accountId,
+      collections,
+      pending,
+      unreadable: unreadable,
+    );
   }
+
+  Change _readChange(Change change) {
+    if (change case {
+      'id': String _,
+      'rollId': String _,
+      'body': {'action': String _, 'expectedVersion': int _},
+      'attempted': bool _,
+    }) {
+      return change;
+    }
+    throw const FormatException('pending change');
+  }
+
+  /// Replaces all that is kept, another account's too, with nothing.
+  Future<void> replaceAll(String accountId) =>
+      _store.write(accountId, const {});
+
+  /// Keeps [change] after the others. False, and not kept, when it cannot be
+  /// written.
+  Future<bool> addPending(Change change) async {
+    final account = _account;
+    if (account == null || account.unreadable) return false;
+    account.pending = [...account.pending, change];
+    if (await _write(account)) return true;
+    account.pending = [
+      for (final other in account.pending)
+        if (other['id'] != change['id']) other,
+    ];
+    return false;
+  }
+
+  /// Puts [change] in the place of the one with its ID. False when it could not
+  /// be written; it still holds until the app is closed.
+  Future<bool> updatePending(Change change) async {
+    final account = _account;
+    if (account == null) return false;
+    account.pending = [
+      for (final other in account.pending)
+        other['id'] == change['id'] ? change : other,
+    ];
+    return _write(account);
+  }
+
+  /// Removes a change and, in the same write, puts the [roll] that the server
+  /// answered into the copy. False when it could not be written.
+  Future<bool> removePending(String id, [Map<String, dynamic>? roll]) async {
+    final account = _account;
+    if (account == null) return false;
+    account.pending = [
+      for (final change in account.pending)
+        if (change['id'] != id) change,
+    ];
+    final kept = account.collections[Collection.rolls.name];
+    if (roll != null && kept is Map<String, dynamic>) {
+      account.collections[Collection.rolls.name] = {
+        ...kept,
+        'items': [
+          for (final other in kept['items'] as List)
+            (other as Map)['id'] == roll['id'] ? roll : other,
+        ],
+      };
+    }
+    return _write(account);
+  }
+
+  Future<bool> _write(_Account account) async {
+    // A closed account is never written again: it may have been removed.
+    if (account != _account || account.unreadable) return false;
+    try {
+      await _store.write(account.id, account.content);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The server's JSON of the copied [name], by item.
+  Iterable<Map<String, dynamic>> items(Collection name) =>
+      switch (_account?.collections[name.name]) {
+        {'items': final List items} => items.whereType<Map<String, dynamic>>(),
+        _ => const [],
+      };
 
   /// Stops reading and writing, until the next [open].
   void close() {
@@ -85,11 +203,8 @@ class SavedCopy {
       'readAt': _now().toUtc().toIso8601String(),
       'items': items,
     };
-    try {
-      await _store.write(account.id, {'collections': account.collections});
-    } catch (_) {
-      // The list is read all the same; only the copy is behind.
-    }
+    // The list is read all the same when this fails; only the copy is behind.
+    await _write(account);
     return list;
   }
 

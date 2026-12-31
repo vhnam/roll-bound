@@ -6,7 +6,8 @@ import 'package:path_provider/path_provider.dart';
 
 /// What the phone keeps of one account's logbook.
 abstract interface class LocalStore {
-  /// Null when nothing readable is kept for the account.
+  /// Null when nothing is kept for the account. Throws when what is kept cannot
+  /// be read and may hold pending changes: it must not be written over.
   Future<Map<String, dynamic>?> read(String accountId);
 
   /// Replaces everything kept, another account's too.
@@ -39,19 +40,17 @@ class FileStore implements LocalStore {
 
   File _temporaryFile(File file) => File('${file.path}.tmp');
 
-  // shortcut: an unreadable file reads as nothing and is written over; keep it
-  // once it holds pending changes.
   @override
   Future<Map<String, dynamic>?> read(String accountId) => _inTurn((file) async {
-    try {
-      final kept =
-          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-      return kept['version'] == _version && kept['accountId'] == accountId
-          ? kept
-          : null;
-    } catch (_) {
+    if (!await file.exists()) return null;
+    final kept = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+    if (kept['version'] != _version) {
+      if ((kept['pending'] as List?)?.isNotEmpty ?? false) {
+        throw const FormatException('pending changes of another version');
+      }
       return null;
     }
+    return kept['accountId'] == accountId ? kept : null;
   });
 
   @override

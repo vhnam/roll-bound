@@ -1,12 +1,9 @@
-import 'dart:convert';
-
-import 'package:http/http.dart' as http;
-
 import 'package:rollbound/data/models/film_roll_json.dart';
 import 'package:rollbound/data/models/lab_json.dart';
 import 'package:rollbound/data/models/new_rolls_json.dart';
 import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/models/scanner_json.dart';
+import 'package:rollbound/data/repositories/roll_queue.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
@@ -17,25 +14,28 @@ import 'package:rollbound/domain/models/scanner.dart';
 
 /// The account's film rolls on the server, and the labs and scanners that their forms choose from.
 class FilmRollRepository {
-  FilmRollRepository(this._api, this._copy);
+  FilmRollRepository(this._api, this._copy, this.queue);
 
   final ApiClient _api;
   final SavedCopy _copy;
 
-  /// Newest first. Throws when the rolls cannot be read.
+  /// The changes not yet confirmed by the server.
+  final RollQueue queue;
+
+  /// Newest first. Sends the pending changes on the way. Throws when the rolls
+  /// cannot be read.
   Future<List<FilmRoll>> fetchAll() async {
-    final rolls = await _copy.fetch(
-      Collection.rolls,
-      '/api/film-rolls',
-      filmRollFromJson,
-    );
+    final rolls = [...await queue.sync()];
     _sortNewestFirst(rolls);
     return rolls;
   }
 
-  /// [fetchAll] as last read on this phone.
+  /// The rolls as last read on this phone, with the pending changes applied.
   Copied<FilmRoll>? saved() {
-    final kept = _copy.saved(Collection.rolls, filmRollFromJson);
+    final kept = _copy.saved(
+      Collection.rolls,
+      (json) => filmRollFromJson(queue.applied(json)),
+    );
     if (kept != null) _sortNewestFirst(kept.list);
     return kept;
   }
@@ -79,25 +79,6 @@ class FilmRollRepository {
   Future<ActionFailure?> _write(String path, Map<String, Object?> json) async {
     final response = await _api.post(path, json);
     if (response.statusCode == 200 || response.statusCode == 201) return null;
-    if (response.statusCode < 400 || response.statusCode >= 500) {
-      throw http.ClientException('write');
-    }
-    final body = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
-    return (
-      problem: switch (body['code']) {
-        'STALE_VERSION' => ActionProblem.changed,
-        'CAMERA_IN_USE' => ActionProblem.cameraInUse,
-        'INVALID_STATUS' => ActionProblem.notAllowed,
-        'INVALID_INPUT' => ActionProblem.invalid,
-        'FORBIDDEN' => ActionProblem.forbidden,
-        // An action's loading ID is its own, so only an add is answered this.
-        'ID_IN_USE' => ActionProblem.alreadyAdded,
-        // As on the web: a roll that is gone is settled by reading it again, and
-        // an answer without a code does not say that nothing was written.
-        'NOT_FOUND' || null => ActionProblem.unconfirmed,
-        _ => ActionProblem.refused,
-      },
-      fields: {...?(body['fields'] as Map?)?.keys.cast<String>()},
-    );
+    return failureFromResponse(response);
   }
 }
