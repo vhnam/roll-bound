@@ -230,6 +230,17 @@ class RollsViewModel extends ChangeNotifier {
     if (input is UnloadInput) {
       return _repository.queue.record(rollId, version, input);
     }
+    // The rest is sent at once, so what is pending has to go first.
+    final earlier = _repository.queue.unsentBefore(
+      rollId,
+      input is LoadInput ? input.cameraId : null,
+    );
+    if (earlier.isNotEmpty) {
+      await load();
+      if (_repository.queue.holds(earlier)) {
+        return _failed(ActionProblem.earlierPending);
+      }
+    }
     ActionFailure? failure;
     try {
       failure = await _repository.act(rollId, version, input);

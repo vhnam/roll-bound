@@ -2114,6 +2114,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t confirm this change. It is kept on this phone.'**
   String get changeNotConfirmed;
 
+  /// No description provided for @earlierPending.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier change on this phone is not recorded yet, so this was not sent.'**
+  String get earlierPending;
+
   /// No description provided for @notSavedOnPhone.
   ///
   /// In en, this message translates to:

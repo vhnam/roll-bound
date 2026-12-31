@@ -45,6 +45,27 @@ class RollQueue extends ChangeNotifier {
     (change) => change['rollId'] == rollId && change['problem'] == null,
   );
 
+  /// The IDs of the changes that a write outside the queue must not overtake:
+  /// the unsent ones of the roll, and of the roll that [cameraId] holds.
+  Set<String> unsentBefore(String rollId, String? cameraId) {
+    final rollIds = {
+      rollId,
+      for (final roll in _copy.items(Collection.rolls))
+        if (roll['loading'] case {'open': true, 'cameraId': final String id}
+            when id == cameraId)
+          roll['id'],
+    };
+    return {
+      for (final change in _copy.pending)
+        if (change['problem'] == null && rollIds.contains(change['rollId']))
+          change['id'] as String,
+    };
+  }
+
+  /// Whether any of these changes is still not confirmed.
+  bool holds(Set<String> ids) =>
+      _copy.pending.any((change) => ids.contains(change['id']));
+
   /// The cameras that hold a film, by the rolls with the pending changes. Null
   /// when the rolls were never read.
   Set<String>? get occupiedCameras => !_copy.has(Collection.rolls)

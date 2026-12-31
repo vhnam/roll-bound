@@ -212,6 +212,9 @@ enum ActionProblem {
 
   /// The change could not be saved on the phone, so it was not sent.
   notSaved,
+
+  /// An earlier change on this phone is not recorded, so this was not sent.
+  earlierPending,
 }
 
 /// [fields] are the request fields that the server refused.

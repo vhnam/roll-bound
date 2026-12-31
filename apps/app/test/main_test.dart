@@ -1722,6 +1722,68 @@ void main() {
         expect(store.content, contains('"problem":"unconfirmed"'));
       });
 
+      /// Saves the Discard form of the roll on screen.
+      Future<void> discard(WidgetTester tester) async {
+        await tap(tester, 'action-discard');
+        await tester.enterText(byKey('reason'), 'Fogged');
+        await tap(tester, 'save');
+      }
+
+      testWidgets('sends what is pending before an action that needs a '
+          'connection', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+
+        server.online = true;
+        await discard(tester);
+
+        expect(
+          [for (final body in server.actions) body['action']],
+          ['unload', 'discard'],
+        );
+        expect(status('id-AAAAA1'), 'discarded');
+      });
+
+      testWidgets(
+        'sends nothing more about a roll while its change is unsent',
+        (tester) async {
+          await openRolls(tester);
+          server.online = false;
+          await unload(tester);
+          await discard(tester);
+
+          expect(byKey('failure-earlierPending'), findsOneWidget);
+          expect(server.actions, isEmpty);
+        },
+      );
+
+      testWidgets('does not load a camera before its unload is sent', (
+        tester,
+      ) async {
+        server.rolls = [...server.rolls, roll('CCCCC1')];
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+
+        // The unload gets no answer this time, the load would.
+        server.online = true;
+        server.loseNext = true;
+        await tap(tester, 'roll-id-CCCCC1');
+        await tap(tester, 'action-load');
+        await tap(tester, 'camera-camera-1');
+        await tap(tester, 'save');
+
+        expect(byKey('failure-earlierPending'), findsOneWidget);
+        expect(server.actions.single['action'], 'unload');
+        await tap(tester, 'save');
+        expect(
+          [for (final body in server.actions) body['action']],
+          ['unload', 'unload', 'load'],
+        );
+      });
+
       testWidgets('does not announce as saved what became uncertain while the '
           'form was open', (tester) async {
         await openRolls(tester);

@@ -1213,6 +1213,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t confirm this change. It is kept on this phone.';
 
   @override
+  String get earlierPending =>
+      'An earlier change on this phone is not recorded yet, so this was not sent.';
+
+  @override
   String get notSavedOnPhone =>
       'Couldn\'t save on this phone. Your entries are kept.';
 
