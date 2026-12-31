@@ -13,19 +13,7 @@ import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/domain/models/scanner.dart';
-
-/// A list that a form chooses from, as last read.
-class _Choices<T> {
-  _Choices(this.fetch, this.saved);
-
-  final Future<List<T>> Function() fetch;
-  final Copied<T>? Function() saved;
-  List<T>? list;
-
-  /// When [list] was read, while it is the phone's copy.
-  DateTime? savedAt;
-  bool fetching = false;
-}
+import 'package:rollbound/ui/core/copied_list.dart';
 
 /// The earliest of the times; null when none is one.
 DateTime? oldest(Iterable<DateTime?> times) => times.nonNulls.fold(
@@ -49,43 +37,53 @@ class RollsViewModel extends ChangeNotifier {
   final GearRepository _gearRepository;
   final SessionRepository _session;
   final DateTime Function() _now;
-  List<FilmRoll>? _all;
-  bool _fetching = false;
-  // When the rolls were read, while what is shown is the phone's copy of them.
-  DateTime? _rollsSavedAt;
-  late final _cameras = _Choices(
+  late final _rolls = CopiedList(
+    _repository.fetchAll,
+    _repository.saved,
+    _notify,
+  );
+  late final _cameras = CopiedList(
     _gearRepository.fetchCameras,
     _gearRepository.savedCameras,
+    _notify,
   );
-  late final _lenses = _Choices(
+  late final _lenses = CopiedList(
     _gearRepository.fetchLenses,
     _gearRepository.savedLenses,
+    _notify,
   );
-  late final _stocks = _Choices(
+  late final _stocks = CopiedList(
     _stockRepository.fetchAll,
     _stockRepository.saved,
+    _notify,
   );
-  late final _labs = _Choices(_repository.fetchLabs, _repository.savedLabs);
-  late final _scanners = _Choices(
+  late final _labs = CopiedList(
+    _repository.fetchLabs,
+    _repository.savedLabs,
+    _notify,
+  );
+  late final _scanners = CopiedList(
     _repository.fetchScanners,
     _repository.savedScanners,
+    _notify,
   );
   String _search = '';
   bool _disposed = false;
 
   /// Null until a read succeeds, which is not the same as empty.
-  List<FilmRoll>? get all => _all == null ? null : List.unmodifiable(_all!);
+  List<FilmRoll>? get all =>
+      _rolls.list == null ? null : List.unmodifiable(_rolls.list!);
 
   /// Null until the cameras are read: not knowing is not having none.
   List<Camera>? get cameras => _cameras.list;
   bool? get ownsCamera => cameras?.any((camera) => camera.owned);
   bool get fetchingCameras => _cameras.fetching;
-  bool get fetching => _fetching;
+  bool get fetching => _rolls.fetching;
 
   /// When the oldest saved data shown was read; null when the rolls and cameras
   /// are the latest the server answered.
   DateTime? get savedCopyReadAt =>
-      _all == null ? null : oldest([_rollsSavedAt, _cameras.savedAt]);
+      _rolls.list == null ? null : oldest([_rolls.savedAt, _cameras.savedAt]);
 
   /// The lists that were never read, so that the forms cannot offer them.
   List<Collection> get missingChoices => [
@@ -130,7 +128,7 @@ class RollsViewModel extends ChangeNotifier {
   }
 
   List<FilmRoll> inTab(String tab) => [
-    for (final roll in _all ?? const <FilmRoll>[])
+    for (final roll in _rolls.list ?? const <FilmRoll>[])
       if (tab == 'all' || roll.status == tab) roll,
   ];
 
@@ -139,69 +137,27 @@ class RollsViewModel extends ChangeNotifier {
       if (roll.matches(_search)) roll,
   ];
 
-  FilmRoll? roll(String id) => _all?.where((roll) => roll.id == id).firstOrNull;
+  FilmRoll? roll(String id) =>
+      _rolls.list?.where((roll) => roll.id == id).firstOrNull;
 
-  /// Reads every list. False when the rolls could not be read; what was read
-  /// before stays.
-  Future<bool> load() async {
-    _fetching = true;
-    // What the phone keeps shows while the server is asked, or cannot be.
-    if (_all == null) {
-      if (_repository.saved() case final kept?) {
-        _all = kept.list;
-        _rollsSavedAt = kept.readAt;
-      }
-    }
+  /// Reads every list. False when the rolls could not be read; the copy, or
+  /// what was read before, stays.
+  Future<bool> load() {
+    final read = _rolls.load();
     // Not awaited: the rolls do not wait for the other lists.
     loadCameras();
     loadLenses();
     loadStocks();
     loadLabs();
     loadScanners();
-    _notify();
-    var read = false;
-    try {
-      _all = await _repository.fetchAll();
-      _rollsSavedAt = null;
-      read = true;
-    } catch (_) {
-      // No connection, or an answer that is not a roll list.
-      _rollsSavedAt = _repository.saved()?.readAt;
-    }
-    _fetching = false;
-    _notify();
     return read;
   }
 
-  Future<void> loadCameras() => _load(_cameras);
-  Future<void> loadLenses() => _load(_lenses);
-  Future<void> loadStocks() => _load(_stocks);
-  Future<void> loadLabs() => _load(_labs);
-  Future<void> loadScanners() => _load(_scanners);
-
-  /// What was read before, or the phone's copy, stays when the list cannot be
-  /// read again.
-  Future<void> _load<T>(_Choices<T> choices) async {
-    if (choices.list == null) {
-      if (choices.saved() case final kept?) {
-        choices.list = kept.list;
-        choices.savedAt = kept.readAt;
-      }
-    }
-    choices.fetching = true;
-    // Told after a gap, as a screen asks while it is being built.
-    await null;
-    _notify();
-    try {
-      choices.list = await choices.fetch();
-      choices.savedAt = null;
-    } catch (_) {
-      // No connection, or an answer that is not such a list.
-      choices.savedAt = choices.saved()?.readAt;
-    }
-    choices.fetching = false;
-    _notify();
-  }
+  Future<void> loadCameras() => _cameras.load();
+  Future<void> loadLenses() => _lenses.load();
+  Future<void> loadStocks() => _stocks.load();
+  Future<void> loadLabs() => _labs.load();
+  Future<void> loadScanners() => _scanners.load();
 
   /// Adds rolls In stock. [triedIds] are the IDs of this and every earlier try.
   /// Null when the rolls are added. Otherwise they are read again, as for [act].
@@ -234,7 +190,7 @@ class RollsViewModel extends ChangeNotifier {
       };
     }
     final added = [
-      for (final roll in _all!)
+      for (final roll in _rolls.list!)
         if (triedIds.contains(roll.id)) roll,
     ];
     if (added.isEmpty) return failure;

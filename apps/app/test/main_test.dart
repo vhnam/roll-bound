@@ -1311,6 +1311,46 @@ void main() {
     expect(find.byKey(const Key('no-camera')), findsOneWidget);
   });
 
+  testWidgets('shows the newest copy of a list, with its own time, after a '
+      'failed read', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    Future<void> visit(String screen) async {
+      await tap(tester, 'menu');
+      await tap(tester, 'nav-$screen');
+    }
+
+    Future<void> back() async {
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
+
+    await visit('gear');
+    await back();
+    await visit('stocks');
+    await back();
+    // Home reads again what the gear and stocks screens hold.
+    time = DateTime(2026, 7, 1, 9);
+    server.cameras.add(camera('camera-new', 'Nikon'));
+    server.stocks = [
+      ...server.stocks,
+      {...server.stocks.first, 'id': 'stock-new'},
+    ];
+    await pull(tester, 'home');
+
+    server.online = false;
+    time = DateTime(2026, 7, 2, 9);
+    final notice = find.byKey(const Key('saved-copy'));
+    final read = formatDate('2026-07-01', 'en');
+    await visit('gear');
+    expect(find.byKey(const Key('camera-camera-new')), findsOneWidget);
+    expect(shows(notice, read), findsOneWidget);
+    await back();
+    await visit('stocks');
+    expect(find.byKey(const Key('stock-stock-new')), findsOneWidget);
+    expect(shows(notice, read), findsOneWidget);
+  });
+
   for (final status in [502, 503, 504]) {
     testWidgets(
       'says that there is no connection when sign-in meets a $status',
