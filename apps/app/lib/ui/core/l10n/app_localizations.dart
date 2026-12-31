@@ -2162,6 +2162,12 @@ abstract class AppLocalizations {
   /// **'A change of this roll on this phone needs attention, so nothing was sent. Discard that change on the roll first.'**
   String get resolveFirst;
 
+  /// No description provided for @changeWasRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused this change. It is kept on this phone.'**
+  String get changeWasRefused;
+
   /// No description provided for @changeHeld.
   ///
   /// In en, this message translates to:

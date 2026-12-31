@@ -2286,6 +2286,27 @@ void main() {
         expect(byKey('failure-needsAttention'), findsOneWidget);
       });
 
+      testWidgets('says that a change refused while its form is open was '
+          'refused', (tester) async {
+        await openRolls(tester);
+        await tap(tester, 'roll-id-AAAAA1');
+        await tap(tester, 'action-unload');
+        await tester.enterText(byKey('exposedFrames'), '10');
+        server.refusal = http.Response('', 502);
+        final held = server.heldAction = Completer();
+        await tester.tap(byKey('save'));
+        await tester.pump();
+        await tester.pump();
+        await resume(tester, settle: false);
+        // The retry of the unanswered request is refused.
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(find.text(text.changeWasRefused), findsOneWidget);
+        expect(find.text(text.changeNotConfirmed), findsNothing);
+      });
+
       testWidgets('keeps the changes of a copy that could not be removed '
           'before', (tester) async {
         await openRolls(tester);

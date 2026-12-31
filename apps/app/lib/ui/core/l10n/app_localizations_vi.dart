@@ -1232,6 +1232,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Một thay đổi của cuộn phim này trên điện thoại cần xem lại, nên chưa gửi gì. Hãy bỏ thay đổi đó ở trang cuộn phim trước.';
 
   @override
+  String get changeWasRefused =>
+      'Máy chủ từ chối thay đổi này. Thay đổi vẫn được giữ trên điện thoại này.';
+
+  @override
   String get changeHeld =>
       'Đã lưu trên điện thoại này nhưng đang bị giữ lại: một thay đổi trước đó của cuộn phim này cần xem lại.';
 

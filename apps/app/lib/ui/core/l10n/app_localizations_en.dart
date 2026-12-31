@@ -1250,6 +1250,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'A change of this roll on this phone needs attention, so nothing was sent. Discard that change on the roll first.';
 
   @override
+  String get changeWasRefused =>
+      'The server refused this change. It is kept on this phone.';
+
+  @override
   String get changeHeld =>
       'Saved on this phone, but held: an earlier change of this roll needs attention.';
 
