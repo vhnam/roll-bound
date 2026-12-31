@@ -69,6 +69,14 @@ ActionInput? actionInputFromJson(Map<String, dynamic> body) =>
       )
     : null;
 
+/// Whether the server turned a write away unread, as it does not trust the
+/// app's address: a fault in its setup, not in the change. Throws when a 403 is
+/// not the API's answer.
+bool originDenied(http.Response response) =>
+    response.statusCode == 403 &&
+    (jsonDecode(utf8.decode(response.bodyBytes)) as Map)['code'] ==
+        'ORIGIN_DENIED';
+
 /// Why the server refused a write. Throws when the answer is not a refusal, so
 /// that it may or may not be recorded.
 ActionFailure failureFromResponse(http.Response response) {

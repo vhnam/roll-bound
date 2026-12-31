@@ -320,6 +320,8 @@ class RollQueue extends ChangeNotifier {
       }
       ActionFailure failure;
       try {
+        // Kept unsent, as after no answer.
+        if (originDenied(response)) return;
         failure = failureFromResponse(response);
       } catch (_) {
         return;

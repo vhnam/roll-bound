@@ -2307,6 +2307,27 @@ void main() {
         expect(find.text(text.changeNotConfirmed), findsNothing);
       });
 
+      testWidgets('keeps every change and stops when the server does not trust '
+          'the app', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+        server.online = true;
+        server.refusal = http.Response('{"code":"ORIGIN_DENIED"}', 403);
+        await tap(tester, 'send-now');
+
+        expect(server.actions, hasLength(1));
+        expect(
+          [for (final change in kept()) (change as Map)['problem']],
+          [null, null],
+        );
+        await tap(tester, 'send-now');
+        expect(kept(), isEmpty);
+      });
+
       testWidgets('keeps the changes of a copy that could not be removed '
           'before', (tester) async {
         await openRolls(tester);
