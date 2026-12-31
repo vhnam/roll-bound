@@ -1228,6 +1228,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get needsAttention => 'Cần xem lại';
 
   @override
+  String get resolveFirst =>
+      'Một thay đổi của cuộn phim này trên điện thoại cần xem lại, nên chưa gửi gì. Hãy bỏ thay đổi đó ở trang cuộn phim trước.';
+
+  @override
   String get changeHeld =>
       'Đã lưu trên điện thoại này nhưng đang bị giữ lại: một thay đổi trước đó của cuộn phim này cần xem lại.';
 

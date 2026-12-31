@@ -498,6 +498,7 @@
   "unreadableLost": "The changes saved on this phone that cannot be read will be lost.",
   "signOutTitle": "Sign out?",
   "needsAttention": "Needs attention",
+  "resolveFirst": "A change of this roll on this phone needs attention, so nothing was sent. Discard that change on the roll first.",
   "changeHeld": "Saved on this phone, but held: an earlier change of this roll needs attention.",
   "changeUncertain": "This change could not be confirmed. It may already have been recorded. Check the roll below.",
   "changeInvalid": "The server refused what was entered.",

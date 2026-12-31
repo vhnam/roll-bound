@@ -2274,6 +2274,18 @@ void main() {
         );
       });
 
+      testWidgets('sends no action on a roll with a change that needs '
+          'attention', (tester) async {
+        await refusedUnload(tester);
+        await review(tester);
+        await tap(tester, 'action-discard');
+        await tester.enterText(byKey('reason'), 'Fogged');
+        await tap(tester, 'save');
+
+        expect(server.actions, hasLength(1));
+        expect(byKey('failure-needsAttention'), findsOneWidget);
+      });
+
       testWidgets('keeps the changes of a copy that could not be removed '
           'before', (tester) async {
         await openRolls(tester);

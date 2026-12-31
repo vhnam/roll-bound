@@ -245,11 +245,13 @@ class RollsViewModel extends ChangeNotifier {
       rollId,
       input is LoadInput ? input.cameraId : null,
     );
-    if (earlier.isNotEmpty) {
-      await load();
-      if (_repository.queue.holds(earlier)) {
-        return _failed(ActionProblem.earlierPending);
-      }
+    if (earlier.isNotEmpty) await load();
+    // Such a change waits for the photographer, and nothing may overtake it.
+    if (attention.any((change) => change.rollId == rollId)) {
+      return _failed(ActionProblem.needsAttention);
+    }
+    if (_repository.queue.holds(earlier)) {
+      return _failed(ActionProblem.earlierPending);
     }
     ActionFailure? failure;
     try {

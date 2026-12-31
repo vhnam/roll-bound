@@ -188,6 +188,8 @@ class _SaveFormState extends State<SaveForm> {
                                     text.notSavedOnPhone,
                                   ActionProblem.earlierPending =>
                                     text.earlierPending,
+                                  ActionProblem.needsAttention =>
+                                    text.resolveFirst,
                                 }, key: Key('failure-${failure.problem.name}')),
                               ),
                             ),

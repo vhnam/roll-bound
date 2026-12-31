@@ -1246,6 +1246,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsAttention => 'Needs attention';
 
   @override
+  String get resolveFirst =>
+      'A change of this roll on this phone needs attention, so nothing was sent. Discard that change on the roll first.';
+
+  @override
   String get changeHeld =>
       'Saved on this phone, but held: an earlier change of this roll needs attention.';
 

@@ -215,6 +215,9 @@ enum ActionProblem {
 
   /// An earlier change on this phone is not recorded, so this was not sent.
   earlierPending,
+
+  /// A change of the roll needs attention, so this was not sent.
+  needsAttention,
 }
 
 /// [fields] are the request fields that the server refused.

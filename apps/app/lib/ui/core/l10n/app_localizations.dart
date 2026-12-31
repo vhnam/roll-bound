@@ -2156,6 +2156,12 @@ abstract class AppLocalizations {
   /// **'Needs attention'**
   String get needsAttention;
 
+  /// No description provided for @resolveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'A change of this roll on this phone needs attention, so nothing was sent. Discard that change on the roll first.'**
+  String get resolveFirst;
+
   /// No description provided for @changeHeld.
   ///
   /// In en, this message translates to:

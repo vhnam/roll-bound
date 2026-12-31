@@ -356,6 +356,7 @@
   "unreadableLost": "Các thay đổi đã lưu trên điện thoại này mà không đọc được sẽ bị mất.",
   "signOutTitle": "Đăng xuất?",
   "needsAttention": "Cần xem lại",
+  "resolveFirst": "Một thay đổi của cuộn phim này trên điện thoại cần xem lại, nên chưa gửi gì. Hãy bỏ thay đổi đó ở trang cuộn phim trước.",
   "changeHeld": "Đã lưu trên điện thoại này nhưng đang bị giữ lại: một thay đổi trước đó của cuộn phim này cần xem lại.",
   "changeUncertain": "Không xác nhận được thay đổi này. Có thể thay đổi đã được ghi nhận. Hãy kiểm tra cuộn phim bên dưới.",
   "changeInvalid": "Máy chủ từ chối thông tin đã nhập.",
