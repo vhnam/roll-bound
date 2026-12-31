@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rollbound/data/services/local_store.dart';
 
@@ -59,10 +60,27 @@ void main() {
 
   test('writes one at a time, in the order asked', () async {
     await Future.wait([
-      for (var i = 0; i < 20; i++) store.write('user-1', {'value': i}),
+      for (var count = 0; count < 20; count++)
+        store.write('user-1', {'value': count}),
     ]);
 
     expect(await kept(), 19);
+  });
+
+  test('clears when the backup exclusion fails, and writes nothing', () async {
+    await store.write('user-1', {'value': 'first'});
+    final failing = FileStore(
+      () async => folder,
+      exclude: (_) async => throw PlatformException(code: 'backup'),
+    );
+
+    await expectLater(
+      failing.write('user-1', {'value': 'second'}),
+      throwsA(isA<PlatformException>()),
+    );
+    expect(await kept(), 'first');
+    await failing.clear();
+    expect(folder.listSync(), isEmpty);
   });
 
   test('reads nothing from an unreadable or outdated file', () async {

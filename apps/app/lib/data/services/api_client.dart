@@ -17,6 +17,9 @@ class ApiClient {
   final _storage = const FlutterSecureStorage();
   final _cookies = <String, String>{};
 
+  /// Counts cleared sessions, so that a late answer cannot change the cookies.
+  int _clears = 0;
+
   /// Called, and awaited, when the server answers 401.
   Future<void> Function()? onUnauthorized;
 
@@ -30,6 +33,7 @@ class ApiClient {
   }
 
   Future<void> clearCookies() async {
+    _clears++;
     _cookies.clear();
     await _storage.delete(key: 'cookies');
   }
@@ -67,6 +71,7 @@ class ApiClient {
     String path, [
     Map<String, Object?>? body,
   ]) async {
+    final clears = _clears;
     final request = http.Request(method, serverUrl.resolve(path));
     // The server refuses a write without a trusted origin: its own address is one.
     if (method != 'GET') request.headers['origin'] = serverUrl.origin;
@@ -83,7 +88,9 @@ class ApiClient {
       await _client.send(request).timeout(const Duration(seconds: 15)),
     ).timeout(const Duration(seconds: 15));
 
-    final setCookies = response.headersSplitValues['set-cookie'] ?? const [];
+    final setCookies = clears == _clears
+        ? response.headersSplitValues['set-cookie'] ?? const <String>[]
+        : const <String>[];
     for (final header in setCookies) {
       final pair = header.split(';').first;
       final separator = pair.indexOf('=');

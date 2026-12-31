@@ -220,6 +220,9 @@ class FakeServer {
   /// Holds the session back; it answers as of when it was asked.
   Completer<void>? heldSession;
 
+  /// Holds the sign-out answer back; the session has ended when it was asked.
+  Completer<void>? heldSignOut;
+
   /// Holds the camera list back; it answers as of when it was asked.
   Completer<void>? heldCameras;
 
@@ -270,7 +273,12 @@ class FakeServer {
         return session;
       case '/api/auth/sign-out':
         alive = false;
-        return http.Response('{}', 200);
+        await heldSignOut?.future;
+        return http.Response(
+          '{}',
+          200,
+          headers: {'set-cookie': 'better-auth.session_token=; Max-Age=0'},
+        );
       case '/api/auth/list-accounts':
         return http.Response(
           jsonEncode([
@@ -1101,6 +1109,36 @@ void main() {
     expect(row('AAAAA1'), findsOneWidget);
   });
 
+  testWidgets('says that saved cameras are a saved copy', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    server.camerasFail = true;
+    time = DateTime(2026, 7, 2, 9);
+    await open(tester);
+
+    final notice = find.byKey(const Key('saved-copy'));
+    expect(shows(notice, formatDate('2026-06-30', 'en')), findsOneWidget);
+    server.camerasFail = false;
+    await pull(tester, 'home');
+    expect(notice, findsNothing);
+  });
+
+  testWidgets('drops a read that a later one overtook', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    final held = server.heldCameras = Completer();
+    await pull(tester, 'home');
+    server.heldCameras = null;
+    server.cameras = [];
+    await pull(tester, 'home');
+    held.complete();
+    await tester.pumpAndSettle();
+
+    server.online = false;
+    await open(tester);
+    expect(find.byKey(const Key('no-camera')), findsOneWidget);
+  });
+
   testWidgets('reads an unreadable copy again from the server', (tester) async {
     await open(tester);
     await signIn(tester);
@@ -1146,6 +1184,27 @@ void main() {
       await expectNothingKept();
     });
 
+    testWidgets('before the server answers the sign-out', (tester) async {
+      await openSynced(tester);
+      final held = server.heldSignOut = Completer();
+      await signOut(tester);
+
+      final sent = server.requests.lastWhere(
+        (request) => request.url.path == '/api/auth/sign-out',
+      );
+      expect(sent.headers['cookie'], _cookie);
+      expect(signedOut(), findsOneWidget);
+      await expectNothingKept();
+      expect(await const FlutterSecureStorage().read(key: 'cookies'), isNull);
+
+      // The late answer must not take the next session's cookies.
+      await signIn(tester);
+      held.complete();
+      await tester.pumpAndSettle();
+      await open(tester);
+      expect(signedIn(), findsOneWidget);
+    });
+
     testWidgets('on sign-out during a read', (tester) async {
       await openSynced(tester);
       server.heldCameras = Completer();
@@ -1156,6 +1215,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(signedOut(), findsOneWidget);
+      await expectNothingKept();
+    });
+
+    testWidgets('at a later start when it could not at once', (tester) async {
+      await openSynced(tester);
+      store.clearFails = true;
+      await signOut(tester);
+      expect(store.content, isNotNull);
+
+      store.clearFails = false;
+      await open(tester);
+
       await expectNothingKept();
     });
 

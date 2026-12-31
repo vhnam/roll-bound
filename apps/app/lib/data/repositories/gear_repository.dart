@@ -14,10 +14,11 @@ class GearRepository {
 
   /// Every camera, previously owned ones too. Throws when they cannot be read.
   Future<List<Camera>> fetchCameras() =>
-      _copy.fetch('cameras', '/api/gear/cameras', cameraFromJson);
+      _copy.fetch(Collection.cameras, '/api/gear/cameras', cameraFromJson);
 
   /// [fetchCameras] as last read on this phone.
-  Copied<Camera>? savedCameras() => _copy.saved('cameras', cameraFromJson);
+  Copied<Camera>? savedCameras() =>
+      _copy.saved(Collection.cameras, cameraFromJson);
 
   /// Every lens, previously owned ones too. Throws when they cannot be read.
   Future<List<Lens>> fetchLenses() =>

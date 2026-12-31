@@ -9,6 +9,11 @@ import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/services/google_auth.dart';
 import 'package:rollbound/domain/models/session.dart';
 
+const _userKey = 'user';
+
+/// Set while the phone's copy is still to be removed.
+const _removeCopyKey = 'removeCopy';
+
 /// Who is signed in.
 class SessionRepository extends ChangeNotifier {
   SessionRepository({
@@ -52,6 +57,7 @@ class SessionRepository extends ChangeNotifier {
       // Unreadable storage, such as a restored Android backup: sign in again.
       await _storage.deleteAll();
     }
+    await _retryRemoval();
     await refresh();
   }
 
@@ -71,8 +77,10 @@ class SessionRepository extends ChangeNotifier {
       final json = body['user'] as Map<String, dynamic>;
       final signedIn = _userFromJson(json);
       await _copy.open(signedIn.id);
+      // Signed out meanwhile: the saved user must stay removed.
+      if (ends != _ends) return;
       try {
-        await _storage.write(key: 'user', value: jsonEncode(json));
+        await _storage.write(key: _userKey, value: jsonEncode(json));
       } catch (_) {
         // Only the next start without a connection needs it.
       }
@@ -93,11 +101,11 @@ class SessionRepository extends ChangeNotifier {
   /// Whether the saved user and their saved logbook could be opened.
   Future<bool> _openSaved() async {
     try {
-      final saved = await _storage.read(key: 'user');
+      final saved = await _storage.read(key: _userKey);
       if (saved == null) return false;
       final kept = _userFromJson(jsonDecode(saved) as Map<String, dynamic>);
       await _copy.open(kept.id);
-      if (!_copy.has('rolls')) return false;
+      if (!_copy.has(Collection.rolls)) return false;
       user = kept;
       return true;
     } catch (_) {
@@ -174,9 +182,10 @@ class SessionRepository extends ChangeNotifier {
     Map<String, Object?> body,
     SignInFailure Function(http.Response) refusal,
   ) async {
+    await _retryRemoval();
     try {
       // The new session's cookies must never open the previous account's copy.
-      await _storage.delete(key: 'user');
+      await _storage.delete(key: _userKey);
       final response = await _api.post(path, body);
       if (response.statusCode == 502) return SignInFailure.noConnection;
       if (response.statusCode != 200) return refusal(response);
@@ -267,16 +276,17 @@ class SessionRepository extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    try {
-      await _api.post('/api/auth/sign-out', {});
-    } catch (_) {
-      // Offline: the phone still forgets the session.
-    }
+    // Asked first, so that it takes the cookie along. Offline, it fails and the
+    // phone forgets the session all the same.
+    final sent = _api
+        .post('/api/auth/sign-out', {})
+        .then<void>((_) {}, onError: (_) {});
+    await _forget();
     try {
       // So that the next sign-in asks which account.
       await _google.signOut();
     } catch (_) {}
-    await _forget();
+    await sent;
   }
 
   /// Signs out and removes what the phone keeps of the account. A session that
@@ -286,12 +296,31 @@ class SessionRepository extends ChangeNotifier {
     // Each on its own, so that one failing does not keep the other. What is left
     // is locked, as the cookies go all the same.
     try {
-      await _copy.remove();
+      await _storage.write(key: _removeCopyKey, value: 'true');
     } catch (_) {}
     try {
-      await _storage.delete(key: 'user');
+      await _storage.delete(key: _userKey);
     } catch (_) {}
+    await _removeCopy();
     await _end();
+  }
+
+  Future<void> _removeCopy() async {
+    try {
+      await _copy.remove();
+      await _storage.delete(key: _removeCopyKey);
+    } catch (_) {
+      // Still marked: tried again at the next start or sign-in.
+    }
+  }
+
+  Future<void> _retryRemoval() async {
+    try {
+      if (await _storage.read(key: _removeCopyKey) == null) return;
+    } catch (_) {
+      return;
+    }
+    await _removeCopy();
   }
 
   Future<void> _end() async {

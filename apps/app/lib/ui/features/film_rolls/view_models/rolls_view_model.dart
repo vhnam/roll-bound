@@ -40,8 +40,9 @@ class RollsViewModel extends ChangeNotifier {
   Future<List<Camera>>? _camerasRead;
   bool _fetchingCameras = false;
   bool _fetching = false;
-  DateTime? _readAt;
-  bool _saved = false;
+  // When each was read, while what is shown is the phone's copy of it.
+  DateTime? _rollsSavedAt;
+  DateTime? _camerasSavedAt;
   final _labs = _Choices<Lab>();
   final _lenses = _Choices<Lens>();
   final _stocks = _Choices<FilmStock>();
@@ -58,9 +59,15 @@ class RollsViewModel extends ChangeNotifier {
   bool get fetchingCameras => _fetchingCameras;
   bool get fetching => _fetching;
 
-  /// When the rolls shown were read; null when this is the latest the server
-  /// answered.
-  DateTime? get savedCopyReadAt => _saved ? _readAt : null;
+  /// When the oldest saved data shown was read; null when the rolls and cameras
+  /// are the latest the server answered.
+  DateTime? get savedCopyReadAt => _all == null
+      ? null
+      : switch ((_rollsSavedAt, _camerasSavedAt)) {
+          (final rolls?, final cameras?) =>
+            cameras.isBefore(rolls) ? cameras : rolls,
+          (final rolls, final cameras) => rolls ?? cameras,
+        };
 
   /// Null until the labs are read, which only the processing forms ask for.
   List<Lab>? get labs => _labs.list;
@@ -107,11 +114,15 @@ class RollsViewModel extends ChangeNotifier {
     if (_all == null) {
       if (_repository.saved() case final kept?) {
         _all = kept.list;
-        _readAt = kept.readAt;
-        _saved = true;
+        _rollsSavedAt = kept.readAt;
       }
     }
-    _cameras ??= _gearRepository.savedCameras()?.list;
+    if (_cameras == null) {
+      if (_gearRepository.savedCameras() case final kept?) {
+        _cameras = kept.list;
+        _camerasSavedAt = kept.readAt;
+      }
+    }
     _notify();
     var read = false;
     // Not awaited: the rolls do not wait for the cameras.
@@ -121,23 +132,24 @@ class RollsViewModel extends ChangeNotifier {
       (list) {
         if (cameras != _camerasRead) return;
         _cameras = list;
+        _camerasSavedAt = null;
         _fetchingCameras = false;
         _notify();
       },
       onError: (_) {
         if (cameras != _camerasRead) return;
+        _camerasSavedAt = _gearRepository.savedCameras()?.readAt;
         _fetchingCameras = false;
         _notify();
       },
     );
     try {
       _all = await _repository.fetchAll();
-      _readAt = _now();
-      _saved = false;
+      _rollsSavedAt = null;
       read = true;
     } catch (_) {
       // No connection, or an answer that is not a roll list.
-      _saved = _all != null;
+      _rollsSavedAt = _repository.saved()?.readAt;
     }
     _fetching = false;
     _notify();

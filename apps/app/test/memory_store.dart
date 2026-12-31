@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:rollbound/data/services/local_store.dart';
 
 /// The local store, without a file. Encoded, as the file would hold it.
 class MemoryStore implements LocalStore {
   String? content;
+  bool clearFails = false;
 
   @override
   Future<Map<String, dynamic>?> read(String accountId) async {
@@ -18,5 +20,8 @@ class MemoryStore implements LocalStore {
       content = jsonEncode({...data, 'accountId': accountId});
 
   @override
-  Future<void> clear() async => content = null;
+  Future<void> clear() async {
+    if (clearFails) throw const FileSystemException('clear');
+    content = null;
+  }
 }

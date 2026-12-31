@@ -4,6 +4,9 @@ import 'package:rollbound/data/services/local_store.dart';
 /// A list from the phone's copy, and when the server answered it.
 typedef Copied<T> = ({List<T> list, DateTime readAt});
 
+/// The lists that the phone keeps a copy of.
+enum Collection { rolls, cameras }
+
 class _Account {
   _Account(this.id, this.collections);
 
@@ -11,6 +14,9 @@ class _Account {
 
   /// By name: the server's JSON as received, and when.
   final Map<String, dynamic> collections;
+
+  /// The latest read asked of each.
+  final reads = <Collection, Future<List<dynamic>>>{};
 }
 
 /// The phone's copy of the signed-in account's lists.
@@ -50,21 +56,32 @@ class SavedCopy {
     return _store.clear();
   }
 
-  bool has(String name) => _account?.collections[name] != null;
+  bool has(Collection name) => _account?.collections[name.name] != null;
 
   /// The list at [path], read from the server and kept as [name]. Throws when it
   /// cannot be read, and what was kept stays.
   Future<List<T>> fetch<T>(
-    String name,
+    Collection name,
     String path,
     T Function(Map<String, dynamic> json) fromJson,
   ) async {
     final account = _account;
-    final items = await _api.getJsonList(path);
+    final asked = _api.getJsonList(path);
+    account?.reads[name] = asked;
+    var read = asked;
+    // A read that a later one overtook is dropped: its caller gets the later
+    // one's answer.
+    while (true) {
+      await read.then<void>((_) {}, onError: (_) {});
+      final latest = account?.reads[name] ?? read;
+      if (latest == read) break;
+      read = latest;
+    }
+    final items = await read;
     final list = listFromJson(items, fromJson);
     // The session may have ended while the server answered.
-    if (account == null || account != _account) return list;
-    account.collections[name] = {
+    if (read != asked || account == null || account != _account) return list;
+    account.collections[name.name] = {
       'readAt': _now().toUtc().toIso8601String(),
       'items': items,
     };
@@ -78,11 +95,11 @@ class SavedCopy {
 
   /// Null when [name] was never read, or its copy cannot be.
   Copied<T>? saved<T>(
-    String name,
+    Collection name,
     T Function(Map<String, dynamic> json) fromJson,
   ) {
     try {
-      final kept = _account!.collections[name] as Map<String, dynamic>;
+      final kept = _account!.collections[name.name] as Map<String, dynamic>;
       return (
         list: listFromJson(kept['items'] as List, fromJson),
         readAt: DateTime.parse(kept['readAt'] as String),

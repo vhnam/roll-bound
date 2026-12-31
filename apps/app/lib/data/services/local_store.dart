@@ -20,9 +20,12 @@ const _version = 1;
 
 /// One JSON file, replaced whole by renaming a new one over it.
 class FileStore implements LocalStore {
-  FileStore(this._folder);
+  FileStore(this._folder, {this._exclude = excludeFromBackup});
 
   final Future<Directory> Function() _folder;
+
+  /// Called before a write, so that its failure never stops a [clear].
+  final Future<void> Function(Directory folder) _exclude;
   Future<void> _last = Future.value();
 
   /// One task at a time, in the order asked.
@@ -34,7 +37,7 @@ class FileStore implements LocalStore {
     return result;
   }
 
-  File _next(File file) => File('${file.path}.tmp');
+  File _temporaryFile(File file) => File('${file.path}.tmp');
 
   // shortcut: an unreadable file reads as nothing and is written over; keep it
   // once it holds pending changes.
@@ -54,31 +57,34 @@ class FileStore implements LocalStore {
   @override
   Future<void> write(String accountId, Map<String, Object?> content) =>
       _inTurn((file) async {
-        final next = _next(file);
-        await next.writeAsString(
+        await _exclude(file.parent);
+        final temporary = _temporaryFile(file);
+        await temporary.writeAsString(
           jsonEncode({...content, 'version': _version, 'accountId': accountId}),
           flush: true,
         );
-        await next.rename(file.path);
+        await temporary.rename(file.path);
       });
 
   @override
   Future<void> clear() => _inTurn((file) async {
-    for (final kept in [file, _next(file)]) {
+    for (final kept in [file, _temporaryFile(file)]) {
       if (await kept.exists()) await kept.delete();
     }
   });
 }
 
 /// The app's private folder for the store, left out of the phone's backups:
-/// Android by `res/xml/data_extraction_rules.xml`, iOS by the runner.
+/// Android by `res/xml/data_extraction_rules.xml`, iOS by [excludeFromBackup].
 Future<Directory> logbookFolder() async {
   final support = await getApplicationSupportDirectory();
-  final folder = await Directory('${support.path}/logbook')
-      .create(recursive: true);
+  return Directory('${support.path}/logbook').create(recursive: true);
+}
+
+/// Asks the iOS runner to leave [folder] out of backups.
+Future<void> excludeFromBackup(Directory folder) async {
   if (Platform.isIOS) {
     await const MethodChannel('rollbound/backup')
         .invokeMethod<void>('exclude', folder.path);
   }
-  return folder;
 }

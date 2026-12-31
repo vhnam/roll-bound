@@ -23,20 +23,26 @@ class FilmRollRepository {
   final SavedCopy _copy;
 
   /// Newest first. Throws when the rolls cannot be read.
-  Future<List<FilmRoll>> fetchAll() async => _newestFirst(
-    await _copy.fetch('rolls', '/api/film-rolls', filmRollFromJson),
-  );
+  Future<List<FilmRoll>> fetchAll() async {
+    final rolls = await _copy.fetch(
+      Collection.rolls,
+      '/api/film-rolls',
+      filmRollFromJson,
+    );
+    _sortNewestFirst(rolls);
+    return rolls;
+  }
 
   /// [fetchAll] as last read on this phone.
   Copied<FilmRoll>? saved() {
-    final kept = _copy.saved('rolls', filmRollFromJson);
-    if (kept != null) _newestFirst(kept.list);
+    final kept = _copy.saved(Collection.rolls, filmRollFromJson);
+    if (kept != null) _sortNewestFirst(kept.list);
     return kept;
   }
 
-  List<FilmRoll> _newestFirst(List<FilmRoll> rolls) =>
-      rolls
-        ..sort((first, second) => second.createdAt.compareTo(first.createdAt));
+  void _sortNewestFirst(List<FilmRoll> rolls) => rolls.sort(
+    (first, second) => second.createdAt.compareTo(first.createdAt),
+  );
 
   /// Active public labs and all of the account's own. Throws when they cannot
   /// be read.
