@@ -144,7 +144,8 @@ class _ScanScreenState extends State<ScanScreen> {
           errorText: errorFor('scanDate'),
           rule: () {
             final developed = widget.rolls.roll(widget.rollId)!.developedDate;
-            return developed != null && _scanDate?.compareTo(developed) == -1
+            return developed != null &&
+                    (_scanDate?.compareTo(developed) ?? 0) < 0
                 ? text.scannedBeforeDeveloped
                 : null;
           },

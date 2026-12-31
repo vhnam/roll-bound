@@ -154,7 +154,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       return text.developedBeforeSubmitted;
     }
     final scans = widget.rolls.roll(widget.rollId)!.scans;
-    return scans.any((scan) => scan.scanDate?.compareTo(developed) == -1)
+    return scans.any((scan) => (scan.scanDate?.compareTo(developed) ?? 0) < 0)
         ? text.developedAfterScan
         : null;
   }

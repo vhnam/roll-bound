@@ -354,7 +354,7 @@ class _UnloadScreenState extends State<_UnloadScreen> {
                 .roll(widget.rollId)
                 ?.loading
                 ?.loadedDate;
-            return loaded != null && _unloadedDate?.compareTo(loaded) == -1
+            return loaded != null && (_unloadedDate?.compareTo(loaded) ?? 0) < 0
                 ? text.unloadedBeforeLoaded
                 : null;
           },
@@ -380,6 +380,9 @@ class _UnloadScreenState extends State<_UnloadScreen> {
     );
   }
 }
+
+/// The contract's limit of a roll's notes and of a discard reason.
+const _notesLimit = 2000;
 
 class _DiscardScreen extends StatefulWidget {
   const _DiscardScreen({required this.rolls, required this.rollId});
@@ -421,7 +424,7 @@ class _DiscardScreenState extends State<_DiscardScreen> {
           controller: _reason,
           label: text.discardReason,
           placeholder: text.discardReasonPlaceholder,
-          maxLength: 2000,
+          maxLength: _notesLimit,
           requiredMessage: text.enterReason,
           // The server appends it to the notes, which have a limit.
           rule: (reason) =>
@@ -429,7 +432,7 @@ class _DiscardScreenState extends State<_DiscardScreen> {
                     widget.rolls.roll(widget.rollId)?.notes,
                     reason,
                   ].nonNulls.join('\n\n').length >
-                  2000
+                  _notesLimit
               ? text.reasonTooLong
               : null,
           // The entry is checked here, so the server refuses the reason only
