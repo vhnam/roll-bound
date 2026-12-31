@@ -14,6 +14,7 @@ class DateField extends StatelessWidget {
     required this.today,
     required this.onChanged,
     this.errorText,
+    this.rule,
   });
 
   final String label;
@@ -24,8 +25,16 @@ class DateField extends StatelessWidget {
   final ValueChanged<String?> onChanged;
   final String? errorText;
 
+  /// What is wrong with the day, asked when the form is validated.
+  final String? Function()? rule;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FormField<void>(
+    validator: (_) => rule?.call(),
+    builder: (field) => _field(context, field.errorText ?? errorText),
+  );
+
+  Widget _field(BuildContext context, String? error) {
     final text = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     return Labeled(
@@ -45,7 +54,8 @@ class DateField extends StatelessWidget {
         child: InputDecorator(
           decoration: InputDecoration(
             hintText: text.datePlaceholder,
-            errorText: errorText,
+            errorText: error,
+            errorMaxLines: 3,
             suffixIcon: value == null
                 ? const Icon(Icons.calendar_today_outlined)
                 : IconButton(

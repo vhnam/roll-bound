@@ -101,7 +101,13 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
   /// value, so that saving again does not put the old one back.
   void _followRoll() {
     final latest = widget.rolls.roll(widget.rollId);
-    if (latest == null || latest.version == _shown.version) return;
+    // A change not yet sent is no change made elsewhere: were it refused, the
+    // entries would go back with it.
+    if (latest == null ||
+        latest.version == _shown.version ||
+        widget.rolls.unsent(widget.rollId)) {
+      return;
+    }
     final was = _recorded(_shown), now = _recorded(latest);
     _shown = latest;
     void follow(TextEditingController field, String old, String next) {
@@ -139,6 +145,18 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       developedDate: _developedDate,
       processingCost: MoneyFields.read(_amount, _currency),
     );
+  }
+
+  String? _developedRule(AppLocalizations text) {
+    final developed = _developedDate, sent = _submissionDate;
+    if (developed == null) return null;
+    if (sent != null && developed.compareTo(sent) < 0) {
+      return text.developedBeforeSubmitted;
+    }
+    final scans = widget.rolls.roll(widget.rollId)!.scans;
+    return scans.any((scan) => scan.scanDate?.compareTo(developed) == -1)
+        ? text.developedAfterScan
+        : null;
   }
 
   @override
@@ -276,6 +294,9 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
               value: _developedDate,
               today: widget.rolls.today,
               errorText: errorFor('developedDate'),
+              // The server's rules, which a change kept on this phone cannot
+              // apply yet.
+              rule: () => _developedRule(text),
               onChanged: (day) => setState(() => _developedDate = day),
             ),
           if (_marking || _shown.processingCost != null)

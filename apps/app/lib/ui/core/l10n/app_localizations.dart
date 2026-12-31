@@ -854,6 +854,24 @@ abstract class AppLocalizations {
   /// **'Check this value.'**
   String get invalidValue;
 
+  /// No description provided for @developedBeforeSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date on or after the submission date.'**
+  String get developedBeforeSubmitted;
+
+  /// No description provided for @developedAfterScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date on or before the scan dates.'**
+  String get developedAfterScan;
+
+  /// No description provided for @scannedBeforeDeveloped.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date on or after the developed date.'**
+  String get scannedBeforeDeveloped;
+
   /// No description provided for @unloadedBeforeLoaded.
   ///
   /// In en, this message translates to:
@@ -2120,12 +2138,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t confirm this change. It is kept on this phone.'**
   String get changeNotConfirmed;
 
-  /// No description provided for @earlierPending.
-  ///
-  /// In en, this message translates to:
-  /// **'An earlier change on this phone is not recorded yet, so this was not sent.'**
-  String get earlierPending;
-
   /// No description provided for @notSavedOnPhone.
   ///
   /// In en, this message translates to:
@@ -2161,12 +2173,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Needs attention'**
   String get needsAttention;
-
-  /// No description provided for @resolveFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'A change of this roll on this phone needs attention, so nothing was sent. Discard that change on the roll first.'**
-  String get resolveFirst;
 
   /// No description provided for @changeWasRefused.
   ///

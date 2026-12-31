@@ -93,7 +93,7 @@ class RollsViewModel extends ChangeNotifier {
 
   bool unsent(String rollId) => _repository.queue.unsent(rollId);
 
-  /// As `RollQueue.stopped`, for the last [act] that was a load or an unload.
+  /// As `RollQueue.stopped`, for the last [act].
   ActionProblem? get changeStopped => _repository.queue.stopped;
 
   /// Pending changes may be kept on the phone that cannot be read.
@@ -189,7 +189,8 @@ class RollsViewModel extends ChangeNotifier {
   Future<void> loadScanners() => _scanners.load();
 
   /// Adds rolls In stock. [triedIds] are the IDs of this and every earlier try.
-  /// Null when the rolls are added. Otherwise they are read again, as for [act].
+  /// Null when the rolls are added. Otherwise they are read again, so that an
+  /// answer that was lost is never mistaken for rolls that were not added.
   Future<ActionFailure?> add(NewRolls input, List<String> triedIds) async {
     ActionFailure? failure;
     try {
@@ -231,63 +232,10 @@ class RollsViewModel extends ChangeNotifier {
     return recorded ? null : _failed(ActionProblem.alreadyAdded);
   }
 
-  /// Records an action against the version of the roll shown. Null when it is
-  /// recorded. Otherwise the rolls are read again, so that an answer that was
-  /// lost is never mistaken for a change made elsewhere.
-  Future<ActionFailure?> act(String rollId, ActionInput input) async {
-    final version = roll(rollId)!.version;
-    // Load and unload go through the queue, which works with no connection.
-    if (input is LoadInput || input is UnloadInput) {
-      return _repository.queue.record(rollId, version, input);
-    }
-    // The rest is sent at once, so what is pending has to go first.
-    final earlier = _repository.queue.unsentBefore(rollId);
-    if (earlier.isNotEmpty) await load();
-    // Such a change waits for the photographer, and nothing may overtake it.
-    if (attention.any((change) => change.rollId == rollId)) {
-      return _failed(ActionProblem.needsAttention);
-    }
-    if (_repository.queue.holds(earlier)) {
-      return _failed(ActionProblem.earlierPending);
-    }
-    ActionFailure? failure;
-    try {
-      failure = await _repository.act(rollId, version, input);
-    } catch (_) {
-      failure = _failed(ActionProblem.unconfirmed);
-    }
-    if (failure != null) return _settle(rollId, version, input, failure);
-    await load();
-    return null;
-  }
-
-  /// Reads whether an [input] sent against [version], with an unknown result,
-  /// was recorded. It sends nothing.
-  Future<ActionFailure?> check(String rollId, int version, ActionInput input) =>
-      _settle(rollId, version, input, _failed(ActionProblem.unchanged));
-
-  /// What the roll, read again, says about a [failure].
-  Future<ActionFailure?> _settle(
-    String rollId,
-    int version,
-    ActionInput input,
-    ActionFailure failure,
-  ) async {
-    if (!await load()) {
-      // Without a read, neither a change nor its absence can be claimed.
-      return switch (failure.problem) {
-        ActionProblem.changed ||
-        ActionProblem.unchanged => _failed(ActionProblem.unconfirmed),
-        _ => failure,
-      };
-    }
-    final latest = roll(rollId);
-    if (latest == null || latest.version == version) return failure;
-    // shortcut: compared with the last input only. A request that the server
-    // applies after a check found nothing is then not matched to its own entries.
-    if (input.isRecordedOn(latest)) return null;
-    return _failed(ActionProblem.changed);
-  }
+  /// Records an action against the version of the roll shown, on the server or,
+  /// with no connection, on this phone. Null when it is kept.
+  Future<ActionFailure?> act(String rollId, ActionInput input) =>
+      _repository.queue.record(rollId, roll(rollId)!.version, input);
 
   ActionFailure _failed(ActionProblem problem) =>
       (problem: problem, fields: const <String>{});

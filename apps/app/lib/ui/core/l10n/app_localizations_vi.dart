@@ -456,6 +456,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get invalidValue => 'Hãy kiểm tra giá trị này.';
 
   @override
+  String get developedBeforeSubmitted => 'Nhập ngày từ ngày gửi trở đi.';
+
+  @override
+  String get developedAfterScan => 'Nhập ngày không sau ngày của các lần scan.';
+
+  @override
+  String get scannedBeforeDeveloped => 'Nhập ngày từ ngày tráng xong trở đi.';
+
+  @override
   String get unloadedBeforeLoaded => 'Nhập ngày từ ngày lắp phim trở đi.';
 
   @override
@@ -1199,10 +1208,6 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không xác nhận được thay đổi này. Thay đổi vẫn được giữ trên điện thoại này.';
 
   @override
-  String get earlierPending =>
-      'Một thay đổi trước đó trên điện thoại này chưa được ghi nhận, nên thay đổi này chưa được gửi.';
-
-  @override
   String get notSavedOnPhone =>
       'Không lưu được trên điện thoại này. Thông tin bạn nhập vẫn còn.';
 
@@ -1229,10 +1234,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get needsAttention => 'Cần xem lại';
-
-  @override
-  String get resolveFirst =>
-      'Một thay đổi của cuộn phim này trên điện thoại cần xem lại, nên chưa gửi gì. Hãy bỏ thay đổi đó ở trang cuộn phim trước.';
 
   @override
   String get changeWasRefused =>

@@ -62,23 +62,11 @@ class FilmRollRepository {
   Copied<Scanner>? savedScanners() =>
       _copy.saved(Collection.scanners, scannerFromJson);
 
-  /// Null when the server recorded the action, else why it refused. Throws when
-  /// there is no answer, so that it may or may not be recorded.
-  Future<ActionFailure?> act(
-    String rollId,
-    int expectedVersion,
-    ActionInput input,
-  ) => _write(
-    '/api/film-rolls/$rollId/actions',
-    actionToJson(input, expectedVersion),
-  );
-
-  /// As [act], for new rolls: the server adds all of them or none.
-  Future<ActionFailure?> add(NewRolls input) =>
-      _write('/api/film-rolls', newRollsToJson(input));
-
-  Future<ActionFailure?> _write(String path, Map<String, Object?> json) async {
-    final response = await _api.post(path, json);
+  /// Null when the server added the rolls, else why it refused: it adds all of
+  /// them or none. Throws when there is no answer, so that they may or may not
+  /// be added.
+  Future<ActionFailure?> add(NewRolls input) async {
+    final response = await _api.post('/api/film-rolls', newRollsToJson(input));
     if (response.statusCode == 200 || response.statusCode == 201) return null;
     return failureFromResponse(response);
   }

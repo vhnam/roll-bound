@@ -60,11 +60,15 @@ class NotesField extends StatelessWidget {
     this.errorText,
     this.maxLength = 1000,
     this.requiredMessage,
+    this.rule,
   });
 
   final TextEditingController controller;
   final String label, placeholder;
   final String? errorText, requiredMessage;
+
+  /// What is wrong with a filled entry, asked when the form is validated.
+  final String? Function(String entry)? rule;
   final int maxLength;
 
   @override
@@ -72,7 +76,8 @@ class NotesField extends StatelessWidget {
     label: label,
     child: TextFormField(
       controller: controller,
-      validator: (value) => value!.trim().isEmpty ? requiredMessage : null,
+      validator: (value) =>
+          value!.trim().isEmpty ? requiredMessage : rule?.call(value.trim()),
       maxLength: maxLength,
       minLines: 3,
       maxLines: null,

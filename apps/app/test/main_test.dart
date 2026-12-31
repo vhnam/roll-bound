@@ -422,6 +422,56 @@ class FakeServer {
     return http.Response.bytes(utf8.encode(jsonEncode(added)), 201);
   }
 
+  /// The refusals of `planAction` and the date rules of the service.
+  http.Response? _refused(
+    Map<String, Object?> found,
+    Map<String, dynamic> body,
+  ) {
+    const actions = {
+      'inStock': ['load', 'discard'],
+      'loaded': ['unload', 'discard'],
+      'exposed': ['sendToLab', 'markDeveloped', 'discard'],
+      'sentToLab': ['markDeveloped', 'addScan', 'discard'],
+      'developed': ['addScan', 'discard'],
+      'discarded': ['returnToStock'],
+    };
+    http.Response invalid(String field) => http.Response(
+      '{"code":"INVALID_INPUT","fields":{"$field":"No."}}',
+      400,
+    );
+    if (!actions[found['status']]!.contains(body['action'])) {
+      return http.Response('{"code":"INVALID_STATUS"}', 409);
+    }
+    bool before(Object? first, Object? second) =>
+        first is String && second is String && first.compareTo(second) < 0;
+    final developed = body['developedDate'];
+    return switch (body['action']) {
+      'unload'
+          when before(
+            body['unloadedDate'],
+            (found['loading'] as Map?)?['loadedDate'],
+          ) =>
+        invalid('unloadedDate'),
+      'discard'
+          when [found['notes'], body['reason']].nonNulls.join('\n\n').length >
+              2000 =>
+        invalid('reason'),
+      'sendToLab' || 'markDeveloped'
+          when before(developed, body['submissionDate']) ||
+              (found['scans'] as List).any(
+                (scan) => before((scan as Map)['scanDate'], developed),
+              ) =>
+        invalid('developedDate'),
+      'addScan'
+          when before(
+            (body['scan'] as Map)['scanDate'],
+            found['developedDate'],
+          ) =>
+        invalid('scanDate'),
+      _ => null,
+    };
+  }
+
   /// `POST /api/film-rolls/{id}/actions`, as far as the app relies on it: the
   /// version is checked first, and nothing is applied twice.
   http.Response _act(String id, Map<String, dynamic> body) {
@@ -438,6 +488,7 @@ class FakeServer {
     if (found['version'] != body['expectedVersion']) {
       return http.Response('{"code":"STALE_VERSION","message":"Stale."}', 409);
     }
+    if (_refused(found, body) case final answer?) return answer;
     if (body['action'] == 'load' &&
         rolls.any(
           (other) => switch (other['loading']) {
@@ -490,10 +541,19 @@ class FakeServer {
             'processingCost',
           ])
             key: body[key],
+          'developmentLabName': labs
+              .where((lab) => lab['id'] == body['developmentLabId'])
+              .firstOrNull?['name'],
         },
         'discard' => {
           'status': 'discarded',
           'notes': [found['notes'], body['reason']].nonNulls.join('\n\n'),
+          if (found['status'] == 'loaded')
+            'loading': {
+              ...found['loading'] as Map<String, Object?>,
+              'unloadedDate': body['unloadedDate'],
+              'open': false,
+            },
         },
         'returnToStock' => {'status': 'inStock'},
         'addScan' => {
@@ -1732,42 +1792,6 @@ void main() {
         expect(store.content, contains('"problem":"unconfirmed"'));
       });
 
-      /// Saves the Discard form of the roll on screen.
-      Future<void> discard(WidgetTester tester) async {
-        await tap(tester, 'action-discard');
-        await tester.enterText(byKey('reason'), 'Fogged');
-        await tap(tester, 'save');
-      }
-
-      testWidgets('sends what is pending before an action that needs a '
-          'connection', (tester) async {
-        await openRolls(tester);
-        server.online = false;
-        await unload(tester);
-
-        server.online = true;
-        await discard(tester);
-
-        expect(
-          [for (final body in server.actions) body['action']],
-          ['unload', 'discard'],
-        );
-        expect(status('id-AAAAA1'), 'discarded');
-      });
-
-      testWidgets(
-        'sends nothing more about a roll while its change is unsent',
-        (tester) async {
-          await openRolls(tester);
-          server.online = false;
-          await unload(tester);
-          await discard(tester);
-
-          expect(byKey('failure-earlierPending'), findsOneWidget);
-          expect(server.actions, isEmpty);
-        },
-      );
-
       testWidgets('does not load a camera before its unload is sent', (
         tester,
       ) async {
@@ -2773,7 +2797,7 @@ void main() {
         );
       });
 
-      testWidgets('sends no action on a roll with a change that needs '
+      testWidgets('holds an action on a roll with a change that needs '
           'attention', (tester) async {
         await refusedUnload(tester);
         await review(tester);
@@ -2782,7 +2806,8 @@ void main() {
         await tap(tester, 'save');
 
         expect(server.actions, hasLength(1));
-        expect(byKey('failure-needsAttention'), findsOneWidget);
+        expect(find.text(text.changeHeld), findsOneWidget);
+        expect(problems(), ['notAllowed', null]);
       });
 
       testWidgets('says that a change refused while its form is open was '
@@ -2870,6 +2895,301 @@ void main() {
         store.clearFails = false;
         await openRolls(tester);
         expect(shows(pendingCount, '1'), findsOneWidget);
+      });
+
+      Future<void> pickToday(WidgetTester tester, String key) async {
+        await tap(tester, key);
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> choose(WidgetTester tester, String key, String item) async {
+        await tap(tester, key);
+        await tester.tap(byKey(item).last);
+        await tester.pumpAndSettle();
+      }
+
+      /// Fills an action's form on the roll on screen, and saves.
+      Future<void> record(WidgetTester tester, String action) async {
+        await tap(tester, 'action-$action');
+        switch (action) {
+          case 'sendToLab':
+            await choose(tester, 'developmentBy', 'by-lab');
+            await choose(tester, 'developmentLabId', 'lab-lab-1');
+            await pickToday(tester, 'submissionDate');
+          case 'markDeveloped':
+            await pickToday(tester, 'developedDate');
+          case 'addScan':
+            await pickToday(tester, 'scanDate');
+            await tester.enterText(byKey('scanNotes'), 'Flat');
+          case 'discard':
+            await tester.enterText(byKey('reason'), 'Fogged');
+        }
+        await tap(tester, 'save');
+      }
+
+      /// A roll that has the status that allows [action].
+      Map<String, Object?> ready(String action) => roll('CCCCC1', {
+        'status': switch (action) {
+          'sendToLab' || 'markDeveloped' || 'discard' => 'exposed',
+          'addScan' => 'developed',
+          _ => 'discarded',
+        },
+      });
+
+      testWidgets('records the later steps of a roll with no connection, and '
+          'sends them in order', (tester) async {
+        server.rolls = [ready('sendToLab')];
+        await openRolls(tester);
+        server.online = false;
+        await tap(tester, 'roll-id-CCCCC1');
+        for (final (action, next) in [
+          ('sendToLab', 'addScan'),
+          ('addScan', 'markDeveloped'),
+          ('markDeveloped', 'addScan'),
+          ('discard', 'returnToStock'),
+          ('returnToStock', 'load'),
+        ]) {
+          await record(tester, action);
+          expect(find.text(text.savedOnPhone), findsOneWidget, reason: action);
+          expect(byKey('action-$next'), findsOneWidget, reason: action);
+          expect(kept(), isNotEmpty);
+          ScaffoldMessenger.of(tester.element(byKey('action-$next')))
+              .removeCurrentSnackBar();
+        }
+        expect(problems(), [null, null, null, null, null]);
+        await back(tester);
+        expect(count(tester, 'inStock'), '1');
+        expect(shows(pendingCount, '5'), findsOneWidget);
+
+        server.online = true;
+        await tap(tester, 'send-now');
+        expect(sentActions(), [
+          ('sendToLab', 1),
+          ('addScan', 2),
+          ('markDeveloped', 3),
+          ('discard', 4),
+          ('returnToStock', 5),
+        ]);
+        expect(server.actions[2]['developmentLabId'], 'lab-1');
+        expect(server.actions[2]['submissionDate'], '2026-06-30');
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('shows a roll sent to a lab offline on Home', (tester) async {
+        server.rolls = [ready('sendToLab')];
+        await openRolls(tester);
+        server.online = false;
+        await tap(tester, 'roll-id-CCCCC1');
+        await record(tester, 'sendToLab');
+        await openRolls(tester);
+        await tap(tester, 'nav-home');
+
+        expect(find.textContaining('Film Lab'), findsOneWidget);
+      });
+
+      for (final action in [
+        'sendToLab',
+        'markDeveloped',
+        'discard',
+        'returnToStock',
+      ]) {
+        testWidgets('never sends $action again after a lost answer', (
+          tester,
+        ) async {
+          server.rolls = [ready(action)];
+          await openRolls(tester);
+          await tap(tester, 'roll-id-CCCCC1');
+          server.loseNextAnswer = true;
+          await record(tester, action);
+          await back(tester);
+          await pull(tester, 'rolls-all');
+
+          expect(server.actions, hasLength(1));
+          expect(problems(), ['unconfirmed']);
+        });
+      }
+
+      testWidgets('takes a scan read back with a lost answer for saved', (
+        tester,
+      ) async {
+        server.rolls = [ready('addScan')];
+        await openRolls(tester);
+        await tap(tester, 'roll-id-CCCCC1');
+        server.loseNextAnswer = true;
+        await record(tester, 'addScan');
+        await back(tester);
+        await pull(tester, 'rolls-all');
+
+        expect(server.actions, hasLength(1));
+        expect(kept(), isEmpty);
+      });
+
+      for (final (what, change) in <(String, Map<String, Object?>)>[
+        ('other entries', {'version': 2}),
+        ('a later version', {'version': 3}),
+      ]) {
+        testWidgets('does not take for saved a lost scan with $what', (
+          tester,
+        ) async {
+          server.rolls = [ready('addScan')];
+          await openRolls(tester);
+          await tap(tester, 'roll-id-CCCCC1');
+          server.loseNextAnswer = true;
+          await record(tester, 'addScan');
+          final saved = server.rolls.single;
+          server.rolls = [
+            {
+              ...saved,
+              ...change,
+              if (what == 'other entries')
+                'scans': [
+                  {
+                    ...(saved['scans']! as List).single as Map<String, Object?>,
+                    'notes': 'Theirs',
+                  },
+                ],
+            },
+          ];
+          await back(tester);
+          await pull(tester, 'rolls-all');
+
+          expect(server.actions, hasLength(1));
+          expect(problems(), ['unconfirmed']);
+        });
+      }
+
+      testWidgets('retries a lost scan with the same ID and entries', (
+        tester,
+      ) async {
+        server.rolls = [ready('addScan')];
+        await openRolls(tester);
+        await tap(tester, 'roll-id-CCCCC1');
+        server.loseNext = true;
+        await record(tester, 'addScan');
+        await back(tester);
+        await pull(tester, 'rolls-all');
+
+        expect(server.actions, hasLength(2));
+        expect(server.actions.last, server.actions.first);
+        expect(server.rolls.single['scans'], hasLength(1));
+        expect(kept(), isEmpty);
+      });
+
+      /// Discards the loaded roll offline, then loads another into its camera.
+      Future<void> discardThenLoad(WidgetTester tester) async {
+        server.rolls = [...server.rolls, roll('CCCCC1')];
+        await openRolls(tester);
+        server.online = false;
+        await review(tester);
+        await record(tester, 'discard');
+        await back(tester);
+        await load(tester, 'CCCCC1', 'camera-1');
+        await back(tester);
+      }
+
+      testWidgets('frees the camera of a roll discarded offline, with the '
+          "phone's date", (tester) async {
+        await discardThenLoad(tester);
+        expect(problems(), [null, null]);
+        expect(count(tester, 'discarded'), '1');
+
+        server.online = true;
+        await tap(tester, 'send-now');
+        expect(sentActions(), [('discard', 1), ('load', 1)]);
+        expect(server.actions.first['unloadedDate'], '2026-06-30');
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('holds the load of a camera whose discard is refused', (
+        tester,
+      ) async {
+        await discardThenLoad(tester);
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        await tap(tester, 'send-now');
+
+        expect(sentActions(), [('discard', 1)]);
+        expect(problems(), ['notAllowed', 'cameraInUse']);
+      });
+
+      testWidgets('holds the chain of a refused change and keeps what was '
+          'entered', (tester) async {
+        server.rolls = [ready('sendToLab')];
+        await openRolls(tester);
+        server.online = false;
+        await tap(tester, 'roll-id-CCCCC1');
+        await record(tester, 'sendToLab');
+        await record(tester, 'addScan');
+        await record(tester, 'discard');
+        await back(tester);
+
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        await tap(tester, 'send-now');
+        expect(sentActions(), [('sendToLab', 1)]);
+        expect(problems(), ['notAllowed', null, null]);
+        expect(count(tester, 'exposed'), '1');
+
+        await review(tester, 'CCCCC1');
+        expect(byKey('reason-earlierPending'), findsNWidgets(2));
+        expect(shows(byKey('entered-developmentLabId'), 'Film Lab'), findsOne);
+        expect(byKey('entered-submissionDate'), findsOneWidget);
+        expect(shows(byKey('entered-notes'), 'Flat'), findsOneWidget);
+        expect(shows(byKey('entered-reason'), 'Fogged'), findsOneWidget);
+      });
+
+      testWidgets('keeps the entries of a processing form that is refused at '
+          'once', (tester) async {
+        server.rolls = [ready('sendToLab')];
+        await openRolls(tester);
+        await tap(tester, 'roll-id-CCCCC1');
+        server.refusal = http.Response('{"code":"INVALID_INPUT"}', 400);
+        await record(tester, 'sendToLab');
+
+        expect(byKey('failure-invalid'), findsOneWidget);
+        expect(shows(byKey('developmentLabId'), 'Film Lab'), findsOneWidget);
+        await tap(tester, 'save');
+        expect(server.actions.last, server.actions.first);
+      });
+
+      testWidgets('refuses offline the dates and the reason that the server '
+          'would refuse', (tester) async {
+        final long = 'n' * 1999;
+        server.rolls = [
+          roll('CCCCC1', {
+            'status': 'sentToLab',
+            'submissionDate': '2026-07-02',
+          }),
+          roll('DDDDD1', {
+            'status': 'developed',
+            'developedDate': '2026-07-02',
+            'notes': long,
+          }),
+          roll('EEEEE1', {
+            'status': 'sentToLab',
+            'scans': [
+              scan({'scanDate': '2026-06-01'}),
+            ],
+          }),
+        ];
+        await openRolls(tester);
+        server.online = false;
+        for (final (shortId, action) in [
+          ('CCCCC1', 'markDeveloped'),
+          ('DDDDD1', 'addScan'),
+          ('DDDDD1', 'discard'),
+          ('EEEEE1', 'markDeveloped'),
+        ]) {
+          await review(tester, shortId);
+          await record(tester, action);
+          expect(byKey('save'), findsOneWidget, reason: '$shortId $action');
+          await back(tester);
+          // Past the question whether to leave.
+          if (byKey('leave').evaluate().isNotEmpty) await tap(tester, 'leave');
+          await back(tester);
+        }
+        expect(store.content, isNot(contains('"rollId"')));
       });
     });
   }
@@ -3831,89 +4151,12 @@ void main() {
         expect(byKey('action-load'), findsOneWidget);
       });
 
-      testWidgets('takes a lost discard or return for saved', (tester) async {
-        server.rolls = [
-          roll('AAAAA1', {'notes': 'Bought in Hanoi'}),
-        ];
-        await openDetails(tester);
-        for (final action in ['discard', 'returnToStock']) {
-          await tap(tester, 'action-$action');
-          if (action == 'discard') await enter(tester, 'reason', 'Damaged');
-          server.loseNextAnswer = true;
-          await tap(tester, 'save');
-          expect(byKey('save'), findsNothing, reason: action);
-        }
-        expect(server.actions, hasLength(2));
-      });
-
       Future<void> openDiscard(WidgetTester tester) async {
         server.rolls = [roll('AAAAA1')];
         await openDetails(tester);
         await tap(tester, 'action-discard');
         await enter(tester, 'reason', 'Fogged');
       }
-
-      testWidgets('keeps the entries of a failed save and retries it', (
-        tester,
-      ) async {
-        await openDiscard(tester);
-        server.loseNext = true;
-        await tap(tester, 'save');
-
-        expect(byKey('failure-unconfirmed'), findsOneWidget);
-        expect(value(tester, 'reason'), 'Fogged');
-        expect(canSave(tester), isFalse);
-
-        await tap(tester, 'check');
-        expect(byKey('failure-unchanged'), findsOneWidget);
-        await tap(tester, 'save');
-        expect(server.actions, hasLength(2));
-        expect(server.actions.last, server.actions.first);
-        expect(server.rolls.single['version'], 2);
-        expect(byKey('action-returnToStock'), findsOneWidget);
-      });
-
-      /// The save is applied, but neither its answer nor the roll comes back.
-      Future<void> saveUnseen(WidgetTester tester) async {
-        server.loseNextAnswer = true;
-        server.rollsFail = true;
-        await tap(tester, 'save');
-        expect(byKey('failure-unconfirmed'), findsOneWidget);
-        expect(canSave(tester), isFalse);
-
-        await tap(tester, 'check');
-        expect(byKey('failure-unconfirmed'), findsOneWidget);
-        server.rollsFail = false;
-      }
-
-      testWidgets('checks a lost change before anything is sent again', (
-        tester,
-      ) async {
-        await openDiscard(tester);
-        await saveUnseen(tester);
-        await tap(tester, 'check');
-
-        expect(server.actions, hasLength(1));
-        expect(byKey('action-returnToStock'), findsOneWidget);
-      });
-
-      testWidgets('does not claim a change that it could not read', (
-        tester,
-      ) async {
-        await openDiscard(tester);
-        server.rolls = [
-          roll('AAAAA1', {'version': 2}),
-        ];
-        server.rollsFail = true;
-        await tap(tester, 'save');
-        expect(byKey('failure-changed'), findsNothing);
-        expect(byKey('failure-unconfirmed'), findsOneWidget);
-
-        server.rollsFail = false;
-        await tap(tester, 'check');
-        expect(byKey('failure-changed'), findsOneWidget);
-        expect(canSave(tester), isTrue);
-      });
 
       testWidgets('says that the roll changed and keeps the entries', (
         tester,
@@ -4001,10 +4244,7 @@ void main() {
         await openDiscard(tester);
         for (final (status, body, problem) in [
           (403, '{"code":"FORBIDDEN"}', 'forbidden'),
-          (403, '{"code":"ORIGIN_DENIED"}', 'refused'),
           (429, '{"code":"TOO_MANY_REQUESTS"}', 'refused'),
-          // No code, as from a proxy: the save may still take effect.
-          (429, '{}', 'unconfirmed'),
         ]) {
           server.refusal = http.Response(body, status);
           await tap(tester, 'save');
@@ -4272,19 +4512,6 @@ void main() {
         expect(sent['pushPull'], 2);
         expect(sent['process'], 'E-6');
         expect(sent['processingNotes'], 'Mine');
-      });
-
-      testWidgets('takes a sending read back as recorded for saved', (
-        tester,
-      ) async {
-        await openAction(tester, 'sendToLab');
-        await choose(tester, 'developmentBy', 'by-self');
-        await enter(tester, 'processingNotes', 'Mine ');
-        server.loseNextAnswer = true;
-        await tap(tester, 'save');
-
-        expect(byKey('save'), findsNothing);
-        expect(server.actions, hasLength(1));
       });
 
       testWidgets('marks a developed date that the server refuses', (

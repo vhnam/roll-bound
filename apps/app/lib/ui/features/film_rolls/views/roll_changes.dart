@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/design/buttons.dart';
 import 'package:rollbound/ui/core/design/field_row.dart';
@@ -89,6 +90,10 @@ class _RollChangesState extends State<RollChanges> {
     String locale,
   ) {
     String? day(String? date) => date == null ? null : formatDate(date, locale);
+    String? money(Money? cost) =>
+        cost == null ? null : formatMoney(cost.amount, cost.currency, locale);
+    String? process(String? code) =>
+        code == null ? null : text.processName(selectKey(code));
     return switch (change.input) {
       final LoadInput input => [
         ('cameraId', text.camera, change.titles[input.cameraId]),
@@ -110,7 +115,43 @@ class _RollChangesState extends State<RollChanges> {
         ('exposedFrames', text.exposedFrames, input.exposedFrames?.toString()),
         ('shootingNotes', text.shootingNotes, input.shootingNotes),
       ],
-      _ => const [],
+      final DevelopmentInput input => [
+        (
+          'selfDeveloped',
+          text.developmentBy,
+          input.selfDeveloped ? text.selfDeveloped : null,
+        ),
+        ('developmentLabId', text.lab, change.titles[input.developmentLabId]),
+        ('submissionDate', text.submissionDate, day(input.submissionDate)),
+        ('process', text.developmentProcess, process(input.process)),
+        (
+          'pushPull',
+          text.pushPull,
+          input.pushPull == 0 ? null : '${input.pushPull}',
+        ),
+        ('negativeCode', text.negativeCode, input.negativeCode),
+        ('processingNotes', text.processingNotes, input.processingNotes),
+        ('developedDate', text.developedDate, day(input.developedDate)),
+        ('processingCost', text.processingCost, money(input.processingCost)),
+      ],
+      final ScanInput input => [
+        ('method', text.method, text.scanMethod(input.method)),
+        (
+          'selfScanned',
+          text.scannedBy,
+          input.selfScanned ? text.selfScanned : null,
+        ),
+        ('labId', text.lab, change.titles[input.labId]),
+        ('scannerId', text.scannerModel, change.titles[input.scannerId]),
+        ('scanDate', text.date, day(input.scanDate)),
+        ('cost', text.cost, money(input.cost)),
+        ('notes', text.notes, input.notes),
+      ],
+      final DiscardInput input => [
+        ('reason', text.discardReason, input.reason),
+        ('unloadedDate', text.unloadedDate, day(input.unloadedDate)),
+      ],
+      ReturnToStockInput() || null => const [],
     };
   }
 

@@ -72,9 +72,11 @@ Loading _loading(Map<String, dynamic> json) => Loading(
 Scan _scan(Map<String, dynamic> json) => Scan(
   id: json['id'] as String,
   method: json['method'] as String,
+  labId: json['labId'] as String?,
   labName: json['labName'] as String?,
   labArchived: json['labStatus'] == 'archived',
   selfScanned: json['selfScanned'] as bool,
+  scannerId: json['scannerId'] as String?,
   scannerName: json['scannerName'] as String?,
   scannerArchived: json['scannerStatus'] == 'archived',
   scanDate: json['scanDate'] as String?,

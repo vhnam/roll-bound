@@ -52,22 +52,15 @@ class ActionForm extends StatelessWidget {
       canSave: () => actionsFor(rolls.roll(rollId)!.status).contains(action),
       request: () {
         final entries = input();
-        final version = rolls.roll(rollId)!.version;
-        return (
-          send: () => rolls.act(rollId, entries),
-          check: () => rolls.check(rollId, version, entries),
-        );
+        // A lost answer is settled by the queue, so there is nothing to check.
+        return (send: () => rolls.act(rollId, entries), check: null);
       },
       onSaved: (context) {
         final messenger = ScaffoldMessenger.of(context);
         Navigator.of(context).pop();
         messenger.showSnackBar(
           SnackBar(
-            content: Text(switch (switch (action) {
-              // Those that the queue records.
-              RollAction.load || RollAction.unload => rolls.changeStopped,
-              _ => null,
-            }) {
+            content: Text(switch (rolls.changeStopped) {
               null => rolls.unsent(rollId) ? text.savedOnPhone : savedMessage,
               ActionProblem.earlierPending => text.changeHeld,
               ActionProblem.unconfirmed => text.changeNotConfirmed,

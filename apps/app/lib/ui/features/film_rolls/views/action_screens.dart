@@ -341,28 +341,24 @@ class _UnloadScreenState extends State<_UnloadScreen> {
         shootingNotes: trimmedOrNull(_notes),
       ),
       fields: (context, errorFor) => [
-        // The server's rule, which a load still on this phone cannot apply yet.
-        FormField<void>(
-          validator: (_) {
+        DateField(
+          key: const Key('unloadedDate'),
+          label: text.unloadedDate,
+          value: _unloadedDate,
+          today: widget.rolls.today,
+          errorText: errorFor('unloadedDate'),
+          // The server's rule, which a load still on this phone cannot apply
+          // yet.
+          rule: () {
             final loaded = widget.rolls
                 .roll(widget.rollId)
                 ?.loading
                 ?.loadedDate;
-            final unloaded = _unloadedDate;
-            return loaded != null &&
-                    unloaded != null &&
-                    unloaded.compareTo(loaded) < 0
+            return loaded != null && _unloadedDate?.compareTo(loaded) == -1
                 ? text.unloadedBeforeLoaded
                 : null;
           },
-          builder: (field) => DateField(
-            key: const Key('unloadedDate'),
-            label: text.unloadedDate,
-            value: _unloadedDate,
-            today: widget.rolls.today,
-            errorText: field.errorText ?? errorFor('unloadedDate'),
-            onChanged: (day) => setState(() => _unloadedDate = day),
-          ),
+          onChanged: (day) => setState(() => _unloadedDate = day),
         ),
         NumberField(
           key: const Key('exposedFrames'),
@@ -427,6 +423,15 @@ class _DiscardScreenState extends State<_DiscardScreen> {
           placeholder: text.discardReasonPlaceholder,
           maxLength: 2000,
           requiredMessage: text.enterReason,
+          // The server appends it to the notes, which have a limit.
+          rule: (reason) =>
+              [
+                    widget.rolls.roll(widget.rollId)?.notes,
+                    reason,
+                  ].nonNulls.join('\n\n').length >
+                  2000
+              ? text.reasonTooLong
+              : null,
           // The entry is checked here, so the server refuses the reason only
           // when it does not fit after the roll's notes.
           errorText: errorFor('reason') == null ? null : text.reasonTooLong,

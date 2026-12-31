@@ -3,9 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:rollbound/data/models/camera_json.dart';
 import 'package:rollbound/data/models/film_roll_json.dart';
-import 'package:rollbound/data/models/lens_json.dart';
 import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
@@ -66,7 +64,7 @@ class RollQueue extends ChangeNotifier {
       if (problem == null && held.contains(rollId)) {
         problem = ActionProblem.earlierPending;
       }
-      final roll = rolls[rollId] ?? _item(Collection.rolls, rollId);
+      final roll = rolls[rollId] ?? _serverRoll(rollId);
       // A change made for another version is settled when it is sent.
       // A later one may fit by number only, so none of the roll follows.
       final fits =
@@ -96,7 +94,7 @@ class RollQueue extends ChangeNotifier {
           fields: {...?(change['fields'] as List?)?.cast<String>()},
         ));
       } else if (fits) {
-        rolls[rollId] = _applied(roll!, body);
+        rolls[rollId] = rollAfter(roll!, body, _choices);
       } else if (change['attempted'] != true || !_recorded(change)) {
         moved.add(rollId);
       }
@@ -104,8 +102,10 @@ class RollQueue extends ChangeNotifier {
     return (rolls: rolls, attention: attention);
   }
 
-  Map<String, dynamic>? _item(Collection name, Object? id) =>
-      _copy.items(name).where((item) => item['id'] == id).firstOrNull;
+  Map<String, dynamic>? _serverRoll(Object? id) => _copy
+      .items(Collection.rolls)
+      .where((roll) => roll['id'] == id)
+      .firstOrNull;
 
   /// Whether the roll is loaded in the camera.
   bool _holds(Map<String, dynamic> roll, Object? cameraId) =>
@@ -150,17 +150,6 @@ class RollQueue extends ChangeNotifier {
     return done;
   }
 
-  /// The IDs of the changes of the roll that a write outside the queue must not
-  /// overtake.
-  Set<String> unsentBefore(String rollId) => {
-    for (final change in _toSend)
-      if (change['rollId'] == rollId) change['id'] as String,
-  };
-
-  /// Whether any of these changes is still not confirmed.
-  bool holds(Set<String> ids) =>
-      _copy.pending.any((change) => ids.contains(change['id']));
-
   /// The cameras that hold a film, by the rolls with the pending changes. Null
   /// when the rolls were never read.
   Set<String>? get occupiedCameras {
@@ -179,74 +168,12 @@ class RollQueue extends ChangeNotifier {
   /// The rolls that the pending changes alter, by ID, as they are with them.
   Map<String, Map<String, dynamic>> get changedRolls => _walk().rolls;
 
-  /// The server's [roll] after the change of [body].
-  Map<String, dynamic> _applied(
-    Map<String, dynamic> roll,
-    Map<String, dynamic> body,
-  ) {
-    final version = (roll['version'] as int) + 1;
-    if (body['action'] == RollAction.load.name) {
-      // Deleted elsewhere since, the server refuses it when it is sent.
-      final camera = switch (_item(Collection.cameras, body['cameraId'])) {
-        final json? => cameraFromJson(json),
-        null => null,
-      };
-      return {
-        ...roll,
-        'status': 'loaded',
-        'version': version,
-        'shootingIso': body['shootingIso'],
-        'loading': {
-          'id': body['sessionId'],
-          'cameraId': body['cameraId'],
-          'cameraTitle': camera?.title ?? '',
-          'cameraFormat': camera?.format ?? '',
-          'cameraMountName': camera?.mountName,
-          'lenses': [
-            for (final id in (body['lensIds'] ?? const []) as List)
-              switch (_item(Collection.lenses, id)) {
-                final json? => {
-                  'id': id,
-                  'title': lensFromJson(json).title,
-                  'mountName': json['mountName'],
-                },
-                null => {'id': id, 'title': '', 'mountName': null},
-              },
-          ],
-          'loadedDate': body['loadedDate'],
-          'unloadedDate': null,
-          'exposedFrames': null,
-          'shootingNotes': null,
-          'open': true,
-        },
-      };
-    }
-    if (body['action'] == RollAction.unload.name && roll['loading'] is Map) {
-      return {
-        ...roll,
-        'status': 'exposed',
-        'version': version,
-        'loading': {
-          ...roll['loading'] as Map<String, dynamic>,
-          'unloadedDate': body['unloadedDate'],
-          'exposedFrames': body['exposedFrames'],
-          'shootingNotes': body['shootingNotes'],
-          'open': false,
-        },
-      };
-    }
-    return roll;
-  }
-
-  /// The names of the gear chosen in [body], by ID, as the gear may be deleted
-  /// while the change is kept.
-  Map<String, String> _titles(Map<String, Object?> body) => {
-    if (_item(Collection.cameras, body['cameraId']) case final json?)
-      json['id'] as String: cameraFromJson(json).title,
-    for (final id in (body['lensIds'] ?? const []) as List)
-      if (_item(Collection.lenses, id) case final json?)
-        id as String: lensFromJson(json).title,
-  };
+  ActionChoices get _choices => (
+    cameras: [..._copy.items(Collection.cameras)],
+    lenses: [..._copy.items(Collection.lenses)],
+    labs: [..._copy.items(Collection.labs)],
+    scanners: [..._copy.items(Collection.scanners)],
+  );
 
   /// Saves the change, then tries to send it. Null when it is recorded, on the
   /// server or only on this phone. A failure means that it was not kept.
@@ -263,7 +190,7 @@ class RollQueue extends ChangeNotifier {
         'id': id,
         'rollId': rollId,
         'body': body,
-        'titles': _titles(body),
+        'titles': chosenTitles(body, _choices),
         'attempted': false,
       });
       if (!kept) {
@@ -320,16 +247,16 @@ class RollQueue extends ChangeNotifier {
 
   /// Whether the roll, as last read, is what the change was made on.
   bool _fits(Change change) =>
-      _item(Collection.rolls, change['rollId'])?['version'] ==
+      _serverRoll(change['rollId'])?['version'] ==
       (change['body'] as Map)['expectedVersion'];
 
   /// Whether the roll, as last read, shows that a change with a lost answer was
-  /// recorded. Only an ID chosen here can show it: a load's.
+  /// recorded.
   bool _recorded(Change change) {
     final body = change['body'] as Map<String, dynamic>;
-    final roll = _item(Collection.rolls, change['rollId']);
+    final roll = _serverRoll(change['rollId']);
     final input = actionInputFromJson(body);
-    return input is LoadInput &&
+    return input != null &&
         roll != null &&
         roll['version'] == (body['expectedVersion'] as int) + 1 &&
         input.isRecordedOn(filmRollFromJson(roll));

@@ -465,6 +465,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidValue => 'Check this value.';
 
   @override
+  String get developedBeforeSubmitted =>
+      'Enter a date on or after the submission date.';
+
+  @override
+  String get developedAfterScan => 'Enter a date on or before the scan dates.';
+
+  @override
+  String get scannedBeforeDeveloped =>
+      'Enter a date on or after the developed date.';
+
+  @override
   String get unloadedBeforeLoaded =>
       'Enter a date on or after the loaded date.';
 
@@ -1217,10 +1228,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t confirm this change. It is kept on this phone.';
 
   @override
-  String get earlierPending =>
-      'An earlier change on this phone is not recorded yet, so this was not sent.';
-
-  @override
   String get notSavedOnPhone =>
       'Couldn\'t save on this phone. Your entries are kept.';
 
@@ -1248,10 +1255,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needsAttention => 'Needs attention';
-
-  @override
-  String get resolveFirst =>
-      'A change of this roll on this phone needs attention, so nothing was sent. Discard that change on the roll first.';
 
   @override
   String get changeWasRefused =>

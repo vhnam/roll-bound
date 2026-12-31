@@ -27,10 +27,11 @@ class SaveForm extends StatefulWidget {
   final String title, saveLabel;
 
   /// Read only after the fields are found valid: how to send the entries, and
-  /// how to check, sending nothing, whether they were recorded.
+  /// how to check, sending nothing, whether they were recorded, when a save can
+  /// end without saying so.
   final ({
     Future<ActionFailure?> Function() send,
-    Future<ActionFailure?> Function() check,
+    Future<ActionFailure?> Function()? check,
   })
   Function()
   request;
@@ -183,13 +184,12 @@ class _SaveFormState extends State<SaveForm> {
                                     text.actionForbidden,
                                   ActionProblem.alreadyAdded =>
                                     text.alreadyAdded,
-                                  ActionProblem.refused => text.actionRefused,
+                                  // A held change is kept, so no form shows it.
+                                  ActionProblem.refused ||
+                                  ActionProblem.earlierPending =>
+                                    text.actionRefused,
                                   ActionProblem.notSaved =>
                                     text.notSavedOnPhone,
-                                  ActionProblem.earlierPending =>
-                                    text.earlierPending,
-                                  ActionProblem.needsAttention =>
-                                    text.resolveFirst,
                                 }, key: Key('failure-${failure.problem.name}')),
                               ),
                             ),

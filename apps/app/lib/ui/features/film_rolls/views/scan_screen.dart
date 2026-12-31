@@ -142,6 +142,12 @@ class _ScanScreenState extends State<ScanScreen> {
           value: _scanDate,
           today: widget.rolls.today,
           errorText: errorFor('scanDate'),
+          rule: () {
+            final developed = widget.rolls.roll(widget.rollId)!.developedDate;
+            return developed != null && _scanDate?.compareTo(developed) == -1
+                ? text.scannedBeforeDeveloped
+                : null;
+          },
           onChanged: (day) => setState(() => _scanDate = day),
         ),
         MoneyFields(
