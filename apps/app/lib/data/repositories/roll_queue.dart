@@ -29,21 +29,75 @@ class RollQueue extends ChangeNotifier {
   final _waiting = <String>{};
   final _refusals = <String, ActionFailure>{};
 
-  /// Whether the change last recorded was kept with a problem, so that it must
+  /// Why the change last recorded needs attention, if it does, so that it must
   /// not be announced as recorded.
-  bool get stopped => _stopped;
-  bool _stopped = false;
+  ActionProblem? get stopped => _stopped;
+  ActionProblem? _stopped;
 
+  /// Every change not confirmed, those that need attention too.
   int get count => _copy.pending.length;
   bool get unreadable => _copy.unreadable;
-  Set<String> get rollIds => {
-    for (final change in _copy.pending) change['rollId'] as String,
+
+  /// The changes that are not sent until discarded, oldest first: those with a
+  /// problem, and the later ones of their rolls.
+  List<AttentionChange> get attention {
+    final held = <String>{};
+    final changes = <AttentionChange>[];
+    for (final change in _copy.pending) {
+      final rollId = change['rollId'] as String;
+      final problem = change['problem'];
+      if (problem == null && !held.contains(rollId)) continue;
+      held.add(rollId);
+      final body = change['body'] as Map<String, dynamic>;
+      changes.add((
+        id: change['id'] as String,
+        rollId: rollId,
+        action: RollAction.values.asNameMap()[body['action']],
+        input: actionInputFromJson(body),
+        problem: problem == null
+            ? ActionProblem.earlierPending
+            : ActionProblem.values.asNameMap()[problem] ??
+                  ActionProblem.refused,
+      ));
+    }
+    return changes;
+  }
+
+  Set<String> get _attentionIds => {for (final change in attention) change.id};
+
+  /// The changes that are still to be sent.
+  Iterable<Change> get _toSend {
+    final held = _attentionIds;
+    return _copy.pending.where((change) => !held.contains(change['id']));
+  }
+
+  int get unsentCount => _toSend.length;
+  Set<String> get unsentRollIds => {
+    for (final change in _toSend) change['rollId'] as String,
   };
 
   /// Whether a change of the roll is still to be sent.
-  bool unsent(String rollId) => _copy.pending.any(
-    (change) => change['rollId'] == rollId && change['problem'] == null,
-  );
+  bool unsent(String rollId) => unsentRollIds.contains(rollId);
+
+  /// Removes a change that needs attention and, in the same write, holds the
+  /// later ones of its roll. False when that cannot be written, and then all
+  /// stay as they were.
+  Future<bool> discard(String id) async {
+    final done = await _copy.editPending((pending) {
+      final at = pending.indexWhere((change) => change['id'] == id);
+      if (at < 0) return pending;
+      final rollId = pending[at]['rollId'];
+      return [
+        ...pending.take(at),
+        for (final later in pending.skip(at + 1))
+          later['rollId'] == rollId && later['problem'] == null
+              ? {...later, 'problem': ActionProblem.earlierPending.name}
+              : later,
+      ];
+    });
+    if (done) notifyListeners();
+    return done;
+  }
 
   /// The IDs of the changes that a write outside the queue must not overtake:
   /// the unsent ones of the roll, and of the roll that [cameraId] holds.
@@ -56,9 +110,8 @@ class RollQueue extends ChangeNotifier {
           roll['id'],
     };
     return {
-      for (final change in _copy.pending)
-        if (change['problem'] == null && rollIds.contains(change['rollId']))
-          change['id'] as String,
+      for (final change in _toSend)
+        if (rollIds.contains(change['rollId'])) change['id'] as String,
     };
   }
 
@@ -82,10 +135,9 @@ class RollQueue extends ChangeNotifier {
   /// The server's [roll] with the pending changes that still fit it.
   Map<String, dynamic> applied(Map<String, dynamic> roll) {
     var shown = roll;
-    for (final change in _copy.pending) {
+    for (final change in _toSend) {
       final body = change['body'] as Map<String, dynamic>;
       if (change['rollId'] != shown['id'] ||
-          change['problem'] != null ||
           body['expectedVersion'] != shown['version']) {
         continue;
       }
@@ -132,9 +184,10 @@ class RollQueue extends ChangeNotifier {
       } catch (_) {
         // No connection: it is sent by a later sync.
       }
-      _stopped = _copy.pending.any(
-        (change) => change['id'] == id && change['problem'] != null,
-      );
+      _stopped = attention
+          .where((change) => change.id == id)
+          .firstOrNull
+          ?.problem;
       return _refusals.remove(id);
     } finally {
       _waiting.remove(id);
@@ -179,31 +232,63 @@ class RollQueue extends ChangeNotifier {
     }
   }
 
+  /// Whether the roll, as last read, is what the change was made on.
+  bool _fits(Change change) => _copy
+      .items(Collection.rolls)
+      .any(
+        (roll) =>
+            roll['id'] == change['rollId'] &&
+            roll['version'] == (change['body'] as Map)['expectedVersion'],
+      );
+
+  /// Keeps why [change] is not sent, or hands it to the form that is waiting
+  /// for its first try. False when that cannot be written.
+  Future<bool> _refuse(
+    Change change,
+    ActionFailure failure, {
+    required bool first,
+  }) async {
+    final id = change['id'] as String;
+    final bool saved;
+    if (first && _waiting.contains(id)) {
+      _refusals[id] = failure;
+      saved = await _copy.removePending(id);
+    } else {
+      saved = await _copy.updatePending({
+        ...change,
+        'problem': failure.problem.name,
+        'fields': [...failure.fields],
+      });
+    }
+    notifyListeners();
+    return saved;
+  }
+
+  ActionFailure _failed(ActionProblem problem) =>
+      (problem: problem, fields: const <String>{});
+
   /// Stops at the first change that gets no answer, or when the phone cannot be
   /// written.
   Future<void> _send(Object? session, List<FilmRoll> rolls) async {
+    // Rolls with a change that is still unsent, which the later ones follow.
+    final behind = <String>{};
     for (final change in [..._copy.pending]) {
       if (session != _copy.session) return;
-      if (change['problem'] != null) continue;
       final id = change['id'] as String;
       final rollId = change['rollId'] as String;
+      // Asked now: a change may have been discarded since the loop began.
+      if (behind.contains(rollId) || !_toSend.any((now) => now['id'] == id)) {
+        continue;
+      }
       final body = change['body'] as Map<String, dynamic>;
       final first = change['attempted'] != true;
-      // After a lost answer, only a roll still at the version is sent to again.
-      if (!first &&
-          !_copy
-              .items(Collection.rolls)
-              .any(
-                (roll) =>
-                    roll['id'] == rollId &&
-                    roll['version'] == body['expectedVersion'],
-              )) {
-        final saved = await _copy.updatePending({
-          ...change,
-          'problem': ActionProblem.unconfirmed.name,
-        });
-        notifyListeners();
-        if (!saved) return;
+      // Never sent over a change made elsewhere. After a lost answer, it may
+      // also be this change that moved the roll.
+      if (!_fits(change)) {
+        final problem = first
+            ? ActionProblem.changed
+            : ActionProblem.unconfirmed;
+        if (!await _refuse(change, _failed(problem), first: first)) return;
         continue;
       }
       final attempted = {...change, 'attempted': true};
@@ -238,27 +323,33 @@ class RollQueue extends ChangeNotifier {
         if (!saved) return;
         continue;
       }
-      final ActionFailure failure;
+      ActionFailure failure;
       try {
         failure = failureFromResponse(response);
       } catch (_) {
         return;
       }
       // Without a code, the answer does not say that nothing was written.
-      if (failure.problem == ActionProblem.unconfirmed) continue;
-      final bool saved;
-      if (first && _waiting.contains(id)) {
-        _refusals[id] = failure;
-        saved = await _copy.removePending(id);
-      } else {
-        saved = await _copy.updatePending({
-          ...attempted,
-          'problem': failure.problem.name,
-          'fields': [...failure.fields],
-        });
+      if (failure.problem == ActionProblem.unconfirmed) {
+        behind.add(rollId);
+        continue;
       }
-      notifyListeners();
-      if (!saved) {
+      // A refused retry says nothing about the first request, which may have
+      // been recorded since the rolls were read.
+      if (!first) {
+        try {
+          await _copy.fetch(
+            Collection.rolls,
+            '/api/film-rolls',
+            filmRollFromJson,
+          );
+        } catch (_) {
+          return;
+        }
+        if (session != _copy.session) return;
+        if (!_fits(change)) failure = _failed(ActionProblem.unconfirmed);
+      }
+      if (!await _refuse(attempted, failure, first: first)) {
         // Kept as tried and not refused, it is sent again after a restart, so
         // the write is tried once more.
         // shortcut: if this fails too and the app is closed before any later

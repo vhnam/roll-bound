@@ -354,5 +354,18 @@
   "pendingUnreadable": "Không đọc được các thay đổi đã lưu trên điện thoại này. Tệp được giữ lại và không thể lưu thay đổi mới.",
   "unsentLost": "{count, plural, other{{count} thay đổi chưa gửi sẽ bị mất.}}",
   "unreadableLost": "Các thay đổi đã lưu trên điện thoại này mà không đọc được sẽ bị mất.",
-  "signOutTitle": "Đăng xuất?"
+  "signOutTitle": "Đăng xuất?",
+  "needsAttention": "Cần xem lại",
+  "changeHeld": "Đã lưu trên điện thoại này nhưng đang bị giữ lại: một thay đổi trước đó của cuộn phim này cần xem lại.",
+  "changeUncertain": "Không xác nhận được thay đổi này. Có thể thay đổi đã được ghi nhận. Hãy kiểm tra cuộn phim bên dưới.",
+  "changeInvalid": "Máy chủ từ chối thông tin đã nhập.",
+  "changeRefused": "Máy chủ từ chối thay đổi này.",
+  "changeHeldReason": "Bị giữ lại vì một thay đổi trước đó của cuộn phim này chưa được ghi nhận.",
+  "discardChange": "Bỏ thay đổi này",
+  "discardChangeTitle": "Bỏ thay đổi này?",
+  "discardChangeBody": "Thông tin đã nhập sẽ bị xóa khỏi điện thoại này. Cuộn phim giữ nguyên như trên máy chủ.",
+  "discardUncertain": "Có thể thay đổi này đã được ghi nhận. Bỏ thay đổi không hoàn tác việc đó.",
+  "laterHeld": "Những thay đổi sau đây sẽ bị giữ lại:",
+  "discardNeedsConnection": "Hãy kết nối để kiểm tra cuộn phim trên máy chủ trước khi bỏ.",
+  "discardFailed": "Không bỏ được thay đổi. Thay đổi vẫn được giữ trên điện thoại này."
 }

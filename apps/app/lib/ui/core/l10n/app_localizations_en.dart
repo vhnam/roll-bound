@@ -1241,4 +1241,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutTitle => 'Sign out?';
+
+  @override
+  String get needsAttention => 'Needs attention';
+
+  @override
+  String get changeHeld =>
+      'Saved on this phone, but held: an earlier change of this roll needs attention.';
+
+  @override
+  String get changeUncertain =>
+      'This change could not be confirmed. It may already have been recorded. Check the roll below.';
+
+  @override
+  String get changeInvalid => 'The server refused what was entered.';
+
+  @override
+  String get changeRefused => 'The server refused this change.';
+
+  @override
+  String get changeHeldReason =>
+      'Held because an earlier change of this roll was not recorded.';
+
+  @override
+  String get discardChange => 'Discard this change';
+
+  @override
+  String get discardChangeTitle => 'Discard this change?';
+
+  @override
+  String get discardChangeBody =>
+      'What you entered will be removed from this phone. The roll stays as it is on the server.';
+
+  @override
+  String get discardUncertain =>
+      'This change may already have been recorded. Discarding it does not undo that.';
+
+  @override
+  String get laterHeld => 'These later changes will be held:';
+
+  @override
+  String get discardNeedsConnection =>
+      'Connect to check the roll on the server before discarding.';
+
+  @override
+  String get discardFailed =>
+      'Couldn\'t discard the change. It is still kept on this phone.';
 }

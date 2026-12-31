@@ -64,8 +64,10 @@ class ActionForm extends StatelessWidget {
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              action == RollAction.unload && rolls.changeStopped
-                  ? text.changeNotConfirmed
+              action == RollAction.unload && rolls.changeStopped != null
+                  ? rolls.changeStopped == ActionProblem.earlierPending
+                        ? text.changeHeld
+                        : text.changeNotConfirmed
                   : rolls.unsent(rollId)
                   ? text.savedOnPhone
                   : savedMessage,
@@ -85,6 +87,7 @@ class ActionForm extends StatelessWidget {
             roll: roll,
             today: rolls.today,
             pending: rolls.pendingRolls.contains(rollId),
+            attention: rolls.attention.any((change) => change.rollId == rollId),
           ),
           ...fields(context, errorFor),
         ];

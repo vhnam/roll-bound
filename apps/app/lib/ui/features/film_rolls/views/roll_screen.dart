@@ -7,6 +7,7 @@ import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/features/film_rolls/views/action_screens.dart';
+import 'package:rollbound/ui/features/film_rolls/views/roll_changes.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 import 'package:rollbound/ui/core/format.dart';
@@ -52,12 +53,18 @@ class RollScreen extends StatelessWidget {
       key: const Key('roll-details'),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(Space.lg),
-      child: roll == null
-          ? Text(text.rollGone, key: const Key('roll-gone'))
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: _sections(context, text, roll),
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Over the server's roll, which the discard is decided on.
+          if (rolls.attention.any((change) => change.rollId == id))
+            RollChanges(rolls: rolls, rollId: id),
+          if (roll == null)
+            Text(text.rollGone, key: const Key('roll-gone'))
+          else
+            ..._sections(context, text, roll),
+        ],
+      ),
     ),
   );
 
@@ -69,15 +76,7 @@ class RollScreen extends StatelessWidget {
   ) {
     final key = Key('action-${action.name}');
     void open() => openAction(context, rolls, rollId, action);
-    final label = Text(switch (action) {
-      RollAction.load => text.loadRoll,
-      RollAction.unload => text.unloadRoll,
-      RollAction.sendToLab => text.sendToLab,
-      RollAction.markDeveloped => text.markDeveloped,
-      RollAction.addScan => text.addScan,
-      RollAction.discard => text.discardRoll,
-      RollAction.returnToStock => text.returnToStock,
-    });
+    final label = Text(actionLabel(text, action));
     // Discard is offered on most rolls, and is not the usual next step.
     return action == RollAction.discard
         ? OutlinedButton(key: key, onPressed: open, child: label)
@@ -127,6 +126,7 @@ class RollScreen extends StatelessWidget {
         roll: roll,
         today: rolls.today,
         pending: rolls.pendingRolls.contains(roll.id),
+        attention: rolls.attention.any((change) => change.rollId == roll.id),
       ),
       // A developed roll is finished: its Discard waits at the end, quietly.
       for (final action in actionsFor(roll.status))

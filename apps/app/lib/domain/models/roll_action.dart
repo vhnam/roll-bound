@@ -219,3 +219,14 @@ enum ActionProblem {
 
 /// [fields] are the request fields that the server refused.
 typedef ActionFailure = ({ActionProblem problem, Set<String> fields});
+
+/// A kept change that is not sent until the photographer discards it: its
+/// [problem], or [ActionProblem.earlierPending] when an earlier change of the
+/// roll holds it. [action] and [input] are null when the app does not know them.
+typedef AttentionChange = ({
+  String id,
+  String rollId,
+  RollAction? action,
+  ActionInput? input,
+  ActionProblem problem,
+});

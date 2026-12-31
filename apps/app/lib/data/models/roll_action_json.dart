@@ -59,6 +59,16 @@ Map<String, Object?> actionToJson(ActionInput input, int expectedVersion) => {
   },
 };
 
+/// The entries of a kept change; null for an action that is never kept.
+ActionInput? actionInputFromJson(Map<String, dynamic> body) =>
+    body['action'] == RollAction.unload.name
+    ? UnloadInput(
+        unloadedDate: body['unloadedDate'] as String?,
+        exposedFrames: body['exposedFrames'] as int?,
+        shootingNotes: body['shootingNotes'] as String?,
+      )
+    : null;
+
 /// Why the server refused a write. Throws when the answer is not a refusal, so
 /// that it may or may not be recorded.
 ActionFailure failureFromResponse(http.Response response) {

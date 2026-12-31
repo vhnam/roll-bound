@@ -1718,7 +1718,7 @@ void main() {
         await pull(tester, 'rolls-all');
 
         expect(server.actions, hasLength(1));
-        expect(shows(pendingCount, '1'), findsOneWidget);
+        expect(byKey('attention-roll'), findsOneWidget);
         expect(store.content, contains('"problem":"unconfirmed"'));
       });
 
@@ -1832,7 +1832,8 @@ void main() {
         await openRolls(tester);
         expect(server.actions, hasLength(2));
         expect(status('id-BBBBB1'), 'exposed');
-        expect(shows(pendingCount, '1'), findsOneWidget);
+        // The first may be recorded: it waits for the photographer.
+        expect(byKey('attention-roll'), findsOneWidget);
       });
 
       testWidgets('runs one sync at a time, with what is recorded meanwhile', (
@@ -1865,24 +1866,6 @@ void main() {
         expect(server.actions, hasLength(2));
         expect(status('id-BBBBB1'), 'exposed');
         expect(pendingCount, findsNothing);
-      });
-
-      testWidgets('keeps a refusal of a saved change without applying it', (
-        tester,
-      ) async {
-        await openRolls(tester);
-        server.online = false;
-        await unload(tester);
-        await back(tester);
-
-        server.online = true;
-        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
-        await pull(tester, 'rolls-all');
-        await pull(tester, 'rolls-all');
-
-        expect(server.actions, hasLength(1));
-        expect(shows(pendingCount, '1'), findsOneWidget);
-        expect(count(tester, 'loaded'), '2');
       });
 
       testWidgets('stops when a refusal cannot be saved, and does not send it '
@@ -2003,6 +1986,272 @@ void main() {
           expect(find.text(text.unsentLost(1)), findsOneWidget);
         });
       }
+
+      /// The roll of the list, opened on its change that needs attention.
+      Future<void> review(WidgetTester tester, [String shortId = 'AAAAA1']) =>
+          tap(tester, 'roll-id-$shortId');
+
+      /// The changes as the phone keeps them.
+      List<dynamic> kept() =>
+          (jsonDecode(store.content!) as Map)['pending'] as List;
+
+      /// An unload that the server refused when it was sent later.
+      Future<void> refusedUnload(WidgetTester tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        await pull(tester, 'rolls-all');
+      }
+
+      /// Adds, to what the phone keeps, a later change of the first one's roll,
+      /// as a chain of changes leaves it.
+      void addLaterChange() {
+        final content = jsonDecode(store.content!) as Map<String, dynamic>;
+        final first = (content['pending'] as List).first as Map;
+        (content['pending'] as List).add({
+          'id': 'later',
+          'rollId': first['rollId'],
+          'body': {'action': 'returnToStock', 'expectedVersion': 2},
+          'attempted': false,
+        });
+        store.content = jsonEncode(content);
+      }
+
+      testWidgets('keeps a refused change and what was entered, and says so on '
+          'Home', (tester) async {
+        await refusedUnload(tester);
+        expect(pendingCount, findsNothing);
+        expect(byKey('attention-roll'), findsOneWidget);
+        expect(count(tester, 'loaded'), '2');
+
+        await review(tester);
+        expect(byKey('reason-notAllowed'), findsOneWidget);
+        expect(shows(byKey('entered-exposedFrames'), '10'), findsOneWidget);
+        await back(tester);
+        await tap(tester, 'nav-home');
+        expect(byKey('attention'), findsOneWidget);
+      });
+
+      testWidgets('holds a later change of the roll, and still sends others', (
+        tester,
+      ) async {
+        await refusedUnload(tester);
+        server.online = false;
+        await unload(tester);
+        expect(find.text(text.changeHeld), findsOneWidget);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+
+        server.online = true;
+        await tap(tester, 'send-now');
+        expect(server.actions, hasLength(2));
+        expect(status('id-AAAAA1'), 'loaded');
+        expect(status('id-BBBBB1'), 'exposed');
+        expect(kept(), hasLength(2));
+      });
+
+      testWidgets('does not send over a change made elsewhere', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        server.rolls[0] = {...server.rolls[0], 'version': 2};
+        server.online = true;
+        await pull(tester, 'rolls-all');
+
+        expect(server.actions, isEmpty);
+        expect((kept().single as Map)['body']['expectedVersion'], 1);
+        await review(tester);
+        expect(byKey('reason-changed'), findsOneWidget);
+      });
+
+      testWidgets('does not take a change behind an unanswered one for '
+          'refused', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        addLaterChange();
+        server.online = true;
+        // No code: it stays unsent, and the later one with it.
+        server.refusal = http.Response('{}', 409);
+        await openRolls(tester);
+
+        expect(server.actions, hasLength(1));
+        expect(
+          [for (final change in kept()) (change as Map)['problem']],
+          [null, null],
+        );
+      });
+
+      for (final (moved, reason) in [
+        (false, 'notAllowed'),
+        (true, 'unconfirmed'),
+      ]) {
+        testWidgets('reads the roll before a refused retry is taken for '
+            '$reason', (tester) async {
+          await openRolls(tester);
+          server.loseNext = true;
+          await unload(tester);
+          await back(tester);
+          server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+          final held = server.heldAction = Completer();
+          await tester.tap(byKey('send-now'));
+          await tester.pump();
+          await tester.pump();
+          // Between the retry and its answer, the first request lands.
+          if (moved) server.rolls[0] = {...server.rolls[0], 'version': 2};
+          held.complete();
+          await tester.pumpAndSettle();
+
+          expect((kept().single as Map)['problem'], reason);
+        });
+      }
+
+      testWidgets('waits to classify a refused retry that it cannot check', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.loseNext = true;
+        await unload(tester);
+        await back(tester);
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        final held = server.heldAction = Completer();
+        await tester.tap(byKey('send-now'));
+        await tester.pump();
+        await tester.pump();
+        server.rollsFail = true;
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect((kept().single as Map)['problem'], isNull);
+        expect(shows(pendingCount, '1'), findsOneWidget);
+      });
+
+      testWidgets('discards only after the roll is read from the server', (
+        tester,
+      ) async {
+        await refusedUnload(tester);
+        server.online = false;
+        await review(tester);
+        await tester.tap(byKey('discard-change'));
+        await tester.pumpAndSettle();
+        expect(byKey('confirm-discard-change'), findsNothing);
+        expect(kept(), hasLength(1));
+
+        server.online = true;
+        await pull(tester, 'roll-details');
+        await tap(tester, 'discard-change');
+        await tap(tester, 'cancel-discard-change');
+        expect(kept(), hasLength(1));
+        await tap(tester, 'discard-change');
+        await tap(tester, 'confirm-discard-change');
+        expect(kept(), isEmpty);
+        expect(byKey('discard-change'), findsNothing);
+        expect(server.actions, hasLength(1));
+      });
+
+      testWidgets('says that an uncertain change may have been recorded', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.loseNextAnswer = true;
+        await unload(tester);
+        await back(tester);
+        await pull(tester, 'rolls-all');
+        await review(tester);
+        await tap(tester, 'discard-change');
+        expect(find.text(text.discardUncertain), findsOneWidget);
+      });
+
+      testWidgets('holds the later changes of a discarded one, and keeps them '
+          'held', (tester) async {
+        await refusedUnload(tester);
+        addLaterChange();
+        await openRolls(tester);
+        await review(tester);
+        await tester.tap(byKey('discard-change').first);
+        await tester.pumpAndSettle();
+        expect(byKey('dependent-returnToStock'), findsOneWidget);
+        await tap(tester, 'confirm-discard-change');
+
+        // The roll reaches the version that the later change was made for.
+        server.rolls[0] = {...server.rolls[0], 'version': 2};
+        await openRolls(tester);
+        expect(server.actions, hasLength(1));
+        expect((kept().single as Map)['id'], 'later');
+        await review(tester);
+        expect(byKey('reason-earlierPending'), findsOneWidget);
+      });
+
+      testWidgets('keeps everything when a discard cannot be saved', (
+        tester,
+      ) async {
+        await refusedUnload(tester);
+        addLaterChange();
+        await openRolls(tester);
+        await review(tester);
+        await tester.tap(byKey('discard-change').first);
+        await tester.pumpAndSettle();
+        store.writeFails = true;
+        await tap(tester, 'confirm-discard-change');
+
+        expect(find.text(text.discardFailed), findsOneWidget);
+        expect(byKey('discard-change'), findsNWidgets(2));
+        store.writeFails = false;
+        await openRolls(tester);
+        expect(kept(), hasLength(2));
+        expect((kept().last as Map)['problem'], isNull);
+        expect(server.actions, hasLength(1));
+      });
+
+      testWidgets('discards while another change is being sent', (
+        tester,
+      ) async {
+        await refusedUnload(tester);
+        addLaterChange();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+        // The other roll's change goes first, so that the sync has yet to
+        // reach the ones discarded while it sends.
+        final content = jsonDecode(store.content!) as Map<String, dynamic>;
+        final pending = content['pending'] as List;
+        content['pending'] = [pending.removeLast(), ...pending];
+        store.content = jsonEncode(content);
+        // The version that the later change was made for.
+        server.rolls[0] = {...server.rolls[0], 'version': 2};
+        server.online = true;
+        server.loseNext = true;
+        await openRolls(tester);
+        server.loseNext = true;
+        await review(tester);
+        await tester.tap(byKey('discard-change').first);
+        await tester.pumpAndSettle();
+
+        // The sync starts while the dialog is open, and is still sending when
+        // the discard is confirmed.
+        final held = server.heldAction = Completer();
+        await resume(tester);
+        await tap(tester, 'confirm-discard-change');
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(status('id-BBBBB1'), 'exposed');
+        expect((kept().single as Map)['id'], 'later');
+        expect((kept().single as Map)['problem'], 'earlierPending');
+        expect(
+          server.requests.where(
+            (sent) => sent.url.path.contains('id-AAAAA1/actions'),
+          ),
+          hasLength(1),
+        );
+      });
 
       testWidgets('keeps the changes of a copy that could not be removed '
           'before', (tester) async {

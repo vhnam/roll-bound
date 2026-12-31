@@ -1,0 +1,169 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:rollbound/domain/models/roll_action.dart';
+import 'package:rollbound/ui/core/design/buttons.dart';
+import 'package:rollbound/ui/core/design/field_row.dart';
+import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/tokens.dart';
+import 'package:rollbound/ui/core/format.dart';
+import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
+import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
+
+/// The changes of a roll that need attention: why, what was entered, and
+/// Discard, which waits for the roll to be read from the server.
+class RollChanges extends StatefulWidget {
+  const RollChanges({super.key, required this.rolls, required this.rollId});
+
+  final RollsViewModel rolls;
+  final String rollId;
+
+  @override
+  State<RollChanges> createState() => _RollChangesState();
+}
+
+class _RollChangesState extends State<RollChanges> {
+  /// Whether a read was asked since this opened, and has ended.
+  bool _asked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.rolls.load().then((_) {
+      if (mounted) setState(() => _asked = true);
+    });
+  }
+
+  Future<void> _discard(
+    AttentionChange change,
+    List<AttentionChange> later,
+  ) async {
+    final text = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(text.discardChangeTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.sm,
+          children: [
+            Text(text.discardChangeBody),
+            if (change.problem == ActionProblem.unconfirmed)
+              Text(text.discardUncertain),
+            if (later.isNotEmpty) Text(text.laterHeld),
+            for (final held in later)
+              if (held.action case final action?)
+                Text(
+                  actionLabel(text, action),
+                  key: Key('dependent-${action.name}'),
+                ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            key: const Key('cancel-discard-change'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+          ),
+          FilledButton(
+            key: const Key('confirm-discard-change'),
+            style: destructiveButtonStyle(context),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(text.discardChange),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    if (await widget.rolls.discardChange(change.id)) return;
+    messenger.showSnackBar(SnackBar(content: Text(text.discardFailed)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final changes = [
+      for (final change in widget.rolls.attention)
+        if (change.rollId == widget.rollId) change,
+    ];
+    final reviewed = _asked && widget.rolls.rollsCurrent;
+    const padding = EdgeInsets.symmetric(
+      horizontal: Space.lg,
+      vertical: Space.md,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (index, change) in changes.indexed)
+          Padding(
+            key: ValueKey(change.id),
+            padding: const EdgeInsets.only(bottom: Space.lg),
+            child: Section(
+              title: switch (change.action) {
+                final action? =>
+                  '${text.needsAttention}: ${actionLabel(text, action)}',
+                null => text.needsAttention,
+              },
+              divided: true,
+              children: [
+                Padding(
+                  padding: padding,
+                  child: Text(
+                    attentionReason(text, change.problem),
+                    key: Key('reason-${change.problem.name}'),
+                  ),
+                ),
+                // Only an unload is kept so far.
+                if (change.input case final UnloadInput input)
+                  for (final (name, label, value) in [
+                    (
+                      'unloadedDate',
+                      text.unloadedDate,
+                      switch (input.unloadedDate) {
+                        final date? => formatDate(date, locale),
+                        null => null,
+                      },
+                    ),
+                    (
+                      'exposedFrames',
+                      text.exposedFrames,
+                      input.exposedFrames?.toString(),
+                    ),
+                    ('shootingNotes', text.shootingNotes, input.shootingNotes),
+                  ])
+                    if (value != null)
+                      FieldRow(
+                        key: Key('entered-$name'),
+                        label: label,
+                        stacked: FieldRow.isLong(value),
+                        child: Text(value),
+                      ),
+                Padding(
+                  padding: padding,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: Space.sm,
+                    children: [
+                      if (!reviewed && !widget.rolls.fetching)
+                        Text(text.discardNeedsConnection),
+                      OutlinedButton(
+                        key: const Key('discard-change'),
+                        onPressed: reviewed
+                            ? () => _discard(change, changes.sublist(index + 1))
+                            : null,
+                        child: Text(text.discardChange),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}

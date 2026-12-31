@@ -78,13 +78,23 @@ class RollsViewModel extends ChangeNotifier {
       ? null
       : _shown ??= _repository.saved()?.list ?? _rolls.list;
 
-  int get pendingCount => _repository.queue.count;
-  Set<String> get pendingRolls => _repository.queue.rollIds;
+  int get pendingCount => _repository.queue.unsentCount;
+  Set<String> get pendingRolls => _repository.queue.unsentRollIds;
+
+  /// As `RollQueue.attention`.
+  List<AttentionChange> get attention => _repository.queue.attention;
+
+  /// As `RollQueue.discard`.
+  Future<bool> discardChange(String id) => _repository.queue.discard(id);
+
+  /// Whether the rolls shown are what the server last answered.
+  bool get rollsCurrent =>
+      !_rolls.fetching && _rolls.list != null && _rolls.savedAt == null;
 
   bool unsent(String rollId) => _repository.queue.unsent(rollId);
 
   /// As `RollQueue.stopped`, for the last [act] that was an unload.
-  bool get changeStopped => _repository.queue.stopped;
+  ActionProblem? get changeStopped => _repository.queue.stopped;
 
   /// Pending changes may be kept on the phone that cannot be read.
   bool get pendingUnreadable => _repository.queue.unreadable;

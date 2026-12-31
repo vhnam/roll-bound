@@ -6,6 +6,7 @@ import 'package:rollbound/ui/core/saved_copy_time.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_screen.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -22,6 +23,30 @@ String stockTitle(
 String rollTitle(AppLocalizations text, FilmRoll roll) =>
     stockTitle(text, roll.stockBrand, roll.stockName, roll.format);
 
+String actionLabel(AppLocalizations text, RollAction action) =>
+    switch (action) {
+      RollAction.load => text.loadRoll,
+      RollAction.unload => text.unloadRoll,
+      RollAction.sendToLab => text.sendToLab,
+      RollAction.markDeveloped => text.markDeveloped,
+      RollAction.addScan => text.addScan,
+      RollAction.discard => text.discardRoll,
+      RollAction.returnToStock => text.returnToStock,
+    };
+
+/// Why a kept change is not sent.
+String attentionReason(AppLocalizations text, ActionProblem problem) =>
+    switch (problem) {
+      ActionProblem.changed => text.rollChanged,
+      ActionProblem.unconfirmed => text.changeUncertain,
+      ActionProblem.cameraInUse => text.cameraInUse,
+      ActionProblem.notAllowed => text.actionNotAllowed,
+      ActionProblem.invalid => text.changeInvalid,
+      ActionProblem.forbidden => text.actionForbidden,
+      ActionProblem.earlierPending => text.changeHeldReason,
+      _ => text.changeRefused,
+    };
+
 /// Who developed the roll: the photographer or a lab; null when not recorded.
 String? developedBy(AppLocalizations text, FilmRoll roll) =>
     roll.selfDeveloped ? text.selfDeveloped : roll.developmentLabName;
@@ -33,10 +58,14 @@ class RollBadges extends StatelessWidget {
     required this.roll,
     required this.today,
     this.pending = false,
+    this.attention = false,
   });
 
   /// A change of the roll is not yet sent.
   final bool pending;
+
+  /// A change of the roll was not recorded.
+  final bool attention;
 
   final FilmRoll roll;
   final DateTime today;
@@ -59,6 +88,12 @@ class RollBadges extends StatelessWidget {
             _ => BadgeTone.secondary,
           },
         ),
+        if (attention)
+          AppBadge(
+            text.needsAttention,
+            key: const Key('attention-roll'),
+            tone: BadgeTone.destructive,
+          ),
         if (pending)
           AppBadge(
             text.notSent,
@@ -126,6 +161,9 @@ class RollRow extends StatelessWidget {
             roll: roll,
             today: rolls.today,
             pending: rolls.pendingRolls.contains(roll.id),
+            attention: rolls.attention.any(
+              (change) => change.rollId == roll.id,
+            ),
           ),
         ],
       ),

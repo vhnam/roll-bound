@@ -77,7 +77,32 @@ class HomeScreen extends StatelessWidget {
     AppLocalizations text,
     List<FilmRoll> all,
   ) {
+    final attention = rolls.attention;
     final sections = [
+      if (attention.isNotEmpty)
+        Section(
+          key: const Key('attention'),
+          title: text.needsAttention,
+          divided: true,
+          children: [
+            for (final change in attention)
+              ListTile(
+                title: Text(switch (rolls.roll(change.rollId)) {
+                  final roll? => '${rollTitle(text, roll)} · ${roll.shortId}',
+                  null => text.rollGone,
+                }),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (change.action case final action?)
+                      Text(actionLabel(text, action)),
+                    Text(attentionReason(text, change.problem)),
+                  ],
+                ),
+                onTap: () => openRoll(context, rolls, change.rollId),
+              ),
+          ],
+        ),
       if (rolls.ownsCamera == false)
         Notice(key: const Key('no-camera'), child: Text(text.noCamera)),
       if (all.isEmpty)

@@ -2149,6 +2149,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out?'**
   String get signOutTitle;
+
+  /// No description provided for @needsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get needsAttention;
+
+  /// No description provided for @changeHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone, but held: an earlier change of this roll needs attention.'**
+  String get changeHeld;
+
+  /// No description provided for @changeUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'This change could not be confirmed. It may already have been recorded. Check the roll below.'**
+  String get changeUncertain;
+
+  /// No description provided for @changeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused what was entered.'**
+  String get changeInvalid;
+
+  /// No description provided for @changeRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused this change.'**
+  String get changeRefused;
+
+  /// No description provided for @changeHeldReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Held because an earlier change of this roll was not recorded.'**
+  String get changeHeldReason;
+
+  /// No description provided for @discardChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this change'**
+  String get discardChange;
+
+  /// No description provided for @discardChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this change?'**
+  String get discardChangeTitle;
+
+  /// No description provided for @discardChangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered will be removed from this phone. The roll stays as it is on the server.'**
+  String get discardChangeBody;
+
+  /// No description provided for @discardUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'This change may already have been recorded. Discarding it does not undo that.'**
+  String get discardUncertain;
+
+  /// No description provided for @laterHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'These later changes will be held:'**
+  String get laterHeld;
+
+  /// No description provided for @discardNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to check the roll on the server before discarding.'**
+  String get discardNeedsConnection;
+
+  /// No description provided for @discardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t discard the change. It is still kept on this phone.'**
+  String get discardFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -1223,4 +1223,50 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get signOutTitle => 'Đăng xuất?';
+
+  @override
+  String get needsAttention => 'Cần xem lại';
+
+  @override
+  String get changeHeld =>
+      'Đã lưu trên điện thoại này nhưng đang bị giữ lại: một thay đổi trước đó của cuộn phim này cần xem lại.';
+
+  @override
+  String get changeUncertain =>
+      'Không xác nhận được thay đổi này. Có thể thay đổi đã được ghi nhận. Hãy kiểm tra cuộn phim bên dưới.';
+
+  @override
+  String get changeInvalid => 'Máy chủ từ chối thông tin đã nhập.';
+
+  @override
+  String get changeRefused => 'Máy chủ từ chối thay đổi này.';
+
+  @override
+  String get changeHeldReason =>
+      'Bị giữ lại vì một thay đổi trước đó của cuộn phim này chưa được ghi nhận.';
+
+  @override
+  String get discardChange => 'Bỏ thay đổi này';
+
+  @override
+  String get discardChangeTitle => 'Bỏ thay đổi này?';
+
+  @override
+  String get discardChangeBody =>
+      'Thông tin đã nhập sẽ bị xóa khỏi điện thoại này. Cuộn phim giữ nguyên như trên máy chủ.';
+
+  @override
+  String get discardUncertain =>
+      'Có thể thay đổi này đã được ghi nhận. Bỏ thay đổi không hoàn tác việc đó.';
+
+  @override
+  String get laterHeld => 'Những thay đổi sau đây sẽ bị giữ lại:';
+
+  @override
+  String get discardNeedsConnection =>
+      'Hãy kết nối để kiểm tra cuộn phim trên máy chủ trước khi bỏ.';
+
+  @override
+  String get discardFailed =>
+      'Không bỏ được thay đổi. Thay đổi vẫn được giữ trên điện thoại này.';
 }

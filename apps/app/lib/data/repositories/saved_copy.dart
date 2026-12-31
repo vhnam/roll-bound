@@ -103,7 +103,18 @@ class SavedCopy {
   Future<bool> addPending(Change change) async {
     final account = _account;
     if (account == null) return false;
-    return _write(account, adding: change);
+    return _write(account, edit: (pending) => [...pending, change]);
+  }
+
+  /// Replaces the pending changes with what [edit] makes of them, and only once
+  /// that is written. False when it cannot be, and then they stay as they are.
+  /// [edit] must give the same for the same, as it is asked again after the
+  /// write.
+  Future<bool> editPending(
+    List<Change> Function(List<Change> pending) edit,
+  ) async {
+    final account = _account;
+    return account != null && await _write(account, edit: edit);
   }
 
   /// Puts [change] in the place of the one with its ID. False when it could not
@@ -147,21 +158,23 @@ class SavedCopy {
   }
 
   /// One write at a time, so that each holds what the ones before it added.
-  Future<bool> _write(_Account account, {Change? adding}) =>
-      _writing = _writing.then((_) async {
-        // A closed account is never written again: it may have been removed.
-        if (account != _account || account.unreadable) return false;
-        try {
-          await _store.write(account.id, {
-            ...account.content,
-            if (adding != null) 'pending': [...account.pending, adding],
-          });
-        } catch (_) {
-          return false;
-        }
-        if (adding != null) account.pending = [...account.pending, adding];
-        return true;
+  Future<bool> _write(
+    _Account account, {
+    List<Change> Function(List<Change> pending)? edit,
+  }) => _writing = _writing.then((_) async {
+    // A closed account is never written again: it may have been removed.
+    if (account != _account || account.unreadable) return false;
+    try {
+      await _store.write(account.id, {
+        ...account.content,
+        if (edit != null) 'pending': edit(account.pending),
       });
+    } catch (_) {
+      return false;
+    }
+    if (edit != null) account.pending = edit(account.pending);
+    return true;
+  });
 
   /// The server's JSON of the copied [name], by item.
   Iterable<Map<String, dynamic>> items(Collection name) =>
