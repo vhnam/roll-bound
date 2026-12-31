@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/design/buttons.dart';
 import 'package:rollbound/ui/core/design/field_row.dart';
@@ -82,6 +83,45 @@ class _RollChangesState extends State<RollChanges> {
     messenger.showSnackBar(SnackBar(content: Text(text.discardFailed)));
   }
 
+  /// What was entered: the request field, its label and value.
+  List<(String, String, String?)> _entries(
+    ActionInput? input,
+    AppLocalizations text,
+    String locale,
+  ) {
+    String? day(String? date) => date == null ? null : formatDate(date, locale);
+    return switch (input) {
+      LoadInput() => [
+        (
+          'cameraId',
+          text.camera,
+          widget.rolls.cameras
+              ?.where((camera) => camera.id == input.cameraId)
+              .firstOrNull
+              ?.title,
+        ),
+        (
+          'lensIds',
+          text.lenses,
+          input.lensIds.isEmpty
+              ? null
+              : [
+                  for (final lens in widget.rolls.lenses ?? const <Lens>[])
+                    if (input.lensIds.contains(lens.id)) lens.title,
+                ].join(', '),
+        ),
+        ('loadedDate', text.loadedDate, day(input.loadedDate)),
+        ('shootingIso', text.shootingIso, input.shootingIso?.toString()),
+      ],
+      UnloadInput() => [
+        ('unloadedDate', text.unloadedDate, day(input.unloadedDate)),
+        ('exposedFrames', text.exposedFrames, input.exposedFrames?.toString()),
+        ('shootingNotes', text.shootingNotes, input.shootingNotes),
+      ],
+      _ => const [],
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
@@ -117,45 +157,32 @@ class _RollChangesState extends State<RollChanges> {
                     key: Key('reason-${change.problem.name}'),
                   ),
                 ),
-                // Only an unload is kept so far.
-                if (change.input case final UnloadInput input)
-                  for (final (name, label, value) in [
-                    (
-                      'unloadedDate',
-                      text.unloadedDate,
-                      switch (input.unloadedDate) {
-                        final date? => formatDate(date, locale),
-                        null => null,
-                      },
-                    ),
-                    (
-                      'exposedFrames',
-                      text.exposedFrames,
-                      input.exposedFrames?.toString(),
-                    ),
-                    ('shootingNotes', text.shootingNotes, input.shootingNotes),
-                  ])
-                    // A refused entry is named, even one left empty.
-                    if (value != null || change.fields.contains(name))
-                      FieldRow(
-                        key: Key('entered-$name'),
-                        label: label,
-                        stacked: FieldRow.isLong(value ?? ''),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(value ?? text.notRecorded),
-                            if (change.fields.contains(name))
-                              Text(
-                                text.invalidValue,
-                                key: Key('refused-$name'),
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
+                for (final (name, label, value) in _entries(
+                  change.input,
+                  text,
+                  locale,
+                ))
+                  // A refused entry is named, even one left empty.
+                  if (value != null || change.fields.contains(name))
+                    FieldRow(
+                      key: Key('entered-$name'),
+                      label: label,
+                      stacked: FieldRow.isLong(value ?? ''),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(value ?? text.notRecorded),
+                          if (change.fields.contains(name))
+                            Text(
+                              text.invalidValue,
+                              key: Key('refused-$name'),
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
                               ),
-                          ],
-                        ),
+                            ),
+                        ],
                       ),
+                    ),
                 Padding(
                   padding: padding,
                   child: Column(

@@ -61,8 +61,12 @@ class LoadInput extends ActionInput {
   @override
   bool isRecordedOn(FilmRoll roll) {
     final loading = roll.loading;
-    return loading?.id == sessionId &&
-        lensIds.length == loading!.lenses.length &&
+    return roll.status == 'loaded' &&
+        roll.shootingIso == shootingIso &&
+        loading?.id == sessionId &&
+        loading!.cameraId == cameraId &&
+        loading.loadedDate == loadedDate &&
+        lensIds.length == loading.lenses.length &&
         loading.lenses.every((lens) => lensIds.contains(lens.id));
   }
 }

@@ -116,7 +116,8 @@ class _LoadScreenState extends State<_LoadScreen> {
 
   List<CameraChoice> _cameraChoices() => cameraChoices(
     widget.rolls.cameras ?? const [],
-    widget.rolls.all!,
+    // While it is saved, this roll is not another one in the camera.
+    [...widget.rolls.all!.where((roll) => roll.id != widget.rollId)],
     widget.rolls.roll(widget.rollId)!.format,
   );
 

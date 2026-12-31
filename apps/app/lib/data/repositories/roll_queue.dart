@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:rollbound/data/models/camera_json.dart';
 import 'package:rollbound/data/models/film_roll_json.dart';
+import 'package:rollbound/data/models/lens_json.dart';
 import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
@@ -39,30 +41,70 @@ class RollQueue extends ChangeNotifier {
   bool get unreadable => _copy.unreadable;
 
   /// The changes that are not sent until discarded, oldest first: those with a
-  /// problem, and the later ones of their rolls.
-  List<AttentionChange> get attention {
+  /// problem, the later ones of their rolls, and the loads of a camera that
+  /// holds another roll.
+  List<AttentionChange> get attention => _walk().attention;
+
+  /// Goes through the changes, oldest first, each against the server's rolls
+  /// with the earlier ones that still hold: those rolls, by ID, and the changes
+  /// that are held.
+  ({Map<String, Map<String, dynamic>> rolls, List<AttentionChange> attention})
+  _walk() {
+    final rolls = <String, Map<String, dynamic>>{};
     final held = <String>{};
-    final changes = <AttentionChange>[];
+    final attention = <AttentionChange>[];
     for (final change in _copy.pending) {
       final rollId = change['rollId'] as String;
-      final problem = change['problem'];
-      if (problem == null && !held.contains(rollId)) continue;
-      held.add(rollId);
       final body = change['body'] as Map<String, dynamic>;
-      changes.add((
-        id: change['id'] as String,
-        rollId: rollId,
-        action: RollAction.values.asNameMap()[body['action']],
-        input: actionInputFromJson(body),
-        problem: problem == null
-            ? ActionProblem.earlierPending
-            : ActionProblem.values.asNameMap()[problem] ??
-                  ActionProblem.refused,
-        fields: {...?(change['fields'] as List?)?.cast<String>()},
-      ));
+      var problem = switch (change['problem']) {
+        null => null,
+        final name =>
+          ActionProblem.values.asNameMap()[name] ?? ActionProblem.refused,
+      };
+      if (problem == null && held.contains(rollId)) {
+        problem = ActionProblem.earlierPending;
+      }
+      final roll = rolls[rollId] ?? _item(Collection.rolls, rollId);
+      // A change made for another version is settled when it is sent.
+      final fits = roll?['version'] == body['expectedVersion'];
+      if (problem == null &&
+          fits &&
+          body['action'] == RollAction.load.name &&
+          _copy
+              .items(Collection.rolls)
+              .any(
+                (other) =>
+                    other['id'] != rollId &&
+                    _holds(rolls[other['id']] ?? other, body['cameraId']),
+              )) {
+        problem = ActionProblem.cameraInUse;
+      }
+      if (problem != null) {
+        held.add(rollId);
+        attention.add((
+          id: change['id'] as String,
+          rollId: rollId,
+          action: RollAction.values.asNameMap()[body['action']],
+          input: actionInputFromJson(body),
+          problem: problem,
+          fields: {...?(change['fields'] as List?)?.cast<String>()},
+        ));
+      } else if (fits) {
+        rolls[rollId] = _applied(roll!, body);
+      }
     }
-    return changes;
+    return (rolls: rolls, attention: attention);
   }
+
+  Map<String, dynamic>? _item(Collection name, Object? id) =>
+      _copy.items(name).where((item) => item['id'] == id).firstOrNull;
+
+  /// Whether the roll is loaded in the camera.
+  bool _holds(Map<String, dynamic> roll, Object? cameraId) =>
+      switch (roll['loading']) {
+        {'open': true, 'cameraId': final id} => id == cameraId,
+        _ => false,
+      };
 
   Set<String> get _attentionIds => {for (final change in attention) change.id};
 
@@ -100,21 +142,12 @@ class RollQueue extends ChangeNotifier {
     return done;
   }
 
-  /// The IDs of the changes that a write outside the queue must not overtake:
-  /// the unsent ones of the roll, and of the roll that [cameraId] holds.
-  Set<String> unsentBefore(String rollId, String? cameraId) {
-    final rollIds = {
-      rollId,
-      for (final roll in _copy.items(Collection.rolls))
-        if (roll['loading'] case {'open': true, 'cameraId': final String id}
-            when id == cameraId)
-          roll['id'],
-    };
-    return {
-      for (final change in _toSend)
-        if (rollIds.contains(change['rollId'])) change['id'] as String,
-    };
-  }
+  /// The IDs of the changes of the roll that a write outside the queue must not
+  /// overtake.
+  Set<String> unsentBefore(String rollId) => {
+    for (final change in _toSend)
+      if (change['rollId'] == rollId) change['id'] as String,
+  };
 
   /// Whether any of these changes is still not confirmed.
   bool holds(Set<String> ids) =>
@@ -122,42 +155,79 @@ class RollQueue extends ChangeNotifier {
 
   /// The cameras that hold a film, by the rolls with the pending changes. Null
   /// when the rolls were never read.
-  Set<String>? get occupiedCameras => !_copy.has(Collection.rolls)
-      ? null
-      : {
-          for (final roll in _copy.items(Collection.rolls))
-            if (applied(roll)['loading'] case {
-              'open': true,
-              'cameraId': final String id,
-            })
-              id,
-        };
+  Set<String>? get occupiedCameras {
+    if (!_copy.has(Collection.rolls)) return null;
+    final changed = changedRolls;
+    return {
+      for (final roll in _copy.items(Collection.rolls))
+        if ((changed[roll['id']] ?? roll)['loading'] case {
+          'open': true,
+          'cameraId': final String id,
+        })
+          id,
+    };
+  }
 
-  /// The server's [roll] with the pending changes that still fit it.
-  Map<String, dynamic> applied(Map<String, dynamic> roll) {
-    var shown = roll;
-    for (final change in _toSend) {
-      final body = change['body'] as Map<String, dynamic>;
-      if (change['rollId'] != shown['id'] ||
-          body['expectedVersion'] != shown['version']) {
-        continue;
-      }
-      if (body['action'] == RollAction.unload.name && shown['loading'] is Map) {
-        shown = {
-          ...shown,
-          'status': 'exposed',
-          'version': (shown['version'] as int) + 1,
-          'loading': {
-            ...shown['loading'] as Map<String, dynamic>,
-            'unloadedDate': body['unloadedDate'],
-            'exposedFrames': body['exposedFrames'],
-            'shootingNotes': body['shootingNotes'],
-            'open': false,
-          },
-        };
-      }
+  /// The rolls that the pending changes alter, by ID, as they are with them.
+  Map<String, Map<String, dynamic>> get changedRolls => _walk().rolls;
+
+  /// The server's [roll] after the change of [body].
+  Map<String, dynamic> _applied(
+    Map<String, dynamic> roll,
+    Map<String, dynamic> body,
+  ) {
+    final version = (roll['version'] as int) + 1;
+    if (body['action'] == RollAction.load.name) {
+      // Deleted elsewhere since, the server refuses it when it is sent.
+      final camera = switch (_item(Collection.cameras, body['cameraId'])) {
+        final json? => cameraFromJson(json),
+        null => null,
+      };
+      return {
+        ...roll,
+        'status': 'loaded',
+        'version': version,
+        'shootingIso': body['shootingIso'],
+        'loading': {
+          'id': body['sessionId'],
+          'cameraId': body['cameraId'],
+          'cameraTitle': camera?.title ?? '',
+          'cameraFormat': camera?.format ?? '',
+          'cameraMountName': camera?.mountName,
+          'lenses': [
+            for (final id in (body['lensIds'] ?? const []) as List)
+              switch (_item(Collection.lenses, id)) {
+                final json? => {
+                  'id': id,
+                  'title': lensFromJson(json).title,
+                  'mountName': json['mountName'],
+                },
+                null => {'id': id, 'title': '', 'mountName': null},
+              },
+          ],
+          'loadedDate': body['loadedDate'],
+          'unloadedDate': null,
+          'exposedFrames': null,
+          'shootingNotes': null,
+          'open': true,
+        },
+      };
     }
-    return shown;
+    if (body['action'] == RollAction.unload.name && roll['loading'] is Map) {
+      return {
+        ...roll,
+        'status': 'exposed',
+        'version': version,
+        'loading': {
+          ...roll['loading'] as Map<String, dynamic>,
+          'unloadedDate': body['unloadedDate'],
+          'exposedFrames': body['exposedFrames'],
+          'shootingNotes': body['shootingNotes'],
+          'open': false,
+        },
+      };
+    }
+    return roll;
   }
 
   /// Saves the change, then tries to send it. Null when it is recorded, on the
@@ -229,13 +299,29 @@ class RollQueue extends ChangeNotifier {
   }
 
   /// Whether the roll, as last read, is what the change was made on.
-  bool _fits(Change change) => _copy
-      .items(Collection.rolls)
-      .any(
-        (roll) =>
-            roll['id'] == change['rollId'] &&
-            roll['version'] == (change['body'] as Map)['expectedVersion'],
-      );
+  bool _fits(Change change) =>
+      _item(Collection.rolls, change['rollId'])?['version'] ==
+      (change['body'] as Map)['expectedVersion'];
+
+  /// Whether the roll, as last read, shows that a change with a lost answer was
+  /// recorded. Only an ID chosen here can show it: a load's.
+  bool _recorded(Change change) {
+    final body = change['body'] as Map<String, dynamic>;
+    final roll = _item(Collection.rolls, change['rollId']);
+    final input = actionInputFromJson(body);
+    return input is LoadInput &&
+        roll != null &&
+        roll['version'] == (body['expectedVersion'] as int) + 1 &&
+        input.isRecordedOn(filmRollFromJson(roll));
+  }
+
+  /// Removes a change that a read shows as recorded. False when that cannot be
+  /// written.
+  Future<bool> _confirm(Change change) async {
+    final saved = await _copy.removePending(change['id'] as String);
+    notifyListeners();
+    return saved;
+  }
 
   /// Keeps why [change] is not sent, or hands it to the form that is waiting
   /// for its first try. False when that cannot be written.
@@ -272,15 +358,45 @@ class RollQueue extends ChangeNotifier {
       if (session != _copy.session) return;
       final id = change['id'] as String;
       final rollId = change['rollId'] as String;
-      // Asked now: a change may have been discarded since the loop began.
-      if (behind.contains(rollId) || !_toSend.any((now) => now['id'] == id)) {
-        continue;
-      }
+      if (behind.contains(rollId)) continue;
       final body = change['body'] as Map<String, dynamic>;
       final first = change['attempted'] != true;
+      // Asked now: a change may have been discarded since the loop began.
+      final held = _walk().attention.where((now) => now.id == id).firstOrNull;
+      if (held != null) {
+        // Kept so: a camera that is free later must not send this unasked.
+        if (change['problem'] == null &&
+            held.problem == ActionProblem.cameraInUse &&
+            !await _refuse(change, _failed(held.problem), first: first)) {
+          return;
+        }
+        continue;
+      }
+      // The camera is not free before an earlier load or unload of it is
+      // answered.
+      if (body['action'] == RollAction.load.name &&
+          (_copy
+                  .items(Collection.rolls)
+                  .any(
+                    (roll) =>
+                        behind.contains(roll['id']) &&
+                        _holds(roll, body['cameraId']),
+                  ) ||
+              _copy.pending.any(
+                (earlier) =>
+                    behind.contains(earlier['rollId']) &&
+                    (earlier['body'] as Map)['cameraId'] == body['cameraId'],
+              ))) {
+        behind.add(rollId);
+        continue;
+      }
       // Never sent over a change made elsewhere. After a lost answer, it may
       // also be this change that moved the roll.
       if (!_fits(change)) {
+        if (!first && _recorded(change)) {
+          if (!await _confirm(change)) return;
+          continue;
+        }
         final problem = first
             ? ActionProblem.changed
             : ActionProblem.unconfirmed;
@@ -345,6 +461,10 @@ class RollQueue extends ChangeNotifier {
           return;
         }
         if (session != _copy.session) return;
+        if (_recorded(change)) {
+          if (!await _confirm(change)) return;
+          continue;
+        }
         if (!_fits(change)) failure = _failed(ActionProblem.unconfirmed);
       }
       if (!await _refuse(attempted, failure, first: first)) {

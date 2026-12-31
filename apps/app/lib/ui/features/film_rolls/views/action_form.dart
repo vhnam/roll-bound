@@ -63,9 +63,11 @@ class ActionForm extends StatelessWidget {
         Navigator.of(context).pop();
         messenger.showSnackBar(
           SnackBar(
-            content: Text(switch (action == RollAction.unload
-                ? rolls.changeStopped
-                : null) {
+            content: Text(switch (switch (action) {
+              // Those that the queue records.
+              RollAction.load || RollAction.unload => rolls.changeStopped,
+              _ => null,
+            }) {
               null => rolls.unsent(rollId) ? text.savedOnPhone : savedMessage,
               ActionProblem.earlierPending => text.changeHeld,
               ActionProblem.unconfirmed => text.changeNotConfirmed,

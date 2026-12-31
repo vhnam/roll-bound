@@ -61,13 +61,21 @@ Map<String, Object?> actionToJson(ActionInput input, int expectedVersion) => {
 
 /// The entries of a kept change; null for an action that is never kept.
 ActionInput? actionInputFromJson(Map<String, dynamic> body) =>
-    body['action'] == RollAction.unload.name
-    ? UnloadInput(
+    switch (RollAction.values.asNameMap()[body['action']]) {
+      RollAction.load => LoadInput(
+        sessionId: body['sessionId'] as String,
+        cameraId: body['cameraId'] as String,
+        loadedDate: body['loadedDate'] as String?,
+        shootingIso: body['shootingIso'] as int?,
+        lensIds: {...?(body['lensIds'] as List?)?.cast<String>()},
+      ),
+      RollAction.unload => UnloadInput(
         unloadedDate: body['unloadedDate'] as String?,
         exposedFrames: body['exposedFrames'] as int?,
         shootingNotes: body['shootingNotes'] as String?,
-      )
-    : null;
+      ),
+      _ => null,
+    };
 
 /// Whether the server turned a write away unread, as it does not trust the
 /// app's address: a fault in its setup, not in the change. Throws when a 403 is

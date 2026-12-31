@@ -93,7 +93,7 @@ class RollsViewModel extends ChangeNotifier {
 
   bool unsent(String rollId) => _repository.queue.unsent(rollId);
 
-  /// As `RollQueue.stopped`, for the last [act] that was an unload.
+  /// As `RollQueue.stopped`, for the last [act] that was a load or an unload.
   ActionProblem? get changeStopped => _repository.queue.stopped;
 
   /// Pending changes may be kept on the phone that cannot be read.
@@ -236,15 +236,12 @@ class RollsViewModel extends ChangeNotifier {
   /// lost is never mistaken for a change made elsewhere.
   Future<ActionFailure?> act(String rollId, ActionInput input) async {
     final version = roll(rollId)!.version;
-    // Unload goes through the queue, which works with no connection.
-    if (input is UnloadInput) {
+    // Load and unload go through the queue, which works with no connection.
+    if (input is LoadInput || input is UnloadInput) {
       return _repository.queue.record(rollId, version, input);
     }
     // The rest is sent at once, so what is pending has to go first.
-    final earlier = _repository.queue.unsentBefore(
-      rollId,
-      input is LoadInput ? input.cameraId : null,
-    );
+    final earlier = _repository.queue.unsentBefore(rollId);
     if (earlier.isNotEmpty) await load();
     // Such a change waits for the photographer, and nothing may overtake it.
     if (attention.any((change) => change.rollId == rollId)) {

@@ -32,9 +32,10 @@ class FilmRollRepository {
 
   /// The rolls as last read on this phone, with the pending changes applied.
   Copied<FilmRoll>? saved() {
+    final changed = queue.changedRolls;
     final kept = _copy.saved(
       Collection.rolls,
-      (json) => filmRollFromJson(queue.applied(json)),
+      (json) => filmRollFromJson(changed[json['id']] ?? json),
     );
     if (kept != null) _sortNewestFirst(kept.list);
     return kept;

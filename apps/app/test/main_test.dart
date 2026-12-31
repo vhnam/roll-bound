@@ -438,6 +438,16 @@ class FakeServer {
     if (found['version'] != body['expectedVersion']) {
       return http.Response('{"code":"STALE_VERSION","message":"Stale."}', 409);
     }
+    if (body['action'] == 'load' &&
+        rolls.any(
+          (other) => switch (other['loading']) {
+            {'open': true, 'cameraId': final camera} =>
+              camera == body['cameraId'],
+            _ => false,
+          },
+        )) {
+      return http.Response('{"code":"CAMERA_IN_USE","message":"Used."}', 409);
+    }
     rolls[index] = {
       ...found,
       'version': (found['version'] as int) + 1,
@@ -1775,9 +1785,10 @@ void main() {
         await tap(tester, 'camera-camera-1');
         await tap(tester, 'save');
 
-        expect(byKey('failure-earlierPending'), findsOneWidget);
+        expect(find.text(text.savedOnPhone), findsOneWidget);
         expect(server.actions.single['action'], 'unload');
-        await tap(tester, 'save');
+        await back(tester);
+        await tap(tester, 'send-now');
         expect(
           [for (final body in server.actions) body['action']],
           ['unload', 'unload', 'load'],
@@ -2019,6 +2030,365 @@ void main() {
         });
         store.content = jsonEncode(content);
       }
+
+      /// Fills the Load form of a roll, from the list, and saves.
+      Future<void> load(
+        WidgetTester tester, [
+        String shortId = 'CCCCC1',
+        String cameraId = 'camera-3',
+      ]) async {
+        await tap(tester, 'roll-id-$shortId');
+        await tap(tester, 'action-load');
+        await tap(tester, 'camera-$cameraId');
+        await tap(tester, 'save');
+      }
+
+      /// A roll in stock and a free camera beside the loaded ones.
+      void addRollToLoad() {
+        server.rolls = [...server.rolls, roll('CCCCC1')];
+        server.cameras = [
+          ...server.cameras,
+          camera('camera-3', 'Free', {
+            'lensType': 'interchangeable',
+            'mountId': 'mount-m',
+          }),
+        ];
+        server.lenses = [lens('plain')];
+      }
+
+      List<Object?> sentActions() => [
+        for (final body in server.actions)
+          (body['action'], body['expectedVersion']),
+      ];
+
+      /// The problem of each kept change.
+      List<Object?> problems() => [
+        for (final change in kept()) (change as Map)['problem'],
+      ];
+
+      testWidgets('loads with no connection, takes the camera, and sends it '
+          'after a restart', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await tap(tester, 'roll-id-CCCCC1');
+        await tap(tester, 'action-load');
+        await tap(tester, 'camera-camera-3');
+        await tap(tester, 'lens-plain');
+        await tap(tester, 'save');
+
+        expect(find.text(text.savedOnPhone), findsOneWidget);
+        expect(byKey('pending-roll'), findsOneWidget);
+        expect(byKey('action-unload'), findsOneWidget);
+        await back(tester);
+        expect(count(tester, 'loaded'), '3');
+        await tap(tester, 'nav-home');
+        expect(byKey('home-roll-id-CCCCC1'), findsOneWidget);
+        await tap(tester, 'menu');
+        await tap(tester, 'nav-gear');
+        expect(
+          shows(byKey('camera-camera-3'), text.loadedBadge),
+          findsOneWidget,
+        );
+        await back(tester);
+
+        // Closed and opened again: the camera is not offered to another roll.
+        server.rolls = [...server.rolls, roll('DDDDD1')];
+        await openRolls(tester);
+        expect(shows(pendingCount, '1'), findsOneWidget);
+
+        server.online = true;
+        await resume(tester);
+        final sent = server.actions.single;
+        expect(sent['sessionId'], matches(_uuid));
+        expect(sent['cameraId'], 'camera-3');
+        expect(sent['lensIds'], ['plain']);
+        expect(status('id-CCCCC1'), 'loaded');
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('offers no camera that a pending load took', (tester) async {
+        addRollToLoad();
+        server.rolls = [...server.rolls, roll('DDDDD1')];
+        await openRolls(tester);
+        server.online = false;
+        await load(tester);
+        await back(tester);
+
+        await tap(tester, 'roll-id-DDDDD1');
+        await tap(tester, 'action-load');
+        expect(
+          tester
+              .widget<RadioListTile<String>>(byKey('camera-camera-3'))
+              .enabled,
+          isFalse,
+        );
+      });
+
+      testWidgets('sends a load and the unload of the roll in order, each with '
+          'the version returned before it', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await load(tester);
+        await back(tester);
+        await unload(tester, 'CCCCC1');
+        await back(tester);
+
+        server.online = true;
+        await tap(tester, 'send-now');
+        expect(sentActions(), [('load', 1), ('unload', 2)]);
+        expect(status('id-CCCCC1'), 'exposed');
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('loads a camera that a pending unload freed', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await load(tester, 'CCCCC1', 'camera-1');
+        await back(tester);
+
+        server.online = true;
+        await tap(tester, 'send-now');
+        expect(sentActions(), [('unload', 1), ('load', 1)]);
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('confirms a load whose answer was lost, after a restart, and '
+          'sends it once', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.loseNextAnswer = true;
+        await load(tester);
+        expect(find.text(text.savedOnPhone), findsOneWidget);
+        await back(tester);
+        server.online = false;
+        await unload(tester, 'CCCCC1');
+        await back(tester);
+
+        server.online = true;
+        await openRolls(tester);
+        expect(sentActions(), [('load', 1), ('unload', 2)]);
+        expect(status('id-CCCCC1'), 'exposed');
+        expect(pendingCount, findsNothing);
+        expect(byKey('attention-roll'), findsNothing);
+      });
+
+      testWidgets('retries a lost load with the same loading ID', (
+        tester,
+      ) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.loseNext = true;
+        await load(tester);
+        await back(tester);
+        await openRolls(tester);
+
+        expect(server.actions, hasLength(2));
+        expect(server.actions.last, server.actions.first);
+        expect(status('id-CCCCC1'), 'loaded');
+        expect(pendingCount, findsNothing);
+      });
+
+      for (final (name, edit)
+          in <(String, Map<String, Object?> Function(Map<String, Object?>))>[
+            ('another date', (loading) => {'loadedDate': '2026-01-01'}),
+            ('another loading ID', (loading) => {'id': 'web'}),
+            ('another lens', (loading) => {'lenses': <Object?>[]}),
+          ]) {
+        testWidgets('does not take a loading with $name for the one whose '
+            'answer was lost', (tester) async {
+          addRollToLoad();
+          await openRolls(tester);
+          server.loseNextAnswer = true;
+          await tap(tester, 'roll-id-CCCCC1');
+          await tap(tester, 'action-load');
+          await tap(tester, 'camera-camera-3');
+          await tap(tester, 'lens-plain');
+          await tap(tester, 'save');
+          final found = server.rolls.last;
+          final loading = found['loading']! as Map<String, Object?>;
+          server.rolls.last = {
+            ...found,
+            'loading': {...loading, ...edit(loading)},
+          };
+          await openRolls(tester);
+
+          expect(server.actions, hasLength(1));
+          expect(problems(), ['unconfirmed']);
+        });
+      }
+
+      testWidgets('holds a load into the camera of a refused unload, and keeps '
+          'it held after the camera is free', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await load(tester, 'CCCCC1', 'camera-1');
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        await tap(tester, 'send-now');
+        expect(sentActions(), [('unload', 1), ('unload', 1)]);
+        expect(problems(), ['notAllowed', 'cameraInUse']);
+        expect(count(tester, 'loaded'), '1');
+        expect(count(tester, 'inStock'), '1');
+
+        // Unloaded on the web since.
+        server.rolls[0] = {
+          ...server.rolls[0],
+          'status': 'exposed',
+          'version': 2,
+          'loading': {
+            ...server.rolls[0]['loading']! as Map<String, Object?>,
+            'open': false,
+          },
+        };
+        await openRolls(tester);
+        expect(server.actions, hasLength(2));
+        await review(tester, 'CCCCC1');
+        expect(byKey('reason-cameraInUse'), findsOneWidget);
+        expect(shows(byKey('entered-cameraId'), 'Mamiya 7'), findsOneWidget);
+        expect(byKey('entered-loadedDate'), findsOneWidget);
+      });
+
+      testWidgets('does not send a load into a camera that the server says is '
+          'in use', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await load(tester);
+        await back(tester);
+        // Loaded on the web meanwhile.
+        server.rolls = [
+          ...server.rolls,
+          roll('WEB001', {
+            'status': 'loaded',
+            'loading': {...loading('Free'), 'cameraId': 'camera-3'},
+          }),
+        ];
+        server.online = true;
+        await openRolls(tester);
+
+        expect(server.actions, isEmpty);
+        expect(problems(), ['cameraInUse']);
+        expect(pendingCount, findsNothing);
+      });
+
+      testWidgets('keeps a load that the server refuses as camera in use', (
+        tester,
+      ) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await load(tester);
+        await back(tester);
+        server.online = true;
+        server.refusal = http.Response('{"code":"CAMERA_IN_USE"}', 409);
+        await tap(tester, 'send-now');
+
+        expect(problems(), ['cameraInUse']);
+        expect(count(tester, 'inStock'), '1');
+      });
+
+      testWidgets('says in the open form that the camera was taken meanwhile', (
+        tester,
+      ) async {
+        addRollToLoad();
+        await openRolls(tester);
+        await tap(tester, 'roll-id-CCCCC1');
+        await tap(tester, 'action-load');
+        await tap(tester, 'camera-camera-3');
+        server.rolls = [
+          ...server.rolls,
+          roll('WEB001', {
+            'status': 'loaded',
+            'loading': {...loading('Free'), 'cameraId': 'camera-3'},
+          }),
+        ];
+        await tap(tester, 'save');
+
+        expect(byKey('failure-cameraInUse'), findsOneWidget);
+        expect(server.actions, isEmpty);
+        expect(kept(), isEmpty);
+      });
+
+      testWidgets('asks to confirm the back of a camera offline too', (
+        tester,
+      ) async {
+        addRollToLoad();
+        server.cameras = [
+          camera('camera-3', 'Back', {'format': 'perBack'}),
+        ];
+        await openRolls(tester);
+        server.online = false;
+        await load(tester);
+        expect(store.content, isNot(contains('"rollId"')));
+
+        await tap(tester, 'back-confirmed');
+        await tap(tester, 'save');
+        expect(kept(), hasLength(1));
+      });
+
+      testWidgets(
+        'keeps a load waiting while an earlier load and unload of its '
+        'camera are unsent',
+        (tester) async {
+          addRollToLoad();
+          server.rolls = [...server.rolls, roll('DDDDD1')];
+          await openRolls(tester);
+          server.online = false;
+          await load(tester);
+          await back(tester);
+          await unload(tester, 'CCCCC1');
+          await back(tester);
+          await load(tester, 'DDDDD1');
+          await back(tester);
+
+          server.online = true;
+          server.refusal = http.Response('{}', 409);
+          await tap(tester, 'send-now');
+          expect(sentActions(), [('load', 1)]);
+
+          await tap(tester, 'send-now');
+          expect(sentActions(), [
+            ('load', 1),
+            ('load', 1),
+            ('unload', 2),
+            ('load', 1),
+          ]);
+          expect(pendingCount, findsNothing);
+        },
+      );
+
+      testWidgets('keeps a load waiting while the unload of its camera gets no '
+          'clear answer', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await load(tester, 'CCCCC1', 'camera-1');
+        await back(tester);
+
+        server.online = true;
+        server.refusal = http.Response('{}', 409);
+        await tap(tester, 'send-now');
+        expect(sentActions(), [('unload', 1)]);
+        expect(problems(), [null, null]);
+
+        await tap(tester, 'send-now');
+        expect(sentActions(), [('unload', 1), ('unload', 1), ('load', 1)]);
+        expect(pendingCount, findsNothing);
+      });
 
       testWidgets('keeps a refused change and what was entered, and says so on '
           'Home', (tester) async {
@@ -3201,8 +3571,7 @@ void main() {
 
         server.loseNext = true;
         await tap(tester, 'save');
-        await tap(tester, 'check');
-        await tap(tester, 'save');
+        await pull(tester, 'roll-details');
 
         expect(server.actions.map((sent) => sent['lensIds']), [
           ['plain'],
@@ -3210,29 +3579,6 @@ void main() {
           ['plain'],
         ]);
         expect(byKey('action-unload'), findsOneWidget);
-      });
-
-      testWidgets('does not take a loading with other lenses for this one', (
-        tester,
-      ) async {
-        server.rolls = [roll('AAAAA1')];
-        server.cameras = [camera('camera-1', 'M', interchangeable)];
-        server.lenses = [lens('plain')];
-        await openLoad(tester);
-        await tap(tester, 'camera-camera-1');
-        server.loseNext = true;
-        await tap(tester, 'save');
-        await tap(tester, 'check');
-        await tap(tester, 'lens-plain');
-        // The lost request reaches the server late, without the lens added
-        // since.
-        await server.client.post(
-          Uri.parse('https://roll.example/api/film-rolls/id-AAAAA1/actions'),
-          body: jsonEncode(server.actions.single),
-        );
-        await tap(tester, 'save');
-
-        expect(byKey('failure-changed'), findsOneWidget);
       });
 
       String value(WidgetTester tester, String key) => tester
@@ -3371,29 +3717,31 @@ void main() {
         expect(server.actions, hasLength(2));
       });
 
+      Future<void> openDiscard(WidgetTester tester) async {
+        server.rolls = [roll('AAAAA1')];
+        await openDetails(tester);
+        await tap(tester, 'action-discard');
+        await enter(tester, 'reason', 'Fogged');
+      }
+
       testWidgets('keeps the entries of a failed save and retries it', (
         tester,
       ) async {
-        server.rolls = [roll('AAAAA1')];
-        await openLoad(tester);
-        await tap(tester, 'camera-camera-1');
-        await enter(tester, 'shootingIso', '800');
+        await openDiscard(tester);
         server.loseNext = true;
         await tap(tester, 'save');
 
         expect(byKey('failure-unconfirmed'), findsOneWidget);
-        expect(value(tester, 'shootingIso'), '800');
+        expect(value(tester, 'reason'), 'Fogged');
         expect(canSave(tester), isFalse);
 
         await tap(tester, 'check');
         expect(byKey('failure-unchanged'), findsOneWidget);
         await tap(tester, 'save');
-        expect(server.actions.map((sent) => sent['sessionId']).toSet(), {
-          server.actions.first['sessionId'],
-        });
         expect(server.actions, hasLength(2));
+        expect(server.actions.last, server.actions.first);
         expect(server.rolls.single['version'], 2);
-        expect(byKey('action-unload'), findsOneWidget);
+        expect(byKey('action-returnToStock'), findsOneWidget);
       });
 
       /// The save is applied, but neither its answer nor the roll comes back.
@@ -3409,26 +3757,21 @@ void main() {
         server.rollsFail = false;
       }
 
-      testWidgets('checks a lost loading before anything is sent again', (
+      testWidgets('checks a lost change before anything is sent again', (
         tester,
       ) async {
-        server.rolls = [roll('AAAAA1')];
-        await openLoad(tester);
-        await tap(tester, 'camera-camera-1');
+        await openDiscard(tester);
         await saveUnseen(tester);
-        await enter(tester, 'shootingIso', '800');
         await tap(tester, 'check');
 
         expect(server.actions, hasLength(1));
-        expect(byKey('action-unload'), findsOneWidget);
+        expect(byKey('action-returnToStock'), findsOneWidget);
       });
 
       testWidgets('does not claim a change that it could not read', (
         tester,
       ) async {
-        server.rolls = [roll('AAAAA1')];
-        await openLoad(tester);
-        await tap(tester, 'camera-camera-1');
+        await openDiscard(tester);
         server.rolls = [
           roll('AAAAA1', {'version': 2}),
         ];
@@ -3526,9 +3869,7 @@ void main() {
       });
 
       testWidgets('shows any other coded refusal as one', (tester) async {
-        server.rolls = [roll('AAAAA1')];
-        await openLoad(tester);
-        await tap(tester, 'camera-camera-1');
+        await openDiscard(tester);
         for (final (status, body, problem) in [
           (403, '{"code":"FORBIDDEN"}', 'forbidden'),
           (403, '{"code":"ORIGIN_DENIED"}', 'refused'),
