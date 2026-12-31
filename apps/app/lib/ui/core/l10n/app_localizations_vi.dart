@@ -456,6 +456,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get invalidValue => 'Hãy kiểm tra giá trị này.';
 
   @override
+  String get unloadedBeforeLoaded => 'Nhập ngày từ ngày lắp phim trở đi.';
+
+  @override
   String get sendToLab => 'Gửi đến lab';
 
   @override

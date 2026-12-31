@@ -2469,6 +2469,32 @@ void main() {
         expect(byKey('action-unload'), findsOneWidget);
       });
 
+      testWidgets('takes no unload dated before the pending load', (
+        tester,
+      ) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await load(tester);
+        await back(tester);
+        await tap(tester, 'roll-id-CCCCC1');
+        await tap(tester, 'action-unload');
+        // The day before the load, which is dated today.
+        await tap(tester, 'unloadedDate');
+        await tester.tap(find.text('29'));
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        await tap(tester, 'save');
+        expect(kept(), hasLength(1));
+
+        await tap(tester, 'unloadedDate');
+        await tester.tap(find.text('30'));
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        await tap(tester, 'save');
+        expect(kept(), hasLength(2));
+      });
+
       testWidgets('keeps a refused change and what was entered, and says so on '
           'Home', (tester) async {
         await refusedUnload(tester);

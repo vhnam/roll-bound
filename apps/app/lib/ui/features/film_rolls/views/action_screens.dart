@@ -341,13 +341,28 @@ class _UnloadScreenState extends State<_UnloadScreen> {
         shootingNotes: trimmedOrNull(_notes),
       ),
       fields: (context, errorFor) => [
-        DateField(
-          key: const Key('unloadedDate'),
-          label: text.unloadedDate,
-          value: _unloadedDate,
-          today: widget.rolls.today,
-          errorText: errorFor('unloadedDate'),
-          onChanged: (day) => setState(() => _unloadedDate = day),
+        // The server's rule, which a load still on this phone cannot apply yet.
+        FormField<void>(
+          validator: (_) {
+            final loaded = widget.rolls
+                .roll(widget.rollId)
+                ?.loading
+                ?.loadedDate;
+            final unloaded = _unloadedDate;
+            return loaded != null &&
+                    unloaded != null &&
+                    unloaded.compareTo(loaded) < 0
+                ? text.unloadedBeforeLoaded
+                : null;
+          },
+          builder: (field) => DateField(
+            key: const Key('unloadedDate'),
+            label: text.unloadedDate,
+            value: _unloadedDate,
+            today: widget.rolls.today,
+            errorText: field.errorText ?? errorFor('unloadedDate'),
+            onChanged: (day) => setState(() => _unloadedDate = day),
+          ),
         ),
         NumberField(
           key: const Key('exposedFrames'),

@@ -854,6 +854,12 @@ abstract class AppLocalizations {
   /// **'Check this value.'**
   String get invalidValue;
 
+  /// No description provided for @unloadedBeforeLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date on or after the loaded date.'**
+  String get unloadedBeforeLoaded;
+
   /// No description provided for @sendToLab.
   ///
   /// In en, this message translates to:

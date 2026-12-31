@@ -125,6 +125,7 @@
   "actionForbidden": "Chưa lưu. Bạn không có quyền thực hiện việc này.",
   "actionRefused": "Chưa lưu. Đã xảy ra lỗi. Hãy thử lại.",
   "invalidValue": "Hãy kiểm tra giá trị này.",
+  "unloadedBeforeLoaded": "Nhập ngày từ ngày lắp phim trở đi.",
   "sendToLab": "Gửi đến lab",
   "markDeveloped": "Đánh dấu đã tráng",
   "saveAsSent": "Xác nhận đã gửi lab",

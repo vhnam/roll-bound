@@ -213,6 +213,7 @@
   "actionForbidden": "Not saved. You are not allowed to do this.",
   "actionRefused": "Not saved. Something went wrong. Try again.",
   "invalidValue": "Check this value.",
+  "unloadedBeforeLoaded": "Enter a date on or after the loaded date.",
   "sendToLab": "Send to lab",
   "markDeveloped": "Mark developed",
   "saveAsSent": "Save as sent",

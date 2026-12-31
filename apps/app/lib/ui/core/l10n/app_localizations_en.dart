@@ -465,6 +465,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidValue => 'Check this value.';
 
   @override
+  String get unloadedBeforeLoaded =>
+      'Enter a date on or after the loaded date.';
+
+  @override
   String get sendToLab => 'Send to lab';
 
   @override
