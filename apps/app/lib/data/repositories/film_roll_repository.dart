@@ -7,6 +7,7 @@ import 'package:rollbound/data/models/lab_json.dart';
 import 'package:rollbound/data/models/new_rolls_json.dart';
 import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/models/scanner_json.dart';
+import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
@@ -16,13 +17,25 @@ import 'package:rollbound/domain/models/scanner.dart';
 
 /// The account's film rolls on the server, and the labs and scanners that their forms choose from.
 class FilmRollRepository {
-  FilmRollRepository(this._api);
+  FilmRollRepository(this._api, this._copy);
 
   final ApiClient _api;
+  final SavedCopy _copy;
 
   /// Newest first. Throws when the rolls cannot be read.
-  Future<List<FilmRoll>> fetchAll() async =>
-      (await _api.getList('/api/film-rolls', filmRollFromJson))
+  Future<List<FilmRoll>> fetchAll() async => _newestFirst(
+    await _copy.fetch('rolls', '/api/film-rolls', filmRollFromJson),
+  );
+
+  /// [fetchAll] as last read on this phone.
+  Copied<FilmRoll>? saved() {
+    final kept = _copy.saved('rolls', filmRollFromJson);
+    if (kept != null) _newestFirst(kept.list);
+    return kept;
+  }
+
+  List<FilmRoll> _newestFirst(List<FilmRoll> rolls) =>
+      rolls
         ..sort((first, second) => second.createdAt.compareTo(first.createdAt));
 
   /// Active public labs and all of the account's own. Throws when they cannot

@@ -3,6 +3,8 @@ import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/film_stock_repository.dart';
 import 'package:rollbound/data/repositories/gear_repository.dart';
+import 'package:rollbound/data/repositories/saved_copy.dart';
+import 'package:rollbound/data/services/local_store.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/features/auth/view_models/sign_in_view_model.dart';
@@ -30,6 +32,7 @@ class MainApp extends StatefulWidget {
     super.key,
     required this.serverUrl,
     required this.client,
+    required this.store,
     required this.google,
     required this.landingUrl,
     this.openUrl = _openInBrowser,
@@ -38,6 +41,7 @@ class MainApp extends StatefulWidget {
 
   final Uri serverUrl;
   final http.Client client;
+  final LocalStore store;
   final GoogleAuth google;
 
   /// The website, which has the legal pages.
@@ -62,9 +66,14 @@ class _MainAppState extends State<MainApp> {
     serverUrl: widget.serverUrl,
     client: widget.client,
   );
-  late final _session = SessionRepository(api: _api, google: widget.google);
+  late final _copy = SavedCopy(api: _api, store: widget.store, now: widget.now);
+  late final _session = SessionRepository(
+    api: _api,
+    google: widget.google,
+    copy: _copy,
+  );
   late final _stocks = FilmStockRepository(_api);
-  late final _gear = GearRepository(_api);
+  late final _gear = GearRepository(_api, _copy);
   final _theme = ThemeRepository();
   late final AppLifecycleListener _lifecycle;
 
@@ -131,7 +140,7 @@ class _MainAppState extends State<MainApp> {
             ),
             SessionStatus.signedIn => SignedInScreen(
               createViewModel: () => RollsViewModel(
-                repository: FilmRollRepository(_api),
+                repository: FilmRollRepository(_api, _copy),
                 stockRepository: _stocks,
                 gearRepository: _gear,
                 session: _session,

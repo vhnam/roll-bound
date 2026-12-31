@@ -4,13 +4,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/services/google_auth.dart';
 import 'package:rollbound/domain/models/session.dart';
 
 /// Who is signed in.
 class SessionRepository extends ChangeNotifier {
-  SessionRepository({required this._api, required this._google}) {
+  SessionRepository({
+    required this._api,
+    required this._google,
+    required this._copy,
+  }) {
     _api.onUnauthorized = () async {
       // Sign-in answers 401 too: only a signed-in screen's session can end.
       if (status == SessionStatus.signedIn) await _end();
@@ -19,10 +24,11 @@ class SessionRepository extends ChangeNotifier {
 
   final ApiClient _api;
   final GoogleAuth _google;
+  final SavedCopy _copy;
   final _storage = const FlutterSecureStorage();
 
   SessionStatus status = SessionStatus.starting;
-  SessionUser user = const SessionUser(name: '', email: '');
+  SessionUser user = const SessionUser(id: '', name: '', email: '');
 
   /// The account's language, kept after sign-out. Null: follow the phone.
   String? language;
@@ -34,6 +40,9 @@ class SessionRepository extends ChangeNotifier {
   bool restored = false;
 
   AccountClosed? closed;
+
+  /// Counts ended sessions, so that a read of one cannot bring it back.
+  int _ends = 0;
 
   Future<void> start() async {
     try {
@@ -47,32 +56,62 @@ class SessionRepository extends ChangeNotifier {
   }
 
   /// Asks the server whether the session still holds. A failure to ask keeps a
-  /// signed-in person signed in.
+  /// signed-in person signed in, and opens the saved logbook at start.
   Future<void> refresh() async {
     if (!_api.hasCookies) return await _end();
     final saves = _languageSaves;
+    final ends = _ends;
     try {
       final response = await _api.get('/api/auth/get-session');
-      if (response.statusCode == 401) return;
+      if (ends != _ends) return;
+      if (response.statusCode == 401) return await _end();
       if (response.statusCode != 200) throw http.ClientException('get-session');
       final body = jsonDecode(response.body) as Map<String, dynamic>?;
       if (body == null) return await _end();
       final json = body['user'] as Map<String, dynamic>;
-      user = SessionUser(
-        name: json['name'] as String,
-        email: json['email'] as String,
-        image: json['image'] as String?,
-        admin: json['role'] == 'admin',
-      );
+      final signedIn = _userFromJson(json);
+      await _copy.open(signedIn.id);
+      try {
+        await _storage.write(key: 'user', value: jsonEncode(json));
+      } catch (_) {
+        // Only the next start without a connection needs it.
+      }
+      if (ends != _ends) return;
+      user = signedIn;
       if (saves == _languageSaves) language = json['language'] as String?;
       await _saveLanguage();
       status = SessionStatus.signedIn;
     } catch (_) {
-      if (status == SessionStatus.signedIn) return;
-      status = SessionStatus.unreachable;
+      if (status == SessionStatus.signedIn || ends != _ends) return;
+      status = await _openSaved()
+          ? SessionStatus.signedIn
+          : SessionStatus.unreachable;
     }
     notifyListeners();
   }
+
+  /// Whether the saved user and their saved logbook could be opened.
+  Future<bool> _openSaved() async {
+    try {
+      final saved = await _storage.read(key: 'user');
+      if (saved == null) return false;
+      final kept = _userFromJson(jsonDecode(saved) as Map<String, dynamic>);
+      await _copy.open(kept.id);
+      if (!_copy.has('rolls')) return false;
+      user = kept;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  SessionUser _userFromJson(Map<String, dynamic> json) => SessionUser(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    email: json['email'] as String,
+    image: json['image'] as String?,
+    admin: json['role'] == 'admin',
+  );
 
   /// Saves it to the account. False leaves the previous language.
   Future<bool> setLanguage(String value) async {
@@ -136,6 +175,8 @@ class SessionRepository extends ChangeNotifier {
     SignInFailure Function(http.Response) refusal,
   ) async {
     try {
+      // The new session's cookies must never open the previous account's copy.
+      await _storage.delete(key: 'user');
       final response = await _api.post(path, body);
       if (response.statusCode == 502) return SignInFailure.noConnection;
       if (response.statusCode != 200) return refusal(response);
@@ -198,7 +239,7 @@ class SessionRepository extends ChangeNotifier {
     try {
       await _google.signOut();
     } catch (_) {}
-    await _end();
+    await _forget();
     return null;
   }
 
@@ -235,10 +276,27 @@ class SessionRepository extends ChangeNotifier {
       // So that the next sign-in asks which account.
       await _google.signOut();
     } catch (_) {}
+    await _forget();
+  }
+
+  /// Signs out and removes what the phone keeps of the account. A session that
+  /// only ended keeps it, locked.
+  Future<void> _forget() async {
+    _ends++;
+    // Each on its own, so that one failing does not keep the other. What is left
+    // is locked, as the cookies go all the same.
+    try {
+      await _copy.remove();
+    } catch (_) {}
+    try {
+      await _storage.delete(key: 'user');
+    } catch (_) {}
     await _end();
   }
 
   Future<void> _end() async {
+    _ends++;
+    _copy.close();
     restored = false;
     status = SessionStatus.signedOut;
     await _api.clearCookies();

@@ -50,6 +50,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     child: Notice(child: Text(text.restored)),
                   ),
+                SavedCopyNotice(rolls: rolls),
                 Expanded(
                   child: all == null
                       ? RollsUnread(rolls: rolls)

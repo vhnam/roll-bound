@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
+import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_screen.dart';
@@ -129,12 +130,37 @@ class RollsUnread extends StatelessWidget {
               key: const Key('rolls-failed'),
               icon: Icons.cloud_off_outlined,
               title: text.rollsFailed,
+              // Nothing to show also means nothing is kept on the phone.
+              description: text.needsConnection,
               action: FilledButton(
                 key: const Key('retry'),
                 onPressed: rolls.load,
                 child: Text(text.retry),
               ),
             ),
+    );
+  }
+}
+
+/// Over rolls that are the phone's copy: that they are, and when it was read.
+class SavedCopyNotice extends StatelessWidget {
+  const SavedCopyNotice({super.key, required this.rolls});
+
+  final RollsViewModel rolls;
+
+  @override
+  Widget build(BuildContext context) {
+    final readAt = rolls.savedCopyReadAt;
+    if (readAt == null) return const SizedBox.shrink();
+    final locale = Localizations.localeOf(context).languageCode;
+    return Padding(
+      key: const Key('saved-copy'),
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+      child: Notice(
+        child: Text(
+          AppLocalizations.of(context).savedCopy(formatTime(readAt, locale)),
+        ),
+      ),
     );
   }
 }

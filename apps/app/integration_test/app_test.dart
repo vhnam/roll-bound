@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/data/services/google_auth.dart';
 import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/ui/app/app.dart';
+import 'package:rollbound/data/services/local_store.dart';
 
 const _server = String.fromEnvironment('SERVER_URL');
 
@@ -82,6 +83,7 @@ void main() {
         MainApp(
           serverUrl: server,
           client: client,
+          store: FileStore(logbookFolder),
           landingUrl: Uri.parse('https://site.example'),
           google: GoogleAuth(
             clientId: const String.fromEnvironment('GOOGLE_ANDROID_CLIENT_ID'),

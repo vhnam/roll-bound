@@ -10,6 +10,8 @@
   "passwordRequired": "Nhập mật khẩu của bạn.",
   "wrongCredentials": "Email hoặc mật khẩu không đúng.",
   "noConnection": "Không kết nối được với Rollbound. Hãy kiểm tra mạng.",
+  "needsConnection": "Điện thoại này chưa lưu gì. Hãy kết nối để tải sổ phim của bạn.",
+  "savedCopy": "Bản đã lưu, đọc lúc {time}.",
   "somethingWrong": "Đã xảy ra lỗi. Hãy thử lại.",
   "retry": "Thử lại",
   "restored": "Tài khoản đã lưu trữ của bạn đã được khôi phục.",
