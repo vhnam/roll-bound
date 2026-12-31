@@ -15,6 +15,9 @@ const _userKey = 'user';
 /// Set while the phone's copy is still to be removed.
 const _removeCopyKey = 'removeCopy';
 
+/// What a proxy answers when the server cannot be reached.
+const _gatewayErrors = {502, 503, 504};
+
 /// Who is signed in.
 class SessionRepository extends ChangeNotifier {
   SessionRepository({
@@ -188,7 +191,9 @@ class SessionRepository extends ChangeNotifier {
       // The new session's cookies must never open the previous account's copy.
       await _storage.delete(key: _userKey);
       final response = await _api.post(path, body);
-      if (response.statusCode == 502) return SignInFailure.noConnection;
+      if (_gatewayErrors.contains(response.statusCode)) {
+        return SignInFailure.noConnection;
+      }
       if (response.statusCode != 200) return refusal(response);
     } catch (_) {
       return SignInFailure.noConnection;
@@ -259,7 +264,7 @@ class SessionRepository extends ChangeNotifier {
     try {
       final response = await request();
       if (response.statusCode == 200 || response.statusCode == 204) return null;
-      if (const {502, 503, 504}.contains(response.statusCode)) {
+      if (_gatewayErrors.contains(response.statusCode)) {
         return AccountFailure.noConnection;
       }
       final body = response.body;

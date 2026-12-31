@@ -223,6 +223,9 @@ class FakeServer {
   /// Holds the sign-out answer back; the session has ended when it was asked.
   Completer<void>? heldSignOut;
 
+  /// Answers the email sign-in with this status instead.
+  int? signInStatus;
+
   /// Holds the camera list back; it answers as of when it was asked.
   Completer<void>? heldCameras;
 
@@ -231,6 +234,7 @@ class FakeServer {
     if (!online) throw http.ClientException('offline');
     switch (request.url.path) {
       case '/api/auth/sign-in/email':
+        if (signInStatus case final status?) return http.Response('', status);
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         if (body['password'] != 'right') return http.Response('{}', 401);
         alive = true;
@@ -1306,6 +1310,19 @@ void main() {
     await open(tester);
     expect(find.byKey(const Key('no-camera')), findsOneWidget);
   });
+
+  for (final status in [502, 503, 504]) {
+    testWidgets(
+      'says that there is no connection when sign-in meets a $status',
+      (tester) async {
+        server.signInStatus = status;
+        await open(tester);
+        await signIn(tester);
+
+        expect(find.byKey(const Key('failure-noConnection')), findsOneWidget);
+      },
+    );
+  }
 
   testWidgets('reads an unreadable copy again from the server', (tester) async {
     await open(tester);
