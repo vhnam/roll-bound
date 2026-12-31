@@ -2441,6 +2441,34 @@ void main() {
         expect(kept(), isEmpty);
       });
 
+      testWidgets('applies no later change of a roll over a loading made '
+          'elsewhere', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await load(tester);
+        await back(tester);
+        await unload(tester, 'CCCCC1');
+        await back(tester);
+        // Loaded into another camera on the web, at the version of the load.
+        server.rolls.last = {
+          ...server.rolls.last,
+          'status': 'loaded',
+          'version': 2,
+          'loading': {...loading('Web camera'), 'id': 'web'},
+        };
+        server.online = true;
+        // Sending stops before it reaches the roll.
+        server.loseNext = true;
+        await openRolls(tester);
+
+        expect(count(tester, 'exposed'), '1');
+        await tap(tester, 'roll-id-CCCCC1');
+        expect(byKey('action-unload'), findsOneWidget);
+      });
+
       testWidgets('keeps a refused change and what was entered, and says so on '
           'Home', (tester) async {
         await refusedUnload(tester);

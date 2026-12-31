@@ -52,6 +52,8 @@ class RollQueue extends ChangeNotifier {
   _walk() {
     final rolls = <String, Map<String, dynamic>>{};
     final held = <String>{};
+    // Rolls changed elsewhere, or by a change not known to be recorded.
+    final moved = <String>{};
     final attention = <AttentionChange>[];
     for (final change in _copy.pending) {
       final rollId = change['rollId'] as String;
@@ -66,7 +68,10 @@ class RollQueue extends ChangeNotifier {
       }
       final roll = rolls[rollId] ?? _item(Collection.rolls, rollId);
       // A change made for another version is settled when it is sent.
-      final fits = roll?['version'] == body['expectedVersion'];
+      // A later one may fit by number only, so none of the roll follows.
+      final fits =
+          !moved.contains(rollId) &&
+          roll?['version'] == body['expectedVersion'];
       if (problem == null &&
           fits &&
           body['action'] == RollAction.load.name &&
@@ -91,6 +96,8 @@ class RollQueue extends ChangeNotifier {
         ));
       } else if (fits) {
         rolls[rollId] = _applied(roll!, body);
+      } else if (change['attempted'] != true || !_recorded(change)) {
+        moved.add(rollId);
       }
     }
     return (rolls: rolls, attention: attention);
