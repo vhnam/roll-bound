@@ -45,12 +45,18 @@ class RollQueue extends ChangeNotifier {
     (change) => change['rollId'] == rollId && change['problem'] == null,
   );
 
-  /// The cameras that a pending change has emptied.
-  Set<String> get freedCameras => {
-    for (final roll in _copy.items(Collection.rolls))
-      if (!identical(applied(roll), roll))
-        if (roll['loading'] case {'cameraId': final String id}) id,
-  };
+  /// The cameras that hold a film, by the rolls with the pending changes. Null
+  /// when the rolls were never read.
+  Set<String>? get occupiedCameras => !_copy.has(Collection.rolls)
+      ? null
+      : {
+          for (final roll in _copy.items(Collection.rolls))
+            if (applied(roll)['loading'] case {
+              'open': true,
+              'cameraId': final String id,
+            })
+              id,
+        };
 
   /// The server's [roll] with the pending changes that still fit it.
   Map<String, dynamic> applied(Map<String, dynamic> roll) {

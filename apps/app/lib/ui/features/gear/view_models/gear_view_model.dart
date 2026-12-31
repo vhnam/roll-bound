@@ -41,6 +41,8 @@ class GearViewModel extends ChangeNotifier {
     _notify();
   }
 
+  bool isLoaded(Camera camera) => _repository.isLoaded(camera);
+
   late final cameras = GearList<Camera>._(
     _repository.fetchCameras,
     _repository.savedCameras,

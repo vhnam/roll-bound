@@ -12,19 +12,18 @@ class GearRepository {
   final SavedCopy _copy;
   final RollQueue _queue;
 
-  /// A camera emptied by a pending change is not shown as loaded.
-  Camera _camera(Map<String, dynamic> json) => cameraFromJson(
-    _queue.freedCameras.contains(json['id'])
-        ? {...json, 'loaded': false}
-        : json,
-  );
+  /// Occupancy follows the rolls; the camera's own answer may be from before an
+  /// unload.
+  bool isLoaded(Camera camera) =>
+      _queue.occupiedCameras?.contains(camera.id) ?? camera.loaded;
 
   /// Every camera, previously owned ones too. Throws when they cannot be read.
   Future<List<Camera>> fetchCameras() =>
-      _copy.fetch(Collection.cameras, '/api/gear/cameras', _camera);
+      _copy.fetch(Collection.cameras, '/api/gear/cameras', cameraFromJson);
 
   /// [fetchCameras] as last read on this phone.
-  Copied<Camera>? savedCameras() => _copy.saved(Collection.cameras, _camera);
+  Copied<Camera>? savedCameras() =>
+      _copy.saved(Collection.cameras, cameraFromJson);
 
   /// Every lens, previously owned ones too. Throws when they cannot be read.
   Future<List<Lens>> fetchLenses() =>

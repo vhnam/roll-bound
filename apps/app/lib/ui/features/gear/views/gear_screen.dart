@@ -259,7 +259,7 @@ class _GearScreenState extends State<GearScreen> {
         ...serials,
       ],
       shortId: shortId,
-      loaded: camera.loaded,
+      loaded: gear.isLoaded(camera),
     );
   }
 

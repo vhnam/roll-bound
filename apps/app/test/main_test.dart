@@ -1495,7 +1495,10 @@ void main() {
         server.language = language;
         server.rolls = [
           roll('AAAAA1', {'status': 'loaded', 'loading': loading('Mamiya 7')}),
-          roll('BBBBB1', {'status': 'loaded', 'loading': loading('Leica')}),
+          roll('BBBBB1', {
+            'status': 'loaded',
+            'loading': {...loading('Leica'), 'cameraId': 'camera-2'},
+          }),
         ];
         server.cameras = [
           camera('camera-1', 'Mamiya 7', {'loaded': true}),
@@ -1640,6 +1643,26 @@ void main() {
         expect(status('id-AAAAA1'), 'exposed');
         expect(pendingCount, findsNothing);
         expect(byKey('pending-roll'), findsNothing);
+      });
+
+      testWidgets('shows a camera free once its unload is sent', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+
+        // The camera read still says loaded: it answers before the change is
+        // sent, or is the copy from before.
+        server.online = true;
+        await tap(tester, 'send-now');
+        expect(pendingCount, findsNothing);
+        server.online = false;
+        await tap(tester, 'menu');
+        await tap(tester, 'nav-gear');
+        expect(find.byKey(const Key('camera-camera-1')), findsOneWidget);
+        expect(find.text(text.loadedBadge), findsNothing);
       });
 
       testWidgets('sends on Send now, oldest first', (tester) async {
@@ -4005,6 +4028,12 @@ void main() {
       testWidgets('lists cameras by brand and model, previously owned apart', (
         tester,
       ) async {
+        server.rolls = [
+          roll('AAAAA1', {
+            'status': 'loaded',
+            'loading': {...loading('Pocket'), 'cameraId': 'fixed'},
+          }),
+        ];
         server.cameras = [
           camera('old', 'Sold', {'ownership': 'previouslyOwned'}),
           camera('second-0001', 'Twin', {'brand': 'Zeiss'}),
