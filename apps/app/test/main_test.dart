@@ -3139,6 +3139,40 @@ void main() {
         expect(shows(byKey('entered-reason'), 'Fogged'), findsOneWidget);
       });
 
+      /// Marks the roll developed offline, then has the server refuse it.
+      Future<void> refuseDevelopment(
+        WidgetTester tester,
+        Map<String, Object?> entries, [
+        Future<void> Function()? edit,
+      ]) async {
+        server.rolls = [
+          roll('CCCCC1', {'status': 'sentToLab', ...entries}),
+        ];
+        await openRolls(tester);
+        server.online = false;
+        await tap(tester, 'roll-id-CCCCC1');
+        await tap(tester, 'action-markDeveloped');
+        await edit?.call();
+        await tap(tester, 'save');
+        await back(tester);
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        await tap(tester, 'send-now');
+        await review(tester, 'CCCCC1');
+      }
+
+      testWidgets('names in a refused change a lab that only the roll names', (
+        tester,
+      ) async {
+        server.labs = [];
+        await refuseDevelopment(tester, {
+          'developmentLabId': 'gone',
+          'developmentLabName': 'Old Lab',
+        });
+
+        expect(shows(byKey('entered-developmentLabId'), 'Old Lab'), findsOne);
+      });
+
       testWidgets('keeps the entries of a processing form that is refused at '
           'once', (tester) async {
         server.rolls = [ready('sendToLab')];

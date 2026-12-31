@@ -190,7 +190,11 @@ class RollQueue extends ChangeNotifier {
         'id': id,
         'rollId': rollId,
         'body': body,
-        'titles': chosenTitles(body, _choices),
+        'titles': chosenTitles(
+          body,
+          _choices,
+          changedRolls[rollId] ?? _serverRoll(rollId),
+        ),
         'attempted': false,
       });
       if (!kept) {

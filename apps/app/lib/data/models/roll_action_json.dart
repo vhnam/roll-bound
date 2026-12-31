@@ -122,10 +122,22 @@ typedef ActionChoices = ({
 Map<String, dynamic>? _chosen(List<Map<String, dynamic>> list, Object? id) =>
     list.where((item) => item['id'] == id).firstOrNull;
 
-/// The names of what [body] chose, by ID.
+// A lab the roll already names may be in no list.
+Object? _developmentLabName(
+  Object? id,
+  Map<String, dynamic>? roll,
+  ActionChoices choices,
+) =>
+    _chosen(choices.labs, id)?['name'] ??
+    (roll != null && id == roll['developmentLabId']
+        ? roll['developmentLabName']
+        : null);
+
+/// The names of what [body] chose for [roll], by ID.
 Map<String, String> chosenTitles(
   Map<String, Object?> body,
   ActionChoices choices,
+  Map<String, dynamic>? roll,
 ) {
   final scan = body['scan'] as Map?;
   return {
@@ -134,9 +146,10 @@ Map<String, String> chosenTitles(
     for (final id in (body['lensIds'] ?? const []) as List)
       if (_chosen(choices.lenses, id) case final json?)
         id as String: lensFromJson(json).title,
-    for (final id in [body['developmentLabId'], scan?['labId']])
-      if (_chosen(choices.labs, id) case final json?)
-        id as String: json['name'] as String,
+    if (body['developmentLabId'] case final String id)
+      id: ?(_developmentLabName(id, roll, choices) as String?),
+    if (_chosen(choices.labs, scan?['labId']) case final json?)
+      json['id'] as String: json['name'] as String,
     if (_chosen(choices.scanners, scan?['scannerId']) case final json?)
       json['id'] as String: json['name'] as String,
   };
@@ -190,12 +203,11 @@ Map<String, dynamic> rollAfter(
       'status': input.action == RollAction.sendToLab
           ? 'sentToLab'
           : 'developed',
-      // A lab the roll already names may be in no list.
-      'developmentLabName':
-          _chosen(choices.labs, input.developmentLabId)?['name'] ??
-          (input.developmentLabId == roll['developmentLabId']
-              ? roll['developmentLabName']
-              : null),
+      'developmentLabName': _developmentLabName(
+        input.developmentLabId,
+        roll,
+        choices,
+      ),
     },
     ScanInput() => {
       ...next,
