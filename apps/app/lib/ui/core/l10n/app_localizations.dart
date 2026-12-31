@@ -332,6 +332,12 @@ abstract class AppLocalizations {
   /// **'Not recorded'**
   String get notRecorded;
 
+  /// No description provided for @cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get cleared;
+
   /// No description provided for @cameraNotRecorded.
   ///
   /// In en, this message translates to:

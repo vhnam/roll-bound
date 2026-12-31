@@ -139,6 +139,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notRecorded => 'Chưa ghi nhận';
 
   @override
+  String get cleared => 'Đã xóa';
+
+  @override
   String get cameraNotRecorded => 'Chưa ghi nhận máy ảnh';
 
   @override

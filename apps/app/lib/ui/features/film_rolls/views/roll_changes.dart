@@ -94,6 +94,10 @@ class _RollChangesState extends State<RollChanges> {
         cost == null ? null : formatMoney(cost.amount, cost.currency, locale);
     String? process(String? code) =>
         code == null ? null : text.processName(selectKey(code));
+    final roll = widget.rolls.roll(widget.rollId);
+    // An empty entry where the roll has a value is an edit too.
+    String? orCleared(String? entered, Object? recorded) =>
+        entered ?? (recorded == null ? null : text.cleared);
     return switch (change.input) {
       final LoadInput input => [
         ('cameraId', text.camera, change.titles[input.cameraId]),
@@ -119,20 +123,56 @@ class _RollChangesState extends State<RollChanges> {
         (
           'selfDeveloped',
           text.developmentBy,
-          input.selfDeveloped ? text.selfDeveloped : null,
+          input.selfDeveloped
+              ? text.selfDeveloped
+              : roll?.selfDeveloped == true && input.developmentLabId == null
+              ? text.cleared
+              : null,
         ),
-        ('developmentLabId', text.lab, change.titles[input.developmentLabId]),
-        ('submissionDate', text.submissionDate, day(input.submissionDate)),
-        ('process', text.developmentProcess, process(input.process)),
+        (
+          'developmentLabId',
+          text.lab,
+          input.developmentLabId == null
+              ? orCleared(null, roll?.developmentLabId)
+              : change.titles[input.developmentLabId],
+        ),
+        (
+          'submissionDate',
+          text.submissionDate,
+          orCleared(day(input.submissionDate), roll?.submissionDate),
+        ),
+        (
+          'process',
+          text.developmentProcess,
+          orCleared(process(input.process), roll?.process),
+        ),
         (
           'pushPull',
           text.pushPull,
-          input.pushPull == 0 ? null : '${input.pushPull}',
+          input.pushPull == 0 && (roll?.pushPull ?? 0) == 0
+              ? null
+              : '${input.pushPull}',
         ),
-        ('negativeCode', text.negativeCode, input.negativeCode),
-        ('processingNotes', text.processingNotes, input.processingNotes),
-        ('developedDate', text.developedDate, day(input.developedDate)),
-        ('processingCost', text.processingCost, money(input.processingCost)),
+        (
+          'negativeCode',
+          text.negativeCode,
+          orCleared(input.negativeCode, roll?.negativeCode),
+        ),
+        (
+          'processingNotes',
+          text.processingNotes,
+          orCleared(input.processingNotes, roll?.processingNotes),
+        ),
+        (
+          'developedDate',
+          text.developedDate,
+          orCleared(day(input.developedDate), roll?.developedDate),
+        ),
+        (
+          'processingCost',
+          text.processingCost,
+          orCleared(money(input.processingCost), roll?.processingCost),
+        ),
       ],
       final ScanInput input => [
         ('method', text.method, text.scanMethod(input.method)),

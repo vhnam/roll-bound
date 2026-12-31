@@ -138,6 +138,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notRecorded => 'Not recorded';
 
   @override
+  String get cleared => 'Cleared';
+
+  @override
   String get cameraNotRecorded => 'Camera not recorded';
 
   @override

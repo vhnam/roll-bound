@@ -3173,6 +3173,21 @@ void main() {
         expect(shows(byKey('entered-developmentLabId'), 'Old Lab'), findsOne);
       });
 
+      testWidgets('shows what a refused change cleared', (tester) async {
+        await refuseDevelopment(
+          tester,
+          {'negativeCode': 'N-1', 'pushPull': 1},
+          () async {
+            await tester.enterText(byKey('negativeCode'), '');
+            await choose(tester, 'pushPull', 'stops-0');
+          },
+        );
+
+        expect(shows(byKey('entered-negativeCode'), text.cleared), findsOne);
+        expect(shows(byKey('entered-pushPull'), '0'), findsOne);
+        expect(byKey('entered-processingNotes'), findsNothing);
+      });
+
       testWidgets('keeps the entries of a processing form that is refused at '
           'once', (tester) async {
         server.rolls = [ready('sendToLab')];
