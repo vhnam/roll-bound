@@ -58,6 +58,7 @@ class RollQueue extends ChangeNotifier {
             ? ActionProblem.earlierPending
             : ActionProblem.values.asNameMap()[problem] ??
                   ActionProblem.refused,
+        fields: {...?(change['fields'] as List?)?.cast<String>()},
       ));
     }
     return changes;

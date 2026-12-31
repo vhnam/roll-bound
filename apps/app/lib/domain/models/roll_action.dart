@@ -232,4 +232,5 @@ typedef AttentionChange = ({
   RollAction? action,
   ActionInput? input,
   ActionProblem problem,
+  Set<String> fields,
 });

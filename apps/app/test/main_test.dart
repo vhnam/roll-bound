@@ -2328,6 +2328,28 @@ void main() {
         expect(kept(), isEmpty);
       });
 
+      testWidgets('shows which entries of a change were refused', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        server.online = true;
+        server.refusal = http.Response(
+          '{"code":"INVALID_INPUT",'
+          '"fields":{"exposedFrames":"Too many.","shootingNotes":"Required."}}',
+          400,
+        );
+        await pull(tester, 'rolls-all');
+        await review(tester);
+
+        expect(byKey('refused-exposedFrames'), findsOneWidget);
+        // Nothing was entered for it, and it is still named.
+        expect(byKey('refused-shootingNotes'), findsOneWidget);
+        expect(byKey('refused-unloadedDate'), findsNothing);
+      });
+
       testWidgets('keeps the changes of a copy that could not be removed '
           'before', (tester) async {
         await openRolls(tester);

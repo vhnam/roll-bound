@@ -135,12 +135,26 @@ class _RollChangesState extends State<RollChanges> {
                     ),
                     ('shootingNotes', text.shootingNotes, input.shootingNotes),
                   ])
-                    if (value != null)
+                    // A refused entry is named, even one left empty.
+                    if (value != null || change.fields.contains(name))
                       FieldRow(
                         key: Key('entered-$name'),
                         label: label,
-                        stacked: FieldRow.isLong(value),
-                        child: Text(value),
+                        stacked: FieldRow.isLong(value ?? ''),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(value ?? text.notRecorded),
+                            if (change.fields.contains(name))
+                              Text(
+                                text.invalidValue,
+                                key: Key('refused-$name'),
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
                 Padding(
                   padding: padding,
