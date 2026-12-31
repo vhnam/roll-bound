@@ -2253,6 +2253,27 @@ void main() {
         );
       });
 
+      testWidgets('does not unlock Discard with an older read when a later one '
+          'fails', (tester) async {
+        await refusedUnload(tester);
+        server.online = false;
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+        server.online = true;
+        final held = server.heldAction = Completer();
+        await resume(tester);
+        // The review joins the sync, whose next read fails.
+        await review(tester);
+        server.rollsFail = true;
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<OutlinedButton>(byKey('discard-change')).onPressed,
+          isNull,
+        );
+      });
+
       testWidgets('keeps the changes of a copy that could not be removed '
           'before', (tester) async {
         await openRolls(tester);

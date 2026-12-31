@@ -195,8 +195,8 @@ class RollQueue extends ChangeNotifier {
   }
 
   /// Reads the rolls, then sends what is pending, oldest first. Returns the
-  /// rolls as the server last answered. Throws when they cannot be read, and
-  /// then nothing is sent. One runs at a time for an account.
+  /// rolls as the server last answered. Throws when a read fails, a later one
+  /// too: a caller that joined must not take an older answer for its own. One runs at a time for an account.
   Future<List<FilmRoll>> sync() {
     _asked++;
     final session = _copy.session;
@@ -209,20 +209,15 @@ class RollQueue extends ChangeNotifier {
 
   Future<List<FilmRoll>> _run(Object? session) async {
     try {
-      List<FilmRoll>? rolls;
+      List<FilmRoll> rolls;
       int asked;
       do {
         asked = _asked;
-        try {
-          rolls = await _copy.fetch(
-            Collection.rolls,
-            '/api/film-rolls',
-            filmRollFromJson,
-          );
-        } catch (_) {
-          if (rolls == null) rethrow;
-          break;
-        }
+        rolls = await _copy.fetch(
+          Collection.rolls,
+          '/api/film-rolls',
+          filmRollFromJson,
+        );
         await _send(session, rolls);
       } while (asked != _asked && session == _copy.session);
       return rolls;
