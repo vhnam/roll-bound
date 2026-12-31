@@ -10,7 +10,7 @@ I load, unload and drop off film while I am out, but my logbook is a desktop web
 
 A pocket companion for iOS and Android. It shows what is loaded, what is at a lab and what expires soon, finds any roll, records each step of a roll's life at the moment it happens, and adds newly bought film. Setting up the account and gear, and bookkeeping, stay on the web.
 
-The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) and the Home rules of the [MVP release](spec-mvp-release.md). This document only says what the app includes and where it differs. Viewing film stocks is added by [View film stocks](spec-mobile-film-stocks.md). Viewing cameras and lenses is added by [View my cameras and lenses](spec-mobile-gear.md).
+The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) and the Home rules of the [MVP release](spec-mvp-release.md). This document only says what the app includes and where it differs. Viewing film stocks is added by [View film stocks](spec-mobile-film-stocks.md). Viewing cameras and lenses is added by [View my cameras and lenses](spec-mobile-gear.md). Offline use and offline writes, out of scope here, are added by [Use the logbook with no connection](spec-mobile-offline.md).
 
 ## User Stories
 
