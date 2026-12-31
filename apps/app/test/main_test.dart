@@ -12,6 +12,8 @@ import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/data/services/google_auth.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
+import 'memory_store.dart';
+
 const _cookie = 'better-auth.session_token=secret';
 
 final _uuid = RegExp(
@@ -184,6 +186,8 @@ Map<String, Object?> stock(
 /// The API's routes, as far as the app sees them.
 class FakeServer {
   bool online = true;
+  String userId = 'user-1';
+  bool sessionFails = false;
   bool alive = true;
   bool restores = false;
   String? language;
@@ -244,12 +248,14 @@ class FakeServer {
         alive = true;
         return http.Response('{}', 200, headers: {'set-cookie': _cookie});
       case '/api/auth/get-session':
+        if (sessionFails) return http.Response('{}', 500);
         final signedIn = alive && request.headers['cookie'] == _cookie;
         final session = http.Response(
           jsonEncode(
             signedIn
                 ? {
                     'user': {
+                      'id': userId,
                       'name': 'Ada Lovelace',
                       'email': 'a@example.com',
                       'language': language,
@@ -479,11 +485,16 @@ void main() {
   late FakeServer server;
   late FakeGoogle google;
   late List<Uri> opened;
+  late MemoryStore store;
+  late DateTime time;
 
   setUp(() {
     server = FakeServer();
     google = FakeGoogle();
     opened = [];
+    store = MemoryStore();
+    // Rolls that expire this month or in three months sit on the edge.
+    time = DateTime(2026, 6, 30, 23);
     FlutterSecureStorage.setMockInitialValues({});
   });
 
@@ -500,8 +511,8 @@ void main() {
           opened.add(url);
           return true;
         },
-        // Rolls that expire this month or in three months sit on the edge.
-        now: () => DateTime(2026, 6, 30, 23),
+        store: store,
+        now: () => time,
       ),
     );
     await tester.pumpAndSettle();
@@ -625,6 +636,7 @@ void main() {
   testWidgets('offers a retry when the server cannot be reached', (
     tester,
   ) async {
+    server.rollsFail = true;
     await open(tester);
     await signIn(tester);
     server.online = false;
@@ -948,6 +960,231 @@ void main() {
     await tester.enterText(find.byKey(const Key('search')), value);
     await tester.pumpAndSettle();
   }
+
+  for (final language in ['en', 'vi']) {
+    group('offline in $language', () {
+      setUp(() => server.language = language);
+      final text = lookupAppLocalizations(Locale(language));
+      final savedCopy = find.byKey(const Key('saved-copy'));
+
+      /// Reads the logbook on the 30th, then opens it two days later.
+      Future<void> syncThenOpenOffline(WidgetTester tester) async {
+        server.rolls = [
+          roll('LOADED', {'status': 'loaded', 'loading': loading('Mamiya 7')}),
+          roll('AAAAA1'),
+        ];
+        await open(tester);
+        await signIn(tester);
+        expect(savedCopy, findsNothing);
+
+        server.online = false;
+        time = DateTime(2026, 7, 2, 9);
+        await open(tester);
+      }
+
+      testWidgets('opens the saved logbook and says when it was read', (
+        tester,
+      ) async {
+        await syncThenOpenOffline(tester);
+        final read = formatDate('2026-06-30', language);
+
+        expect(signedIn(), findsOneWidget);
+        expect(find.byKey(const Key('home-roll-id-LOADED')), findsOneWidget);
+        expect(shows(savedCopy, read), findsOneWidget);
+
+        await tap(tester, 'nav-rolls');
+        expect(shows(savedCopy, read), findsOneWidget);
+        await search(tester, 'aaaaa1');
+        expect(row('AAAAA1'), findsOneWidget);
+
+        await tester.tap(row('AAAAA1'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('field-filmStock')), findsOneWidget);
+        expect(shows(savedCopy, read), findsOneWidget);
+
+        // Back online, the rolls are the server's.
+        server.online = true;
+        await pull(tester, 'roll-details');
+        expect(savedCopy, findsNothing);
+      });
+
+      testWidgets('keeps the cameras too', (tester) async {
+        await syncThenOpenOffline(tester);
+        await tap(tester, 'menu');
+
+        expect(find.text(text.cameraCount(1)), findsOneWidget);
+      });
+
+      testWidgets('says that a connection is needed on a phone that never '
+          'read the logbook', (tester) async {
+        server.rollsFail = true;
+        await open(tester);
+        await signIn(tester);
+        expect(find.text(text.needsConnection), findsOneWidget);
+
+        server.online = false;
+        await open(tester);
+
+        expect(signedIn(), findsNothing);
+        expect(find.text(text.needsConnection), findsOneWidget);
+        expect(find.byKey(const Key('home-empty')), findsNothing);
+      });
+    });
+  }
+
+  testWidgets('opens the saved logbook when the session check fails', (
+    tester,
+  ) async {
+    await open(tester);
+    await signIn(tester);
+    server.sessionFails = true;
+    await open(tester);
+
+    expect(signedIn(), findsOneWidget);
+  });
+
+  testWidgets('locks the saved logbook when the session has ended', (
+    tester,
+  ) async {
+    server.rolls = [roll('AAAAA1')];
+    await open(tester);
+    await signIn(tester);
+    server.alive = false;
+    await open(tester);
+    expect(signedOut(), findsOneWidget);
+
+    server.online = false;
+    await open(tester);
+    expect(signedOut(), findsOneWidget);
+
+    // The same account gets it back by signing in.
+    server.online = true;
+    server.rollsFail = true;
+    await signIn(tester);
+    await tap(tester, 'nav-rolls');
+    expect(row('AAAAA1'), findsOneWidget);
+    expect(find.byKey(const Key('saved-copy')), findsOneWidget);
+  });
+
+  testWidgets("never shows another account's copy", (tester) async {
+    server.rolls = [roll('AAAAA1')];
+    await open(tester);
+    await signIn(tester);
+    server.alive = false;
+    await open(tester);
+
+    server.userId = 'user-2';
+    server.rollsFail = true;
+    await signIn(tester);
+    await tap(tester, 'nav-rolls');
+    expect(row('AAAAA1'), findsNothing);
+    expect(find.byKey(const Key('rolls-failed')), findsOneWidget);
+
+    server.online = false;
+    await open(tester);
+    expect(signedIn(), findsNothing);
+  });
+
+  testWidgets('keeps the last copy of a list whose read fails', (tester) async {
+    server.rolls = [roll('AAAAA1')];
+    await open(tester);
+    await signIn(tester);
+    server.rollsFail = true;
+    server.cameras = [];
+    await open(tester);
+
+    expect(find.byKey(const Key('home-roll-id-AAAAA1')), findsNothing);
+    expect(find.byKey(const Key('saved-copy')), findsOneWidget);
+    // The cameras were read, so theirs is replaced.
+    expect(find.byKey(const Key('no-camera')), findsOneWidget);
+    await tap(tester, 'nav-rolls');
+    expect(row('AAAAA1'), findsOneWidget);
+  });
+
+  testWidgets('reads an unreadable copy again from the server', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    store.content = jsonEncode({
+      'accountId': 'user-1',
+      'collections': {
+        'rolls': {'readAt': 'never', 'items': 'broken'},
+      },
+    });
+    server.rolls = [roll('AAAAA1')];
+    await open(tester);
+    await tap(tester, 'nav-rolls');
+    expect(row('AAAAA1'), findsOneWidget);
+
+    server.online = false;
+    await open(tester);
+    await tap(tester, 'nav-rolls');
+    expect(row('AAAAA1'), findsOneWidget);
+  });
+
+  group('removes the copy and the saved user', () {
+    Future<void> expectNothingKept() async {
+      expect(store.content, isNull);
+      expect(await const FlutterSecureStorage().read(key: 'user'), isNull);
+    }
+
+    Future<void> openSynced(WidgetTester tester) async {
+      server.rolls = [roll('AAAAA1')];
+      await open(tester);
+      await signIn(tester);
+      expect(store.content, contains('AAAAA1'));
+      expect(
+        await const FlutterSecureStorage().read(key: 'user'),
+        contains('user-1'),
+      );
+    }
+
+    testWidgets('on sign-out, offline too', (tester) async {
+      await openSynced(tester);
+      server.online = false;
+      await signOut(tester);
+
+      await expectNothingKept();
+    });
+
+    testWidgets('on sign-out during a read', (tester) async {
+      await openSynced(tester);
+      server.heldCameras = Completer();
+      await pull(tester, 'home');
+      await signOut(tester);
+      // The server still answers the read that was on its way.
+      server.heldCameras!.complete();
+      await tester.pumpAndSettle();
+
+      expect(signedOut(), findsOneWidget);
+      await expectNothingKept();
+    });
+
+    for (final action in ['archive', 'delete']) {
+      testWidgets('on $action', (tester) async {
+        await openSynced(tester);
+        await tap(tester, 'menu');
+        await tap(tester, 'profile');
+        await tap(tester, 'manage-account');
+        await tester.scrollUntilVisible(
+          find.byKey(Key(action)),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        await tap(tester, action);
+        if (action == 'delete') {
+          await tester.enterText(
+            find.byKey(const Key('delete-password')),
+            'right',
+          );
+        }
+        await tap(tester, 'confirm-close');
+
+        expect(signedOut(), findsOneWidget);
+        await expectNothingKept();
+      });
+    }
+  });
 
   for (final language in ['en', 'vi']) {
     group('rolls in $language', () {

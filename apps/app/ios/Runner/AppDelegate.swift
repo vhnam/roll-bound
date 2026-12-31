@@ -12,5 +12,26 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    excludeFromBackup(on: engineBridge.applicationRegistrar.messenger())
+  }
+
+  // Keeps the folder of the saved logbook out of iCloud and computer backups.
+  private func excludeFromBackup(on messenger: FlutterBinaryMessenger) {
+    FlutterMethodChannel(name: "rollbound/backup", binaryMessenger: messenger)
+      .setMethodCallHandler { call, result in
+        guard call.method == "exclude", let path = call.arguments as? String else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        var folder = URL(fileURLWithPath: path, isDirectory: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+          try folder.setResourceValues(values)
+          result(nil)
+        } catch {
+          result(FlutterError(code: "backup", message: error.localizedDescription, details: nil))
+        }
+      }
   }
 }

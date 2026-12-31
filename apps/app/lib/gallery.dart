@@ -216,7 +216,11 @@ class _Components extends StatelessWidget {
           ]),
           section('Avatar', [
             const UserAvatar(
-              SessionUser(name: 'Ada Lovelace', email: 'ada@example.com'),
+              SessionUser(
+                id: 'ada',
+                name: 'Ada Lovelace',
+                email: 'ada@example.com',
+              ),
             ),
           ]),
           section('Icon tile', [
@@ -224,7 +228,11 @@ class _Components extends StatelessWidget {
           ]),
           section('Profile card', [
             ProfileCard(
-              const SessionUser(name: 'Ada Lovelace', email: 'ada@example.com'),
+              const SessionUser(
+                id: 'ada',
+                name: 'Ada Lovelace',
+                email: 'ada@example.com',
+              ),
               onTap: () {},
             ),
           ]),

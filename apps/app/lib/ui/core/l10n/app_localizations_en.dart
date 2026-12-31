@@ -44,6 +44,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noConnection => 'Cannot reach Rollbound. Check your connection.';
 
   @override
+  String get needsConnection =>
+      'Nothing is saved on this phone yet. Connect to load your logbook.';
+
+  @override
+  String savedCopy(String time) {
+    return 'Saved copy, read $time.';
+  }
+
+  @override
   String get somethingWrong => 'Something went wrong. Try again.';
 
   @override

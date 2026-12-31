@@ -16,6 +16,8 @@ class UnreachableScreen extends StatelessWidget {
         child: EmptyState(
           icon: Icons.cloud_off_outlined,
           title: text.noConnection,
+          // Only reached when there is no saved logbook to open.
+          description: text.needsConnection,
           action: FilledButton(
             key: const Key('retry'),
             onPressed: onRetry,

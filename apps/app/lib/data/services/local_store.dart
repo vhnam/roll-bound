@@ -1,0 +1,84 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// What the phone keeps of one account's logbook.
+abstract interface class LocalStore {
+  /// Null when nothing readable is kept for the account.
+  Future<Map<String, dynamic>?> read(String accountId);
+
+  /// Replaces everything kept, another account's too.
+  Future<void> write(String accountId, Map<String, Object?> content);
+
+  Future<void> clear();
+}
+
+/// Raise when what is kept changes its shape: an older file is not read.
+const _version = 1;
+
+/// One JSON file, replaced whole by renaming a new one over it.
+class FileStore implements LocalStore {
+  FileStore(this._folder);
+
+  final Future<Directory> Function() _folder;
+  Future<void> _last = Future.value();
+
+  /// One task at a time, in the order asked.
+  Future<T> _inTurn<T>(Future<T> Function(File file) task) {
+    final result = _last.then(
+      (_) async => task(File('${(await _folder()).path}/logbook.json')),
+    );
+    _last = result.then((_) {}, onError: (_) {});
+    return result;
+  }
+
+  File _next(File file) => File('${file.path}.tmp');
+
+  // shortcut: an unreadable file reads as nothing and is written over; keep it
+  // once it holds pending changes.
+  @override
+  Future<Map<String, dynamic>?> read(String accountId) => _inTurn((file) async {
+    try {
+      final kept =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      return kept['version'] == _version && kept['accountId'] == accountId
+          ? kept
+          : null;
+    } catch (_) {
+      return null;
+    }
+  });
+
+  @override
+  Future<void> write(String accountId, Map<String, Object?> content) =>
+      _inTurn((file) async {
+        final next = _next(file);
+        await next.writeAsString(
+          jsonEncode({...content, 'version': _version, 'accountId': accountId}),
+          flush: true,
+        );
+        await next.rename(file.path);
+      });
+
+  @override
+  Future<void> clear() => _inTurn((file) async {
+    for (final kept in [file, _next(file)]) {
+      if (await kept.exists()) await kept.delete();
+    }
+  });
+}
+
+/// The app's private folder for the store, left out of the phone's backups:
+/// Android by `res/xml/data_extraction_rules.xml`, iOS by the runner.
+Future<Directory> logbookFolder() async {
+  final support = await getApplicationSupportDirectory();
+  final folder = await Directory('${support.path}/logbook')
+      .create(recursive: true);
+  if (Platform.isIOS) {
+    await const MethodChannel('rollbound/backup')
+        .invokeMethod<void>('exclude', folder.path);
+  }
+  return folder;
+}

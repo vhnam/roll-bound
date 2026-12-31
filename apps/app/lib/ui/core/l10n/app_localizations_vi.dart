@@ -45,6 +45,15 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không kết nối được với Rollbound. Hãy kiểm tra mạng.';
 
   @override
+  String get needsConnection =>
+      'Điện thoại này chưa lưu gì. Hãy kết nối để tải sổ phim của bạn.';
+
+  @override
+  String savedCopy(String time) {
+    return 'Bản đã lưu, đọc lúc $time.';
+  }
+
+  @override
   String get somethingWrong => 'Đã xảy ra lỗi. Hãy thử lại.';
 
   @override

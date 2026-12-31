@@ -30,25 +30,36 @@ class RollScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(),
           body: SafeArea(
-            child: RollsRefresh(
-              rolls: rolls,
-              child: SingleChildScrollView(
-                key: const Key('roll-details'),
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(Space.lg),
-                child: roll == null
-                    ? Text(text.rollGone, key: const Key('roll-gone'))
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: _sections(context, text, roll),
-                      ),
-              ),
+            child: Column(
+              children: [
+                SavedCopyNotice(rolls: rolls),
+                Expanded(child: _details(context, text, roll)),
+              ],
             ),
           ),
         );
       },
     );
   }
+
+  Widget _details(
+    BuildContext context,
+    AppLocalizations text,
+    FilmRoll? roll,
+  ) => RollsRefresh(
+    rolls: rolls,
+    child: SingleChildScrollView(
+      key: const Key('roll-details'),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(Space.lg),
+      child: roll == null
+          ? Text(text.rollGone, key: const Key('roll-gone'))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: _sections(context, text, roll),
+            ),
+    ),
+  );
 
   Widget _actionButton(
     BuildContext context,

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rollbound/ui/app/app.dart';
 import 'package:rollbound/config/server_url.dart';
 import 'package:rollbound/data/services/google_auth.dart';
+import 'package:rollbound/data/services/local_store.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,7 @@ void main() {
         name: 'LANDING_URL',
       ),
       client: http.Client(),
+      store: FileStore(logbookFolder),
       google: GoogleAuth(clientId: _googleClientId()),
     ),
   );

@@ -40,6 +40,8 @@ class RollsViewModel extends ChangeNotifier {
   Future<List<Camera>>? _camerasRead;
   bool _fetchingCameras = false;
   bool _fetching = false;
+  DateTime? _readAt;
+  bool _saved = false;
   final _labs = _Choices<Lab>();
   final _lenses = _Choices<Lens>();
   final _stocks = _Choices<FilmStock>();
@@ -55,6 +57,10 @@ class RollsViewModel extends ChangeNotifier {
   bool? get ownsCamera => _cameras?.any((camera) => camera.owned);
   bool get fetchingCameras => _fetchingCameras;
   bool get fetching => _fetching;
+
+  /// When the rolls shown were read; null when this is the latest the server
+  /// answered.
+  DateTime? get savedCopyReadAt => _saved ? _readAt : null;
 
   /// Null until the labs are read, which only the processing forms ask for.
   List<Lab>? get labs => _labs.list;
@@ -97,6 +103,15 @@ class RollsViewModel extends ChangeNotifier {
   /// False when the rolls could not be read; what was read before stays.
   Future<bool> load() async {
     _fetching = true;
+    // What the phone keeps shows while the server is asked, or cannot be.
+    if (_all == null) {
+      if (_repository.saved() case final kept?) {
+        _all = kept.list;
+        _readAt = kept.readAt;
+        _saved = true;
+      }
+    }
+    _cameras ??= _gearRepository.savedCameras()?.list;
     _notify();
     var read = false;
     // Not awaited: the rolls do not wait for the cameras.
@@ -117,9 +132,12 @@ class RollsViewModel extends ChangeNotifier {
     );
     try {
       _all = await _repository.fetchAll();
+      _readAt = _now();
+      _saved = false;
       read = true;
     } catch (_) {
       // No connection, or an answer that is not a roll list.
+      _saved = _all != null;
     }
     _fetching = false;
     _notify();

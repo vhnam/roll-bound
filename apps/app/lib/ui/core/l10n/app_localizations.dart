@@ -164,6 +164,18 @@ abstract class AppLocalizations {
   /// **'Cannot reach Rollbound. Check your connection.'**
   String get noConnection;
 
+  /// No description provided for @needsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved on this phone yet. Connect to load your logbook.'**
+  String get needsConnection;
+
+  /// No description provided for @savedCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved copy, read {time}.'**
+  String savedCopy(String time);
+
   /// No description provided for @somethingWrong.
   ///
   /// In en, this message translates to:

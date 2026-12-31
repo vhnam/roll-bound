@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ can copy files to a new phone even with allowBackup="false".
+     Keeps the saved logbook (getFilesDir()/logbook) off every backup. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="logbook/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="logbook/" />
+    </device-transfer>
+</data-extraction-rules>

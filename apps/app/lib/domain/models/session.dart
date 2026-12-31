@@ -11,11 +11,15 @@ enum SignInFailure {
 /// Who is signed in, as the account or Google names them.
 class SessionUser {
   const SessionUser({
+    required this.id,
     required this.name,
     required this.email,
     this.image,
     this.admin = false,
   });
+
+  /// The account's ID on the server.
+  final String id;
 
   final String name, email;
 

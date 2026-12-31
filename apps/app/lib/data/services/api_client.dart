@@ -3,6 +3,11 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
+List<T> listFromJson<T>(
+  List<dynamic> items,
+  T Function(Map<String, dynamic> json) fromJson,
+) => [for (final json in items) fromJson(json as Map<String, dynamic>)];
+
 /// Requests to the API, with the cookies that prove the session. Never log a cookie.
 class ApiClient {
   ApiClient({required this.serverUrl, required this._client});
@@ -42,13 +47,13 @@ class ApiClient {
   Future<List<T>> getList<T>(
     String path,
     T Function(Map<String, dynamic> json) fromJson,
-  ) async {
+  ) async => listFromJson(await getJsonList(path), fromJson);
+
+  /// A JSON list, as sent. Throws when it cannot be read.
+  Future<List<dynamic>> getJsonList(String path) async {
     final response = await get(path);
     if (response.statusCode != 200) throw http.ClientException(path);
-    return [
-      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
-        fromJson(json as Map<String, dynamic>),
-    ];
+    return jsonDecode(utf8.decode(response.bodyBytes)) as List;
   }
 
   Future<http.Response> post(String path, Map<String, Object?> body) =>
