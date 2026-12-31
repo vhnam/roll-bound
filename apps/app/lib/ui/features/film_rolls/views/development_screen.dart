@@ -152,6 +152,7 @@ class _DevelopmentScreenState extends State<DevelopmentScreen> {
       saveLabel: _marking ? text.saveAsDeveloped : text.saveAsSent,
       savedMessage: _marking ? text.rollDeveloped : text.rollSentToLab,
       input: _input,
+      choicesReadAt: () => [widget.rolls.labsSavedAt],
       fields: (context, errorFor) {
         final self = _provider == _Provider.self;
         final lab = widget.rolls.labs

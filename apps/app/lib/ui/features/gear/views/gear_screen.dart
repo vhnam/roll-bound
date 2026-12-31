@@ -11,6 +11,7 @@ import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/core/saved_copy_time.dart';
 import 'package:rollbound/ui/features/gear/view_models/gear_view_model.dart';
 import 'package:rollbound/ui/features/gear/views/camera_screen.dart';
 import 'package:rollbound/ui/features/gear/views/lens_screen.dart';
@@ -92,8 +93,13 @@ class _GearScreenState extends State<GearScreen> {
                           title: text.noCameras,
                           description: text.addCamerasOnWeb,
                         ),
-                        row: (camera, shortId) =>
-                            _cameraRow(context, text, camera, shortId),
+                        row: (camera, shortId) => _cameraRow(
+                          context,
+                          text,
+                          camera,
+                          shortId,
+                          gear.cameras.savedAt,
+                        ),
                       ),
                       _list(
                         context,
@@ -108,8 +114,13 @@ class _GearScreenState extends State<GearScreen> {
                           title: text.noLenses,
                           description: text.addLensesOnWeb,
                         ),
-                        row: (lens, shortId) =>
-                            _lensRow(context, text, lens, shortId),
+                        row: (lens, shortId) => _lensRow(
+                          context,
+                          text,
+                          lens,
+                          shortId,
+                          gear.lenses.savedAt,
+                        ),
                       ),
                     ],
                   ),
@@ -153,6 +164,7 @@ class _GearScreenState extends State<GearScreen> {
                 key: Key('$name-failed'),
                 icon: Icons.cloud_off_outlined,
                 title: failed,
+                description: text.connectionNeeded,
                 action: FilledButton(
                   key: Key('$name-retry'),
                   onPressed: list.load,
@@ -164,7 +176,8 @@ class _GearScreenState extends State<GearScreen> {
     // Over the whole list, so that a search never shows or hides an ID.
     final ids = shortIds(list.items);
     final matches = list.matches;
-    return RefreshIndicator(
+    final notice = SavedCopyTime(list.savedAt);
+    final refresh = RefreshIndicator(
       onRefresh: () async {
         final messenger = ScaffoldMessenger.of(context);
         if (await list.load()) return;
@@ -204,6 +217,12 @@ class _GearScreenState extends State<GearScreen> {
         ],
       ),
     );
+    return Column(
+      children: [
+        notice,
+        Expanded(child: refresh),
+      ],
+    );
   }
 
   Widget _cameraRow(
@@ -211,6 +230,7 @@ class _GearScreenState extends State<GearScreen> {
     AppLocalizations text,
     Camera camera,
     String? shortId,
+    DateTime? savedAt,
   ) {
     final lens = camera.builtInLens;
     final serials = [
@@ -222,7 +242,7 @@ class _GearScreenState extends State<GearScreen> {
       text,
       camera,
       key: 'camera-${camera.id}',
-      onTap: () => openCamera(context, camera),
+      onTap: () => openCamera(context, camera, savedAt),
       details: [
         [
           text.formatName(selectKey(camera.format)),
@@ -248,11 +268,12 @@ class _GearScreenState extends State<GearScreen> {
     AppLocalizations text,
     Lens lens,
     String? shortId,
+    DateTime? savedAt,
   ) => _row(
     text,
     lens,
     key: 'lens-${lens.id}',
-    onTap: () => openLens(context, lens),
+    onTap: () => openLens(context, lens, savedAt),
     details: [
       [
         formatFocalLength(lens.focalMinMm, lens.focalMaxMm),

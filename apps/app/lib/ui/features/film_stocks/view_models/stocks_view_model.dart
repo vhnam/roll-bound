@@ -13,12 +13,16 @@ class StocksViewModel extends ChangeNotifier {
   final FilmStockRepository _repository;
   List<FilmStock>? _all;
   bool _fetching = false;
+  DateTime? _savedAt;
   String _search = '';
   bool _disposed = false;
 
   /// Null until a read succeeds, which is not the same as empty.
   bool get read => _all != null;
   bool get fetching => _fetching;
+
+  /// When the stocks were read, while they are the phone's copy.
+  DateTime? get savedAt => _savedAt;
 
   String get search => _search;
 
@@ -31,12 +35,15 @@ class StocksViewModel extends ChangeNotifier {
   FilmStock? find(String id) =>
       _all?.where((stock) => stock.id == id).firstOrNull;
 
-  /// One stock that is not in the list. Null when it cannot be read.
-  Future<FilmStock?> fetch(String id) async {
+  /// One stock that is not in the list, from the server, else from the phone's
+  /// copy. Null when neither has it.
+  Future<({FilmStock stock, DateTime? savedAt})?> fetch(String id) async {
     try {
-      return await _repository.fetch(id);
+      return (stock: await _repository.fetch(id), savedAt: null);
     } catch (_) {
-      return null;
+      final kept = _repository.saved();
+      final stock = kept?.list.where((stock) => stock.id == id).firstOrNull;
+      return stock == null ? null : (stock: stock, savedAt: kept!.readAt);
     }
   }
 
@@ -56,15 +63,23 @@ class StocksViewModel extends ChangeNotifier {
 
   /// False when the stocks could not be read; what was read before stays.
   Future<bool> load() async {
+    if (_all == null) {
+      if (_repository.saved() case final kept?) {
+        _all = kept.list..sort(_byTitle);
+        _savedAt = kept.readAt;
+      }
+    }
     _fetching = true;
     _notify();
     var read = false;
     try {
       _all = await _repository.fetchAll()
         ..sort(_byTitle);
+      _savedAt = null;
       read = true;
     } catch (_) {
       // No connection, or an answer that is not a stock list.
+      _savedAt = _repository.saved()?.readAt;
     }
     _fetching = false;
     _notify();

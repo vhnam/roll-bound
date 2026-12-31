@@ -46,12 +46,20 @@ class FilmRollRepository {
 
   /// Active public labs and all of the account's own. Throws when they cannot
   /// be read.
-  Future<List<Lab>> fetchLabs() => _api.getList('/api/labs', labFromJson);
+  Future<List<Lab>> fetchLabs() =>
+      _copy.fetch(Collection.labs, '/api/labs', labFromJson);
+
+  /// [fetchLabs] as last read on this phone.
+  Copied<Lab>? savedLabs() => _copy.saved(Collection.labs, labFromJson);
 
   /// Public scanner models and the account's own, archived ones too. Throws
   /// when they cannot be read.
   Future<List<Scanner>> fetchScanners() =>
-      _api.getList('/api/scanners', scannerFromJson);
+      _copy.fetch(Collection.scanners, '/api/scanners', scannerFromJson);
+
+  /// [fetchScanners] as last read on this phone.
+  Copied<Scanner>? savedScanners() =>
+      _copy.saved(Collection.scanners, scannerFromJson);
 
   /// Null when the server recorded the action, else why it refused. Throws when
   /// there is no answer, so that it may or may not be recorded.

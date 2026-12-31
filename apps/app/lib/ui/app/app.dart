@@ -72,8 +72,8 @@ class _MainAppState extends State<MainApp> {
     google: widget.google,
     copy: _copy,
   );
-  late final _stocks = FilmStockRepository(_api);
-  late final _gear = GearRepository(_api, _copy);
+  late final _stocks = FilmStockRepository(_api, _copy);
+  late final _gear = GearRepository(_copy);
   final _theme = ThemeRepository();
   late final AppLifecycleListener _lifecycle;
 

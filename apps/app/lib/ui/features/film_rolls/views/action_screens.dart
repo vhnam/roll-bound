@@ -81,6 +81,7 @@ class _LoadScreenState extends State<_LoadScreen> {
       title: text.loadRoll,
       saveLabel: text.saveLoading,
       savedMessage: text.rollLoaded,
+      choicesReadAt: () => [widget.rolls.lensesSavedAt],
       input: () => LoadInput(
         sessionId: _sessionId,
         cameraId: _cameraId!,
@@ -210,7 +211,7 @@ class _LoadScreenState extends State<_LoadScreen> {
       return ChoicesUnread(
         fetching: widget.rolls.fetchingCameras,
         message: text.camerasFailed,
-        onRetry: widget.rolls.load,
+        onRetry: widget.rolls.loadCameras,
       );
     }
     final format = widget.rolls.roll(widget.rollId)!.format;

@@ -105,6 +105,7 @@ class ChoicesUnread extends StatelessWidget {
       : Column(
           children: [
             Text(message),
+            Text(AppLocalizations.of(context).connectionNeeded),
             TextButton(
               key: const Key('retry'),
               onPressed: onRetry,

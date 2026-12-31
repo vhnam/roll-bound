@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not save the language. Try again.'**
+  /// **'Couldn\'t save the language. Changing it needs a connection.'**
   String get languageFailed;
 
   /// No description provided for @signOut.
@@ -169,6 +169,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing is saved on this phone yet. Connect to load your logbook.'**
   String get needsConnection;
+
+  /// No description provided for @connectionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs a connection.'**
+  String get connectionNeeded;
+
+  /// No description provided for @missingChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved on this phone: {names}.'**
+  String missingChoices(String names);
+
+  /// No description provided for @labs.
+  ///
+  /// In en, this message translates to:
+  /// **'Labs'**
+  String get labs;
+
+  /// No description provided for @scanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanners'**
+  String get scanners;
+
+  /// No description provided for @signInNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach Rollbound. Signing in needs a connection.'**
+  String get signInNeedsConnection;
+
+  /// No description provided for @accountNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach Rollbound. Managing the account needs a connection.'**
+  String get accountNeedsConnection;
 
   /// No description provided for @savedCopy.
   ///
@@ -2015,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load your sign-in methods.'**
+  /// **'Couldn\'t load your sign-in methods. Managing the account needs a connection.'**
   String get passwordLoadFailed;
 
   /// No description provided for @wrongPassword.

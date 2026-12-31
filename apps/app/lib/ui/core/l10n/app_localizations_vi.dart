@@ -22,7 +22,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get language => 'Ngôn ngữ';
 
   @override
-  String get languageFailed => 'Không thể lưu ngôn ngữ. Hãy thử lại.';
+  String get languageFailed =>
+      'Không thể lưu ngôn ngữ. Cần có kết nối để đổi ngôn ngữ.';
 
   @override
   String get signOut => 'Đăng xuất';
@@ -47,6 +48,28 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get needsConnection =>
       'Điện thoại này chưa lưu gì. Hãy kết nối để tải sổ phim của bạn.';
+
+  @override
+  String get connectionNeeded => 'Cần có kết nối.';
+
+  @override
+  String missingChoices(String names) {
+    return 'Chưa lưu trên điện thoại này: $names.';
+  }
+
+  @override
+  String get labs => 'Phòng lab';
+
+  @override
+  String get scanners => 'Máy quét';
+
+  @override
+  String get signInNeedsConnection =>
+      'Không kết nối được với Rollbound. Cần có kết nối để đăng nhập.';
+
+  @override
+  String get accountNeedsConnection =>
+      'Không kết nối được với Rollbound. Cần có kết nối để quản lý tài khoản.';
 
   @override
   String savedCopy(String time) {
@@ -1130,7 +1153,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get passwordCreated => 'Đã tạo mật khẩu.';
 
   @override
-  String get passwordLoadFailed => 'Không tải được phương thức đăng nhập.';
+  String get passwordLoadFailed =>
+      'Không tải được phương thức đăng nhập. Cần có kết nối để quản lý tài khoản.';
 
   @override
   String get wrongPassword => 'Mật khẩu không đúng.';

@@ -22,7 +22,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
-  String get languageFailed => 'Could not save the language. Try again.';
+  String get languageFailed =>
+      'Couldn\'t save the language. Changing it needs a connection.';
 
   @override
   String get signOut => 'Sign out';
@@ -46,6 +47,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get needsConnection =>
       'Nothing is saved on this phone yet. Connect to load your logbook.';
+
+  @override
+  String get connectionNeeded => 'This needs a connection.';
+
+  @override
+  String missingChoices(String names) {
+    return 'Not saved on this phone: $names.';
+  }
+
+  @override
+  String get labs => 'Labs';
+
+  @override
+  String get scanners => 'Scanners';
+
+  @override
+  String get signInNeedsConnection =>
+      'Cannot reach Rollbound. Signing in needs a connection.';
+
+  @override
+  String get accountNeedsConnection =>
+      'Cannot reach Rollbound. Managing the account needs a connection.';
 
   @override
   String savedCopy(String time) {
@@ -1145,7 +1168,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordCreated => 'Password created.';
 
   @override
-  String get passwordLoadFailed => 'Couldn\'t load your sign-in methods.';
+  String get passwordLoadFailed =>
+      'Couldn\'t load your sign-in methods. Managing the account needs a connection.';
 
   @override
   String get wrongPassword => 'Your password is wrong.';

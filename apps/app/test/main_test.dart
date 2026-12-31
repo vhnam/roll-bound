@@ -1023,6 +1023,174 @@ void main() {
         expect(find.text(text.cameraCount(1)), findsOneWidget);
       });
 
+      final missing = find.byKey(const Key('missing-choices'));
+
+      Future<void> back(WidgetTester tester) async {
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+      }
+
+      /// The form of one action on a roll, from the rolls' [tab].
+      Future<void> openForm(
+        WidgetTester tester,
+        String tab,
+        String shortId,
+        String action,
+      ) async {
+        await tap(tester, 'nav-rolls');
+        await tap(tester, 'tab-$tab');
+        await tester.tap(row(shortId));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(Key('action-$action')));
+        await tap(tester, 'action-$action');
+      }
+
+      testWidgets('reads every list at once, and shows gear, stocks and form '
+          'choices offline', (tester) async {
+        tester.view.physicalSize = const Size(800, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        server.cameras.add(
+          camera('camera-2', 'Nikon', {'lensType': 'interchangeable'}),
+        );
+        server.lenses = [lens('fifty')];
+        server.scanners = [
+          {'id': 'scanner-1', 'name': 'Noritsu', 'status': 'active'},
+        ];
+        await syncThenOpenOffline(tester);
+        final read = formatDate('2026-06-30', language);
+        expect(missing, findsNothing);
+
+        await tap(tester, 'menu');
+        await tap(tester, 'nav-gear');
+        expect(shows(savedCopy, read), findsOneWidget);
+        await tap(tester, 'camera-camera-1');
+        expect(shows(savedCopy, read), findsOneWidget);
+        await back(tester);
+        await tap(tester, 'gear-tab-lenses');
+        expect(find.byKey(const Key('lens-fifty')), findsOneWidget);
+        await back(tester);
+
+        await tap(tester, 'menu');
+        await tap(tester, 'nav-stocks');
+        expect(shows(savedCopy, read), findsOneWidget);
+        await tap(tester, 'stock-stock-portra');
+        expect(find.byKey(const Key('stock-details')), findsOneWidget);
+        expect(shows(savedCopy, read), findsOneWidget);
+        await back(tester);
+        await back(tester);
+
+        await openForm(tester, 'inStock', 'AAAAA1', 'load');
+        expect(shows(savedCopy, read), findsOneWidget);
+        await tap(tester, 'camera-camera-2');
+        expect(find.byKey(const Key('lens-fifty')), findsOneWidget);
+        await back(tester);
+        await back(tester);
+
+        await tap(tester, 'add-rolls');
+        expect(shows(savedCopy, read), findsOneWidget);
+        await tester.enterText(find.byKey(const Key('stock')), 'Portra');
+        await tester.pumpAndSettle();
+        expect(find.text('Kodak Portra 400'), findsOneWidget);
+        await back(tester);
+
+        server.online = true;
+        server.rolls = [
+          roll('DEVEL1', {'status': 'developed'}),
+        ];
+        await open(tester);
+        server.online = false;
+        await openForm(tester, 'developed', 'DEVEL1', 'addScan');
+        await tap(tester, 'scannedBy');
+        await tester.tap(find.byKey(const Key('by-lab')).last);
+        await tester.pumpAndSettle();
+        await tap(tester, 'labId');
+        expect(find.byKey(const Key('lab-lab-1')), findsWidgets);
+        await tester.tap(find.byKey(const Key('lab-lab-1')).last);
+        await tester.pumpAndSettle();
+        await tap(tester, 'method');
+        await tester.tap(find.byKey(const Key('method-scanner')).last);
+        await tester.pumpAndSettle();
+        await tap(tester, 'scannerId');
+        expect(find.byKey(const Key('scanner-scanner-1')), findsWidgets);
+      });
+
+      testWidgets('says which lists were never read, and that they need a '
+          'connection', (tester) async {
+        server.cameras.add(
+          camera('camera-2', 'Nikon', {'lensType': 'interchangeable'}),
+        );
+        server.lensesFail = true;
+        server.stocksFail = true;
+        server.labsFail = true;
+        server.otherStocks = {};
+        await syncThenOpenOffline(tester);
+
+        for (final name in [text.lenses, text.filmStocks, text.labs]) {
+          expect(shows(missing, name), findsOneWidget, reason: name);
+        }
+        expect(shows(missing, text.scanners), findsNothing);
+
+        await tap(tester, 'menu');
+        await tap(tester, 'nav-stocks');
+        expect(find.text(text.connectionNeeded), findsOneWidget);
+        await back(tester);
+        await tap(tester, 'menu');
+        await tap(tester, 'nav-gear');
+        await tap(tester, 'gear-tab-lenses');
+        expect(find.text(text.connectionNeeded), findsOneWidget);
+        await back(tester);
+
+        await openForm(tester, 'inStock', 'AAAAA1', 'load');
+        await tap(tester, 'camera-camera-2');
+        expect(find.text(text.connectionNeeded), findsOneWidget);
+        await back(tester);
+        await back(tester);
+
+        await tap(tester, 'add-rolls');
+        expect(find.text(text.connectionNeeded), findsOneWidget);
+      });
+
+      testWidgets('says that a stock that is not in the copy needs a '
+          'connection', (tester) async {
+        server.rolls = [
+          roll('AAAAA1', {'filmStockId': 'stock-gone'}),
+        ];
+        await open(tester);
+        await signIn(tester);
+        server.online = false;
+        await open(tester);
+        await tap(tester, 'nav-rolls');
+        await tester.tap(row('AAAAA1'));
+        await tester.pumpAndSettle();
+        await tap(tester, 'field-filmStock');
+
+        expect(find.byKey(const Key('stock-failed')), findsOneWidget);
+        expect(find.text(text.connectionNeeded), findsOneWidget);
+      });
+
+      testWidgets('says that sign-in, the account and the language need a '
+          'connection', (tester) async {
+        // The screen before sign-in follows the phone, or the saved language.
+        FlutterSecureStorage.setMockInitialValues({'language': language});
+        server.online = false;
+        await open(tester);
+        await signIn(tester);
+        expect(find.text(text.signInNeedsConnection), findsOneWidget);
+
+        server.online = true;
+        await signIn(tester);
+        server.online = false;
+        await tap(tester, 'menu');
+        await tap(tester, 'profile');
+        await tap(tester, 'manage-account');
+        expect(find.text(text.passwordLoadFailed), findsOneWidget);
+        await tester.ensureVisible(find.byKey(const Key('archive')));
+        await tap(tester, 'archive');
+        await tap(tester, 'confirm-close');
+        expect(find.text(text.accountNeedsConnection), findsOneWidget);
+      });
+
       testWidgets('says that a connection is needed on a phone that never '
           'read the logbook', (tester) async {
         server.rollsFail = true;

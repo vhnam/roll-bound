@@ -5,7 +5,7 @@ import 'package:rollbound/data/services/local_store.dart';
 typedef Copied<T> = ({List<T> list, DateTime readAt});
 
 /// The lists that the phone keeps a copy of.
-enum Collection { rolls, cameras }
+enum Collection { rolls, cameras, lenses, stocks, labs, scanners }
 
 class _Account {
   _Account(this.id, this.collections);

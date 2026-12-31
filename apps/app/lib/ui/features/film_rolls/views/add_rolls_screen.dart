@@ -104,6 +104,7 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
       rolls: widget.rolls,
       title: text.addRolls,
       saveLabel: text.addRolls,
+      savedAt: () => widget.rolls.stocksSavedAt,
       request: () {
         final input = _input();
         // As sent: the fields stay editable while the result is unknown.

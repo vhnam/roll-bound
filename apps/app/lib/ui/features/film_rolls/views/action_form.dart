@@ -18,12 +18,17 @@ class ActionForm extends StatelessWidget {
     required this.savedMessage,
     required this.input,
     required this.fields,
+    this.choicesReadAt,
   });
 
   final RollsViewModel rolls;
   final String rollId;
   final RollAction action;
   final String title, saveLabel, savedMessage;
+
+  /// When the lists the fields choose from were read, as far as they are the
+  /// phone's copy. The cameras count with the rolls.
+  final List<DateTime?> Function()? choicesReadAt;
 
   /// Read only after the fields are found valid.
   final ActionInput Function() input;
@@ -42,6 +47,7 @@ class ActionForm extends StatelessWidget {
       rolls: rolls,
       title: title,
       saveLabel: saveLabel,
+      savedAt: () => oldest([rolls.savedCopyReadAt, ...?choicesReadAt?.call()]),
       unavailable: () => rolls.roll(rollId) == null ? text.rollGone : null,
       canSave: () => actionsFor(rolls.roll(rollId)!.status).contains(action),
       request: () {

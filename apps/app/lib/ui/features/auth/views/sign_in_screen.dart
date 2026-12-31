@@ -46,7 +46,7 @@ class _SignInScreenState extends State<SignInScreen> {
     final failure = switch (_viewModel.failure) {
       null => null,
       SignInFailure.wrongCredentials => text.wrongCredentials,
-      SignInFailure.noConnection => text.noConnection,
+      SignInFailure.noConnection => text.signInNeedsConnection,
       SignInFailure.unknown => text.somethingWrong,
       SignInFailure.googleFailed => text.googleFailed,
       SignInFailure.usePassword => text.usePassword,

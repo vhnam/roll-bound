@@ -9,6 +9,7 @@ import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/design/search_field.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/core/saved_copy_time.dart';
 import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.dart';
 import 'package:rollbound/ui/features/film_stocks/views/stock_screen.dart';
 
@@ -80,6 +81,7 @@ class _StocksScreenState extends State<StocksScreen> {
                         ),
                     ],
                   ),
+                  SavedCopyTime(stocks.savedAt),
                   _searchField(text),
                   Expanded(
                     child: TabBarView(
@@ -104,6 +106,7 @@ class _StocksScreenState extends State<StocksScreen> {
             key: const Key('stocks-failed'),
             icon: Icons.cloud_off_outlined,
             title: text.stocksFailed,
+            description: text.connectionNeeded,
             action: FilledButton(
               key: const Key('stocks-retry'),
               onPressed: stocks.load,

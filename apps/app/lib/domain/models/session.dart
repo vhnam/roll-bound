@@ -37,6 +37,9 @@ enum AccountFailure {
 
   /// The sign-in is too old to delete without a password.
   signInAgain,
+
+  /// No answer: it needs a connection.
+  noConnection,
   failed,
 }
 

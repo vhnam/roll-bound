@@ -80,6 +80,10 @@ class _ScanScreenState extends State<ScanScreen> {
       saveLabel: text.saveScan,
       savedMessage: text.scanAdded,
       input: _input,
+      choicesReadAt: () => [
+        widget.rolls.labsSavedAt,
+        widget.rolls.scannersSavedAt,
+      ],
       fields: (context, errorFor) => [
         if (widget.rolls.roll(widget.rollId)!.status == 'sentToLab')
           Notice(child: Text(text.scanKeepsStatus)),

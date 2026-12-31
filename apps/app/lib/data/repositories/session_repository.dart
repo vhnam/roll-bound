@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -258,6 +259,9 @@ class SessionRepository extends ChangeNotifier {
     try {
       final response = await request();
       if (response.statusCode == 200 || response.statusCode == 204) return null;
+      if (const {502, 503, 504}.contains(response.statusCode)) {
+        return AccountFailure.noConnection;
+      }
       final body = response.body;
       if (body.contains('INVALID_PASSWORD')) {
         return AccountFailure.wrongPassword;
@@ -269,9 +273,11 @@ class SessionRepository extends ChangeNotifier {
           body.contains('SESSION_NOT_FRESH')) {
         return AccountFailure.signInAgain;
       }
-    } catch (_) {
-      // No connection.
-    }
+    } on http.ClientException {
+      return AccountFailure.noConnection;
+    } on TimeoutException {
+      return AccountFailure.noConnection;
+    } catch (_) {}
     return AccountFailure.failed;
   }
 

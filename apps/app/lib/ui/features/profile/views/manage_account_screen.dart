@@ -15,6 +15,7 @@ String _message(AppLocalizations text, AccountFailure failure) =>
       AccountFailure.wrongPassword => text.wrongPassword,
       AccountFailure.passwordAlreadySet => text.passwordAlreadySet,
       AccountFailure.signInAgain => text.signInAgain,
+      AccountFailure.noConnection => text.accountNeedsConnection,
       AccountFailure.failed => text.somethingWrong,
     };
 

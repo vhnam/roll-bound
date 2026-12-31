@@ -4,6 +4,7 @@ import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/core/saved_copy_time.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 
 /// A screen that saves to the server: the fields and Save. It stays open, with
@@ -19,6 +20,7 @@ class SaveForm extends StatefulWidget {
     required this.fields,
     this.unavailable,
     this.canSave,
+    this.savedAt,
   });
 
   final RollsViewModel rolls;
@@ -45,6 +47,9 @@ class SaveForm extends StatefulWidget {
   /// Said in place of the whole form, when there is nothing left to save to.
   final String? Function()? unavailable;
   final bool Function()? canSave;
+
+  /// When what the form shows was read, while it is the phone's copy.
+  final DateTime? Function()? savedAt;
 
   @override
   State<SaveForm> createState() => _SaveFormState();
@@ -152,6 +157,8 @@ class _SaveFormState extends State<SaveForm> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: Space.lg,
                         children: [
+                          if (widget.savedAt?.call() case final readAt?)
+                            SavedCopyTime(readAt),
                           ...widget.fields(
                             context,
                             (field) => _failure?.fields.contains(field) == true

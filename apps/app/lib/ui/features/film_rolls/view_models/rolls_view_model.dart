@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
 import 'package:rollbound/data/repositories/film_stock_repository.dart';
 import 'package:rollbound/data/repositories/gear_repository.dart';
+import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
@@ -15,11 +16,24 @@ import 'package:rollbound/domain/models/scanner.dart';
 
 /// A list that a form chooses from, as last read.
 class _Choices<T> {
+  _Choices(this.fetch, this.saved);
+
+  final Future<List<T>> Function() fetch;
+  final Copied<T>? Function() saved;
   List<T>? list;
+
+  /// When [list] was read, while it is the phone's copy.
+  DateTime? savedAt;
   bool fetching = false;
 }
 
-/// The rolls and cameras as last read, the search over the rolls, and the
+/// The earliest of the times; null when none is one.
+DateTime? oldest(Iterable<DateTime?> times) => times.nonNulls.fold(
+  null,
+  (first, time) => first == null || time.isBefore(first) ? time : first,
+);
+
+/// The rolls and the lists that forms choose from as last read, the search over the rolls, and the
 /// actions on them.
 class RollsViewModel extends ChangeNotifier {
   RollsViewModel({
@@ -36,17 +50,26 @@ class RollsViewModel extends ChangeNotifier {
   final SessionRepository _session;
   final DateTime Function() _now;
   List<FilmRoll>? _all;
-  List<Camera>? _cameras;
-  Future<List<Camera>>? _camerasRead;
-  bool _fetchingCameras = false;
   bool _fetching = false;
-  // When each was read, while what is shown is the phone's copy of it.
+  // When the rolls were read, while what is shown is the phone's copy of them.
   DateTime? _rollsSavedAt;
-  DateTime? _camerasSavedAt;
-  final _labs = _Choices<Lab>();
-  final _lenses = _Choices<Lens>();
-  final _stocks = _Choices<FilmStock>();
-  final _scanners = _Choices<Scanner>();
+  late final _cameras = _Choices(
+    _gearRepository.fetchCameras,
+    _gearRepository.savedCameras,
+  );
+  late final _lenses = _Choices(
+    _gearRepository.fetchLenses,
+    _gearRepository.savedLenses,
+  );
+  late final _stocks = _Choices(
+    _stockRepository.fetchAll,
+    _stockRepository.saved,
+  );
+  late final _labs = _Choices(_repository.fetchLabs, _repository.savedLabs);
+  late final _scanners = _Choices(
+    _repository.fetchScanners,
+    _repository.savedScanners,
+  );
   String _search = '';
   bool _disposed = false;
 
@@ -54,35 +77,46 @@ class RollsViewModel extends ChangeNotifier {
   List<FilmRoll>? get all => _all == null ? null : List.unmodifiable(_all!);
 
   /// Null until the cameras are read: not knowing is not having none.
-  List<Camera>? get cameras => _cameras;
-  bool? get ownsCamera => _cameras?.any((camera) => camera.owned);
-  bool get fetchingCameras => _fetchingCameras;
+  List<Camera>? get cameras => _cameras.list;
+  bool? get ownsCamera => cameras?.any((camera) => camera.owned);
+  bool get fetchingCameras => _cameras.fetching;
   bool get fetching => _fetching;
 
   /// When the oldest saved data shown was read; null when the rolls and cameras
   /// are the latest the server answered.
-  DateTime? get savedCopyReadAt => _all == null
-      ? null
-      : switch ((_rollsSavedAt, _camerasSavedAt)) {
-          (final rolls?, final cameras?) =>
-            cameras.isBefore(rolls) ? cameras : rolls,
-          (final rolls, final cameras) => rolls ?? cameras,
-        };
+  DateTime? get savedCopyReadAt =>
+      _all == null ? null : oldest([_rollsSavedAt, _cameras.savedAt]);
 
-  /// Null until the labs are read, which only the processing forms ask for.
+  /// The lists that were never read, so that the forms cannot offer them.
+  List<Collection> get missingChoices => [
+    for (final (name, choices) in [
+      (Collection.cameras, _cameras),
+      (Collection.lenses, _lenses),
+      (Collection.stocks, _stocks),
+      (Collection.labs, _labs),
+      (Collection.scanners, _scanners),
+    ])
+      if (choices.list == null && !choices.fetching) name,
+  ];
+
+  /// Null until the labs are read.
   List<Lab>? get labs => _labs.list;
+  DateTime? get labsSavedAt => _labs.savedAt;
   bool get fetchingLabs => _labs.fetching;
 
-  /// Null until the lenses are read, which only the Load form asks for.
+  /// Null until the lenses are read.
   List<Lens>? get lenses => _lenses.list;
+  DateTime? get lensesSavedAt => _lenses.savedAt;
   bool get fetchingLenses => _lenses.fetching;
 
-  /// Null until the stocks are read, which only Add rolls asks for.
+  /// Null until the stocks are read.
   List<FilmStock>? get stocks => _stocks.list;
+  DateTime? get stocksSavedAt => _stocks.savedAt;
   bool get fetchingStocks => _stocks.fetching;
 
-  /// Null until the scanners are read, which only Add scan asks for.
+  /// Null until the scanners are read.
   List<Scanner>? get scanners => _scanners.list;
+  DateTime? get scannersSavedAt => _scanners.savedAt;
   bool get fetchingScanners => _scanners.fetching;
   String get search => _search;
   DateTime get today => _now();
@@ -107,7 +141,8 @@ class RollsViewModel extends ChangeNotifier {
 
   FilmRoll? roll(String id) => _all?.where((roll) => roll.id == id).firstOrNull;
 
-  /// False when the rolls could not be read; what was read before stays.
+  /// Reads every list. False when the rolls could not be read; what was read
+  /// before stays.
   Future<bool> load() async {
     _fetching = true;
     // What the phone keeps shows while the server is asked, or cannot be.
@@ -117,32 +152,14 @@ class RollsViewModel extends ChangeNotifier {
         _rollsSavedAt = kept.readAt;
       }
     }
-    if (_cameras == null) {
-      if (_gearRepository.savedCameras() case final kept?) {
-        _cameras = kept.list;
-        _camerasSavedAt = kept.readAt;
-      }
-    }
+    // Not awaited: the rolls do not wait for the other lists.
+    loadCameras();
+    loadLenses();
+    loadStocks();
+    loadLabs();
+    loadScanners();
     _notify();
     var read = false;
-    // Not awaited: the rolls do not wait for the cameras.
-    final cameras = _camerasRead = _gearRepository.fetchCameras();
-    _fetchingCameras = true;
-    cameras.then(
-      (list) {
-        if (cameras != _camerasRead) return;
-        _cameras = list;
-        _camerasSavedAt = null;
-        _fetchingCameras = false;
-        _notify();
-      },
-      onError: (_) {
-        if (cameras != _camerasRead) return;
-        _camerasSavedAt = _gearRepository.savedCameras()?.readAt;
-        _fetchingCameras = false;
-        _notify();
-      },
-    );
     try {
       _all = await _repository.fetchAll();
       _rollsSavedAt = null;
@@ -156,25 +173,31 @@ class RollsViewModel extends ChangeNotifier {
     return read;
   }
 
-  Future<void> loadLabs() => _load(_labs, _repository.fetchLabs);
-  Future<void> loadLenses() => _load(_lenses, _gearRepository.fetchLenses);
-  Future<void> loadStocks() => _load(_stocks, _stockRepository.fetchAll);
+  Future<void> loadCameras() => _load(_cameras);
+  Future<void> loadLenses() => _load(_lenses);
+  Future<void> loadStocks() => _load(_stocks);
+  Future<void> loadLabs() => _load(_labs);
+  Future<void> loadScanners() => _load(_scanners);
 
-  Future<void> loadScanners() => _load(_scanners, _repository.fetchScanners);
-
-  /// What was read before stays when the choices cannot be read again.
-  Future<void> _load<T>(
-    _Choices<T> choices,
-    Future<List<T>> Function() fetch,
-  ) async {
+  /// What was read before, or the phone's copy, stays when the list cannot be
+  /// read again.
+  Future<void> _load<T>(_Choices<T> choices) async {
+    if (choices.list == null) {
+      if (choices.saved() case final kept?) {
+        choices.list = kept.list;
+        choices.savedAt = kept.readAt;
+      }
+    }
     choices.fetching = true;
     // Told after a gap, as a screen asks while it is being built.
     await null;
     _notify();
     try {
-      choices.list = await fetch();
+      choices.list = await choices.fetch();
+      choices.savedAt = null;
     } catch (_) {
       // No connection, or an answer that is not such a list.
+      choices.savedAt = choices.saved()?.readAt;
     }
     choices.fetching = false;
     _notify();

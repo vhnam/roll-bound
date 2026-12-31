@@ -5,21 +5,26 @@ import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/gear/views/gear_details.dart';
 
-void openLens(BuildContext context, Lens lens) =>
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => LensScreen(lens: lens)));
+void openLens(BuildContext context, Lens lens, DateTime? savedAt) =>
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LensScreen(lens: lens, savedAt: savedAt),
+      ),
+    );
 
 /// Everything recorded about one lens, as the list read it.
 class LensScreen extends StatelessWidget {
-  const LensScreen({super.key, required this.lens});
+  const LensScreen({super.key, required this.lens, this.savedAt});
 
   final Lens lens;
+  final DateTime? savedAt;
 
   @override
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     return GearDetails(
       item: lens,
+      savedAt: savedAt,
       serialNumber: lens.serialNumber,
       sections: [
         GearFields(text.specifications, [

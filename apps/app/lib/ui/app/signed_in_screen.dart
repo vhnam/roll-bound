@@ -81,13 +81,12 @@ class _SignedInScreenState extends State<SignedInScreen> {
   }
 
   void _openGear() {
-    _gear.loadUnread();
+    _gear.loadIdle();
     _push((_) => GearScreen(gear: _gear));
   }
 
   void _openStocks() {
-    // Read when first opened, and again after a read that failed.
-    if (!_stocks.read && !_stocks.fetching) _stocks.load();
+    if (!_stocks.fetching) _stocks.load();
     _push((_) => StocksScreen(stocks: _stocks));
   }
 

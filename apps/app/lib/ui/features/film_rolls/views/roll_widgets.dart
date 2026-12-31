@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/ui/core/format.dart';
+import 'package:rollbound/ui/core/saved_copy_time.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
@@ -142,7 +144,8 @@ class RollsUnread extends StatelessWidget {
   }
 }
 
-/// Over rolls that are the phone's copy: that they are, and when it was read.
+/// Over the rolls: that they are the phone's copy, and which lists of the forms
+/// this phone has never read.
 class SavedCopyNotice extends StatelessWidget {
   const SavedCopyNotice({super.key, required this.rolls});
 
@@ -150,17 +153,29 @@ class SavedCopyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final readAt = rolls.savedCopyReadAt;
-    if (readAt == null) return const SizedBox.shrink();
-    final locale = Localizations.localeOf(context).languageCode;
-    return Padding(
-      key: const Key('saved-copy'),
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
-      child: Notice(
-        child: Text(
-          AppLocalizations.of(context).savedCopy(formatTime(readAt, locale)),
-        ),
-      ),
+    final text = AppLocalizations.of(context);
+    final missing = [
+      for (final name in rolls.missingChoices)
+        switch (name) {
+          Collection.cameras => text.cameras,
+          Collection.lenses => text.lenses,
+          Collection.stocks => text.filmStocks,
+          Collection.labs => text.labs,
+          Collection.scanners => text.scanners,
+          Collection.rolls => text.rolls,
+        },
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SavedCopyTime(rolls.savedCopyReadAt),
+        if (rolls.all != null && missing.isNotEmpty)
+          Padding(
+            key: const Key('missing-choices'),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+            child: Notice(child: Text(text.missingChoices(missing.join(', ')))),
+          ),
+      ],
     );
   }
 }
