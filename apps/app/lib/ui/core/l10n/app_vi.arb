@@ -348,6 +348,7 @@
   "sendNow": "Gửi ngay",
   "notSent": "Chưa gửi",
   "savedOnPhone": "Đã lưu trên điện thoại này. Chưa gửi.",
+  "changeNotConfirmed": "Không xác nhận được thay đổi này. Thay đổi vẫn được giữ trên điện thoại này.",
   "notSavedOnPhone": "Không lưu được trên điện thoại này. Thông tin bạn nhập vẫn còn.",
   "pendingUnreadable": "Không đọc được các thay đổi đã lưu trên điện thoại này. Tệp được giữ lại và không thể lưu thay đổi mới.",
   "unsentLost": "{count, plural, other{{count} thay đổi chưa gửi sẽ bị mất.}}",

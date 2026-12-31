@@ -2108,6 +2108,12 @@ abstract class AppLocalizations {
   /// **'Saved on this phone. Not yet sent.'**
   String get savedOnPhone;
 
+  /// No description provided for @changeNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t confirm this change. It is kept on this phone.'**
+  String get changeNotConfirmed;
+
   /// No description provided for @notSavedOnPhone.
   ///
   /// In en, this message translates to:

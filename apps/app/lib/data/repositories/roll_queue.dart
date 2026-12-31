@@ -29,6 +29,11 @@ class RollQueue extends ChangeNotifier {
   final _waiting = <String>{};
   final _refusals = <String, ActionFailure>{};
 
+  /// Whether the change last recorded was kept with a problem, so that it must
+  /// not be announced as recorded.
+  bool get stopped => _stopped;
+  bool _stopped = false;
+
   int get count => _copy.pending.length;
   bool get unreadable => _copy.unreadable;
   Set<String> get rollIds => {
@@ -100,6 +105,9 @@ class RollQueue extends ChangeNotifier {
       } catch (_) {
         // No connection: it is sent by a later sync.
       }
+      _stopped = _copy.pending.any(
+        (change) => change['id'] == id && change['problem'] != null,
+      );
       return _refusals.remove(id);
     } finally {
       _waiting.remove(id);

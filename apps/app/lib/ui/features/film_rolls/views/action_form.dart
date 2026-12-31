@@ -64,7 +64,11 @@ class ActionForm extends StatelessWidget {
         messenger.showSnackBar(
           SnackBar(
             content: Text(
-              rolls.unsent(rollId) ? text.savedOnPhone : savedMessage,
+              action == RollAction.unload && rolls.changeStopped
+                  ? text.changeNotConfirmed
+                  : rolls.unsent(rollId)
+                  ? text.savedOnPhone
+                  : savedMessage,
             ),
           ),
         );

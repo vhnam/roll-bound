@@ -83,6 +83,9 @@ class RollsViewModel extends ChangeNotifier {
 
   bool unsent(String rollId) => _repository.queue.unsent(rollId);
 
+  /// As `RollQueue.stopped`, for the last [act] that was an unload.
+  bool get changeStopped => _repository.queue.stopped;
+
   /// Pending changes may be kept on the phone that cannot be read.
   bool get pendingUnreadable => _repository.queue.unreadable;
 

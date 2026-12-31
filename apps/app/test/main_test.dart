@@ -1533,14 +1533,15 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      Future<void> resume(WidgetTester tester) async {
+      Future<void> resume(WidgetTester tester, {bool settle = true}) async {
         for (final state in [
           AppLifecycleState.inactive,
           AppLifecycleState.resumed,
         ]) {
           tester.binding.handleAppLifecycleStateChanged(state);
         }
-        await tester.pumpAndSettle();
+        // A spinner on screen never settles.
+        await (settle ? tester.pumpAndSettle() : tester.pump());
       }
 
       String status(String id) =>
@@ -1696,6 +1697,28 @@ void main() {
         expect(server.actions, hasLength(1));
         expect(shows(pendingCount, '1'), findsOneWidget);
         expect(store.content, contains('"problem":"unconfirmed"'));
+      });
+
+      testWidgets('does not announce as saved what became uncertain while the '
+          'form was open', (tester) async {
+        await openRolls(tester);
+        await tap(tester, 'roll-id-AAAAA1');
+        await tap(tester, 'action-unload');
+        await tester.enterText(byKey('exposedFrames'), '10');
+        // No answer, and the web has edited the roll meanwhile.
+        server.refusal = http.Response('', 502);
+        final held = server.heldAction = Completer();
+        await tester.tap(byKey('save'));
+        await tester.pump();
+        await tester.pump();
+        await resume(tester, settle: false);
+        server.rolls[0] = {...server.rolls[0], 'version': 2};
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(store.content, contains('"problem":"unconfirmed"'));
+        expect(find.text(text.savedOnPhone), findsNothing);
+        expect(find.text(text.rollUnloaded), findsNothing);
       });
 
       testWidgets('does not send again what it could not save as confirmed', (

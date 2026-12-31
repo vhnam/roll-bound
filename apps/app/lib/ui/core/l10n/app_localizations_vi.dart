@@ -1192,6 +1192,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get savedOnPhone => 'Đã lưu trên điện thoại này. Chưa gửi.';
 
   @override
+  String get changeNotConfirmed =>
+      'Không xác nhận được thay đổi này. Thay đổi vẫn được giữ trên điện thoại này.';
+
+  @override
   String get notSavedOnPhone =>
       'Không lưu được trên điện thoại này. Thông tin bạn nhập vẫn còn.';
 

@@ -1209,6 +1209,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedOnPhone => 'Saved on this phone. Not yet sent.';
 
   @override
+  String get changeNotConfirmed =>
+      'Couldn\'t confirm this change. It is kept on this phone.';
+
+  @override
   String get notSavedOnPhone =>
       'Couldn\'t save on this phone. Your entries are kept.';
 
