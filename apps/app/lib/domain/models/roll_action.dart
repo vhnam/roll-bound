@@ -230,11 +230,13 @@ typedef ActionFailure = ({ActionProblem problem, Set<String> fields});
 /// A kept change that is not sent until the photographer discards it: its
 /// [problem], or [ActionProblem.earlierPending] when an earlier change of the
 /// roll holds it. [action] and [input] are null when the app does not know them.
+/// [titles] names the gear chosen, by ID.
 typedef AttentionChange = ({
   String id,
   String rollId,
   RollAction? action,
   ActionInput? input,
+  Map<String, String> titles,
   ActionProblem problem,
   Set<String> fields,
 });

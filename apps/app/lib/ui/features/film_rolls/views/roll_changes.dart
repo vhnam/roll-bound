@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/domain/models/lens.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/design/buttons.dart';
 import 'package:rollbound/ui/core/design/field_row.dart';
@@ -85,35 +84,28 @@ class _RollChangesState extends State<RollChanges> {
 
   /// What was entered: the request field, its label and value.
   List<(String, String, String?)> _entries(
-    ActionInput? input,
+    AttentionChange change,
     AppLocalizations text,
     String locale,
   ) {
     String? day(String? date) => date == null ? null : formatDate(date, locale);
-    return switch (input) {
-      LoadInput() => [
-        (
-          'cameraId',
-          text.camera,
-          widget.rolls.cameras
-              ?.where((camera) => camera.id == input.cameraId)
-              .firstOrNull
-              ?.title,
-        ),
+    return switch (change.input) {
+      final LoadInput input => [
+        ('cameraId', text.camera, change.titles[input.cameraId]),
         (
           'lensIds',
           text.lenses,
           input.lensIds.isEmpty
               ? null
-              : [
-                  for (final lens in widget.rolls.lenses ?? const <Lens>[])
-                    if (input.lensIds.contains(lens.id)) lens.title,
-                ].join(', '),
+              : input.lensIds
+                    .map((id) => change.titles[id])
+                    .nonNulls
+                    .join(', '),
         ),
         ('loadedDate', text.loadedDate, day(input.loadedDate)),
         ('shootingIso', text.shootingIso, input.shootingIso?.toString()),
       ],
-      UnloadInput() => [
+      final UnloadInput input => [
         ('unloadedDate', text.unloadedDate, day(input.unloadedDate)),
         ('exposedFrames', text.exposedFrames, input.exposedFrames?.toString()),
         ('shootingNotes', text.shootingNotes, input.shootingNotes),
@@ -158,7 +150,7 @@ class _RollChangesState extends State<RollChanges> {
                   ),
                 ),
                 for (final (name, label, value) in _entries(
-                  change.input,
+                  change,
                   text,
                   locale,
                 ))

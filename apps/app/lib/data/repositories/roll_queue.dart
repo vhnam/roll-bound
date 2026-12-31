@@ -91,6 +91,7 @@ class RollQueue extends ChangeNotifier {
           rollId: rollId,
           action: RollAction.values.asNameMap()[body['action']],
           input: actionInputFromJson(body),
+          titles: {...?(change['titles'] as Map?)?.cast<String, String>()},
           problem: problem,
           fields: {...?(change['fields'] as List?)?.cast<String>()},
         ));
@@ -237,6 +238,16 @@ class RollQueue extends ChangeNotifier {
     return roll;
   }
 
+  /// The names of the gear chosen in [body], by ID, as the gear may be deleted
+  /// while the change is kept.
+  Map<String, String> _titles(Map<String, Object?> body) => {
+    if (_item(Collection.cameras, body['cameraId']) case final json?)
+      json['id'] as String: cameraFromJson(json).title,
+    for (final id in (body['lensIds'] ?? const []) as List)
+      if (_item(Collection.lenses, id) case final json?)
+        id as String: lensFromJson(json).title,
+  };
+
   /// Saves the change, then tries to send it. Null when it is recorded, on the
   /// server or only on this phone. A failure means that it was not kept.
   Future<ActionFailure?> record(
@@ -247,10 +258,12 @@ class RollQueue extends ChangeNotifier {
     final id = newId();
     _waiting.add(id);
     try {
+      final body = actionToJson(input, expectedVersion);
       final kept = await _copy.addPending({
         'id': id,
         'rollId': rollId,
-        'body': actionToJson(input, expectedVersion),
+        'body': body,
+        'titles': _titles(body),
         'attempted': false,
       });
       if (!kept) {

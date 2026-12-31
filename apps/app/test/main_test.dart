@@ -2495,6 +2495,30 @@ void main() {
         expect(kept(), hasLength(2));
       });
 
+      testWidgets('shows what was chosen for a refused load after the gear is '
+          'deleted', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await tap(tester, 'roll-id-CCCCC1');
+        await tap(tester, 'action-load');
+        await tap(tester, 'camera-camera-3');
+        await tap(tester, 'lens-plain');
+        await tap(tester, 'save');
+        await back(tester);
+
+        // Deleted on the web since.
+        server.cameras.removeLast();
+        server.lenses = [];
+        server.refusal = http.Response('{"code":"INVALID_INPUT"}', 400);
+        server.online = true;
+        await openRolls(tester);
+
+        await review(tester, 'CCCCC1');
+        expect(shows(byKey('entered-cameraId'), 'Free'), findsOneWidget);
+        expect(shows(byKey('entered-lensIds'), 'plain'), findsOneWidget);
+      });
+
       testWidgets('keeps a refused change and what was entered, and says so on '
           'Home', (tester) async {
         await refusedUnload(tester);

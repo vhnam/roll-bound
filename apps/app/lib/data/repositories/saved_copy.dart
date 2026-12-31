@@ -9,7 +9,7 @@ enum Collection { rolls, cameras, lenses, stocks, labs, scanners }
 
 /// A change not yet confirmed by the server: its `id`, the `rollId`, the `body`
 /// to send, whether it was `attempted`, and the `problem` that stops it from
-/// being sent or applied, if any.
+/// being sent or applied, if any. `titles` names the gear chosen, by ID.
 typedef Change = Map<String, dynamic>;
 
 class _Account {
