@@ -219,17 +219,26 @@ class RollQueue extends ChangeNotifier {
       }
       // Without a code, the answer does not say that nothing was written.
       if (failure.problem == ActionProblem.unconfirmed) continue;
+      final bool saved;
       if (first && _waiting.contains(id)) {
         _refusals[id] = failure;
-        await _copy.removePending(id);
+        saved = await _copy.removePending(id);
       } else {
-        await _copy.updatePending({
+        saved = await _copy.updatePending({
           ...attempted,
           'problem': failure.problem.name,
           'fields': [...failure.fields],
         });
       }
       notifyListeners();
+      if (!saved) {
+        // Kept as tried and not refused, it is sent again after a restart, so
+        // the write is tried once more.
+        // shortcut: if this fails too and the app is closed before any later
+        // write, the change is sent once more.
+        await _copy.save();
+        return;
+      }
       // The roll is read again, as it is not what the change was made on.
       _asked++;
     }

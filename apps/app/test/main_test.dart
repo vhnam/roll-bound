@@ -1800,6 +1800,33 @@ void main() {
         expect(count(tester, 'loaded'), '2');
       });
 
+      testWidgets('stops when a refusal cannot be saved, and does not send it '
+          'again after a restart', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        final held = server.heldAction = Completer();
+        await tester.tap(byKey('send-now'));
+        await tester.pump();
+        await tester.pump();
+        store.failNextWrite = true;
+        held.complete();
+        await tester.pumpAndSettle();
+        expect(server.actions, hasLength(1));
+
+        await openRolls(tester);
+        // Only the other roll's change is sent.
+        expect(server.actions, hasLength(2));
+        expect(status('id-AAAAA1'), 'loaded');
+        expect(status('id-BBBBB1'), 'exposed');
+      });
+
       testWidgets('ignores what the server answers after sign-out', (
         tester,
       ) async {

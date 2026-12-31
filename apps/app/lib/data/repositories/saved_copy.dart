@@ -140,6 +140,12 @@ class SavedCopy {
     return _write(account);
   }
 
+  /// Writes what is held now, after a write that failed.
+  Future<bool> save() async {
+    final account = _account;
+    return account != null && await _write(account);
+  }
+
   /// One write at a time, so that each holds what the ones before it added.
   Future<bool> _write(_Account account, {Change? adding}) =>
       _writing = _writing.then((_) async {
