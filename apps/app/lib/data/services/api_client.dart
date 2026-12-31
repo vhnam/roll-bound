@@ -17,7 +17,7 @@ class ApiClient {
   final _storage = const FlutterSecureStorage();
   final _cookies = <String, String>{};
 
-  /// Counts cleared sessions, so that a late answer cannot change the cookies.
+  /// Counts cleared sessions, so that a late answer cannot change the session.
   int _clears = 0;
 
   /// Called, and awaited, when the server answers 401.
@@ -99,7 +99,10 @@ class ApiClient {
       }
     }
     if (setCookies.isNotEmpty) await _saveCookies();
-    if (response.statusCode == 401) await onUnauthorized?.call();
+    // A cleared session's late answer must not end the one that followed.
+    if (response.statusCode == 401 && clears == _clears) {
+      await onUnauthorized?.call();
+    }
     return response;
   }
 
