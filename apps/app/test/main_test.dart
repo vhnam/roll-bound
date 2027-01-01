@@ -226,6 +226,12 @@ class FakeServer {
   /// Holds the sign-out answer back; the session has ended when it was asked.
   Completer<void>? heldSignOut;
 
+  /// Holds the language answer back.
+  Completer<void>? heldLanguage;
+
+  /// Holds the archive answer back.
+  Completer<void>? heldArchive;
+
   /// Answers the email sign-in with this status instead.
   int? signInStatus;
 
@@ -306,6 +312,9 @@ class FakeServer {
         return http.Response('', 204);
       case '/api/account/archive':
         alive = false;
+        final hold = heldArchive;
+        heldArchive = null;
+        await hold?.future;
         return http.Response('', 204);
       case '/api/auth/delete-user':
         if ((jsonDecode(request.body) as Map)['password'] != password) {
@@ -317,6 +326,7 @@ class FakeServer {
         if (!alive) return http.Response('{}', 401);
         if (languageFails) return http.Response('{}', 500);
         language = (jsonDecode(request.body) as Map)['language'] as String;
+        await heldLanguage?.future;
         return http.Response('', 204);
       case '/api/film-rolls':
         await held?.future;
@@ -1039,6 +1049,31 @@ void main() {
 
     expect(locale(tester), 'vi');
     expect(await const FlutterSecureStorage().read(key: 'language'), 'vi');
+  });
+
+  testWidgets("ignores an ended session's language save that answers late", (
+    tester,
+  ) async {
+    server.language = 'en';
+    await open(tester);
+    await signIn(tester);
+    await tap(tester, 'menu');
+    await tap(tester, 'settings');
+    final held = server.heldLanguage = Completer();
+    await tester.tap(find.byKey(const Key('language-vi')));
+    await tester.pump();
+    server.alive = false;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    // Signing in as another account, which keeps English.
+    server.userId = 'user-2';
+    server.language = 'en';
+    await signIn(tester);
+    held.complete();
+    await tester.pumpAndSettle();
+
+    expect(locale(tester), 'en');
   });
 
   Finder row(String shortId) => find.byKey(Key('roll-id-$shortId'));
@@ -2084,6 +2119,33 @@ void main() {
         expect(server.actions, hasLength(1));
         expect(byKey('discard-others'), findsOneWidget);
         expect(store.content, contains('"rollId"'));
+      });
+
+      testWidgets("keeps the next account when an ended session's archive "
+          'answers late', (tester) async {
+        await openRolls(tester);
+        final held = server.heldArchive = Completer();
+        await tap(tester, 'menu');
+        await tap(tester, 'profile');
+        await tap(tester, 'manage-account');
+        await tester.scrollUntilVisible(
+          byKey('archive'),
+          100,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tap(tester, 'archive');
+        await tester.tap(byKey('confirm-close'));
+        await tester.pump();
+        server.alive = false;
+        await resume(tester, settle: false);
+        await tester.pump(const Duration(seconds: 1));
+        server.userId = 'user-2';
+        await signIn(tester);
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(signedIn(), findsOneWidget);
+        expect(store.content, contains('user-2'));
       });
 
       testWidgets('keeps a file that cannot be read and says so', (

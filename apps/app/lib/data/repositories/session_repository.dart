@@ -168,6 +168,7 @@ class SessionRepository extends ChangeNotifier {
 
   /// Saves it to the account. False leaves the previous language.
   Future<bool> setLanguage(String value) async {
+    final ends = _ends;
     try {
       final response = await _api.put('/api/account/language', {
         'language': value,
@@ -176,6 +177,8 @@ class SessionRepository extends ChangeNotifier {
     } catch (_) {
       return false;
     }
+    // Another account may be signed in by now: its language stays.
+    if (ends != _ends) return false;
     _languageSaves++;
     language = value;
     notifyListeners();
@@ -289,8 +292,11 @@ class SessionRepository extends ChangeNotifier {
     AccountClosed result,
     Future<http.Response> Function() request,
   ) async {
+    final ends = _ends;
     final failure = await _account(request);
     if (failure != null) return failure;
+    // The session ended meanwhile and another was signed in: it is left alone.
+    if (ends != _ends && _api.hasCookies) return null;
     closed = result;
     try {
       await _google.signOut();
