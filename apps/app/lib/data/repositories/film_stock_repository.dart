@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:rollbound/data/models/film_stock_json.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
+import 'package:rollbound/domain/models/collection.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 
 /// The film stocks the account sees. It only reads them.

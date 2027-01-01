@@ -8,6 +8,7 @@ import 'package:rollbound/data/models/new_rolls_json.dart';
 import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
+import 'package:rollbound/domain/models/collection.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/new_id.dart';

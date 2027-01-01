@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/services/google_auth.dart';
+import 'package:rollbound/domain/models/collection.dart';
 import 'package:rollbound/domain/models/session.dart';
 
 const _userKey = 'user';

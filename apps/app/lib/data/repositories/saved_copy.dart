@@ -1,11 +1,9 @@
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/services/local_store.dart';
+import 'package:rollbound/domain/models/collection.dart';
 
 /// A list from the phone's copy, and when the server answered it.
 typedef Copied<T> = ({List<T> list, DateTime readAt});
-
-/// The lists that the phone keeps a copy of.
-enum Collection { rolls, cameras, lenses, stocks, labs, scanners }
 
 /// A change not yet confirmed by the server: its `id`, the `body` to send,
 /// whether it was `attempted`, and the `problem` that stops it from being sent

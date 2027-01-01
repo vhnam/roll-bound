@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rollbound/data/repositories/saved_copy.dart';
+import 'package:rollbound/domain/models/collection.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/saved_copy_time.dart';
 import 'package:rollbound/ui/core/design/empty_state.dart';

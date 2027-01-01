@@ -3,6 +3,7 @@ import 'package:rollbound/data/models/lens_json.dart';
 import 'package:rollbound/data/repositories/roll_queue.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/domain/models/camera.dart';
+import 'package:rollbound/domain/models/collection.dart';
 import 'package:rollbound/domain/models/lens.dart';
 
 /// The account's cameras and lenses on the server. It only reads them.

@@ -3,6 +3,7 @@ import 'package:rollbound/data/models/lab_json.dart';
 import 'package:rollbound/data/models/scanner_json.dart';
 import 'package:rollbound/data/repositories/roll_queue.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
+import 'package:rollbound/domain/models/collection.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
 import 'package:rollbound/domain/models/scanner.dart';
