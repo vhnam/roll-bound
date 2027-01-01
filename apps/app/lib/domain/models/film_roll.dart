@@ -69,7 +69,10 @@ class FilmRoll {
     required this.scans,
   });
 
-  final String id, shortId, createdAt, status, format, stockBrand, stockName;
+  final String id, createdAt, status, format, stockBrand, stockName;
+
+  /// Null for a roll not yet sent: the server assigns it.
+  final String? shortId;
   final String filmStockId;
   final String? stockManufacturer, notes, receivedDate, source, process;
   final String? developmentLabId;

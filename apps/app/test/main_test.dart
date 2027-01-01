@@ -4839,75 +4839,208 @@ void main() {
         expect(server.adds.single['expiryYear'], 2027);
       });
 
-      testWidgets('reuses the roll IDs on a retry', (tester) async {
+      Future<void> resume(WidgetTester tester) async {
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> leaveScreen(WidgetTester tester) async {
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+      }
+
+      /// Adds [quantity] rolls with no connection, and returns to the list.
+      Future<void> addOffline(WidgetTester tester, [int quantity = 2]) async {
+        await openForm(tester);
+        await fill(tester);
+        await enter(tester, 'quantity', '$quantity');
+        server.online = false;
+        await tap(tester, 'save');
+      }
+
+      /// The IDs that the pending add chose.
+      List<String> chosenIds() {
+        final kept = jsonDecode(store.content!) as Map<String, dynamic>;
+        final body = (kept['pending'] as List).first['body'] as Map;
+        return (body['ids'] as List).cast<String>();
+      }
+
+      /// Opens the Load form of a roll, from a list on screen, and saves.
+      Future<void> load(WidgetTester tester, String id) async {
+        await tap(tester, 'roll-$id');
+        await tap(tester, 'action-load');
+        await tap(tester, 'camera-camera-1');
+        await tap(tester, 'save');
+        await leaveScreen(tester);
+      }
+
+      testWidgets('shows rolls added offline as pending, with no short ID', (
+        tester,
+      ) async {
+        await addOffline(tester);
+
+        expect(byKey('rolls-added'), findsOneWidget);
+        expect(find.text(text.savedOnPhone), findsOneWidget);
+        expect(byKey('pending-roll'), findsNWidgets(2));
+        expect(find.textContaining(text.shortIdPending), findsNWidgets(2));
+        await leaveScreen(tester);
+        expect(count(tester, 'inStock'), '2');
+
+        // Closed and opened again, still with no connection.
+        await open(tester);
+        await tap(tester, 'nav-rolls');
+        expect(count(tester, 'inStock'), '2');
+        await tap(tester, 'roll-${chosenIds().first}');
+        expect(find.text(text.shortIdPending), findsOneWidget);
+        expect(byKey('action-load'), findsOneWidget);
+      });
+
+      testWidgets('loads a roll added offline, and sends the add first', (
+        tester,
+      ) async {
+        await addOffline(tester, 1);
+        await leaveScreen(tester);
+        final id = chosenIds().single;
+        await load(tester, id);
+        expect(count(tester, 'loaded'), '1');
+        expect(server.adds, isEmpty);
+
+        server
+          ..online = true
+          ..requests.clear();
+        await resume(tester);
+
+        expect(
+          [
+            for (final request in server.requests)
+              if (request.method == 'POST') request.url.path,
+          ],
+          ['/api/film-rolls', '/api/film-rolls/$id/actions'],
+        );
+        expect(server.adds.single['ids'], [id]);
+        expect(server.actions.single['expectedVersion'], 1);
+        expect(server.rolls.single['status'], 'loaded');
+        expect(byKey('pending-count'), findsNothing);
+        expect(count(tester, 'loaded'), '1');
+      });
+
+      testWidgets('takes a lost add whose rolls all exist for sent', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await fill(tester);
+        await enter(tester, 'quantity', '2');
+        server.loseNextAnswer = true;
+        await tap(tester, 'save');
+        expect(byKey('rolls-added'), findsOneWidget);
+        await resume(tester);
+
+        expect(server.adds, hasLength(1));
+        expect(server.rolls, hasLength(2));
+        expect(byKey('pending-roll'), findsNothing);
+        expect(find.textContaining('NEW0'), findsOneWidget);
+      });
+
+      testWidgets('sends a lost add again with the same IDs when no roll '
+          'exists', (tester) async {
         await openForm(tester);
         await fill(tester);
         await enter(tester, 'quantity', '2');
         server.loseNext = true;
         await tap(tester, 'save');
-        expect(byKey('failure-unconfirmed'), findsOneWidget);
-        await tap(tester, 'check');
-        expect(byKey('failure-unchanged'), findsOneWidget);
+        expect(byKey('pending-roll'), findsNWidgets(2));
+        await resume(tester);
 
-        await tap(tester, 'save');
         expect(server.adds, hasLength(2));
         expect(server.adds.last['ids'], server.adds.first['ids']);
         expect(server.rolls, hasLength(2));
+        expect(byKey('pending-roll'), findsNothing);
       });
 
-      testWidgets('takes rolls read back as added for saved', (tester) async {
-        await openForm(tester);
-        await fill(tester);
-        server.loseNextAnswer = true;
+      for (final (name, change) in <(String, void Function(FakeServer server))>[
+        (
+          'has other entries',
+          (server) => server.rolls = [
+            {...server.rolls.first, 'source': 'elsewhere'},
+            server.rolls.last,
+          ],
+        ),
+        (
+          'was changed since',
+          (server) => server.rolls = [
+            {...server.rolls.first, 'version': 2},
+            server.rolls.last,
+          ],
+        ),
+        ('is missing', (server) => server.rolls = [server.rolls.first]),
+      ]) {
+        testWidgets('does not send a lost add again when a roll $name', (
+          tester,
+        ) async {
+          await openForm(tester);
+          await fill(tester);
+          await enter(tester, 'quantity', '2');
+          server.loseNextAnswer = true;
+          await tap(tester, 'save');
+          change(server);
+          await resume(tester);
+
+          expect(server.adds, hasLength(1));
+          await leaveScreen(tester);
+          await tap(tester, 'nav-home');
+          expect(find.text(text.addUncertain), findsOneWidget);
+          expect(byKey('pending-count'), findsNothing);
+        });
+      }
+
+      testWidgets('holds the later changes of all the rolls of a refused add, '
+          'and shows them before it is discarded', (tester) async {
+        await addOffline(tester);
+        await leaveScreen(tester);
+        final [first, second] = chosenIds();
+        await load(tester, first);
+        await tap(tester, 'roll-$second');
+        await tap(tester, 'action-discard');
+        await tester.enterText(byKey('reason'), 'fogged');
         await tap(tester, 'save');
+        await leaveScreen(tester);
 
-        expect(byKey('rolls-added'), findsOneWidget);
-        expect(server.rolls, hasLength(1));
-      });
-
-      testWidgets('checks a lost add before anything is sent again', (
-        tester,
-      ) async {
-        await openForm(tester);
-        await fill(tester);
         server
-          ..loseNextAnswer = true
-          ..rollsFail = true;
-        await tap(tester, 'save');
-        expect(byKey('failure-unconfirmed'), findsOneWidget);
-        expect(tester.widget<FilledButton>(byKey('save')).onPressed, isNull);
+          ..online = true
+          ..refusal = http.Response(
+            '{"code":"INVALID_INPUT","fields":{"filmStockId":"No."}}',
+            400,
+          );
+        await resume(tester);
 
-        server.rollsFail = false;
-        // Entries edited since do not describe what was sent.
-        await enter(tester, 'quantity', '5');
-        await enter(tester, 'stock', 'something else');
-        await tap(tester, 'check');
-        expect(
-          find.text(text.rollsAdded(1, 'Kodak Portra 400 · 120')),
-          findsOneWidget,
-        );
         expect(server.adds, hasLength(1));
-      });
+        expect(server.actions, isEmpty);
+        expect(count(tester, 'all'), '0');
+        await tap(tester, 'nav-home');
+        expect(find.text(text.changeInvalid), findsOneWidget);
+        expect(find.text(text.changeHeldReason), findsNWidgets(2));
 
-      testWidgets('adds nothing more when other entries were already added', (
-        tester,
-      ) async {
-        await openForm(tester);
-        await fill(tester);
-        server
-          ..loseNextAnswer = true
-          ..rollsFail = true;
-        await tap(tester, 'save');
-        // The check reads a roll with a source other than the one now asked.
-        server.rolls = [
-          {...server.rolls.single, 'source': 'elsewhere'},
-        ];
-        server.rollsFail = false;
-        await tap(tester, 'check');
+        await tester.tap(find.text(text.changeInvalid));
+        await tester.pumpAndSettle();
+        expect(byKey('refused-filmStockId'), findsOneWidget);
+        expect(byKey('entered-ids'), findsOneWidget);
+        expect(byKey('roll-gone'), findsNothing);
+        // The add, above the load of this roll.
+        await tester.tap(byKey('discard-change').first);
+        await tester.pumpAndSettle();
+        expect(byKey('dependent-load'), findsOneWidget);
+        expect(byKey('dependent-discard'), findsOneWidget);
+        await tap(tester, 'confirm-discard-change');
+        await leaveScreen(tester);
 
-        expect(byKey('failure-alreadyAdded'), findsOneWidget);
-        expect(tester.widget<FilledButton>(byKey('save')).onPressed, isNull);
-        expect(server.rolls, hasLength(1));
+        expect(find.text(text.changeInvalid), findsNothing);
+        expect(find.text(text.changeHeldReason), findsNWidgets(2));
+        expect(server.actions, isEmpty);
       });
 
       testWidgets('shows what the server refuses and keeps the entries', (
@@ -4933,25 +5066,6 @@ void main() {
         // Not settled: the spinner of a save in flight never does.
         await tester.pump(const Duration(seconds: 1));
       }
-
-      testWidgets('asks before leaving an unconfirmed save', (tester) async {
-        await openForm(tester);
-        await fill(tester);
-        server.loseNext = true;
-        await tap(tester, 'save');
-        // Checking found nothing, but the save can still arrive.
-        await tap(tester, 'check');
-
-        await back(tester);
-        expect(find.text(text.leaveUnconfirmed), findsOneWidget);
-        await tap(tester, 'stay');
-        expect(byKey('save'), findsOneWidget);
-
-        await back(tester);
-        await tap(tester, 'leave');
-        expect(byKey('save'), findsNothing);
-        expect(byKey('add-rolls'), findsOneWidget);
-      });
 
       /// Saves with the answer held back.
       Future<Completer<void>> saveHeld(WidgetTester tester) async {

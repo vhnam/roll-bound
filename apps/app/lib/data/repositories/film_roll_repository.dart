@@ -1,22 +1,16 @@
 import 'package:rollbound/data/models/film_roll_json.dart';
 import 'package:rollbound/data/models/lab_json.dart';
-import 'package:rollbound/data/models/new_rolls_json.dart';
-import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/models/scanner_json.dart';
 import 'package:rollbound/data/repositories/roll_queue.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
-import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/lab.dart';
-import 'package:rollbound/domain/models/new_rolls.dart';
-import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/domain/models/scanner.dart';
 
 /// The account's film rolls on the server, and the labs and scanners that their forms choose from.
 class FilmRollRepository {
-  FilmRollRepository(this._api, this._copy, this.queue);
+  FilmRollRepository(this._copy, this.queue);
 
-  final ApiClient _api;
   final SavedCopy _copy;
 
   /// The changes not yet confirmed by the server.
@@ -37,7 +31,15 @@ class FilmRollRepository {
       Collection.rolls,
       (json) => filmRollFromJson(changed[json['id']] ?? json),
     );
-    if (kept != null) _sortNewestFirst(kept.list);
+    if (kept != null) {
+      // The rolls of the pending adds are in no copy yet.
+      final copied = {for (final roll in kept.list) roll.id};
+      kept.list.addAll([
+        for (final MapEntry(:key, :value) in changed.entries)
+          if (!copied.contains(key)) filmRollFromJson(value),
+      ]);
+      _sortNewestFirst(kept.list);
+    }
     return kept;
   }
 
@@ -61,13 +63,4 @@ class FilmRollRepository {
   /// [fetchScanners] as last read on this phone.
   Copied<Scanner>? savedScanners() =>
       _copy.saved(Collection.scanners, scannerFromJson);
-
-  /// Null when the server added the rolls, else why it refused: it adds all of
-  /// them or none. Throws when there is no answer, so that they may or may not
-  /// be added.
-  Future<ActionFailure?> add(NewRolls input) async {
-    final response = await _api.post('/api/film-rolls', newRollsToJson(input));
-    if (response.statusCode == 200 || response.statusCode == 201) return null;
-    return failureFromResponse(response);
-  }
 }

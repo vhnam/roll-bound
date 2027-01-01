@@ -424,17 +424,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get saveFailed =>
-      'Chưa rõ thay đổi đã được lưu hay chưa. Thông tin đã nhập vẫn được giữ. Hãy thử lại.';
-
-  @override
-  String get saveUncertain =>
-      'Chưa rõ thay đổi đã được lưu hay chưa. Hãy kiểm tra trước khi thử lại.';
-
-  @override
-  String get checkSave => 'Kiểm tra kết quả lưu';
-
-  @override
   String get rollChanged =>
       'Thông tin cuộn phim đã thay đổi. Hãy kiểm tra trước khi thử lại.';
 
@@ -1284,4 +1273,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get discardFailed =>
       'Không bỏ được thay đổi. Thay đổi vẫn được giữ trên điện thoại này.';
+
+  @override
+  String get shortIdPending => 'ID được cấp khi gửi';
+
+  @override
+  String get addUncertain =>
+      'Không xác nhận được các cuộn phim này. Một số có thể đã được thêm. Hãy kiểm tra Cuộn phim trước khi thêm tiếp.';
 }

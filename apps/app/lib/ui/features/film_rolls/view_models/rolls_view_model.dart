@@ -93,7 +93,7 @@ class RollsViewModel extends ChangeNotifier {
 
   bool unsent(String rollId) => _repository.queue.unsent(rollId);
 
-  /// As `RollQueue.stopped`, for the last [act].
+  /// As `RollQueue.stopped`, for the last [act] or [add].
   ActionProblem? get changeStopped => _repository.queue.stopped;
 
   /// Pending changes may be kept on the phone that cannot be read.
@@ -188,57 +188,15 @@ class RollsViewModel extends ChangeNotifier {
   Future<void> loadLabs() => _labs.load();
   Future<void> loadScanners() => _scanners.load();
 
-  /// Adds rolls In stock. [triedIds] are the IDs of this and every earlier try.
-  /// Null when the rolls are added. Otherwise they are read again, so that an
-  /// answer that was lost is never mistaken for rolls that were not added.
-  Future<ActionFailure?> add(NewRolls input, List<String> triedIds) async {
-    ActionFailure? failure;
-    try {
-      failure = await _repository.add(input);
-    } catch (_) {
-      failure = _failed(ActionProblem.unconfirmed);
-    }
-    if (failure != null) return _settleAdd(input, triedIds, failure);
-    await load();
-    return null;
-  }
-
-  /// Reads whether an add with an unknown result was recorded. It sends nothing.
-  Future<ActionFailure?> checkAdd(NewRolls input, List<String> triedIds) =>
-      _settleAdd(input, triedIds, _failed(ActionProblem.unchanged));
-
-  Future<ActionFailure?> _settleAdd(
-    NewRolls input,
-    List<String> triedIds,
-    ActionFailure failure,
-  ) async {
-    if (!await load()) {
-      return switch (failure.problem) {
-        ActionProblem.unchanged ||
-        ActionProblem.alreadyAdded => _failed(ActionProblem.unconfirmed),
-        _ => failure,
-      };
-    }
-    final added = [
-      for (final roll in _rolls.list!)
-        if (triedIds.contains(roll.id)) roll,
-    ];
-    if (added.isEmpty) return failure;
-    final recorded =
-        added.length == input.ids.length &&
-        added.every(
-          (roll) => input.ids.contains(roll.id) && input.isRecordedOn(roll),
-        );
-    return recorded ? null : _failed(ActionProblem.alreadyAdded);
-  }
+  /// Adds rolls In stock, on the server or, with no connection, on this phone.
+  /// Null when they are kept.
+  Future<ActionFailure?> add(NewRolls input) =>
+      _repository.queue.recordAdd(input);
 
   /// Records an action against the version of the roll shown, on the server or,
   /// with no connection, on this phone. Null when it is kept.
   Future<ActionFailure?> act(String rollId, ActionInput input) =>
       _repository.queue.record(rollId, roll(rollId)!.version, input);
-
-  ActionFailure _failed(ActionProblem problem) =>
-      (problem: problem, fields: const <String>{});
 
   void _notify() {
     _shown = null;

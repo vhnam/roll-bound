@@ -6,6 +6,8 @@ import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/roll_action.dart';
+import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/expiring_screen.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
@@ -87,19 +89,22 @@ class HomeScreen extends StatelessWidget {
           children: [
             for (final change in attention)
               ListTile(
-                title: Text(switch (rolls.roll(change.rollId)) {
-                  final roll? => '${rollTitle(text, roll)} · ${roll.shortId}',
-                  null => text.rollGone,
-                }),
+                title: Text(_changeTitle(text, change)),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (change.action case final action?)
                       Text(actionLabel(text, action)),
-                    Text(attentionReason(text, change.problem)),
+                    if (change.added != null) Text(text.addRolls),
+                    Text(
+                      change.added != null &&
+                              change.problem == ActionProblem.unconfirmed
+                          ? text.addUncertain
+                          : attentionReason(text, change.problem),
+                    ),
                   ],
                 ),
-                onTap: () => openRoll(context, rolls, change.rollId),
+                onTap: () => openRoll(context, rolls, change.rollIds.first),
               ),
           ],
         ),
@@ -152,6 +157,23 @@ class HomeScreen extends StatelessWidget {
           child: section,
         ),
     ];
+  }
+
+  /// The roll of a change that needs attention, or what an add that was not
+  /// sent would add.
+  String _changeTitle(AppLocalizations text, AttentionChange change) {
+    final id = change.rollIds.first;
+    if (rolls.roll(id) case final roll?) {
+      return '${rollTitle(text, roll)} · ${roll.shortId ?? text.shortIdPending}';
+    }
+    final add = rolls.attention
+        .where((other) => other.added != null && other.rollIds.contains(id))
+        .firstOrNull;
+    if (add?.added case final added?) {
+      return '${add!.titles[added.filmStockId]} · '
+          '${formatLabel(text, added.format)}';
+    }
+    return text.rollGone;
   }
 
   /// The web's row of counts, two to a row on a phone.
@@ -269,7 +291,10 @@ class HomeScreen extends StatelessWidget {
                 title: Text(rollTitle(text, roll)),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [Text(roll.shortId), ...details(roll)],
+                  children: [
+                    Text(roll.shortId ?? text.shortIdPending),
+                    ...details(roll),
+                  ],
                 ),
                 onTap: () => openRoll(context, rolls, roll.id),
               ),

@@ -150,7 +150,7 @@ class _MainAppState extends State<MainApp> {
             ),
             SessionStatus.signedIn => SignedInScreen(
               createViewModel: () => RollsViewModel(
-                repository: FilmRollRepository(_api, _copy, _queue),
+                repository: FilmRollRepository(_copy, _queue),
                 stockRepository: _stocks,
                 gearRepository: _gear,
                 session: _session,

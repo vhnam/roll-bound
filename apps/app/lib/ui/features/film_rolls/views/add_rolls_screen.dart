@@ -26,8 +26,6 @@ class AddRollsScreen extends StatefulWidget {
 }
 
 class _AddRollsScreenState extends State<AddRollsScreen> {
-  /// Every roll ID this form has sent. A retry sends the same ones again.
-  final _triedIds = <String>[];
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   final _quantity = TextEditingController(text: '1');
@@ -79,11 +77,8 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
 
   NewRolls _input() {
     final quantity = int.parse(_quantity.text.trim());
-    while (_triedIds.length < quantity) {
-      _triedIds.add(newId());
-    }
     return NewRolls(
-      ids: _triedIds.sublist(0, quantity),
+      ids: List.generate(quantity, (_) => newId()),
       filmStockId: _stock!.id,
       format: _format!,
       exposureCapacity: int.tryParse(_capacity.text.trim()),
@@ -107,13 +102,10 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
       savedAt: () => widget.rolls.stocksSavedAt,
       request: () {
         final input = _input();
-        // As sent: the fields stay editable while the result is unknown.
+        // As sent: the fields stay editable during the save.
         _sentTitle = stockTitle(text, _stock!.brand, _stock!.name, _format!);
         _lastIds = input.ids;
-        return (
-          send: () => widget.rolls.add(input, _triedIds),
-          check: () => widget.rolls.checkAdd(input, _triedIds),
-        );
+        return () => widget.rolls.add(input);
       },
       onSaved: (context) => Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(

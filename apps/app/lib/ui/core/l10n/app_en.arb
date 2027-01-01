@@ -204,9 +204,6 @@
       }
     }
   },
-  "saveFailed": "Couldn't confirm the save. Your entries are kept. Try again.",
-  "saveUncertain": "The save could not be confirmed. Check again before retrying.",
-  "checkSave": "Check save",
   "rollChanged": "This roll changed elsewhere. Review it before trying again.",
   "cameraInUse": "This camera already has a roll loaded.",
   "actionNotAllowed": "This action is not available.",
@@ -514,5 +511,7 @@
   "discardUncertain": "This change may already have been recorded. Discarding it does not undo that.",
   "laterHeld": "These later changes will be held:",
   "discardNeedsConnection": "Connect to check the roll on the server before discarding.",
-  "discardFailed": "Couldn't discard the change. It is still kept on this phone."
+  "discardFailed": "Couldn't discard the change. It is still kept on this phone.",
+  "shortIdPending": "ID assigned when sent",
+  "addUncertain": "These rolls could not be confirmed. Some may already have been added. Check Film rolls before adding more."
 }

@@ -435,17 +435,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get saveFailed =>
-      'Couldn\'t confirm the save. Your entries are kept. Try again.';
-
-  @override
-  String get saveUncertain =>
-      'The save could not be confirmed. Check again before retrying.';
-
-  @override
-  String get checkSave => 'Check save';
-
-  @override
   String get rollChanged =>
       'This roll changed elsewhere. Review it before trying again.';
 
@@ -1305,4 +1294,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get discardFailed =>
       'Couldn\'t discard the change. It is still kept on this phone.';
+
+  @override
+  String get shortIdPending => 'ID assigned when sent';
+
+  @override
+  String get addUncertain =>
+      'These rolls could not be confirmed. Some may already have been added. Check Film rolls before adding more.';
 }

@@ -11,7 +11,7 @@ Money? moneyFromJson(Object? json) => json == null
 
 FilmRoll filmRollFromJson(Map<String, dynamic> json) => FilmRoll(
   id: json['id'] as String,
-  shortId: json['shortId'] as String,
+  shortId: json['shortId'] as String?,
   createdAt: json['createdAt'] as String,
   status: json['status'] as String,
   version: json['version'] as int,

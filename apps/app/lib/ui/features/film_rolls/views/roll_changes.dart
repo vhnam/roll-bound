@@ -57,9 +57,13 @@ class _RollChangesState extends State<RollChanges> {
             if (later.isNotEmpty) Text(text.laterHeld),
             for (final held in later)
               if (held.action case final action?)
-                Text(
-                  actionLabel(text, action),
-                  key: Key('dependent-${action.name}'),
+                // Rolls of one add can have the same action.
+                KeyedSubtree(
+                  key: ValueKey(held.id),
+                  child: Text(
+                    actionLabel(text, action),
+                    key: Key('dependent-${action.name}'),
+                  ),
                 ),
           ],
         ),
@@ -83,6 +87,10 @@ class _RollChangesState extends State<RollChanges> {
     messenger.showSnackBar(SnackBar(content: Text(text.discardFailed)));
   }
 
+  /// Whether the server refused the entry, or a part of it.
+  bool _refused(AttentionChange change, String name) =>
+      change.fields.any((field) => field == name || field.startsWith('$name.'));
+
   /// What was entered: the request field, its label and value.
   List<(String, String, String?)> _entries(
     AttentionChange change,
@@ -94,6 +102,22 @@ class _RollChangesState extends State<RollChanges> {
         cost == null ? null : formatMoney(cost.amount, cost.currency, locale);
     String? process(String? code) =>
         code == null ? null : text.processName(selectKey(code));
+    if (change.added case final added?) {
+      return [
+        ('filmStockId', text.filmStock, change.titles[added.filmStockId]),
+        ('format', text.format, formatLabel(text, added.format)),
+        ('ids', text.quantity, '${added.ids.length}'),
+        (
+          'exposureCapacity',
+          text.exposureCapacity,
+          added.exposureCapacity?.toString(),
+        ),
+        ('expiryYear', text.expiryYear, added.expiryYear?.toString()),
+        ('expiryMonth', text.expiryMonth, added.expiryMonth?.toString()),
+        ('source', text.source, added.source),
+        ('purchasePrice', text.price, money(added.purchasePrice)),
+      ];
+    }
     final roll = widget.rolls.roll(widget.rollId);
     // An empty entry where the roll has a value is an edit too.
     String? orCleared(String? entered, Object? recorded) =>
@@ -199,9 +223,10 @@ class _RollChangesState extends State<RollChanges> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).languageCode;
+    final attention = widget.rolls.attention;
     final changes = [
-      for (final change in widget.rolls.attention)
-        if (change.rollId == widget.rollId) change,
+      for (final change in attention)
+        if (change.rollIds.contains(widget.rollId)) change,
     ];
     final reviewed = _asked && widget.rolls.rollsCurrent;
     const padding = EdgeInsets.symmetric(
@@ -211,7 +236,7 @@ class _RollChangesState extends State<RollChanges> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, change) in changes.indexed)
+        for (final change in changes)
           Padding(
             key: ValueKey(change.id),
             padding: const EdgeInsets.only(bottom: Space.lg),
@@ -219,6 +244,8 @@ class _RollChangesState extends State<RollChanges> {
               title: switch (change.action) {
                 final action? =>
                   '${text.needsAttention}: ${actionLabel(text, action)}',
+                null when change.added != null =>
+                  '${text.needsAttention}: ${text.addRolls}',
                 null => text.needsAttention,
               },
               divided: true,
@@ -226,7 +253,10 @@ class _RollChangesState extends State<RollChanges> {
                 Padding(
                   padding: padding,
                   child: Text(
-                    attentionReason(text, change.problem),
+                    change.added != null &&
+                            change.problem == ActionProblem.unconfirmed
+                        ? text.addUncertain
+                        : attentionReason(text, change.problem),
                     key: Key('reason-${change.problem.name}'),
                   ),
                 ),
@@ -236,7 +266,7 @@ class _RollChangesState extends State<RollChanges> {
                   locale,
                 ))
                   // A refused entry is named, even one left empty.
-                  if (value != null || change.fields.contains(name))
+                  if (value != null || _refused(change, name))
                     FieldRow(
                       key: Key('entered-$name'),
                       label: label,
@@ -245,7 +275,7 @@ class _RollChangesState extends State<RollChanges> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(value ?? text.notRecorded),
-                          if (change.fields.contains(name))
+                          if (_refused(change, name))
                             Text(
                               text.invalidValue,
                               key: Key('refused-$name'),
@@ -267,7 +297,19 @@ class _RollChangesState extends State<RollChanges> {
                       OutlinedButton(
                         key: const Key('discard-change'),
                         onPressed: reviewed
-                            ? () => _discard(change, changes.sublist(index + 1))
+                            ? () => _discard(
+                                change,
+                                // On the other rolls of an add too.
+                                [
+                                  for (final later in attention.skip(
+                                    attention.indexOf(change) + 1,
+                                  ))
+                                    if (later.rollIds.any(
+                                      change.rollIds.contains,
+                                    ))
+                                      later,
+                                ],
+                              )
                             : null,
                         child: Text(text.discardChange),
                       ),

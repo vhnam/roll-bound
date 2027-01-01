@@ -52,8 +52,7 @@ class ActionForm extends StatelessWidget {
       canSave: () => actionsFor(rolls.roll(rollId)!.status).contains(action),
       request: () {
         final entries = input();
-        // A lost answer is settled by the queue, so there is nothing to check.
-        return (send: () => rolls.act(rollId, entries), check: null);
+        return () => rolls.act(rollId, entries);
       },
       onSaved: (context) {
         final messenger = ScaffoldMessenger.of(context);
@@ -73,7 +72,7 @@ class ActionForm extends StatelessWidget {
         final roll = rolls.roll(rollId)!;
         return [
           Text(
-            '${rollTitle(text, roll)}\n${roll.shortId}',
+            '${rollTitle(text, roll)}\n${roll.shortId ?? text.shortIdPending}',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           // The version shown: it changes under a conflict.
@@ -81,7 +80,9 @@ class ActionForm extends StatelessWidget {
             roll: roll,
             today: rolls.today,
             pending: rolls.pendingRolls.contains(rollId),
-            attention: rolls.attention.any((change) => change.rollId == rollId),
+            attention: rolls.attention.any(
+              (change) => change.rollIds.contains(rollId),
+            ),
           ),
           ...fields(context, errorFor),
         ];

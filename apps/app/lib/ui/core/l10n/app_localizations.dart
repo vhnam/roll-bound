@@ -800,24 +800,6 @@ abstract class AppLocalizations {
   /// **'Enter a whole number from {min} to {max}.'**
   String numberBetween(int min, int max);
 
-  /// No description provided for @saveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t confirm the save. Your entries are kept. Try again.'**
-  String get saveFailed;
-
-  /// No description provided for @saveUncertain.
-  ///
-  /// In en, this message translates to:
-  /// **'The save could not be confirmed. Check again before retrying.'**
-  String get saveUncertain;
-
-  /// No description provided for @checkSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Check save'**
-  String get checkSave;
-
   /// No description provided for @rollChanged.
   ///
   /// In en, this message translates to:
@@ -2257,6 +2239,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t discard the change. It is still kept on this phone.'**
   String get discardFailed;
+
+  /// No description provided for @shortIdPending.
+  ///
+  /// In en, this message translates to:
+  /// **'ID assigned when sent'**
+  String get shortIdPending;
+
+  /// No description provided for @addUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'These rolls could not be confirmed. Some may already have been added. Check Film rolls before adding more.'**
+  String get addUncertain;
 }
 
 class _AppLocalizationsDelegate

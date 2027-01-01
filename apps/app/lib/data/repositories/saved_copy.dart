@@ -7,9 +7,11 @@ typedef Copied<T> = ({List<T> list, DateTime readAt});
 /// The lists that the phone keeps a copy of.
 enum Collection { rolls, cameras, lenses, stocks, labs, scanners }
 
-/// A change not yet confirmed by the server: its `id`, the `rollId`, the `body`
-/// to send, whether it was `attempted`, and the `problem` that stops it from
-/// being sent or applied, if any. `titles` names the gear chosen, by ID.
+/// A change not yet confirmed by the server: its `id`, the `body` to send,
+/// whether it was `attempted`, and the `problem` that stops it from being sent
+/// or applied, if any. An action has its `rollId`; an add has the `stock` chosen
+/// and when it was recorded, `createdAt`. `titles` names the gear or stock
+/// chosen, by ID.
 typedef Change = Map<String, dynamic>;
 
 class _Account {
@@ -45,6 +47,8 @@ class SavedCopy {
   _Account? _account;
   int _closes = 0;
   Future<bool> _writing = Future.value(true);
+
+  DateTime get now => _now();
 
   /// Changes with the account opened, so that late answers can be dropped.
   Object? get session => _account;
@@ -83,12 +87,24 @@ class SavedCopy {
   }
 
   Change _readChange(Change change) {
-    if (change case {
-      'id': String _,
-      'rollId': String _,
-      'body': {'action': String _, 'expectedVersion': int _},
-      'attempted': bool _,
-    }) {
+    if (change
+        case {
+              'id': String _,
+              'rollId': String _,
+              'body': {'action': String _, 'expectedVersion': int _},
+              'attempted': bool _,
+            } ||
+            {
+              'id': String _,
+              'body': {
+                'ids': List _,
+                'filmStockId': String _,
+                'format': String _,
+              },
+              'stock': Map _,
+              'createdAt': String _,
+              'attempted': bool _,
+            }) {
       return change;
     }
     throw const FormatException('pending change');
@@ -129,9 +145,12 @@ class SavedCopy {
     return _write(account);
   }
 
-  /// Removes a change and, in the same write, puts the [roll] that the server
+  /// Removes a change and, in the same write, puts the [rolls] that the server
   /// answered into the copy. False when it could not be written.
-  Future<bool> removePending(String id, [Map<String, dynamic>? roll]) async {
+  Future<bool> removePending(
+    String id, [
+    List<Map<String, dynamic>> rolls = const [],
+  ]) async {
     final account = _account;
     if (account == null) return false;
     account.pending = [
@@ -139,12 +158,14 @@ class SavedCopy {
         if (change['id'] != id) change,
     ];
     final kept = account.collections[Collection.rolls.name];
-    if (roll != null && kept is Map<String, dynamic>) {
+    if (rolls.isNotEmpty && kept is Map<String, dynamic>) {
+      final answered = {for (final roll in rolls) roll['id']: roll};
       account.collections[Collection.rolls.name] = {
         ...kept,
         'items': [
           for (final other in kept['items'] as List)
-            (other as Map)['id'] == roll['id'] ? roll : other,
+            answered.remove((other as Map)['id']) ?? other,
+          ...answered.values,
         ],
       };
     }

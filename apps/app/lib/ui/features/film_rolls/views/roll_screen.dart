@@ -57,12 +57,15 @@ class RollScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Over the server's roll, which the discard is decided on.
-          if (rolls.attention.any((change) => change.rollId == id))
+          if (rolls.attention.any((change) => change.rollIds.contains(id)))
             RollChanges(rolls: rolls, rollId: id),
-          if (roll == null)
-            Text(text.rollGone, key: const Key('roll-gone'))
-          else
-            ..._sections(context, text, roll),
+          if (roll != null)
+            ..._sections(context, text, roll)
+          // Rolls of an add that was not sent are not gone.
+          else if (!rolls.attention.any(
+            (change) => change.added != null && change.rollIds.contains(id),
+          ))
+            Text(text.rollGone, key: const Key('roll-gone')),
         ],
       ),
     ),
@@ -120,13 +123,18 @@ class RollScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
-      Text(roll.shortId, style: Theme.of(context).textTheme.titleMedium),
+      Text(
+        roll.shortId ?? text.shortIdPending,
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
       const SizedBox(height: Space.sm),
       RollBadges(
         roll: roll,
         today: rolls.today,
         pending: rolls.pendingRolls.contains(roll.id),
-        attention: rolls.attention.any((change) => change.rollId == roll.id),
+        attention: rolls.attention.any(
+          (change) => change.rollIds.contains(roll.id),
+        ),
       ),
       // A developed roll is finished: its Discard waits at the end, quietly.
       for (final action in actionsFor(roll.status))

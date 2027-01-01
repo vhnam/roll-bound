@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:rollbound/data/models/film_roll_json.dart';
+import 'package:rollbound/data/models/new_rolls_json.dart';
 import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/new_id.dart';
+import 'package:rollbound/domain/models/new_rolls.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 
 /// The changes recorded on this phone, and the one sync that reads the rolls and
@@ -54,13 +56,35 @@ class RollQueue extends ChangeNotifier {
     final moved = <String>{};
     final attention = <AttentionChange>[];
     for (final change in _copy.pending) {
-      final rollId = change['rollId'] as String;
       final body = change['body'] as Map<String, dynamic>;
       var problem = switch (change['problem']) {
         null => null,
         final name =>
           ActionProblem.values.asNameMap()[name] ?? ActionProblem.refused,
       };
+      if (_isAdd(change)) {
+        final ids = _rollsOf(change);
+        if (problem != null) {
+          held.addAll(ids);
+          attention.add(_attention(change, problem));
+          continue;
+        }
+        // A read after a lost answer may already hold some of them.
+        final absent = ids.where((id) => _serverRoll(id) == null).toList();
+        for (final id in absent) {
+          rolls[id] = pendingRoll(
+            id,
+            body,
+            change['stock'] as Map<String, dynamic>,
+            change['createdAt'] as String,
+          );
+        }
+        if (absent.length < ids.length && !_recorded(change)) {
+          moved.addAll(ids);
+        }
+        continue;
+      }
+      final rollId = change['rollId'] as String;
       if (problem == null && held.contains(rollId)) {
         problem = ActionProblem.earlierPending;
       }
@@ -73,26 +97,14 @@ class RollQueue extends ChangeNotifier {
       if (problem == null &&
           fits &&
           body['action'] == RollAction.load.name &&
-          _copy
-              .items(Collection.rolls)
-              .any(
-                (other) =>
-                    other['id'] != rollId &&
-                    _holds(rolls[other['id']] ?? other, body['cameraId']),
-              )) {
+          _view(rolls).any(
+            (other) => other['id'] != rollId && _holds(other, body['cameraId']),
+          )) {
         problem = ActionProblem.cameraInUse;
       }
       if (problem != null) {
         held.add(rollId);
-        attention.add((
-          id: change['id'] as String,
-          rollId: rollId,
-          action: RollAction.values.asNameMap()[body['action']],
-          input: actionInputFromJson(body),
-          titles: {...?(change['titles'] as Map?)?.cast<String, String>()},
-          problem: problem,
-          fields: {...?(change['fields'] as List?)?.cast<String>()},
-        ));
+        attention.add(_attention(change, problem));
       } else if (fits) {
         rolls[rollId] = rollAfter(roll!, body, _choices);
       } else if (change['attempted'] != true || !_recorded(change)) {
@@ -101,6 +113,36 @@ class RollQueue extends ChangeNotifier {
     }
     return (rolls: rolls, attention: attention);
   }
+
+  bool _isAdd(Change change) => (change['body'] as Map)['ids'] != null;
+
+  List<String> _rollsOf(Change change) => _isAdd(change)
+      ? ((change['body'] as Map)['ids'] as List).cast<String>()
+      : [change['rollId'] as String];
+
+  AttentionChange _attention(Change change, ActionProblem problem) {
+    final body = change['body'] as Map<String, dynamic>;
+    final add = _isAdd(change);
+    return (
+      id: change['id'] as String,
+      rollIds: _rollsOf(change),
+      action: RollAction.values.asNameMap()[body['action']],
+      input: add ? null : actionInputFromJson(body),
+      added: add ? newRollsFromJson(body) : null,
+      titles: {...?(change['titles'] as Map?)?.cast<String, String>()},
+      problem: problem,
+      fields: {...?(change['fields'] as List?)?.cast<String>()},
+    );
+  }
+
+  /// The server's rolls, and those to be added, as [changed] by the pending
+  /// changes.
+  Iterable<Map<String, dynamic>> _view(
+    Map<String, Map<String, dynamic>> changed,
+  ) => {
+    for (final roll in _copy.items(Collection.rolls)) roll['id']: roll,
+    ...changed,
+  }.values;
 
   Map<String, dynamic>? _serverRoll(Object? id) => _copy
       .items(Collection.rolls)
@@ -124,24 +166,24 @@ class RollQueue extends ChangeNotifier {
 
   int get unsentCount => _toSend.length;
   Set<String> get unsentRollIds => {
-    for (final change in _toSend) change['rollId'] as String,
+    for (final change in _toSend) ..._rollsOf(change),
   };
 
   /// Whether a change of the roll is still to be sent.
   bool unsent(String rollId) => unsentRollIds.contains(rollId);
 
   /// Removes a change that needs attention and, in the same write, holds the
-  /// later ones of its roll. False when that cannot be written, and then all
+  /// later ones of its rolls. False when that cannot be written, and then all
   /// stay as they were.
   Future<bool> discard(String id) async {
     final done = await _copy.editPending((pending) {
       final at = pending.indexWhere((change) => change['id'] == id);
       if (at < 0) return pending;
-      final rollId = pending[at]['rollId'];
+      final rollIds = _rollsOf(pending[at]).toSet();
       return [
         ...pending.take(at),
         for (final later in pending.skip(at + 1))
-          later['rollId'] == rollId && later['problem'] == null
+          _rollsOf(later).any(rollIds.contains) && later['problem'] == null
               ? {...later, 'problem': ActionProblem.earlierPending.name}
               : later,
       ];
@@ -154,18 +196,15 @@ class RollQueue extends ChangeNotifier {
   /// when the rolls were never read.
   Set<String>? get occupiedCameras {
     if (!_copy.has(Collection.rolls)) return null;
-    final changed = changedRolls;
     return {
-      for (final roll in _copy.items(Collection.rolls))
-        if ((changed[roll['id']] ?? roll)['loading'] case {
-          'open': true,
-          'cameraId': final String id,
-        })
+      for (final roll in _view(changedRolls))
+        if (roll['loading'] case {'open': true, 'cameraId': final String id})
           id,
     };
   }
 
-  /// The rolls that the pending changes alter, by ID, as they are with them.
+  /// The rolls that the pending changes add or alter, by ID, as they are with
+  /// them.
   Map<String, Map<String, dynamic>> get changedRolls => _walk().rolls;
 
   ActionChoices get _choices => (
@@ -181,20 +220,46 @@ class RollQueue extends ChangeNotifier {
     String rollId,
     int expectedVersion,
     ActionInput input,
-  ) async {
+  ) {
+    final body = actionToJson(input, expectedVersion);
+    return _record({
+      'rollId': rollId,
+      'body': body,
+      'titles': chosenTitles(
+        body,
+        _choices,
+        changedRolls[rollId] ?? _serverRoll(rollId),
+      ),
+    });
+  }
+
+  /// [record], for rolls to add: the server adds all of them or none.
+  Future<ActionFailure?> recordAdd(NewRolls input) {
+    final stock =
+        _copy
+            .items(Collection.stocks)
+            .where((stock) => stock['id'] == input.filmStockId)
+            .firstOrNull ??
+        const {};
+    return _record({
+      'body': newRollsToJson(input),
+      // Kept, so that the rolls show even when the stock is gone from the copy.
+      'stock': {
+        for (final key in const ['brand', 'name', 'manufacturer', 'status'])
+          key: stock[key] ?? (key == 'manufacturer' ? null : ''),
+      },
+      'titles': {input.filmStockId: '${stock['brand']} ${stock['name']}'},
+      'createdAt': _copy.now.toUtc().toIso8601String(),
+    });
+  }
+
+  Future<ActionFailure?> _record(Change change) async {
     final id = newId();
     _waiting.add(id);
     try {
-      final body = actionToJson(input, expectedVersion);
       final kept = await _copy.addPending({
         'id': id,
-        'rollId': rollId,
-        'body': body,
-        'titles': chosenTitles(
-          body,
-          _choices,
-          changedRolls[rollId] ?? _serverRoll(rollId),
-        ),
+        ...change,
         'attempted': false,
       });
       if (!kept) {
@@ -249,15 +314,26 @@ class RollQueue extends ChangeNotifier {
     }
   }
 
-  /// Whether the roll, as last read, is what the change was made on.
-  bool _fits(Change change) =>
-      _serverRoll(change['rollId'])?['version'] ==
-      (change['body'] as Map)['expectedVersion'];
+  /// Whether the rolls, as last read, are what the change was made on: for an
+  /// add, none of them exists.
+  bool _fits(Change change) => _isAdd(change)
+      ? _rollsOf(change).every((id) => _serverRoll(id) == null)
+      : _serverRoll(change['rollId'])?['version'] ==
+            (change['body'] as Map)['expectedVersion'];
 
   /// Whether the roll, as last read, shows that a change with a lost answer was
   /// recorded.
   bool _recorded(Change change) {
     final body = change['body'] as Map<String, dynamic>;
+    if (_isAdd(change)) {
+      final input = newRollsFromJson(body);
+      return input.ids.every((id) {
+        final roll = _serverRoll(id);
+        return roll != null &&
+            roll['version'] == 1 &&
+            input.isRecordedOn(filmRollFromJson(roll));
+      });
+    }
     final roll = _serverRoll(change['rollId']);
     final input = actionInputFromJson(body);
     return input != null &&
@@ -329,8 +405,8 @@ class RollQueue extends ChangeNotifier {
       final id = change['id'] as String;
       // Handed to its open form, or discarded.
       if (!_copy.pending.any((now) => now['id'] == id)) continue;
-      final rollId = change['rollId'] as String;
-      if (behind.contains(rollId)) continue;
+      final rollIds = _rollsOf(change);
+      if (rollIds.any(behind.contains)) continue;
       final body = change['body'] as Map<String, dynamic>;
       final first = change['attempted'] != true;
       // Asked now: a change may have been discarded since the loop began.
@@ -350,7 +426,7 @@ class RollQueue extends ChangeNotifier {
                     behind.contains(earlier['rollId']) &&
                     (earlier['body'] as Map)['cameraId'] == body['cameraId'],
               ))) {
-        behind.add(rollId);
+        behind.addAll(rollIds);
         continue;
       }
       // Never sent over a change made elsewhere. After a lost answer, it may
@@ -374,26 +450,37 @@ class RollQueue extends ChangeNotifier {
       }
       // Checked with no wait before the request, which takes the cookies.
       if (session != _copy.session) return;
+      final add = _isAdd(change);
       final http.Response response;
       try {
-        response = await _api.post('/api/film-rolls/$rollId/actions', body);
+        response = await _api.post(
+          add ? '/api/film-rolls' : '/api/film-rolls/${rollIds.single}/actions',
+          body,
+        );
       } catch (_) {
         return;
       }
       if (session != _copy.session) return;
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> roll;
+      // An add is answered 201, with its rolls.
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final List<Map<String, dynamic>> answered;
         try {
-          roll = jsonDecode(
-            utf8.decode(response.bodyBytes),
-          ) as Map<String, dynamic>;
-          filmRollFromJson(roll);
-          if (roll['id'] != rollId) return;
+          final json = jsonDecode(utf8.decode(response.bodyBytes));
+          answered = [
+            for (final roll in add ? json as List : [json])
+              roll as Map<String, dynamic>,
+          ];
+          answered.forEach(filmRollFromJson);
+          if (!setEquals({
+            for (final roll in answered) roll['id'],
+          }, rollIds.toSet())) {
+            return;
+          }
         } catch (_) {
           // Not the API's answer, such as a sign-in page of a network.
           return;
         }
-        final saved = await _copy.removePending(id, roll);
+        final saved = await _copy.removePending(id, answered);
         notifyListeners();
         if (!saved) return;
         continue;
@@ -408,7 +495,7 @@ class RollQueue extends ChangeNotifier {
       }
       // Without a code, the answer does not say that nothing was written.
       if (failure.problem == ActionProblem.unconfirmed) {
-        behind.add(rollId);
+        behind.addAll(rollIds);
         continue;
       }
       // A refused retry says nothing about the first request, which may have

@@ -1,4 +1,5 @@
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/new_rolls.dart';
 
 /// The actions the app records.
 enum RollAction {
@@ -184,8 +185,6 @@ enum ActionProblem {
   /// again.
   unconfirmed,
 
-  /// Checked: the roll is as it was, so sending again is safe.
-  unchanged,
   cameraInUse,
   notAllowed,
   invalid,
@@ -210,13 +209,15 @@ typedef ActionFailure = ({ActionProblem problem, Set<String> fields});
 
 /// A kept change that is not sent until the photographer discards it: its
 /// [problem], or [ActionProblem.earlierPending] when an earlier change of the
-/// roll holds it. [action] and [input] are null when the app does not know them.
-/// [titles] names the gear chosen, by ID.
+/// roll holds it. [action] and [input] are null for an add, which has [added],
+/// and when the app does not know them. [titles] names the gear or stock chosen,
+/// by ID.
 typedef AttentionChange = ({
   String id,
-  String rollId,
+  List<String> rollIds,
   RollAction? action,
   ActionInput? input,
+  NewRolls? added,
   Map<String, String> titles,
   ActionProblem problem,
   Set<String> fields,

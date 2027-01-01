@@ -44,6 +44,7 @@ String attentionReason(AppLocalizations text, ActionProblem problem) =>
       ActionProblem.invalid => text.changeInvalid,
       ActionProblem.forbidden => text.actionForbidden,
       ActionProblem.earlierPending => text.changeHeldReason,
+      ActionProblem.alreadyAdded => text.alreadyAdded,
       _ => text.changeRefused,
     };
 
@@ -149,7 +150,12 @@ class RollRow extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text([roll.shortId, ?roll.expiryLabel].join(' · ')),
+          Text(
+            [
+              roll.shortId ?? text.shortIdPending,
+              ?roll.expiryLabel,
+            ].join(' · '),
+          ),
           Text(
             [
               roll.loading?.cameraTitle ?? text.cameraNotRecorded,
@@ -162,7 +168,7 @@ class RollRow extends StatelessWidget {
             today: rolls.today,
             pending: rolls.pendingRolls.contains(roll.id),
             attention: rolls.attention.any(
-              (change) => change.rollId == roll.id,
+              (change) => change.rollIds.contains(roll.id),
             ),
           ),
         ],
