@@ -60,14 +60,9 @@ class RollQueue extends ChangeNotifier {
     ];
   }
 
-  /// The changes that an Undo of [id] would hold for review, oldest first.
-  List<KeptChange> heldByUndo(String id) {
-    final held = _attentionIds;
-    return [
-      for (final change in _walk(_without(_copy.pending, id)).attention)
-        if (!held.contains(change.id)) change,
-    ];
-  }
+  /// The later changes that removing [id], by Undo or Discard, holds for
+  /// review, oldest first.
+  List<KeptChange> heldByRemoval(String id) => _removal(_copy.pending, id).held;
 
   /// The roll as the changes before [changeId] leave it; null when there is
   /// none.
@@ -84,6 +79,53 @@ class RollQueue extends ChangeNotifier {
       _walk([...pending.takeWhile((change) => change['id'] != changeId)])
           .rolls[rollId] ??
       _serverRoll(rollId);
+
+  /// [pending] without [id], each change that is then held marked so, and the
+  /// later ones that depend on [id].
+  ({List<Change> rest, List<KeptChange> held}) _removal(
+    List<Change> pending,
+    String id,
+  ) {
+    final at = pending.indexWhere((change) => change['id'] == id);
+    if (at < 0) return (rest: pending, held: const []);
+    final removed = pending[at];
+    final rollIds = _rollsOf(removed).toSet();
+    // The camera that an unload or discard of a loaded roll would have freed.
+    final freed = _isAdd(removed)
+        ? null
+        : switch (_rollBefore(pending, id, removed['rollId'])?['loading']) {
+            {'open': true, 'cameraId': final camera} => camera,
+            _ => null,
+          };
+    final before = {for (final change in _walk(pending).attention) change.id};
+    final later = {for (final change in pending.skip(at + 1)) change['id']};
+    final rest = _without(pending, id);
+    final attention = _walk(rest).attention;
+    final problems = {
+      for (final change in attention) change.id: change.problem,
+    };
+    return (
+      rest: [
+        for (final change in rest)
+          if (change['problem'] == null && problems[change['id']] != null)
+            {...change, 'problem': problems[change['id']]!.name}
+          else
+            change,
+      ],
+      held: [
+        for (final change in attention)
+          if (later.contains(change.id) &&
+              (!before.contains(change.id) ||
+                  change.rollIds.any(rollIds.contains) ||
+                  change.problem == ActionProblem.cameraInUse &&
+                      switch (change.input) {
+                        LoadInput(:final cameraId) => cameraId == freed,
+                        _ => false,
+                      }))
+            change,
+      ],
+    );
+  }
 
   /// Goes through the changes, oldest first, each against the server's rolls
   /// with the earlier ones that still hold: those rolls, by ID, and the changes
@@ -226,11 +268,13 @@ class RollQueue extends ChangeNotifier {
     ];
   }
 
-  /// Removes a change that needs attention and, in the same write, holds the
-  /// later ones of its rolls. False when that cannot be written, and then all
-  /// stay as they were.
+  /// Removes a change that needs attention and, in the same write, holds those
+  /// that depend on it. False when that cannot be written, and then all stay as
+  /// they were.
   Future<bool> discard(String id) async {
-    final done = await _copy.editPending((pending) => _without(pending, id));
+    final done = await _copy.editPending(
+      (pending) => _removal(pending, id).rest,
+    );
     if (done) notifyListeners();
     return done;
   }
@@ -248,20 +292,9 @@ class RollQueue extends ChangeNotifier {
     }
     _undoing.add(id);
     try {
-      final done = await _copy.editPending((pending) {
-        final rest = _without(pending, id);
-        // A load of a camera that the removed change freed, too.
-        final held = {
-          for (final change in _walk(rest).attention) change.id: change.problem,
-        };
-        return [
-          for (final other in rest)
-            if (other['problem'] == null && held[other['id']] != null)
-              {...other, 'problem': held[other['id']]!.name}
-            else
-              other,
-        ];
-      });
+      final done = await _copy.editPending(
+        (pending) => _removal(pending, id).rest,
+      );
       if (done) notifyListeners();
       return done ? UndoResult.done : UndoResult.notSaved;
     } finally {

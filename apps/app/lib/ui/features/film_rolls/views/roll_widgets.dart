@@ -38,6 +38,28 @@ String actionLabel(AppLocalizations text, RollAction action) =>
 String shortIdLabel(AppLocalizations text, FilmRoll roll) =>
     roll.shortId ?? text.shortIdPending;
 
+/// The roll of a change, as [roll] shows it, or what an add that was not sent
+/// would add.
+String changeTitle(
+  AppLocalizations text,
+  RollsViewModel rolls,
+  KeptChange change,
+  FilmRoll? roll,
+) {
+  if (roll != null) {
+    return '${rollTitle(text, roll)} · ${shortIdLabel(text, roll)}';
+  }
+  final id = change.rollIds.first;
+  final add = rolls.attention
+      .where((other) => other.added != null && other.rollIds.contains(id))
+      .firstOrNull;
+  if (add?.added case final added?) {
+    return '${add!.titles[added.filmStockId]} · '
+        '${formatLabel(text, added.format)}';
+  }
+  return text.rollGone;
+}
+
 /// Why a kept change is not sent.
 String attentionReason(AppLocalizations text, KeptChange change) =>
     switch (change.problem) {

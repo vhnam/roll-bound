@@ -2882,6 +2882,30 @@ void main() {
         expect(byKey('refused-unloadedDate'), findsNothing);
       });
 
+      Finder inside(String parent, String child) =>
+          find.descendant(of: byKey(parent), matching: byKey(child));
+
+      testWidgets('shows, before a discard, the load on another roll that is '
+          'held for the camera', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await load(tester, 'CCCCC1', 'camera-1');
+        await back(tester);
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        await pull(tester, 'rolls-all');
+        await review(tester);
+        await tester.tap(byKey('discard-change'));
+        await tester.pumpAndSettle();
+        expect(inside('dependent-load', 'held-roll-id-CCCCC1'), findsOne);
+        await tap(tester, 'confirm-discard-change');
+
+        expect(problems(), ['cameraInUse']);
+      });
+
       Future<void> undo(WidgetTester tester) async {
         await tester.tap(byKey('undo-change').first);
         await tester.pumpAndSettle();
@@ -2964,7 +2988,8 @@ void main() {
         await tap(tester, 'roll-id-AAAAA1');
         await tester.tap(byKey('undo-change'));
         await tester.pumpAndSettle();
-        expect(byKey('dependent-load'), findsOneWidget);
+        expect(inside('dependent-load', 'held-roll-id-CCCCC1'), findsOne);
+        expect(inside('dependent-load', 'entered-cameraId'), findsOne);
         await tap(tester, 'confirm-undo-change');
 
         expect((kept().single as Map)['problem'], 'cameraInUse');
@@ -5117,8 +5142,20 @@ void main() {
           await tap(tester, 'roll-$first');
           await tester.tap(byKey('undo-change').first);
           await tester.pumpAndSettle();
-          expect(byKey('dependent-load'), findsOneWidget);
-          expect(byKey('dependent-discard'), findsOneWidget);
+          for (final (action, id, entry) in [
+            ('load', first, 'cameraId'),
+            ('discard', second, 'reason'),
+          ]) {
+            for (final key in ['held-roll-$id', 'entered-$entry']) {
+              expect(
+                find.descendant(
+                  of: byKey('dependent-$action'),
+                  matching: byKey(key),
+                ),
+                findsOne,
+              );
+            }
+          }
           await tap(tester, 'confirm-undo-change');
           await leaveScreen(tester);
 

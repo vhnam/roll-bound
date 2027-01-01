@@ -84,14 +84,15 @@ class RollsViewModel extends ChangeNotifier {
   /// As `RollQueue.attention`.
   List<KeptChange> get attention => _repository.queue.attention;
 
-  /// As `RollQueue.undoable`, `heldByUndo` and `undo`.
-  List<KeptChange> get undoable => _repository.queue.undoable;
-  List<KeptChange> heldByUndo(String id) => _repository.queue.heldByUndo(id);
-  Future<UndoResult> undoChange(String id) => _repository.queue.undo(id);
-
-  /// As `RollQueue.rollBefore`.
+  /// As `RollQueue.heldByRemoval` and `rollBefore`.
+  List<KeptChange> heldByRemoval(String id) =>
+      _repository.queue.heldByRemoval(id);
   FilmRoll? rollBefore(String changeId, String rollId) =>
       _repository.queue.rollBefore(changeId, rollId);
+
+  /// As `RollQueue.undoable` and `undo`.
+  List<KeptChange> get undoable => _repository.queue.undoable;
+  Future<UndoResult> undoChange(String id) => _repository.queue.undo(id);
 
   /// As `RollQueue.discard`.
   Future<bool> discardChange(String id) => _repository.queue.discard(id);

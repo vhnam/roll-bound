@@ -6,8 +6,6 @@ import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
-import 'package:rollbound/domain/models/roll_action.dart';
-import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/expiring_screen.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
@@ -89,7 +87,14 @@ class HomeScreen extends StatelessWidget {
           children: [
             for (final change in attention)
               ListTile(
-                title: Text(_changeTitle(text, change)),
+                title: Text(
+                  changeTitle(
+                    text,
+                    rolls,
+                    change,
+                    rolls.roll(change.rollIds.first),
+                  ),
+                ),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -155,23 +160,6 @@ class HomeScreen extends StatelessWidget {
           child: section,
         ),
     ];
-  }
-
-  /// The roll of a change that needs attention, or what an add that was not
-  /// sent would add.
-  String _changeTitle(AppLocalizations text, KeptChange change) {
-    final id = change.rollIds.first;
-    if (rolls.roll(id) case final roll?) {
-      return '${rollTitle(text, roll)} · ${shortIdLabel(text, roll)}';
-    }
-    final add = rolls.attention
-        .where((other) => other.added != null && other.rollIds.contains(id))
-        .firstOrNull;
-    if (add?.added case final added?) {
-      return '${add!.titles[added.filmStockId]} · '
-          '${formatLabel(text, added.format)}';
-    }
-    return text.rollGone;
   }
 
   /// The web's row of counts, two to a row on a phone.

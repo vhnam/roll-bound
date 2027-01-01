@@ -35,22 +35,24 @@ class _RollChangesState extends State<RollChanges> {
     });
   }
 
-  Future<void> _discard(KeptChange change, List<KeptChange> later) async {
+  Future<void> _discard(KeptChange change) async {
     final text = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final rolls = widget.rolls;
     final confirmed = await _confirmRemoval(
       context,
-      key: 'discard-change',
+      keySuffix: 'discard-change',
       title: text.discardChangeTitle,
       confirmLabel: text.discardChange,
       body: [
         text.discardChangeBody,
         if (change.problem == ActionProblem.unconfirmed) text.discardUncertain,
       ],
-      later: later,
+      rolls: rolls,
+      later: rolls.heldByRemoval(change.id),
     );
     if (confirmed != true) return;
-    if (await widget.rolls.discardChange(change.id)) return;
+    if (await rolls.discardChange(change.id)) return;
     messenger.showSnackBar(SnackBar(content: Text(text.discardFailed)));
   }
 
@@ -96,21 +98,7 @@ class _RollChangesState extends State<RollChanges> {
                         Text(text.discardNeedsConnection),
                       OutlinedButton(
                         key: const Key('discard-change'),
-                        onPressed: reviewed
-                            ? () => _discard(
-                                change,
-                                // On the other rolls of an add too.
-                                [
-                                  for (final later in attention.skip(
-                                    attention.indexOf(change) + 1,
-                                  ))
-                                    if (later.rollIds.any(
-                                      change.rollIds.contains,
-                                    ))
-                                      later,
-                                ],
-                              )
-                            : null,
+                        onPressed: reviewed ? () => _discard(change) : null,
                         child: Text(text.discardChange),
                       ),
                     ],
@@ -138,11 +126,12 @@ class UnsentChanges extends StatelessWidget {
     final navigator = Navigator.of(context);
     final confirmed = await _confirmRemoval(
       context,
-      key: 'undo-change',
+      keySuffix: 'undo-change',
       title: text.undoChangeTitle,
       confirmLabel: text.undoChange,
       body: [text.undoChangeBody],
-      later: rolls.heldByUndo(change.id),
+      rolls: rolls,
+      later: rolls.heldByRemoval(change.id),
     );
     if (confirmed != true) return;
     final result = await rolls.undoChange(change.id);
@@ -213,17 +202,24 @@ String _title(AppLocalizations text, String state, KeptChange change) =>
       null => state,
     };
 
-/// Asks before a change is removed, showing the [later] ones that are then held.
-/// [key] ends the keys of the two buttons.
+/// Asks before a change is removed, showing the [later] ones that are then held,
+/// each with its roll and what was entered. [keySuffix] ends the keys of the two
+/// buttons.
 Future<bool?> _confirmRemoval(
   BuildContext context, {
-  required String key,
+  required String keySuffix,
   required String title,
   required String confirmLabel,
   required List<String> body,
+  required RollsViewModel rolls,
   required List<KeptChange> later,
 }) {
   final text = AppLocalizations.of(context);
+  // As they are now, before anything is removed.
+  final shown = [
+    for (final held in later)
+      (held, rolls.rollBefore(held.id, held.rollIds.first)),
+  ];
   return showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
@@ -236,26 +232,36 @@ Future<bool?> _confirmRemoval(
         children: [
           for (final line in body) Text(line),
           if (later.isNotEmpty) Text(text.laterHeld),
-          for (final held in later)
+          for (final (held, roll) in shown)
             if (held.action case final action?)
               // Rolls of one add can have the same action.
               KeyedSubtree(
                 key: ValueKey(held.id),
-                child: Text(
-                  actionLabel(text, action),
+                child: Column(
                   key: Key('dependent-${action.name}'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Divider(),
+                    Text(
+                      changeTitle(text, rolls, held, roll),
+                      key: Key('held-roll-${held.rollIds.first}'),
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    Text(actionLabel(text, action)),
+                    ..._entryRows(context, held, roll),
+                  ],
                 ),
               ),
         ],
       ),
       actions: [
         TextButton(
-          key: Key('cancel-$key'),
+          key: Key('cancel-$keySuffix'),
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
         ),
         FilledButton(
-          key: Key('confirm-$key'),
+          key: Key('confirm-$keySuffix'),
           style: destructiveButtonStyle(context),
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(confirmLabel),
