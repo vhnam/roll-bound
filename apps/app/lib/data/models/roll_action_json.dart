@@ -282,7 +282,8 @@ ActionFailure failureFromResponse(http.Response response) {
       'INVALID_STATUS' => ActionProblem.notAllowed,
       'INVALID_INPUT' => ActionProblem.invalid,
       'FORBIDDEN' => ActionProblem.forbidden,
-      // An action's loading ID is its own, so only an add is answered this.
+      // An add whose roll IDs exist, and also a load whose loading ID belongs
+      // to an earlier load: the app words both as for an add.
       'ID_IN_USE' => ActionProblem.alreadyAdded,
       // As on the web: a roll that is gone is settled by reading it again, and
       // an answer without a code does not say that nothing was written.
