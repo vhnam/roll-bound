@@ -82,6 +82,7 @@ class _LoadScreenState extends State<_LoadScreen> {
       saveLabel: text.saveLoading,
       savedMessage: text.rollLoaded,
       choicesReadAt: () => [widget.rolls.lensesSavedAt],
+      choicesAvailable: () => widget.rolls.cameras != null,
       input: () => LoadInput(
         sessionId: _sessionId,
         cameraId: _cameraId!,
