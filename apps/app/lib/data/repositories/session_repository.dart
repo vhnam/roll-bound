@@ -293,16 +293,51 @@ class SessionRepository extends ChangeNotifier {
     Future<http.Response> Function() request,
   ) async {
     final ends = _ends;
+    final accountId = user.id;
     final failure = await _account(request);
     if (failure != null) return failure;
-    // The session ended meanwhile and another was signed in: it is left alone.
-    if (ends != _ends && _api.hasCookies) return null;
+    if (ends != _ends) {
+      await _forgetEnded(accountId, result);
+      return null;
+    }
     closed = result;
     try {
       await _google.signOut();
     } catch (_) {}
     await _forget();
     return null;
+  }
+
+  /// [_forget] for an account whose session ended before the server confirmed
+  /// its closure: by now another may be signed in, and all that is theirs stays.
+  Future<void> _forgetEnded(String accountId, AccountClosed result) async {
+    // Signed in again meanwhile, which restores an archived account.
+    if (status == SessionStatus.signedIn && user.id == accountId) return;
+    try {
+      final saved = await _storage.read(key: _userKey);
+      if (saved != null &&
+          _userFromJson(jsonDecode(saved) as Map<String, dynamic>).id ==
+              accountId) {
+        await _storage.delete(key: _userKey);
+      }
+    } catch (_) {}
+    var removed = false;
+    try {
+      removed = await _copy.removeKeptOf(accountId);
+    } catch (_) {
+      // shortcut: not tried again, as the removal mark takes any account's
+      // copy; mark the account's ID if a failed removal must be retried.
+    }
+    if (!_api.hasCookies) {
+      closed = result;
+      try {
+        await _google.signOut();
+      } catch (_) {}
+      notifyListeners();
+    } else if (removed && status == SessionStatus.otherAccount) {
+      // Nothing is left to ask about.
+      await refresh();
+    }
   }
 
   Future<AccountFailure?> _account(

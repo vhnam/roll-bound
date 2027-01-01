@@ -226,6 +226,24 @@ class SavedCopy {
     return _store.clear();
   }
 
+  /// Removes what is kept, only when it is [accountId]'s, and says whether it
+  /// was. In turn with the writes, so that none lands between.
+  Future<bool> removeKeptOf(String accountId) {
+    final removal = _writing.then((_) async {
+      String? owner;
+      try {
+        owner = (await _store.read())?['accountId'] as String?;
+      } on OutdatedStore catch (kept) {
+        owner = kept.accountId;
+      }
+      if (owner != accountId) return false;
+      await _store.clear();
+      return true;
+    });
+    _writing = removal.then((_) => true, onError: (_) => false);
+    return removal;
+  }
+
   bool has(Collection name) => _account?.collections[name.name] != null;
 
   /// The list at [path], read from the server and kept as [name]. Throws when it

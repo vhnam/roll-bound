@@ -2141,9 +2141,8 @@ void main() {
         expect(store.content, contains('"rollId"'));
       });
 
-      testWidgets("keeps the next account when an ended session's archive "
-          'answers late', (tester) async {
-        await openRolls(tester);
+      /// Archives the account, whose session ends before the server answers.
+      Future<Completer<void>> archiveAnsweredLate(WidgetTester tester) async {
         final held = server.heldArchive = Completer();
         await tap(tester, 'menu');
         await tap(tester, 'profile');
@@ -2159,6 +2158,16 @@ void main() {
         server.alive = false;
         await resume(tester, settle: false);
         await tester.pump(const Duration(seconds: 1));
+        return held;
+      }
+
+      Future<String?> savedUser() =>
+          const FlutterSecureStorage().read(key: 'user');
+
+      testWidgets("keeps the next account when an ended session's archive "
+          'answers late', (tester) async {
+        await openRolls(tester);
+        final held = await archiveAnsweredLate(tester);
         server.userId = 'user-2';
         await signIn(tester);
         held.complete();
@@ -2166,7 +2175,69 @@ void main() {
 
         expect(signedIn(), findsOneWidget);
         expect(store.content, contains('user-2'));
+        expect(await savedUser(), contains('user-2'));
       });
+
+      testWidgets("removes an archived account's changes when the answer comes "
+          'after another signed in', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        server.online = true;
+        final held = await archiveAnsweredLate(tester);
+        server.userId = 'user-2';
+        await signIn(tester);
+        expect(byKey('discard-others'), findsOneWidget);
+        final before = server.requests.length;
+        held.complete();
+        await tester.pumpAndSettle();
+
+        // Nothing left to ask about, and the new session is not signed out.
+        expect(signedIn(), findsOneWidget);
+        expect(store.content, isNot(contains('"rollId"')));
+        expect(await savedUser(), contains('user-2'));
+        expect(
+          server.requests.skip(before).map((request) => request.url.path),
+          isNot(contains('/api/auth/sign-out')),
+        );
+      });
+
+      testWidgets("removes an archived account's data when the answer comes "
+          'after its session ended', (tester) async {
+        await openRolls(tester);
+        final held = await archiveAnsweredLate(tester);
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(byKey('account-archived'), findsOneWidget);
+        expect(store.content, isNull);
+        expect(await savedUser(), isNull);
+      });
+
+      testWidgets(
+        "keeps the next account's changes when a late archive answers "
+        'after its session ended too',
+        (tester) async {
+          await openRolls(tester);
+          final held = await archiveAnsweredLate(tester);
+          server.userId = 'user-2';
+          await signIn(tester);
+          await tap(tester, 'nav-rolls');
+          await tester.ensureVisible(byKey('tab-all'));
+          await tap(tester, 'tab-all');
+          server.online = false;
+          await unload(tester);
+          await back(tester);
+          await endSession(tester);
+          final content = store.content;
+          expect(content, contains('"rollId"'));
+          held.complete();
+          await tester.pumpAndSettle();
+
+          expect(store.content, content);
+        },
+      );
 
       testWidgets('keeps a file that cannot be read and says so', (
         tester,
