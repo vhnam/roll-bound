@@ -57,7 +57,7 @@ String changeTitle(
     return '${add!.titles[added.filmStockId]} · '
         '${formatLabel(text, added.format)}';
   }
-  return text.rollGone;
+  return change.neverAdded ? text.rollNeverAdded : text.rollGone;
 }
 
 /// Why a kept change is not sent.

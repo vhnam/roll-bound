@@ -62,6 +62,10 @@ class RollScreen extends StatelessWidget {
           UnsentChanges(rolls: rolls, rollId: id),
           if (roll != null)
             ..._sections(context, text, roll)
+          else if (rolls.attention.any(
+            (change) => change.neverAdded && change.rollIds.contains(id),
+          ))
+            Text(text.rollNeverAdded, key: const Key('roll-never-added'))
           // Rolls of an add that was not sent are not gone.
           else if (!rolls.attention.any(
             (change) => change.added != null && change.rollIds.contains(id),

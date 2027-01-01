@@ -94,6 +94,7 @@ class HomeScreen extends StatelessWidget {
                     change,
                     rolls.roll(change.rollIds.first),
                   ),
+                  key: change.neverAdded ? const Key('never-added') : null,
                 ),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

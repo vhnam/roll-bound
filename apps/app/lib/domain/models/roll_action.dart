@@ -223,7 +223,8 @@ enum UndoResult {
 /// earlier change of the roll holds it. Without one it is still to be sent.
 /// [action] and [input] are null for an add, which has [added],
 /// and when the app does not know them. [titles] names the gear or stock chosen,
-/// by ID.
+/// by ID. [neverAdded] marks a change of a roll whose add was removed, so that
+/// the roll never existed.
 typedef KeptChange = ({
   String id,
   List<String> rollIds,
@@ -233,4 +234,5 @@ typedef KeptChange = ({
   Map<String, String> titles,
   ActionProblem? problem,
   Set<String> fields,
+  bool neverAdded,
 });

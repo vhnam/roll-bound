@@ -5166,8 +5166,38 @@ void main() {
           expect(server.actions, isEmpty);
           await tap(tester, 'nav-home');
           expect(byKey('reason-earlierPending'), findsNWidgets(2));
+          expect(byKey('never-added'), findsNWidgets(2));
+          await tester.tap(byKey('never-added').first);
+          await tester.pumpAndSettle();
+          expect(byKey('roll-never-added'), findsOne);
+          expect(byKey('roll-gone'), findsNothing);
+
+          await tap(tester, 'discard-change');
+          await tap(tester, 'confirm-discard-change');
+          expect(byKey('roll-details'), findsNothing);
+          expect(byKey('never-added'), findsOne);
         },
       );
+
+      testWidgets('says that the roll of a discarded, refused add was never '
+          'added', (tester) async {
+        await addOffline(tester, 1);
+        await leaveScreen(tester);
+        final id = chosenIds().single;
+        await load(tester, id);
+        server.online = true;
+        server.refusal = http.Response('{"code":"INVALID_INPUT"}', 400);
+        await resume(tester);
+        await tap(tester, 'nav-home');
+        await tester.tap(byKey('reason-invalid'));
+        await tester.pumpAndSettle();
+        await tester.tap(byKey('discard-change').first);
+        await tester.pumpAndSettle();
+        await tap(tester, 'confirm-discard-change');
+
+        expect(byKey('roll-never-added'), findsOne);
+        expect(byKey('roll-gone'), findsNothing);
+      });
 
       testWidgets('leaves the screen of a roll whose add is undone', (
         tester,

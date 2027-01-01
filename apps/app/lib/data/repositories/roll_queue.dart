@@ -214,6 +214,7 @@ class RollQueue extends ChangeNotifier {
       titles: {...?(change['titles'] as Map?)?.cast<String, String>()},
       problem: problem,
       fields: {...?(change['fields'] as List?)?.cast<String>()},
+      neverAdded: change['neverAdded'] == true,
     );
   }
 
@@ -258,12 +259,26 @@ class RollQueue extends ChangeNotifier {
   List<Change> _without(List<Change> pending, String id) {
     final at = pending.indexWhere((change) => change['id'] == id);
     if (at < 0) return pending;
-    final rollIds = _rollsOf(pending[at]).toSet();
+    final removed = pending[at];
+    final rollIds = _rollsOf(removed).toSet();
+    // The rolls of such an add never existed; of another add, they may have.
+    final neverAdded =
+        _isAdd(removed) &&
+        !{
+          ActionProblem.changed.name,
+          ActionProblem.unconfirmed.name,
+          ActionProblem.alreadyAdded.name,
+        }.contains(removed['problem']);
     return [
       ...pending.take(at),
       for (final later in pending.skip(at + 1))
-        _rollsOf(later).any(rollIds.contains) && later['problem'] == null
-            ? {...later, 'problem': ActionProblem.earlierPending.name}
+        _rollsOf(later).any(rollIds.contains)
+            ? {
+                ...later,
+                'problem':
+                    later['problem'] ?? ActionProblem.earlierPending.name,
+                if (neverAdded) 'neverAdded': true,
+              }
             : later,
     ];
   }

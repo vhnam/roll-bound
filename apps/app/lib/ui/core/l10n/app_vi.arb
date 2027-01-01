@@ -33,6 +33,7 @@
   "noStock": "Không có phim trong kho",
   "noRollsFound": "Không tìm thấy cuộn phim",
   "rollGone": "Không tìm thấy cuộn phim này. Có thể nó đã bị xóa.",
+  "rollNeverAdded": "Cuộn phim này chưa từng được thêm. Lần thêm đó đã bị xóa khỏi điện thoại này.",
   "expired": "Hết hạn",
   "expiresSoon": "Sắp hết hạn",
   "digitized": "Đã số hóa",

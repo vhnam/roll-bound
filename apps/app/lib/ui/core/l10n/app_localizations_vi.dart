@@ -124,6 +124,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rollGone => 'Không tìm thấy cuộn phim này. Có thể nó đã bị xóa.';
 
   @override
+  String get rollNeverAdded =>
+      'Cuộn phim này chưa từng được thêm. Lần thêm đó đã bị xóa khỏi điện thoại này.';
+
+  @override
   String get expired => 'Hết hạn';
 
   @override

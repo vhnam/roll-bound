@@ -123,6 +123,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This film roll was not found. It may have been deleted.';
 
   @override
+  String get rollNeverAdded =>
+      'This film roll was never added. Its add was removed from this phone.';
+
+  @override
   String get expired => 'Expired';
 
   @override

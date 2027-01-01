@@ -35,6 +35,7 @@
   "noStock": "No film in stock",
   "noRollsFound": "No rolls found",
   "rollGone": "This film roll was not found. It may have been deleted.",
+  "rollNeverAdded": "This film roll was never added. Its add was removed from this phone.",
   "expired": "Expired",
   "expiresSoon": "Expires soon",
   "digitized": "Digitized",

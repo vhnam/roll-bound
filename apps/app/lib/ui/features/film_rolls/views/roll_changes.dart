@@ -38,7 +38,9 @@ class _RollChangesState extends State<RollChanges> {
   Future<void> _discard(KeptChange change) async {
     final text = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final rolls = widget.rolls;
+    final navigator = Navigator.of(context);
+    // Kept: this leaves the screen with the last change of the roll.
+    final RollChanges(:rolls, :rollId) = widget;
     final confirmed = await _confirmRemoval(
       context,
       keySuffix: 'discard-change',
@@ -52,8 +54,13 @@ class _RollChangesState extends State<RollChanges> {
       later: rolls.heldByRemoval(change.id),
     );
     if (confirmed != true) return;
-    if (await rolls.discardChange(change.id)) return;
-    messenger.showSnackBar(SnackBar(content: Text(text.discardFailed)));
+    if (!await rolls.discardChange(change.id)) {
+      messenger.showSnackBar(SnackBar(content: Text(text.discardFailed)));
+    } else if (change.neverAdded &&
+        !rolls.attention.any((held) => held.rollIds.contains(rollId))) {
+      // Nothing is left to show of a roll that was never added.
+      navigator.pop();
+    }
   }
 
   @override

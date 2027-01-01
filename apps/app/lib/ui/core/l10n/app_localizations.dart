@@ -302,6 +302,12 @@ abstract class AppLocalizations {
   /// **'This film roll was not found. It may have been deleted.'**
   String get rollGone;
 
+  /// No description provided for @rollNeverAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'This film roll was never added. Its add was removed from this phone.'**
+  String get rollNeverAdded;
+
   /// No description provided for @expired.
   ///
   /// In en, this message translates to:
