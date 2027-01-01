@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:rollbound/data/repositories/film_roll_repository.dart';
+import 'package:rollbound/data/repositories/roll_queue.dart';
 import 'package:rollbound/data/repositories/film_stock_repository.dart';
 import 'package:rollbound/data/repositories/gear_repository.dart';
 import 'package:rollbound/data/repositories/session_repository.dart';
@@ -26,15 +27,17 @@ DateTime? oldest(Iterable<DateTime?> times) => times.nonNulls.fold(
 class RollsViewModel extends ChangeNotifier {
   RollsViewModel({
     required this._repository,
+    required this._queue,
     required this._stockRepository,
     required this._gearRepository,
     required this._session,
     required this._now,
   }) {
-    _repository.queue.addListener(_notify);
+    _queue.addListener(_notify);
   }
 
   final FilmRollRepository _repository;
+  final RollQueue _queue;
   final FilmStockRepository _stockRepository;
   final GearRepository _gearRepository;
   final SessionRepository _session;
@@ -78,36 +81,35 @@ class RollsViewModel extends ChangeNotifier {
       ? null
       : _shown ??= _repository.saved()?.list ?? _rolls.list;
 
-  int get pendingCount => _repository.queue.unsentCount;
-  Set<String> get pendingRolls => _repository.queue.unsentRollIds;
+  int get pendingCount => _queue.unsentCount;
+  Set<String> get pendingRolls => _queue.unsentRollIds;
 
   /// As `RollQueue.review`.
-  List<KeptChange> get attention => _repository.queue.review;
+  List<KeptChange> get attention => _queue.review;
 
   /// As `RollQueue.heldByRemoval` and `rollBefore`.
-  List<KeptChange> heldByRemoval(String id) =>
-      _repository.queue.heldByRemoval(id);
+  List<KeptChange> heldByRemoval(String id) => _queue.heldByRemoval(id);
   FilmRoll? rollBefore(String changeId, String rollId) =>
-      _repository.queue.rollBefore(changeId, rollId);
+      _queue.rollBefore(changeId, rollId);
 
   /// As `RollQueue.undoable` and `undo`.
-  List<KeptChange> get undoable => _repository.queue.undoable;
-  Future<UndoResult> undoChange(String id) => _repository.queue.undo(id);
+  List<KeptChange> get undoable => _queue.undoable;
+  Future<UndoResult> undoChange(String id) => _queue.undo(id);
 
   /// As `RollQueue.discard`.
-  Future<bool> discardChange(String id) => _repository.queue.discard(id);
+  Future<bool> discardChange(String id) => _queue.discard(id);
 
   /// Whether the rolls shown are what the server last answered.
   bool get rollsCurrent =>
       !_rolls.fetching && _rolls.list != null && _rolls.savedAt == null;
 
-  bool unsent(String rollId) => _repository.queue.unsent(rollId);
+  bool unsent(String rollId) => _queue.unsent(rollId);
 
   /// As `RollQueue.stopped`, for the last [act] or [add].
-  ActionProblem? get changeStopped => _repository.queue.stopped;
+  ActionProblem? get changeStopped => _queue.stopped;
 
   /// Pending changes may be kept on the phone that cannot be read.
-  bool get pendingUnreadable => _repository.queue.unreadable;
+  bool get pendingUnreadable => _queue.unreadable;
 
   /// Null until a read succeeds, which is not the same as empty.
   List<FilmRoll>? get all =>
@@ -201,15 +203,15 @@ class RollsViewModel extends ChangeNotifier {
   /// Adds rolls In stock, on the server or, with no connection, on this phone.
   /// Null when they are kept.
   Future<ActionFailure?> add(NewRolls input, FilmStock stock) =>
-      _repository.queue.recordAdd(input, stock);
+      _queue.recordAdd(input, stock, load);
 
   /// As `RollQueue.stopWaiting`.
-  void stopWaiting() => _repository.queue.stopWaiting();
+  void stopWaiting() => _queue.stopWaiting();
 
   /// Records an action against the version of the roll shown, on the server or,
   /// with no connection, on this phone. Null when it is kept.
   Future<ActionFailure?> act(String rollId, ActionInput input) =>
-      _repository.queue.record(rollId, roll(rollId)!.version, input);
+      _queue.record(rollId, roll(rollId)!.version, input, load);
 
   void _notify() {
     _shown = null;
@@ -218,7 +220,7 @@ class RollsViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _repository.queue.removeListener(_notify);
+    _queue.removeListener(_notify);
     _disposed = true;
     super.dispose();
   }

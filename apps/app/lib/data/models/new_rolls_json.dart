@@ -29,35 +29,3 @@ NewRolls newRollsFromJson(Map<String, dynamic> body) => NewRolls(
   source: body['source'] as String?,
   purchasePrice: moneyFromJson(body['purchasePrice']),
 );
-
-/// A roll of a pending add as `filmRollSchema` would send it, without the short
-/// ID that only the server assigns.
-Map<String, dynamic> pendingRoll(
-  String id,
-  Map<String, dynamic> body,
-  Map<String, dynamic> stock,
-  String createdAt,
-) => {
-  ...body,
-  'id': id,
-  'shortId': null,
-  'createdAt': createdAt,
-  'status': 'inStock',
-  'version': 1,
-  'stock': stock,
-  'notes': null,
-  'receivedDate': null,
-  'shootingIso': null,
-  'process': null,
-  'developmentLabId': null,
-  'developmentLabName': null,
-  'selfDeveloped': false,
-  'submissionDate': null,
-  'pushPull': 0,
-  'negativeCode': null,
-  'processingNotes': null,
-  'developedDate': null,
-  'processingCost': null,
-  'loading': null,
-  'scans': <Object?>[],
-};

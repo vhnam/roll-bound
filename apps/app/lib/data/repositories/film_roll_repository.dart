@@ -10,34 +10,34 @@ import 'package:rollbound/domain/models/scanner.dart';
 
 /// The account's film rolls on the server, and the labs and scanners that their forms choose from.
 class FilmRollRepository {
-  FilmRollRepository(this._copy, this.queue);
+  FilmRollRepository(this._copy, this._queue);
 
   final SavedCopy _copy;
 
   /// The changes not yet confirmed by the server.
-  final RollQueue queue;
+  final RollQueue _queue;
 
   /// Newest first. Sends the pending changes on the way. Throws when the rolls
   /// cannot be read.
   Future<List<FilmRoll>> fetchAll() async {
-    final rolls = [...await queue.sync()];
+    final rolls = [...await _queue.sync()];
     _sortNewestFirst(rolls);
     return rolls;
   }
 
   /// The rolls as last read on this phone, with the pending changes applied.
   Copied<FilmRoll>? saved() {
-    final changed = queue.changedRolls;
+    final changed = _queue.changedRolls;
     final kept = _copy.saved(
       Collection.rolls,
-      (json) => filmRollFromJson(changed[json['id']] ?? json),
+      (json) => changed[json['id']] ?? filmRollFromJson(json),
     );
     if (kept != null) {
       // The rolls of the pending adds are in no copy yet.
       final copied = {for (final roll in kept.list) roll.id};
       kept.list.addAll([
         for (final MapEntry(:key, :value) in changed.entries)
-          if (!copied.contains(key)) filmRollFromJson(value),
+          if (!copied.contains(key)) value,
       ]);
       _sortNewestFirst(kept.list);
     }

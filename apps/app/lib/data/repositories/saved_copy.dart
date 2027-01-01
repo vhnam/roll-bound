@@ -1,16 +1,10 @@
+import 'package:rollbound/data/models/pending_change.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/data/services/local_store.dart';
 import 'package:rollbound/domain/models/collection.dart';
 
 /// A list from the phone's copy, and when the server answered it.
 typedef Copied<T> = ({List<T> list, DateTime readAt});
-
-/// A change not yet confirmed by the server: its `id`, the `body` to send,
-/// whether it was `attempted`, and the `problem` that stops it from being sent
-/// or applied, if any. An action has its `rollId`; an add has the `stock` chosen
-/// and when it was recorded, `createdAt`. `titles` names the gear or stock
-/// chosen, by ID.
-typedef Change = Map<String, dynamic>;
 
 class _Account {
   _Account(this.id, this.collections, this.pending, {required this.unreadable});
@@ -28,7 +22,7 @@ class _Account {
 
   Map<String, Object?> get content => {
     'collections': {...collections},
-    'pending': pending,
+    'pending': pending.map((change) => change.toJson()).toList(),
   };
 
   /// The latest read asked of each.
@@ -76,7 +70,7 @@ class SavedCopy {
       }
       pending = [
         for (final change in (kept?['pending'] ?? const []) as List)
-          _readChange(change as Change),
+          Change.fromJson(change as Map<String, dynamic>),
       ];
     } on OutdatedStore catch (kept) {
       if (kept.accountId == accountId) {
@@ -93,30 +87,6 @@ class SavedCopy {
         ? null
         : _Account(accountId, collections, pending, unreadable: unreadable);
     return others;
-  }
-
-  Change _readChange(Change change) {
-    if (change
-        case {
-              'id': String _,
-              'rollId': String _,
-              'body': {'action': String _, 'expectedVersion': int _},
-              'attempted': bool _,
-            } ||
-            {
-              'id': String _,
-              'body': {
-                'ids': List _,
-                'filmStockId': String _,
-                'format': String _,
-              },
-              'stock': Map _,
-              'createdAt': String _,
-              'attempted': bool _,
-            }) {
-      return change;
-    }
-    throw const FormatException('pending change');
   }
 
   /// Replaces all that is kept, another account's too, with nothing.
@@ -149,7 +119,7 @@ class SavedCopy {
     if (account == null) return false;
     account.pending = [
       for (final other in account.pending)
-        other['id'] == change['id'] ? change : other,
+        other.id == change.id ? change : other,
     ];
     return _write(account);
   }
@@ -164,7 +134,7 @@ class SavedCopy {
     if (account == null) return false;
     account.pending = [
       for (final change in account.pending)
-        if (change['id'] != id) change,
+        if (change.id != id) change,
     ];
     final kept = account.collections[Collection.rolls.name];
     if (rolls.isNotEmpty && kept is Map<String, dynamic>) {
@@ -197,7 +167,10 @@ class SavedCopy {
     try {
       await _store.write(account.id, {
         ...account.content,
-        if (edit != null) 'pending': edit(account.pending),
+        if (edit != null)
+          'pending': edit(account.pending)
+              .map((change) => change.toJson())
+              .toList(),
       });
     } catch (_) {
       return false;
