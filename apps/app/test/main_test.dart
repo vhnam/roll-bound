@@ -3171,6 +3171,56 @@ void main() {
         expect(find.text(text.changeNotConfirmed), findsNothing);
       });
 
+      for (final (name, refusedFirst) in [('before', false), ('after', true)]) {
+        testWidgets('keeps a change refused while its form was open, left '
+            '$name the refusal arrived', (tester) async {
+          await openRolls(tester);
+          await tap(tester, 'roll-id-AAAAA1');
+          await tap(tester, 'action-unload');
+          await tester.enterText(byKey('exposedFrames'), '10');
+          server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+          final answer = server.heldAction = Completer();
+          await tester.tap(byKey('save'));
+          await tester.pump();
+          await tester.pump();
+          // The read that follows the refusal is held too.
+          final read = server.held = Completer();
+          if (refusedFirst) answer.complete();
+          await tester.pump();
+          await tester.tap(find.byType(BackButton));
+          await tester.pump(const Duration(seconds: 1));
+          await tester.tap(byKey('leave'));
+          await tester.pump(const Duration(seconds: 1));
+          if (!refusedFirst) answer.complete();
+          read.complete();
+          await tester.pumpAndSettle();
+
+          expect((kept().single as Map)['problem'], 'notAllowed');
+        });
+      }
+
+      testWidgets('shows a refusal that arrives under the leave prompt', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        await tap(tester, 'roll-id-AAAAA1');
+        await tap(tester, 'action-unload');
+        await tester.enterText(byKey('exposedFrames'), '10');
+        server.refusal = http.Response('{"code":"INVALID_STATUS"}', 409);
+        final answer = server.heldAction = Completer();
+        await tester.tap(byKey('save'));
+        await tester.pump();
+        await tester.pump();
+        await tester.tap(find.byType(BackButton));
+        await tester.pump(const Duration(seconds: 1));
+        answer.complete();
+        await tester.pumpAndSettle();
+
+        expect(byKey('leave'), findsNothing);
+        expect(byKey('failure-notAllowed'), findsOneWidget);
+        expect(kept(), isEmpty);
+      });
+
       testWidgets('keeps every change and stops when the server does not trust '
           'the app', (tester) async {
         await openRolls(tester);
@@ -5852,7 +5902,7 @@ void main() {
         await tester.tap(byKey('save'));
         await tester.pump();
         await back(tester);
-        expect(find.text(text.leaveUnconfirmed), findsOneWidget);
+        expect(byKey('leave'), findsOneWidget);
         return held;
       }
 
@@ -5879,6 +5929,20 @@ void main() {
         expect(byKey('add-rolls'), findsOneWidget);
         expect(byKey('rolls-added'), findsNothing);
         expect(server.rolls, hasLength(1));
+      });
+
+      testWidgets('keeps an add refused after the form was left', (
+        tester,
+      ) async {
+        final held = await saveHeld(tester);
+        await tester.tap(byKey('leave'));
+        await tester.pump();
+        server.refusal = http.Response('{"code":"INVALID_INPUT"}', 400);
+        held.complete();
+        await tester.pumpAndSettle();
+
+        await tap(tester, 'nav-home');
+        expect(byKey('reason-invalid'), findsOneWidget);
       });
     });
   }

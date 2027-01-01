@@ -1085,20 +1085,14 @@ abstract class AppLocalizations {
   /// No description provided for @leaveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Leave without saving?'**
+  /// **'Leave this screen?'**
   String get leaveTitle;
 
-  /// No description provided for @leaveLost.
+  /// No description provided for @leaveSaved.
   ///
   /// In en, this message translates to:
-  /// **'Your changes on this page will be lost.'**
-  String get leaveLost;
-
-  /// No description provided for @leaveUnconfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Your last save isn’t confirmed and may still take effect.'**
-  String get leaveUnconfirmed;
+  /// **'What you entered is saved on this phone and is being sent. If it is refused, it is kept for you to check.'**
+  String get leaveSaved;
 
   /// No description provided for @stay.
   ///

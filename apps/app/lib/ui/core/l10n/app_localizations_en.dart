@@ -600,14 +600,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some of these rolls were already added. Check Film rolls before adding more.';
 
   @override
-  String get leaveTitle => 'Leave without saving?';
+  String get leaveTitle => 'Leave this screen?';
 
   @override
-  String get leaveLost => 'Your changes on this page will be lost.';
-
-  @override
-  String get leaveUnconfirmed =>
-      'Your last save isn’t confirmed and may still take effect.';
+  String get leaveSaved =>
+      'What you entered is saved on this phone and is being sent. If it is refused, it is kept for you to check.';
 
   @override
   String get stay => 'Stay';

@@ -353,6 +353,9 @@ class RollQueue extends ChangeNotifier {
     scanners: [..._copy.items(Collection.scanners)],
   );
 
+  /// The open form was left, so a refusal is no longer handed to it.
+  void stopWaiting() => _waiting.clear();
+
   /// Saves the change, then tries to send it. Null when it is recorded, on the
   /// server or only on this phone. A failure means that it was not kept.
   Future<ActionFailure?> record(
@@ -407,12 +410,19 @@ class RollQueue extends ChangeNotifier {
       } catch (_) {
         // No connection: it is sent by a later sync.
       }
+      // Handed to the form only while it is open: else it needs attention.
+      final refusal = _waiting.contains(id) ? _refusals[id] : null;
+      if (refusal != null) {
+        await _copy.removePending(id);
+        notifyListeners();
+      }
       _stopped = attention
           .where((change) => change.id == id)
           .firstOrNull
           ?.problem;
-      return _refusals.remove(id);
+      return refusal;
     } finally {
+      _refusals.remove(id);
       _waiting.remove(id);
     }
   }
@@ -486,7 +496,7 @@ class RollQueue extends ChangeNotifier {
     return saved;
   }
 
-  /// Keeps why [change] is not sent, or hands it to the form that is waiting
+  /// Keeps why [change] is not sent, and notes it for the form that is waiting
   /// for its first try. False when that cannot be written.
   Future<bool> _refuse(
     Change change,
@@ -494,17 +504,12 @@ class RollQueue extends ChangeNotifier {
     required bool first,
   }) async {
     final id = change['id'] as String;
-    final bool saved;
-    if (first && _waiting.contains(id)) {
-      _refusals[id] = failure;
-      saved = await _copy.removePending(id);
-    } else {
-      saved = await _copy.updatePending({
-        ...change,
-        'problem': failure.problem.name,
-        'fields': [...failure.fields],
-      });
-    }
+    if (first && _waiting.contains(id)) _refusals[id] = failure;
+    final saved = await _copy.updatePending({
+      ...change,
+      'problem': failure.problem.name,
+      'fields': [...failure.fields],
+    });
     notifyListeners();
     return saved;
   }

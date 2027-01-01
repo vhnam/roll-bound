@@ -52,6 +52,7 @@ class SaveForm extends StatefulWidget {
 class _SaveFormState extends State<SaveForm> {
   final _form = GlobalKey<FormState>();
   bool _saving = false;
+  bool _asking = false;
   ActionFailure? _failure;
 
   Future<void> _save() async {
@@ -65,6 +66,11 @@ class _SaveFormState extends State<SaveForm> {
     // The session may have ended, which closes this screen.
     if (!mounted) return;
     if (failure == null) return _saved();
+    // Shown under the leave prompt, which would hide it.
+    if (_asking) {
+      final route = ModalRoute.of(context)!;
+      Navigator.of(context).popUntil((top) => top == route);
+    }
     setState(() {
       _saving = false;
       _failure = failure;
@@ -82,16 +88,12 @@ class _SaveFormState extends State<SaveForm> {
 
   Future<void> _confirmLeave() async {
     final text = AppLocalizations.of(context);
+    _asking = true;
     final leave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(text.leaveTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Space.sm,
-          children: [Text(text.leaveLost), Text(text.leaveUnconfirmed)],
-        ),
+        content: Text(text.leaveSaved),
         actions: [
           TextButton(
             key: const Key('stay'),
@@ -106,7 +108,11 @@ class _SaveFormState extends State<SaveForm> {
         ],
       ),
     );
-    if (leave == true && mounted) Navigator.of(context).pop();
+    _asking = false;
+    if (leave == true && mounted) {
+      widget.rolls.stopWaiting();
+      Navigator.of(context).pop();
+    }
   }
 
   @override

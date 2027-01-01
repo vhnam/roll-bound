@@ -203,6 +203,9 @@ class RollsViewModel extends ChangeNotifier {
   Future<ActionFailure?> add(NewRolls input, FilmStock stock) =>
       _repository.queue.recordAdd(input, stock);
 
+  /// As `RollQueue.stopWaiting`.
+  void stopWaiting() => _repository.queue.stopWaiting();
+
   /// Records an action against the version of the roll shown, on the server or,
   /// with no connection, on this phone. Null when it is kept.
   Future<ActionFailure?> act(String rollId, ActionInput input) =>
