@@ -10,13 +10,13 @@ The decisions behind this specification are recorded in [docs/decisions/film-rol
 
 ## Concepts
 
-Three things about a roll are separate and never derived from each other:
+Three things about a roll are separate:
 
 | Concept          | Values                                                        | Comes from                                 |
 | ---------------- | ------------------------------------------------------------- | ------------------------------------------ |
 | Lifecycle status | In stock, Loaded, Exposed, Sent to lab, Developed, Discarded  | The photographer's actions and corrections |
 | Availability     | Available (In stock) or not                                   | The status                                 |
-| Expiry status    | Expired, Expires soon (within 3 months), Not expired, Unknown | The expiry date and today                  |
+| Expiry status    | Expired, Expires soon (within 3 months), Not expired, Unknown | The expiry date, today and the status      |
 
 And three sensitivities are separate:
 
