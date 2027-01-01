@@ -80,6 +80,12 @@ class SavedCopy {
         for (final change in (kept?['pending'] ?? const []) as List)
           _readChange(change as Change),
       ];
+    } on OutdatedStore catch (kept) {
+      if (kept.accountId == accountId) {
+        unreadable = true;
+      } else {
+        others = kept.unsent;
+      }
     } catch (_) {
       // It must not stop the signed-in app.
       unreadable = true;

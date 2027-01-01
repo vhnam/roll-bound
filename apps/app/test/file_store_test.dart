@@ -89,11 +89,28 @@ void main() {
     expect(await kept(), isNull);
   });
 
+  test('names the account of an outdated file with pending changes, and keeps '
+      'it', () async {
+    const content = '{"version":0,"accountId":"user-1","pending":[{},{}]}';
+    await file('logbook.json').writeAsString(content);
+
+    await expectLater(
+      store.read(),
+      throwsA(
+        isA<OutdatedStore>()
+            .having((error) => error.accountId, 'accountId', 'user-1')
+            .having((error) => error.unsent, 'unsent', 2),
+      ),
+    );
+    expect(await file('logbook.json').readAsString(), content);
+  });
+
   test('fails on a file that may hold changes it cannot read', () async {
     for (final content in [
       'not json',
       '[]',
-      '{"version":0,"accountId":"user-1","pending":[{}]}',
+      // No account to ask for.
+      '{"version":0,"pending":[{}]}',
     ]) {
       await file('logbook.json').writeAsString(content);
       await expectLater(kept(), throwsA(anything), reason: content);

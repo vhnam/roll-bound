@@ -2094,6 +2094,26 @@ void main() {
         expect(store.content, isNot(contains('"rollId"')));
       });
 
+      testWidgets("asks before discarding another account's changes of an "
+          'outdated file', (tester) async {
+        await unsentAtSessionEnd(tester);
+        final content = store.content = jsonEncode({
+          ...jsonDecode(store.content!) as Map<String, dynamic>,
+          'version': 0,
+        });
+        server.userId = 'user-2';
+        await signIn(tester);
+
+        expect(byKey('discard-others'), findsOneWidget);
+        await tap(tester, 'keep-others');
+        expect(store.content, content);
+
+        await signIn(tester);
+        await tap(tester, 'discard-others');
+        expect(signedIn(), findsOneWidget);
+        expect(store.content, isNot(contains('"rollId"')));
+      });
+
       testWidgets('ignores what the server answers after the session ended', (
         tester,
       ) async {

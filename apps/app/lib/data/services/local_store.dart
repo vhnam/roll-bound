@@ -4,11 +4,20 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
+/// Unsent changes kept in a shape that this version cannot read.
+class OutdatedStore implements Exception {
+  const OutdatedStore(this.accountId, this.unsent);
+
+  final String accountId;
+  final int unsent;
+}
+
 /// What the phone keeps of one account's logbook.
 abstract interface class LocalStore {
   /// What is kept, of the account that its `accountId` names; null when nothing
   /// is. Throws when what is kept cannot be read and may hold pending changes:
-  /// it must not be written over.
+  /// it must not be written over. [OutdatedStore] when it still names whose they
+  /// are.
   Future<Map<String, dynamic>?> read();
 
   /// Replaces everything kept, another account's too.
@@ -46,10 +55,12 @@ class FileStore implements LocalStore {
     if (!await file.exists()) return null;
     final kept = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
     if (kept['version'] != _version) {
-      if ((kept['pending'] as List?)?.isNotEmpty ?? false) {
-        throw const FormatException('pending changes of another version');
+      final unsent = (kept['pending'] as List?)?.length ?? 0;
+      if (unsent == 0) return null;
+      if (kept['accountId'] case final String accountId) {
+        throw OutdatedStore(accountId, unsent);
       }
-      return null;
+      throw const FormatException('pending changes of another version');
     }
     return kept;
   });
