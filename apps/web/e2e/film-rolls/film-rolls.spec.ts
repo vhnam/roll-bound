@@ -741,3 +741,35 @@ test('records a developed roll from the past, then corrects its status', async (
   await expect(page.getByText('Exposed', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Canon AE-1' })).toBeVisible();
 });
+
+test('suggests where earlier rolls came from', async ({
+  page,
+  registeredUser,
+}) => {
+  await signInTo(page, registeredUser);
+  await page.goto('/film/stocks/new');
+  await page.getByLabel('Brand').fill('Kodak');
+  await page.getByLabel('Name').fill('Gold 200');
+  await page
+    .getByRole('checkbox', { name: '135 (35 mm)', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Add film stock' }).click();
+  await expect(page).toHaveURL(/\/film\/stocks\/[\w-]+\/edit$/);
+
+  await page.goto('/film/rolls/new');
+  await page.getByLabel('Film stock').fill('Gold');
+  await page.getByRole('option', { name: /Kodak Gold 200 \(/ }).click();
+  await page.getByLabel('Where you got it').fill('B&H Photo');
+  await page.getByRole('button', { name: 'Add rolls' }).click();
+  await expect(page).toHaveURL(/\/film\/rolls(\?.*)?$/);
+
+  await page.goto('/film/rolls/new');
+  const source = page.getByLabel('Where you got it');
+  await source.pressSequentially('pho');
+  await page.getByRole('option', { name: 'B&H Photo' }).click();
+  await expect(source).toHaveValue('B&H Photo');
+  // Any other text is kept as typed.
+  await source.fill('Gift');
+  await source.blur();
+  await expect(source).toHaveValue('Gift');
+});
