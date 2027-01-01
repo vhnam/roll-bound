@@ -3192,6 +3192,42 @@ void main() {
         expect(kept(), isEmpty);
       });
 
+      for (final (name, status, answer) in [
+        ('the session ended', 401, '{}'),
+        ('the server does not trust the app', 403, '{"code":"ORIGIN_DENIED"}'),
+      ]) {
+        for (final (unanswered, reason) in [
+          (false, 'changed'),
+          (true, 'unconfirmed'),
+        ]) {
+          testWidgets('takes a change rejected because $name for one that '
+              '${unanswered ? 'may' : 'cannot'} be recorded', (tester) async {
+            await openRolls(tester);
+            server.online = false;
+            await unload(tester);
+            await back(tester);
+            server.online = true;
+            if (unanswered) {
+              server.loseNext = true;
+              await tap(tester, 'send-now');
+            }
+            server.refusal = http.Response(answer, status);
+            await tap(tester, 'send-now');
+            if (status == 401) expect(signedOut(), findsOneWidget);
+
+            // Changed elsewhere before it is sent again.
+            server.rolls[0] = {...server.rolls[0], 'version': 2};
+            if (status == 401) {
+              await openRolls(tester);
+            } else {
+              await tap(tester, 'send-now');
+            }
+
+            expect((kept().single as Map)['problem'], reason);
+          });
+        }
+      }
+
       testWidgets('shows which entries of a change were refused', (
         tester,
       ) async {

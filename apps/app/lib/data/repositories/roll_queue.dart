@@ -604,16 +604,28 @@ class RollQueue extends ChangeNotifier {
       // Checked with no wait before the request, which takes the cookies.
       if (session != _copy.session) return;
       final add = _isAdd(change);
+      // A 401 or a distrusted origin wrote nothing: the change was not tried,
+      // unless an earlier request of it went unanswered.
+      Future<void> untried() async {
+        if (first) await _mark(id, {'attempted': false});
+      }
+
       final http.Response response;
       try {
+        // shortcut: when another request ends the session while this one is in
+        // flight, the copy is closed and the change stays tried; write to the
+        // closed copy if that is ever seen.
         response = await _api.post(
           add ? '/api/film-rolls' : '/api/film-rolls/${rollIds.single}/actions',
           body,
+          rejected: untried,
         );
       } catch (_) {
         return;
       }
       if (session != _copy.session) return;
+      // The session stays when no screen is signed in yet.
+      if (response.statusCode == 401) return;
       // No answer of the server's: offline.
       if (gatewayErrors.contains(response.statusCode)) return;
       // An answer that does not say whether the change was recorded holds only
@@ -651,7 +663,7 @@ class RollQueue extends ChangeNotifier {
       ActionFailure? refusal;
       try {
         // Kept unsent, as after no answer.
-        if (originDenied(response)) return;
+        if (originDenied(response)) return await untried();
         refusal = failureFromResponse(response);
       } catch (_) {
         // A server error, or not the API's answer.

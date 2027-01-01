@@ -57,8 +57,12 @@ class ApiClient {
     return jsonDecode(utf8.decode(response.bodyBytes)) as List;
   }
 
-  Future<http.Response> post(String path, Map<String, Object?> body) =>
-      _send('POST', path, body);
+  /// [rejected] is awaited on a 401, before the session is ended.
+  Future<http.Response> post(
+    String path,
+    Map<String, Object?> body, {
+    Future<void> Function()? rejected,
+  }) => _send('POST', path, body, rejected);
 
   Future<http.Response> put(String path, Map<String, Object?> body) =>
       _send('PUT', path, body);
@@ -67,6 +71,7 @@ class ApiClient {
     String method,
     String path, [
     Map<String, Object?>? body,
+    Future<void> Function()? rejected,
   ]) async {
     final clears = _clears;
     final request = http.Request(method, serverUrl.resolve(path));
@@ -104,6 +109,7 @@ class ApiClient {
     if (setCookies.isNotEmpty) await _saveCookies();
     // A cleared session's late answer must not end the one that followed.
     if (response.statusCode == 401 && clears == _clears) {
+      await rejected?.call();
       await onUnauthorized?.call();
     }
     return response;
