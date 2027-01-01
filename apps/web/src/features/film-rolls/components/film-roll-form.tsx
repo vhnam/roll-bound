@@ -15,6 +15,7 @@ import {
   ProcessingFields,
   ShootingFields,
 } from '#/features/film-rolls/components/film-roll-history-fields';
+import { SourceField } from '#/features/film-rolls/components/source-field';
 import type { useAddRollForm } from '#/features/film-rolls/hooks/use-add-roll-form';
 import type { useEditRollForm } from '#/features/film-rolls/hooks/use-edit-roll-form';
 import type { RollFormSlots } from '#/features/film-rolls/hooks/use-roll-fields';
@@ -363,12 +364,7 @@ export function FilmRollForm({
                       label={translate('dateReceived')}
                       maxDate={today}
                     />
-                    <InputField
-                      control={form.control}
-                      name="source"
-                      label={translate('source')}
-                      placeholder={translate('sourcePlaceholder')}
-                    />
+                    <SourceField control={form.control} />
                   </div>
                   <div className="grid grid-cols-2 items-start gap-4">
                     <InputField

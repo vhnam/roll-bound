@@ -48,7 +48,7 @@ Only film stock, format and status are required. Every other field is optional, 
 | Field            | Required | Values and rules                                                                                                                                                                        |
 | ---------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Date received    | No       | The date the photographer bought or received the film. It cannot be in the future.                                                                                                      |
-| Where you got it | No       | A shop, seller, person or other source. Text, up to 200 characters, such as “B&H Photo” or “Gift”.                                                                                      |
+| Where you got it | No       | A shop, seller, person or other source. Text, up to 200 characters, such as “B&H Photo” or “Gift”. Suggests the sources on your rolls, most used first; any other text is allowed.      |
 | Purchase price   | No       | The amount and currency paid for one roll, with the same rules as the gear purchase price.                                                                                              |
 | Expiry           | No       | The year and, when known, the month printed on the box, such as “03/2027” or “2027”. The field can also be left empty. A roll with a month and year expires after the month's last day. |
 
