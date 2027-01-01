@@ -19,13 +19,13 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@hookform/resolvers": "7.0.27",
+    "@hookform/resolvers": "7.1.2",
     "@roll-bound/contracts": "workspace:*",
     "@roll-bound/ui": "workspace:*",
     "@t3-oss/env-core": "catalog:",
     "@tabler/icons-react": "catalog:",
-    "@tanstack/react-query": "5.108.9",
-    "@tanstack/react-table": "9.3.7",
+    "@tanstack/react-query": "5.109.0",
+    "@tanstack/react-table": "9.3.8",
     "axios": "1.23.0",
     "better-auth": "catalog:",
     "cn": "catalog:",
@@ -34,7 +34,7 @@
     "next-themes": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-hook-form": "8.0.0-beta.6",
+    "react-hook-form": "8.0.0-beta.7",
     "server-only": "0.0.1",
     "zod": "catalog:"
   },

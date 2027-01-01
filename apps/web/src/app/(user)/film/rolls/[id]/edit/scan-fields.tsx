@@ -131,7 +131,7 @@ export function EditScanFields(props: Props) {
         {fields.length === 0 && <p>{translate('none')}</p>}
         {fields.map((field, index) => (
           <ScanFields
-            key={field.id}
+            key={field.key}
             {...props}
             index={index}
             remove={() => remove(index)}
