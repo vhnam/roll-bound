@@ -112,7 +112,9 @@ class FilmRoll {
       today.month + 3,
       today.day < lastDay ? today.day : lastDay,
     );
-    return end.isAfter(warning) ? null : ExpiryStatus.expiresSoon;
+    // Only a roll that can still be shot is about to miss its date.
+    final canShoot = status == 'inStock' || status == 'loaded';
+    return !canShoot || end.isAfter(warning) ? null : ExpiryStatus.expiresSoon;
   }
 
   /// Whole days since a lab took the roll; null for no date or a later one.
