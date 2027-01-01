@@ -183,7 +183,11 @@ class UnsentChanges extends StatelessWidget {
                 title: _title(text, text.notSent, change),
                 divided: true,
                 children: [
-                  ..._entryRows(context, change, rolls.roll(rollId)),
+                  ..._entryRows(
+                    context,
+                    change,
+                    rolls.rollBefore(change.id, rollId),
+                  ),
                   Padding(
                     padding: _padding,
                     child: OutlinedButton(

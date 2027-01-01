@@ -69,6 +69,22 @@ class RollQueue extends ChangeNotifier {
     ];
   }
 
+  /// The roll as the changes before [changeId] leave it; null when there is
+  /// none.
+  FilmRoll? rollBefore(String changeId, String rollId) {
+    final roll = _rollBefore(_copy.pending, changeId, rollId);
+    return roll == null ? null : filmRollFromJson(roll);
+  }
+
+  Map<String, dynamic>? _rollBefore(
+    List<Change> pending,
+    String changeId,
+    Object? rollId,
+  ) =>
+      _walk([...pending.takeWhile((change) => change['id'] != changeId)])
+          .rolls[rollId] ??
+      _serverRoll(rollId);
+
   /// Goes through the changes, oldest first, each against the server's rolls
   /// with the earlier ones that still hold: those rolls, by ID, and the changes
   /// that are held.

@@ -3180,6 +3180,21 @@ void main() {
         expect(pendingCount, findsNothing);
       });
 
+      testWidgets('shows what an unsent change cleared', (tester) async {
+        server.rolls = [
+          {...ready('markDeveloped'), 'negativeCode': 'N-1'},
+        ];
+        await openRolls(tester);
+        server.online = false;
+        await tap(tester, 'roll-id-CCCCC1');
+        await tap(tester, 'action-markDeveloped');
+        await tester.enterText(byKey('negativeCode'), '');
+        await tap(tester, 'save');
+
+        expect(byKey('entered-negativeCode'), findsOne);
+        expect(byKey('entered-processingNotes'), findsNothing);
+      });
+
       testWidgets('shows a roll sent to a lab offline on Home', (tester) async {
         server.rolls = [ready('sendToLab')];
         await openRolls(tester);
