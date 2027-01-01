@@ -105,7 +105,7 @@ The app follows [Film Rolls](spec-film-rolls.md), [Language](spec-language.md) a
 - The app chooses the IDs of new rolls and loading records and reuses them on retry, as the contract requires.
 - Each action sends the version of the roll that was read. On a version conflict the app reloads the roll and keeps the entries.
 - A discard of a loaded roll sends the phone's local date as the unloaded date.
-- Home and Rolls come from the one film roll list. Data is fetched from the server; there is no local database and no offline writes. Failed, loading and empty stay distinct.
+- Home and Rolls come from the one film roll list. Data is fetched from the server; the copy on the phone and offline writes are in [Use the logbook with no connection](spec-mobile-offline.md). Failed, loading and empty stay distinct.
 
 ### Appearance
 

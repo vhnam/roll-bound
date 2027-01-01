@@ -18,6 +18,10 @@ pnpm dev:app
 
 If `adb` is not on your `PATH`, it is in `platform-tools/` of the Android SDK (`sdk.dir` in `android/local.properties`).
 
+## Offline
+
+The app keeps a copy of the logbook and the changes not yet sent in a file on the phone, and applies some of the API's rules locally; the API stays authoritative. See [the offline spec](../../docs/specs/spec-mobile-offline.md).
+
 ## Tests
 
 Run these in `apps/app`:

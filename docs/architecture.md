@@ -33,6 +33,7 @@ The web app provides a same-origin proxy for approved API routes.
 ## Architectural boundaries
 
 - The API is authoritative for business rules, authorization and stored data.
+- The mobile app keeps a copy of the logbook and a queue of unsent changes on the phone, and applies some of the API's rules to them so that it works with no connection. The API checks each change again and stays authoritative. See [Use the logbook with no connection](specs/spec-mobile-offline.md).
 - The API checks input, sessions, data ownership and the origin of writes, independently of the web app. Every route needs a session unless it is marked public.
 - In production, the web app and the mobile app reach the API. The API is therefore public, and each of its routes checks access itself.
 - The web proxy does not duplicate business logic.
