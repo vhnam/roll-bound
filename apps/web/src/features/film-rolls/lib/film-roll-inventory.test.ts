@@ -73,6 +73,16 @@ describe('queryRolls', () => {
     expect(titles(rolls, 'search= gold ')).toEqual(['C3']);
   });
 
+  it('filters a roll that can no longer be shot as not expired, not expiring', () => {
+    const soon = { expiryYear: 2027, expiryMonth: 2 };
+    const rolls = [
+      roll({ ...soon, shortId: 'loaded', status: 'loaded' }),
+      roll({ ...soon, shortId: 'exposed', status: 'exposed' }),
+    ];
+    expect(titles(rolls, 'status=all&expiry=expiresSoon')).toEqual(['loaded']);
+    expect(titles(rolls, 'status=all&expiry=notExpired')).toEqual(['exposed']);
+  });
+
   it('sorts by expiry with rolls that have none last in either direction', () => {
     const rolls = [
       roll({ shortId: 'none' }),

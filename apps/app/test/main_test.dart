@@ -4158,6 +4158,69 @@ void main() {
         }
       });
 
+      testWidgets('says Expires soon only of a roll that can be shot', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(800, 6000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        Map<String, Object?> expiring(
+          String shortId,
+          String status, [
+          int month = 6,
+        ]) => roll(shortId, {
+          'status': status,
+          'expiryYear': 2026,
+          'expiryMonth': month,
+        });
+        server.rolls = [
+          expiring('STOCK0', 'inStock'),
+          expiring('LOADED', 'loaded'),
+          expiring('EXPOSE', 'exposed'),
+          expiring('SENT01', 'sentToLab'),
+          expiring('DONE00', 'developed'),
+          expiring('GONE00', 'discarded'),
+          expiring('OLD000', 'discarded', 5),
+        ];
+        await openRolls(tester);
+        await tester.ensureVisible(find.byKey(const Key('tab-all')));
+        await tap(tester, 'tab-all');
+
+        const soon = Key('expiry-expiresSoon');
+        for (final (shortId, shown) in [
+          ('STOCK0', true),
+          ('LOADED', true),
+          ('EXPOSE', false),
+          ('SENT01', false),
+          ('DONE00', false),
+          ('GONE00', false),
+        ]) {
+          expect(row(shortId), findsOneWidget, reason: shortId);
+          final matcher = shown ? findsOneWidget : findsNothing;
+          expect(
+            within(row(shortId), 'expiry-expiresSoon'),
+            matcher,
+            reason: shortId,
+          );
+          await tap(tester, 'roll-id-$shortId');
+          expect(find.byKey(soon), matcher, reason: '$shortId details');
+          expect(find.byKey(const Key('field-expiry')), findsOneWidget);
+          await tester.tap(find.byType(BackButton));
+          await tester.pumpAndSettle();
+        }
+        expect(within(row('OLD000'), 'expiry-expired'), findsOneWidget);
+
+        server.online = false;
+        await tap(tester, 'roll-id-STOCK0');
+        await tap(tester, 'action-discard');
+        await tester.enterText(find.byKey(const Key('reason')), 'Fogged');
+        await tap(tester, 'save');
+        expect(find.byKey(soon), findsNothing);
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        expect(within(row('STOCK0'), 'expiry-expiresSoon'), findsNothing);
+      });
+
       testWidgets('opens the film stock of a roll, archived too', (
         tester,
       ) async {
