@@ -39,7 +39,7 @@ String shortIdLabel(AppLocalizations text, FilmRoll roll) =>
     roll.shortId ?? text.shortIdPending;
 
 /// Why a kept change is not sent.
-String attentionReason(AppLocalizations text, AttentionChange change) =>
+String attentionReason(AppLocalizations text, KeptChange change) =>
     switch (change.problem) {
       ActionProblem.unconfirmed when change.added != null => text.addUncertain,
       ActionProblem.changed => text.rollChanged,

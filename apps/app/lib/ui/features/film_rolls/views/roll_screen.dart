@@ -59,6 +59,7 @@ class RollScreen extends StatelessWidget {
           // Over the server's roll, which the discard is decided on.
           if (rolls.attention.any((change) => change.rollIds.contains(id)))
             RollChanges(rolls: rolls, rollId: id),
+          UnsentChanges(rolls: rolls, rollId: id),
           if (roll != null)
             ..._sections(context, text, roll)
           // Rolls of an add that was not sent are not gone.

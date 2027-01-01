@@ -2198,6 +2198,36 @@ abstract class AppLocalizations {
   /// **'Held because an earlier change of this roll was not recorded.'**
   String get changeHeldReason;
 
+  /// No description provided for @undoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this change'**
+  String get undoChange;
+
+  /// No description provided for @undoChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this change?'**
+  String get undoChangeTitle;
+
+  /// No description provided for @undoChangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered will be removed from this phone and not sent.'**
+  String get undoChangeBody;
+
+  /// No description provided for @undoAttempted.
+  ///
+  /// In en, this message translates to:
+  /// **'This change was sent, or is being sent, so it can\'t be undone.'**
+  String get undoAttempted;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo the change. It is still kept on this phone.'**
+  String get undoFailed;
+
   /// No description provided for @discardChange.
   ///
   /// In en, this message translates to:

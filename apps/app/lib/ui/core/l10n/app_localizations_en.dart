@@ -1271,6 +1271,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'Held because an earlier change of this roll was not recorded.';
 
   @override
+  String get undoChange => 'Undo this change';
+
+  @override
+  String get undoChangeTitle => 'Undo this change?';
+
+  @override
+  String get undoChangeBody =>
+      'What you entered will be removed from this phone and not sent.';
+
+  @override
+  String get undoAttempted =>
+      'This change was sent, or is being sent, so it can\'t be undone.';
+
+  @override
+  String get undoFailed =>
+      'Couldn\'t undo the change. It is still kept on this phone.';
+
+  @override
   String get discardChange => 'Discard this change';
 
   @override

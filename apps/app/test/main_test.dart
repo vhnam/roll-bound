@@ -2882,6 +2882,202 @@ void main() {
         expect(byKey('refused-unloadedDate'), findsNothing);
       });
 
+      Future<void> undo(WidgetTester tester) async {
+        await tester.tap(byKey('undo-change').first);
+        await tester.pumpAndSettle();
+        await tap(tester, 'confirm-undo-change');
+      }
+
+      testWidgets('removes a change that was never sent', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await tester.tap(byKey('undo-change'));
+        await tester.pumpAndSettle();
+        await tap(tester, 'cancel-undo-change');
+        expect(kept(), hasLength(1));
+        await undo(tester);
+
+        expect(kept(), isEmpty);
+        expect(byKey('undo-change'), findsNothing);
+        expect(byKey('action-unload'), findsOneWidget);
+        await back(tester);
+        expect(pendingCount, findsNothing);
+        server.online = true;
+        await resume(tester);
+        expect(server.actions, isEmpty);
+      });
+
+      testWidgets('removes only the chosen change, and shows and holds the '
+          'later ones of the roll', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await tap(tester, 'action-discard');
+        await tester.enterText(byKey('reason'), 'fogged');
+        await tap(tester, 'save');
+        await tester.tap(byKey('undo-change').first);
+        await tester.pumpAndSettle();
+        expect(byKey('dependent-discard'), findsOneWidget);
+        await tap(tester, 'confirm-undo-change');
+
+        expect((kept().single as Map)['problem'], 'earlierPending');
+        expect(byKey('reason-earlierPending'), findsOneWidget);
+        expect(byKey('action-unload'), findsOneWidget);
+        await back(tester);
+        expect(pendingCount, findsNothing);
+        expect(count(tester, 'loaded'), '2');
+        expect(count(tester, 'discarded'), '0');
+        server.online = true;
+        await resume(tester);
+        expect(server.actions, isEmpty);
+      });
+
+      testWidgets('keeps the earlier change of the roll when a later one is '
+          'undone', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await tap(tester, 'action-discard');
+        await tester.enterText(byKey('reason'), 'fogged');
+        await tap(tester, 'save');
+        await tester.ensureVisible(byKey('undo-change').last);
+        await tester.tap(byKey('undo-change').last);
+        await tester.pumpAndSettle();
+        await tap(tester, 'confirm-undo-change');
+
+        expect((kept().single as Map)['problem'], isNull);
+        server.online = true;
+        await resume(tester);
+        expect(server.actions.single['action'], 'unload');
+      });
+
+      testWidgets('holds the load of a camera that an undone unload would have '
+          'freed', (tester) async {
+        addRollToLoad();
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await load(tester, 'CCCCC1', 'camera-1');
+        await back(tester);
+        await tap(tester, 'roll-id-AAAAA1');
+        await tester.tap(byKey('undo-change'));
+        await tester.pumpAndSettle();
+        expect(byKey('dependent-load'), findsOneWidget);
+        await tap(tester, 'confirm-undo-change');
+
+        expect((kept().single as Map)['problem'], 'cameraInUse');
+        await back(tester);
+        expect(count(tester, 'loaded'), '2');
+        expect(count(tester, 'inStock'), '1');
+        server.online = true;
+        await resume(tester);
+        expect(server.actions, isEmpty);
+      });
+
+      testWidgets('offers no undo of a change whose request got no answer', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.loseNext = true;
+        await unload(tester);
+
+        expect(kept(), hasLength(1));
+        expect(byKey('undo-change'), findsNothing);
+      });
+
+      testWidgets('withdraws Undo once the change is being sent', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        expect(byKey('undo-change'), findsOneWidget);
+        server.online = true;
+        // The other lists answer first, so that nothing else redraws the screen
+        // once the change is sent.
+        final read = server.held = Completer();
+        final held = server.heldAction = Completer();
+        await resume(tester);
+        read.complete();
+        await tester.pumpAndSettle();
+
+        expect(server.actions, hasLength(1));
+        expect(byKey('undo-change'), findsNothing);
+        held.complete();
+        await tester.pumpAndSettle();
+      });
+
+      testWidgets('does not undo a change sent while the dialog was open', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await tester.tap(byKey('undo-change'));
+        await tester.pumpAndSettle();
+        server.online = true;
+        final held = server.heldAction = Completer();
+        await resume(tester);
+        await tap(tester, 'confirm-undo-change');
+
+        expect(byKey('undo-attempted'), findsOneWidget);
+        expect(kept(), hasLength(1));
+        held.complete();
+        await tester.pumpAndSettle();
+        expect(status('id-AAAAA1'), 'exposed');
+        expect(kept(), isEmpty);
+      });
+
+      testWidgets('does not send a change whose undo is still being saved', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+        // The first change gets no code back, which writes nothing, so the
+        // sync goes straight on to the second.
+        server
+          ..online = true
+          ..refusal = http.Response('{}', 400);
+        final held = server.heldAction = Completer();
+        await resume(tester);
+        await tap(tester, 'roll-id-BBBBB1');
+        await tester.tap(byKey('undo-change'));
+        await tester.pumpAndSettle();
+        final write = store.heldWrite = Completer();
+        await tap(tester, 'confirm-undo-change');
+        held.complete();
+        await tester.pumpAndSettle();
+        write.complete();
+        await tester.pumpAndSettle();
+
+        expect(server.actions, hasLength(1));
+        expect(status('id-BBBBB1'), 'loaded');
+        expect(kept(), hasLength(1));
+      });
+
+      testWidgets('keeps the change when the undo cannot be saved', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        store.writeFails = true;
+        await undo(tester);
+
+        expect(byKey('undo-notSaved'), findsOneWidget);
+        expect(byKey('undo-change'), findsOneWidget);
+        store.writeFails = false;
+        server.online = true;
+        await resume(tester);
+        expect(server.actions, hasLength(1));
+      });
+
       testWidgets('keeps the changes of a copy that could not be removed '
           'before', (tester) async {
         await openRolls(tester);
@@ -4888,6 +5084,52 @@ void main() {
         await tap(tester, 'save');
         await leaveScreen(tester);
       }
+
+      testWidgets(
+        'undoes an add, and shows and holds the actions on its rolls',
+        (tester) async {
+          await addOffline(tester);
+          await leaveScreen(tester);
+          final [first, second] = chosenIds();
+          await load(tester, first);
+          await tap(tester, 'roll-$second');
+          await tap(tester, 'action-discard');
+          await tester.enterText(byKey('reason'), 'fogged');
+          await tap(tester, 'save');
+          await leaveScreen(tester);
+          await tester.ensureVisible(byKey('tab-all'));
+          await tap(tester, 'tab-all');
+          await tap(tester, 'roll-$first');
+          await tester.tap(byKey('undo-change').first);
+          await tester.pumpAndSettle();
+          expect(byKey('dependent-load'), findsOneWidget);
+          expect(byKey('dependent-discard'), findsOneWidget);
+          await tap(tester, 'confirm-undo-change');
+          await leaveScreen(tester);
+
+          expect(count(tester, 'all'), '0');
+          server.online = true;
+          await resume(tester);
+          expect(server.adds, isEmpty);
+          expect(server.actions, isEmpty);
+          await tap(tester, 'nav-home');
+          expect(byKey('reason-earlierPending'), findsNWidgets(2));
+        },
+      );
+
+      testWidgets('leaves the screen of a roll whose add is undone', (
+        tester,
+      ) async {
+        await addOffline(tester, 1);
+        await leaveScreen(tester);
+        await tap(tester, 'roll-${chosenIds().single}');
+        await tester.tap(byKey('undo-change'));
+        await tester.pumpAndSettle();
+        await tap(tester, 'confirm-undo-change');
+
+        expect(byKey('roll-details'), findsNothing);
+        expect(count(tester, 'all'), '0');
+      });
 
       testWidgets('shows rolls added offline as pending, with no short ID', (
         tester,

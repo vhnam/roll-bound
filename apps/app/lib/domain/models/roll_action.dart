@@ -207,18 +207,30 @@ enum ActionProblem {
 /// [fields] are the request fields that the server refused.
 typedef ActionFailure = ({ActionProblem problem, Set<String> fields});
 
-/// A kept change that is not sent until the photographer discards it: its
-/// [problem], or [ActionProblem.earlierPending] when an earlier change of the
-/// roll holds it. [action] and [input] are null for an add, which has [added],
+/// What became of an Undo.
+enum UndoResult {
+  done,
+
+  /// It was sent, or was being sent, so it may be recorded.
+  attempted,
+
+  /// The phone cannot be written, so the change stays.
+  notSaved,
+}
+
+/// A change kept on the phone. With a [problem] it is not sent until the
+/// photographer discards it: its own, or [ActionProblem.earlierPending] when an
+/// earlier change of the roll holds it. Without one it is still to be sent.
+/// [action] and [input] are null for an add, which has [added],
 /// and when the app does not know them. [titles] names the gear or stock chosen,
 /// by ID.
-typedef AttentionChange = ({
+typedef KeptChange = ({
   String id,
   List<String> rollIds,
   RollAction? action,
   ActionInput? input,
   NewRolls? added,
   Map<String, String> titles,
-  ActionProblem problem,
+  ActionProblem? problem,
   Set<String> fields,
 });

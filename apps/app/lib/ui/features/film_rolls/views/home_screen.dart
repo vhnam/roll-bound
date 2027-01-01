@@ -98,7 +98,7 @@ class HomeScreen extends StatelessWidget {
                     if (change.added != null) Text(text.addRolls),
                     Text(
                       attentionReason(text, change),
-                      key: Key('reason-${change.problem.name}'),
+                      key: Key('reason-${change.problem!.name}'),
                     ),
                   ],
                 ),
@@ -159,7 +159,7 @@ class HomeScreen extends StatelessWidget {
 
   /// The roll of a change that needs attention, or what an add that was not
   /// sent would add.
-  String _changeTitle(AppLocalizations text, AttentionChange change) {
+  String _changeTitle(AppLocalizations text, KeptChange change) {
     final id = change.rollIds.first;
     if (rolls.roll(id) case final roll?) {
       return '${rollTitle(text, roll)} · ${shortIdLabel(text, roll)}';

@@ -82,7 +82,12 @@ class RollsViewModel extends ChangeNotifier {
   Set<String> get pendingRolls => _repository.queue.unsentRollIds;
 
   /// As `RollQueue.attention`.
-  List<AttentionChange> get attention => _repository.queue.attention;
+  List<KeptChange> get attention => _repository.queue.attention;
+
+  /// As `RollQueue.undoable`, `heldByUndo` and `undo`.
+  List<KeptChange> get undoable => _repository.queue.undoable;
+  List<KeptChange> heldByUndo(String id) => _repository.queue.heldByUndo(id);
+  Future<UndoResult> undoChange(String id) => _repository.queue.undo(id);
 
   /// As `RollQueue.discard`.
   Future<bool> discardChange(String id) => _repository.queue.discard(id);

@@ -28,6 +28,9 @@ class RollQueue extends ChangeNotifier {
   /// Counts triggers, so that a running sync goes round again for a later one.
   int _asked = 0;
 
+  /// Being removed, so that no send takes them meanwhile.
+  final _undoing = <String>{};
+
   /// The changes whose form is still open, and what their first try was refused.
   final _waiting = <String>{};
   final _refusals = <String, ActionFailure>{};
@@ -44,19 +47,39 @@ class RollQueue extends ChangeNotifier {
   /// The changes that are not sent until discarded, oldest first: those with a
   /// problem, the later ones of their rolls, and the loads of a camera that
   /// holds another roll.
-  List<AttentionChange> get attention => _walk().attention;
+  List<KeptChange> get attention => _walk().attention;
+
+  /// The changes that Undo can remove, oldest first: never attempted, and not
+  /// held.
+  List<KeptChange> get undoable {
+    final held = _attentionIds;
+    return [
+      for (final change in _copy.pending)
+        if (change['attempted'] != true && !held.contains(change['id']))
+          _kept(change, null),
+    ];
+  }
+
+  /// The changes that an Undo of [id] would hold for review, oldest first.
+  List<KeptChange> heldByUndo(String id) {
+    final held = _attentionIds;
+    return [
+      for (final change in _walk(_without(_copy.pending, id)).attention)
+        if (!held.contains(change.id)) change,
+    ];
+  }
 
   /// Goes through the changes, oldest first, each against the server's rolls
   /// with the earlier ones that still hold: those rolls, by ID, and the changes
   /// that are held.
-  ({Map<String, Map<String, dynamic>> rolls, List<AttentionChange> attention})
-  _walk() {
+  ({Map<String, Map<String, dynamic>> rolls, List<KeptChange> attention})
+  _walk([List<Change>? pending]) {
     final rolls = <String, Map<String, dynamic>>{};
     final held = <String>{};
     // Rolls changed elsewhere, or by a change not known to be recorded.
     final moved = <String>{};
-    final attention = <AttentionChange>[];
-    for (final change in _copy.pending) {
+    final attention = <KeptChange>[];
+    for (final change in pending ?? _copy.pending) {
       final body = change['body'] as Map<String, dynamic>;
       var problem = switch (change['problem']) {
         null => null,
@@ -67,7 +90,7 @@ class RollQueue extends ChangeNotifier {
         final ids = _rollsOf(change);
         if (problem != null) {
           held.addAll(ids);
-          attention.add(_attention(change, problem));
+          attention.add(_kept(change, problem));
           continue;
         }
         // A read after a lost answer may already hold some of them.
@@ -105,7 +128,7 @@ class RollQueue extends ChangeNotifier {
       }
       if (problem != null) {
         held.add(rollId);
-        attention.add(_attention(change, problem));
+        attention.add(_kept(change, problem));
       } else if (fits) {
         rolls[rollId] = rollAfter(roll!, body, _choices);
       } else if (change['attempted'] != true || !_recorded(change)) {
@@ -121,7 +144,7 @@ class RollQueue extends ChangeNotifier {
       ? ((change['body'] as Map)['ids'] as List).cast<String>()
       : [change['rollId'] as String];
 
-  AttentionChange _attention(Change change, ActionProblem problem) {
+  KeptChange _kept(Change change, ActionProblem? problem) {
     final body = change['body'] as Map<String, dynamic>;
     final add = _isAdd(change);
     return (
@@ -173,24 +196,61 @@ class RollQueue extends ChangeNotifier {
   /// Whether a change of the roll is still to be sent.
   bool unsent(String rollId) => unsentRollIds.contains(rollId);
 
+  /// [pending] without the change, and the later ones of its rolls held.
+  List<Change> _without(List<Change> pending, String id) {
+    final at = pending.indexWhere((change) => change['id'] == id);
+    if (at < 0) return pending;
+    final rollIds = _rollsOf(pending[at]).toSet();
+    return [
+      ...pending.take(at),
+      for (final later in pending.skip(at + 1))
+        _rollsOf(later).any(rollIds.contains) && later['problem'] == null
+            ? {...later, 'problem': ActionProblem.earlierPending.name}
+            : later,
+    ];
+  }
+
   /// Removes a change that needs attention and, in the same write, holds the
   /// later ones of its rolls. False when that cannot be written, and then all
   /// stay as they were.
   Future<bool> discard(String id) async {
-    final done = await _copy.editPending((pending) {
-      final at = pending.indexWhere((change) => change['id'] == id);
-      if (at < 0) return pending;
-      final rollIds = _rollsOf(pending[at]).toSet();
-      return [
-        ...pending.take(at),
-        for (final later in pending.skip(at + 1))
-          _rollsOf(later).any(rollIds.contains) && later['problem'] == null
-              ? {...later, 'problem': ActionProblem.earlierPending.name}
-              : later,
-      ];
-    });
+    final done = await _copy.editPending((pending) => _without(pending, id));
     if (done) notifyListeners();
     return done;
+  }
+
+  /// Removes a change that was never attempted and, in the same write, holds
+  /// every later one that depends on it.
+  Future<UndoResult> undo(String id) async {
+    final change = _copy.pending
+        .where((change) => change['id'] == id)
+        .firstOrNull;
+    // Marked with no wait after the check, as the attempt in [_send] is: a
+    // change is either removed or sent.
+    if (change == null || change['attempted'] == true) {
+      return UndoResult.attempted;
+    }
+    _undoing.add(id);
+    try {
+      final done = await _copy.editPending((pending) {
+        final rest = _without(pending, id);
+        // A load of a camera that the removed change freed, too.
+        final held = {
+          for (final change in _walk(rest).attention) change.id: change.problem,
+        };
+        return [
+          for (final other in rest)
+            if (other['problem'] == null && held[other['id']] != null)
+              {...other, 'problem': held[other['id']]!.name}
+            else
+              other,
+        ];
+      });
+      if (done) notifyListeners();
+      return done ? UndoResult.done : UndoResult.notSaved;
+    } finally {
+      _undoing.remove(id);
+    }
   }
 
   /// The cameras that hold a film, by the rolls with the pending changes. Null
@@ -385,7 +445,11 @@ class RollQueue extends ChangeNotifier {
           .firstOrNull;
       if (change == null || change['problem'] != null) continue;
       final first = change['attempted'] != true;
-      if (!await _refuse(change, _failed(held.problem), first: first)) {
+      if (!await _refuse(
+        change,
+        _failed(ActionProblem.cameraInUse),
+        first: first,
+      )) {
         return false;
       }
     }
@@ -404,6 +468,7 @@ class RollQueue extends ChangeNotifier {
       // Handed to its open form, or discarded.
       if (!_copy.pending.any((now) => now['id'] == id)) continue;
       final rollIds = _rollsOf(change);
+      if (_undoing.contains(id)) behind.addAll(rollIds);
       if (rollIds.any(behind.contains)) continue;
       final body = change['body'] as Map<String, dynamic>;
       final first = change['attempted'] != true;
@@ -446,6 +511,8 @@ class RollQueue extends ChangeNotifier {
         if (first) await _copy.updatePending(change);
         return;
       }
+      // Undo is no longer offered for it.
+      notifyListeners();
       // Checked with no wait before the request, which takes the cookies.
       if (session != _copy.session) return;
       final add = _isAdd(change);

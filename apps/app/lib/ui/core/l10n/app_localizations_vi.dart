@@ -1250,6 +1250,24 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bị giữ lại vì một thay đổi trước đó của cuộn phim này chưa được ghi nhận.';
 
   @override
+  String get undoChange => 'Hoàn tác thay đổi này';
+
+  @override
+  String get undoChangeTitle => 'Hoàn tác thay đổi này?';
+
+  @override
+  String get undoChangeBody =>
+      'Thông tin đã nhập sẽ bị xóa khỏi điện thoại này và không được gửi đi.';
+
+  @override
+  String get undoAttempted =>
+      'Thay đổi này đã được gửi hoặc đang được gửi nên không thể hoàn tác.';
+
+  @override
+  String get undoFailed =>
+      'Không hoàn tác được thay đổi. Thay đổi vẫn được giữ trên điện thoại này.';
+
+  @override
   String get discardChange => 'Bỏ thay đổi này';
 
   @override
