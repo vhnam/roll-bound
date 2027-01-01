@@ -26,4 +26,28 @@ void main() {
 
     expect(ended, 0);
   });
+  test('a delayed rejection cannot end the next session', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final rejecting = Completer<void>();
+    final release = Completer<void>();
+    final api = ApiClient(
+      serverUrl: Uri.parse('https://roll.example'),
+      client: MockClient((_) async => http.Response('{}', 401)),
+    );
+    var ended = 0;
+    api.onUnauthorized = () async => ended++;
+    final asked = api.post(
+      '/api/film-rolls',
+      {},
+      rejected: () async {
+        rejecting.complete();
+        await release.future;
+      },
+    );
+    await rejecting.future;
+    await api.clearCookies();
+    release.complete();
+    await asked;
+    expect(ended, 0);
+  });
 }

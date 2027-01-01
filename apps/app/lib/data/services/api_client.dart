@@ -110,7 +110,7 @@ class ApiClient {
     // A cleared session's late answer must not end the one that followed.
     if (response.statusCode == 401 && clears == _clears) {
       await rejected?.call();
-      await onUnauthorized?.call();
+      if (clears == _clears) await onUnauthorized?.call();
     }
     return response;
   }
