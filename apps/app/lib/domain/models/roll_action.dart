@@ -185,6 +185,10 @@ enum ActionProblem {
   /// again.
   unconfirmed,
 
+  /// The server's last answer does not say whether it was recorded. It is sent
+  /// again until discarded.
+  badAnswer,
+
   cameraInUse,
   notAllowed,
   invalid,

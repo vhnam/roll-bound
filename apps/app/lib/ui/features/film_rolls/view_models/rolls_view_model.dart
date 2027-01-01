@@ -81,8 +81,8 @@ class RollsViewModel extends ChangeNotifier {
   int get pendingCount => _repository.queue.unsentCount;
   Set<String> get pendingRolls => _repository.queue.unsentRollIds;
 
-  /// As `RollQueue.attention`.
-  List<KeptChange> get attention => _repository.queue.attention;
+  /// As `RollQueue.review`.
+  List<KeptChange> get attention => _repository.queue.review;
 
   /// As `RollQueue.heldByRemoval` and `rollBefore`.
   List<KeptChange> heldByRemoval(String id) =>

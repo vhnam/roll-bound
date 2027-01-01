@@ -1274,6 +1274,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsAttention => 'Needs attention';
 
   @override
+  String get changeBadAnswer =>
+      'The server did not answer properly, so this may or may not be recorded. The app keeps trying to send it.';
+
+  @override
   String get changeWasRefused =>
       'The server refused this change. It is kept on this phone.';
 

@@ -2192,6 +2192,12 @@ abstract class AppLocalizations {
   /// **'Needs attention'**
   String get needsAttention;
 
+  /// No description provided for @changeBadAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not answer properly, so this may or may not be recorded. The app keeps trying to send it.'**
+  String get changeBadAnswer;
+
   /// No description provided for @changeWasRefused.
   ///
   /// In en, this message translates to:

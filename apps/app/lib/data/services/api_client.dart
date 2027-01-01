@@ -8,6 +8,9 @@ List<T> listFromJson<T>(
   T Function(Map<String, dynamic> json) fromJson,
 ) => [for (final json in items) fromJson(json as Map<String, dynamic>)];
 
+/// What a proxy answers when the server cannot be reached.
+const gatewayErrors = {502, 503, 504};
+
 /// Requests to the API, with the cookies that prove the session. Never log a cookie.
 class ApiClient {
   ApiClient({required this.serverUrl, required this._client});

@@ -49,6 +49,19 @@ class RollQueue extends ChangeNotifier {
   /// holds another roll.
   List<KeptChange> get attention => _walk().attention;
 
+  /// [attention], and the changes whose last answer does not say whether they
+  /// were recorded, which are still sent until discarded. Oldest first.
+  List<KeptChange> get review {
+    final held = {for (final change in attention) change.id: change};
+    return [
+      for (final change in _copy.pending)
+        ?held[change['id']] ??
+            (change['badAnswer'] == true
+                ? _kept(change, ActionProblem.badAnswer)
+                : null),
+    ];
+  }
+
   /// The changes that Undo can remove, oldest first: never attempted, and not
   /// held.
   List<KeptChange> get undoable {
@@ -264,6 +277,7 @@ class RollQueue extends ChangeNotifier {
     // The rolls of such an add never existed; of another add, they may have.
     final neverAdded =
         _isAdd(removed) &&
+        !(removed['problem'] == null && removed['badAnswer'] == true) &&
         !{
           ActionProblem.changed.name,
           ActionProblem.unconfirmed.name,
@@ -520,6 +534,16 @@ class RollQueue extends ChangeNotifier {
     return true;
   }
 
+  /// Puts [fields] on the change as it is now. False when that cannot be
+  /// written.
+  Future<bool> _mark(String id, Change fields) async {
+    final now = _copy.pending.where((change) => change['id'] == id).firstOrNull;
+    if (now == null) return true;
+    final saved = await _copy.updatePending({...now, ...fields});
+    notifyListeners();
+    return saved;
+  }
+
   /// Stops at the first change that gets no answer, or when the phone cannot be
   /// written.
   Future<void> _send(Object? session, List<FilmRoll> rolls) async {
@@ -590,6 +614,15 @@ class RollQueue extends ChangeNotifier {
         return;
       }
       if (session != _copy.session) return;
+      // No answer of the server's: offline.
+      if (gatewayErrors.contains(response.statusCode)) return;
+      // An answer that does not say whether the change was recorded holds only
+      // its rolls. It is sent again until it is discarded.
+      Future<bool> keepUnknown() {
+        behind.addAll(rollIds);
+        return _mark(id, {'badAnswer': true});
+      }
+
       // An add is answered 201, with its rolls.
       if (response.statusCode == 200 || response.statusCode == 201) {
         final List<Map<String, dynamic>> answered;
@@ -603,30 +636,32 @@ class RollQueue extends ChangeNotifier {
           if (!setEquals({
             for (final roll in answered) roll['id'],
           }, rollIds.toSet())) {
-            return;
+            throw const FormatException('other rolls');
           }
         } catch (_) {
           // Not the API's answer, such as a sign-in page of a network.
-          return;
+          if (!await keepUnknown()) return;
+          continue;
         }
         final saved = await _copy.removePending(id, answered);
         notifyListeners();
         if (!saved) return;
         continue;
       }
-      ActionFailure failure;
+      ActionFailure? refusal;
       try {
         // Kept unsent, as after no answer.
         if (originDenied(response)) return;
-        failure = failureFromResponse(response);
+        refusal = failureFromResponse(response);
       } catch (_) {
-        return;
+        // A server error, or not the API's answer.
       }
       // Without a code, the answer does not say that nothing was written.
-      if (failure.problem == ActionProblem.unconfirmed) {
-        behind.addAll(rollIds);
+      if (refusal == null || refusal.problem == ActionProblem.unconfirmed) {
+        if (!await keepUnknown()) return;
         continue;
       }
+      var failure = refusal;
       // A refused retry says nothing about the first request, which may have
       // been recorded since the rolls were read.
       if (!first) {

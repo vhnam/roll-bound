@@ -145,7 +145,8 @@ class _SaveFormState extends State<SaveForm> {
                                 error: true,
                                 child: Text(switch (failure.problem) {
                                   ActionProblem.changed => text.rollChanged,
-                                  ActionProblem.unconfirmed =>
+                                  ActionProblem.unconfirmed ||
+                                  ActionProblem.badAnswer =>
                                     text.changeNotConfirmed,
                                   ActionProblem.cameraInUse => text.cameraInUse,
                                   ActionProblem.notAllowed =>

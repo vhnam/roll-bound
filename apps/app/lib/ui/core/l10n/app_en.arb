@@ -505,6 +505,7 @@
   "discardOthers": "Discard them and continue",
   "keepOthers": "Keep them and sign out",
   "needsAttention": "Needs attention",
+  "changeBadAnswer": "The server did not answer properly, so this may or may not be recorded. The app keeps trying to send it.",
   "changeWasRefused": "The server refused this change. It is kept on this phone.",
   "changeHeld": "Saved on this phone, but held: an earlier change of this roll needs attention.",
   "changeUncertain": "This change could not be confirmed. It may already have been recorded. Check the roll below.",

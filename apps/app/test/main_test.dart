@@ -2909,6 +2909,72 @@ void main() {
         });
       }
 
+      for (final (name, answer) in [
+        ('a server error', http.Response('{}', 500)),
+        ('a page that is not JSON', http.Response('<html>', 400)),
+        ('an answer without a code', http.Response('{}', 409)),
+        ('a success that is not the roll', http.Response('<html>', 200)),
+      ]) {
+        testWidgets('holds only the roll of a change answered with $name, and '
+            'offers to discard it', (tester) async {
+          await openRolls(tester);
+          server.online = false;
+          await unload(tester);
+          await back(tester);
+          await unload(tester, 'BBBBB1');
+          await back(tester);
+          server.online = true;
+          server.refusal = answer;
+          await tap(tester, 'send-now');
+
+          expect(status('id-BBBBB1'), 'exposed');
+          expect(kept(), hasLength(1));
+          // Opening the roll sends it again.
+          server.refusal = answer;
+          await review(tester);
+          expect(byKey('reason-badAnswer'), findsOneWidget);
+          await tap(tester, 'discard-change');
+          expect(find.text(text.discardUncertain), findsOneWidget);
+          await tap(tester, 'confirm-discard-change');
+          expect(kept(), isEmpty);
+        });
+      }
+
+      testWidgets('keeps sending a change that got a server error', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        server.online = true;
+        server.refusal = http.Response('{}', 500);
+        await tap(tester, 'send-now');
+        expect(byKey('attention-roll'), findsOneWidget);
+
+        await tap(tester, 'send-now');
+
+        expect(server.actions, hasLength(2));
+        expect(status('id-AAAAA1'), 'exposed');
+        expect(kept(), isEmpty);
+        expect(byKey('attention-roll'), findsNothing);
+      });
+
+      testWidgets('takes no gateway error for an answer', (tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+        server.online = true;
+        server.refusal = http.Response('', 503);
+        await tap(tester, 'send-now');
+
+        expect(server.actions, hasLength(1));
+        expect(byKey('attention-roll'), findsNothing);
+      });
+
       testWidgets('waits to classify a refused retry that it cannot check', (
         tester,
       ) async {
@@ -5598,6 +5664,35 @@ void main() {
           expect(byKey('pending-count'), findsNothing);
         });
       }
+
+      testWidgets(
+        'holds every roll of an add answered with a server error, and '
+        'does not say after its discard that they were never added',
+        (tester) async {
+          await addOffline(tester);
+          await leaveScreen(tester);
+          final ids = chosenIds();
+          server
+            ..online = true
+            ..refusal = http.Response('{}', 500);
+          await resume(tester);
+          for (final id in ids) {
+            await tap(tester, 'nav-rolls');
+            expect(byKey('roll-$id'), findsOneWidget);
+          }
+          server.refusal = http.Response('{}', 500);
+          await tap(tester, 'nav-home');
+          await tester.tap(byKey('reason-badAnswer'));
+          await tester.pumpAndSettle();
+          server.refusal = http.Response('{}', 500);
+          await tap(tester, 'discard-change');
+          await tap(tester, 'confirm-discard-change');
+
+          expect(byKey('roll-details'), findsNothing);
+          expect(byKey('never-added'), findsNothing);
+          expect(pending(), isEmpty);
+        },
+      );
 
       testWidgets('holds the later changes of all the rolls of a refused add, '
           'and shows them before it is discarded', (tester) async {

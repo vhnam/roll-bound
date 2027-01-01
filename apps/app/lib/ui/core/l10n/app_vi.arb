@@ -362,6 +362,7 @@
   "discardOthers": "Bỏ các thay đổi và tiếp tục",
   "keepOthers": "Giữ lại và đăng xuất",
   "needsAttention": "Cần xem lại",
+  "changeBadAnswer": "Máy chủ phản hồi không đúng nên chưa rõ thay đổi đã được ghi nhận hay chưa. Ứng dụng sẽ tiếp tục thử gửi.",
   "changeWasRefused": "Máy chủ từ chối thay đổi này. Thay đổi vẫn được giữ trên điện thoại này.",
   "changeHeld": "Đã lưu trên điện thoại này nhưng đang bị giữ lại: một thay đổi trước đó của cuộn phim này cần xem lại.",
   "changeUncertain": "Không xác nhận được thay đổi này. Có thể thay đổi đã được ghi nhận. Hãy kiểm tra cuộn phim bên dưới.",

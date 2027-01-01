@@ -48,7 +48,9 @@ class _RollChangesState extends State<RollChanges> {
       confirmLabel: text.discardChange,
       body: [
         text.discardChangeBody,
-        if (change.problem == ActionProblem.unconfirmed) text.discardUncertain,
+        if (change.problem
+            case ActionProblem.unconfirmed || ActionProblem.badAnswer)
+          text.discardUncertain,
       ],
       rolls: rolls,
       later: rolls.heldByRemoval(change.id),
@@ -56,9 +58,10 @@ class _RollChangesState extends State<RollChanges> {
     if (confirmed != true) return;
     if (!await rolls.discardChange(change.id)) {
       messenger.showSnackBar(SnackBar(content: Text(text.discardFailed)));
-    } else if (change.neverAdded &&
+    } else if ((change.neverAdded ||
+            change.added != null && rolls.roll(rollId) == null) &&
         !rolls.attention.any((held) => held.rollIds.contains(rollId))) {
-      // Nothing is left to show of a roll that was never added.
+      // Nothing is left to show of a roll that the server does not have.
       navigator.pop();
     }
   }

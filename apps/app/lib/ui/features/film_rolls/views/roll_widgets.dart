@@ -66,6 +66,7 @@ String attentionReason(AppLocalizations text, KeptChange change) =>
       ActionProblem.unconfirmed when change.added != null => text.addUncertain,
       ActionProblem.changed => text.rollChanged,
       ActionProblem.unconfirmed => text.changeUncertain,
+      ActionProblem.badAnswer => text.changeBadAnswer,
       ActionProblem.cameraInUse => text.cameraInUse,
       ActionProblem.notAllowed => text.actionNotAllowed,
       ActionProblem.invalid => text.changeInvalid,

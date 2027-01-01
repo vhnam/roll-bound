@@ -1252,6 +1252,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get needsAttention => 'Cần xem lại';
 
   @override
+  String get changeBadAnswer =>
+      'Máy chủ phản hồi không đúng nên chưa rõ thay đổi đã được ghi nhận hay chưa. Ứng dụng sẽ tiếp tục thử gửi.';
+
+  @override
   String get changeWasRefused =>
       'Máy chủ từ chối thay đổi này. Thay đổi vẫn được giữ trên điện thoại này.';
 
