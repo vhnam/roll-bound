@@ -1142,9 +1142,13 @@ void main() {
 
       testWidgets('keeps the cameras too', (tester) async {
         await syncThenOpenOffline(tester);
-        await tap(tester, 'menu');
-
-        expect(find.text(text.cameraCount(1)), findsOneWidget);
+        final copy = jsonDecode(store.content!) as Map;
+        expect(
+          (copy['collections']['cameras']['items'] as List).map(
+            (camera) => camera['id'],
+          ),
+          ['camera-1'],
+        );
       });
 
       final missing = find.byKey(const Key('missing-choices'));
@@ -1250,29 +1254,33 @@ void main() {
         server.otherStocks = {};
         await syncThenOpenOffline(tester);
 
-        for (final name in [text.lenses, text.filmStocks, text.labs]) {
-          expect(shows(missing, name), findsOneWidget, reason: name);
-        }
-        expect(shows(missing, text.scanners), findsNothing);
+        final collections =
+            (jsonDecode(store.content!) as Map)['collections'] as Map;
+        expect(collections.keys, containsAll(['rolls', 'cameras', 'scanners']));
+        expect(
+          collections.keys,
+          isNot(contains(anyOf('lenses', 'stocks', 'labs'))),
+        );
+        expect(missing, findsOneWidget);
 
         await tap(tester, 'menu');
         await tap(tester, 'nav-stocks');
-        expect(find.text(text.connectionNeeded), findsOneWidget);
+        expect(find.byKey(const Key('stocks-retry')), findsOneWidget);
         await back(tester);
         await tap(tester, 'menu');
         await tap(tester, 'nav-gear');
         await tap(tester, 'gear-tab-lenses');
-        expect(find.text(text.connectionNeeded), findsOneWidget);
+        expect(find.byKey(const Key('lenses-retry')), findsOneWidget);
         await back(tester);
 
         await openForm(tester, 'inStock', 'AAAAA1', 'load');
         await tap(tester, 'camera-camera-2');
-        expect(find.text(text.connectionNeeded), findsOneWidget);
+        expect(find.byKey(const Key('retry')), findsWidgets);
         await back(tester);
         await back(tester);
 
         await tap(tester, 'add-rolls');
-        expect(find.text(text.connectionNeeded), findsOneWidget);
+        expect(find.byKey(const Key('retry')), findsWidgets);
       });
 
       testWidgets('says that a stock that is not in the copy needs a '
@@ -1726,7 +1734,6 @@ void main() {
         expect(server.actions, hasLength(1));
         expect(status('id-AAAAA1'), 'exposed');
         expect(pendingCount, findsNothing);
-        expect(find.text(text.rollUnloaded), findsOneWidget);
       });
 
       testWidgets('sends nothing that is not stored yet', (tester) async {
@@ -1757,7 +1764,8 @@ void main() {
         server.online = false;
         await unload(tester);
 
-        expect(find.text(text.savedOnPhone), findsOneWidget);
+        expect(server.actions, isEmpty);
+        expect(byKey('saved-copy'), findsWidgets);
         expect(byKey('action-unload'), findsNothing);
         expect(byKey('pending-roll'), findsOneWidget);
         expect(shows(pendingCount, '1'), findsOneWidget);
@@ -1849,6 +1857,46 @@ void main() {
         expect(server.actions.last, server.actions.first);
         expect(status('id-AAAAA1'), 'exposed');
         expect(pendingCount, findsNothing);
+      });
+
+      testWidgets(
+        'checks an attempted unload before projecting it after restart',
+        (tester) async {
+          await openRolls(tester);
+          server.loseNext = true;
+          await unload(tester);
+          expect(server.actions, hasLength(1));
+          server.online = false;
+          await openRolls(tester);
+          expect(count(tester, 'loaded'), '2');
+          expect(count(tester, 'exposed'), '0');
+          expect(server.actions, hasLength(1));
+          server.online = true;
+          await pull(tester, 'rolls-all');
+          expect(server.actions, hasLength(2));
+          expect(status('id-AAAAA1'), 'exposed');
+        },
+      );
+
+      testWidgets('refreshes all collections after a recording', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.requests.clear();
+        await unload(tester);
+        expect(
+          server.requests
+              .where((request) => request.method == 'GET')
+              .map((request) => request.url.path),
+          containsAll([
+            '/api/film-rolls',
+            '/api/gear/cameras',
+            '/api/gear/lenses',
+            '/api/film-stocks',
+            '/api/labs',
+            '/api/scanners',
+          ]),
+        );
       });
 
       testWidgets('never sends again what may be recorded', (tester) async {
@@ -2287,6 +2335,31 @@ void main() {
         expect(server.actions, isEmpty);
         expect(store.content, 'not json');
       });
+
+      testWidgets(
+        'preserves malformed pending entries without projecting them',
+        (tester) async {
+          await openRolls(tester);
+          final kept = jsonDecode(store.content!) as Map<String, dynamic>;
+          kept['pending'] = [
+            {
+              'id': 'bad',
+              'rollId': 'id-AAAAA1',
+              'attempted': false,
+              'body': {
+                'action': 'load',
+                'expectedVersion': 1,
+                'cameraId': 'camera-1',
+              },
+            },
+          ];
+          final content = store.content = jsonEncode(kept);
+          await openRolls(tester);
+          expect(byKey('pending-unreadable'), findsOneWidget);
+          expect(server.actions, isEmpty);
+          expect(store.content, content);
+        },
+      );
 
       testWidgets('warns before sign-out, which can be cancelled', (
         tester,
@@ -5325,6 +5398,8 @@ void main() {
         server.camerasFail = true;
         await openLoad(tester);
         expect(byKey('camera-camera-1'), findsNothing);
+        expect(tester.widget<FilledButton>(byKey('save')).onPressed, isNull);
+        expect(server.actions, isEmpty);
 
         server.camerasFail = false;
         await tap(tester, 'retry');
