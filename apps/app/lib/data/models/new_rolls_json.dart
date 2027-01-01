@@ -1,3 +1,4 @@
+import 'package:rollbound/data/models/film_roll_json.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
 
 // The fields the app sends of `createFilmRollsSchema`, in packages/contracts.
@@ -16,3 +17,15 @@ Map<String, Object?> newRollsToJson(NewRolls input) => {
     null => null,
   },
 };
+
+/// The entries of a kept add.
+NewRolls newRollsFromJson(Map<String, dynamic> body) => NewRolls(
+  ids: (body['ids'] as List).cast<String>(),
+  filmStockId: body['filmStockId'] as String,
+  format: body['format'] as String,
+  exposureCapacity: body['exposureCapacity'] as int?,
+  expiryYear: body['expiryYear'] as int?,
+  expiryMonth: body['expiryMonth'] as int?,
+  source: body['source'] as String?,
+  purchasePrice: moneyFromJson(body['purchasePrice']),
+);

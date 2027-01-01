@@ -8,6 +8,7 @@ import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/core/saved_copy_time.dart';
 import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.dart';
 
 void openStock(BuildContext context, StocksViewModel stocks, String id) =>
@@ -30,22 +31,27 @@ class StockScreen extends StatefulWidget {
 
 class _StockScreenState extends State<StockScreen> {
   FilmStock? _stock;
+
+  /// When [_stock] was read, while it is the phone's copy.
+  DateTime? _savedAt;
   bool _failed = false;
 
   @override
   void initState() {
     super.initState();
     _stock = widget.stocks.find(widget.id);
+    if (_stock != null) _savedAt = widget.stocks.savedAt;
     if (_stock == null) _fetch();
   }
 
   Future<void> _fetch() async {
     setState(() => _failed = false);
-    final stock = await widget.stocks.fetch(widget.id);
+    final found = await widget.stocks.fetch(widget.id);
     if (!mounted) return;
     setState(() {
-      _stock = stock;
-      _failed = stock == null;
+      _stock = found?.stock;
+      _savedAt = found?.savedAt;
+      _failed = found == null;
     });
   }
 
@@ -64,6 +70,7 @@ class _StockScreenState extends State<StockScreen> {
                         key: const Key('stock-failed'),
                         icon: Icons.cloud_off_outlined,
                         title: text.stockFailed,
+                        description: text.connectionNeeded,
                         action: FilledButton(
                           key: const Key('stock-retry'),
                           onPressed: _fetch,
@@ -105,6 +112,7 @@ class _StockScreenState extends State<StockScreen> {
       key: const Key('stock-details'),
       padding: const EdgeInsets.all(Space.lg),
       children: [
+        SavedCopyTime(_savedAt),
         // Not in the app bar, which cuts a long title off.
         Semantics(
           header: true,

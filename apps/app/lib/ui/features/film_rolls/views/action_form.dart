@@ -18,12 +18,19 @@ class ActionForm extends StatelessWidget {
     required this.savedMessage,
     required this.input,
     required this.fields,
+    this.choicesReadAt,
+    this.choicesAvailable,
   });
 
   final RollsViewModel rolls;
   final String rollId;
   final RollAction action;
   final String title, saveLabel, savedMessage;
+
+  /// When the lists the fields choose from were read, as far as they are the
+  /// phone's copy. The cameras count with the rolls.
+  final List<DateTime?> Function()? choicesReadAt;
+  final bool Function()? choicesAvailable;
 
   /// Read only after the fields are found valid.
   final ActionInput Function() input;
@@ -42,30 +49,45 @@ class ActionForm extends StatelessWidget {
       rolls: rolls,
       title: title,
       saveLabel: saveLabel,
+      savedAt: () => oldest([rolls.savedCopyReadAt, ...?choicesReadAt?.call()]),
       unavailable: () => rolls.roll(rollId) == null ? text.rollGone : null,
-      canSave: () => actionsFor(rolls.roll(rollId)!.status).contains(action),
+      canSave: () =>
+          (choicesAvailable?.call() ?? true) &&
+          actionsFor(rolls.roll(rollId)!.status).contains(action),
       request: () {
         final entries = input();
-        final version = rolls.roll(rollId)!.version;
-        return (
-          send: () => rolls.act(rollId, entries),
-          check: () => rolls.check(rollId, version, entries),
-        );
+        return () => rolls.act(rollId, entries);
       },
       onSaved: (context) {
         final messenger = ScaffoldMessenger.of(context);
         Navigator.of(context).pop();
-        messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(switch (rolls.changeStopped) {
+              null => rolls.unsent(rollId) ? text.savedOnPhone : savedMessage,
+              ActionProblem.earlierPending => text.changeHeld,
+              ActionProblem.unconfirmed => text.changeNotConfirmed,
+              _ => text.changeWasRefused,
+            }),
+          ),
+        );
       },
       fields: (context, errorFor) {
         final roll = rolls.roll(rollId)!;
         return [
           Text(
-            '${rollTitle(text, roll)}\n${roll.shortId}',
+            '${rollTitle(text, roll)}\n${shortIdLabel(text, roll)}',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           // The version shown: it changes under a conflict.
-          RollBadges(roll: roll, today: rolls.today),
+          RollBadges(
+            roll: roll,
+            today: rolls.today,
+            pending: rolls.pendingRolls.contains(rollId),
+            attention: rolls.attention.any(
+              (change) => change.rollIds.contains(rollId),
+            ),
+          ),
           ...fields(context, errorFor),
         ];
       },

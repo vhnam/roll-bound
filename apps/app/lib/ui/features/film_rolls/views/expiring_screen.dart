@@ -34,20 +34,28 @@ class ExpiringScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(title: Text(text.expiresSoon)),
           body: SafeArea(
-            child: RollsRefresh(
-              rolls: rolls,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  if (group == null)
-                    EmptyState(
-                      icon: Icons.camera_roll_outlined,
-                      title: text.noRollsFound,
-                    )
-                  else
-                    for (final roll in group) RollRow(rolls: rolls, roll: roll),
-                ],
-              ),
+            child: Column(
+              children: [
+                SavedCopyNotice(rolls: rolls),
+                Expanded(
+                  child: RollsRefresh(
+                    rolls: rolls,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        if (group == null)
+                          EmptyState(
+                            icon: Icons.camera_roll_outlined,
+                            title: text.noRollsFound,
+                          )
+                        else
+                          for (final roll in group)
+                            RollRow(rolls: rolls, roll: roll),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );

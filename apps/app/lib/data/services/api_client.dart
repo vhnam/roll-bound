@@ -3,6 +3,14 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
+List<T> listFromJson<T>(
+  List<dynamic> items,
+  T Function(Map<String, dynamic> json) fromJson,
+) => [for (final json in items) fromJson(json as Map<String, dynamic>)];
+
+/// What a proxy answers when the server cannot be reached.
+const gatewayErrors = {502, 503, 504};
+
 /// Requests to the API, with the cookies that prove the session. Never log a cookie.
 class ApiClient {
   ApiClient({required this.serverUrl, required this._client});
@@ -11,6 +19,9 @@ class ApiClient {
   final http.Client _client;
   final _storage = const FlutterSecureStorage();
   final _cookies = <String, String>{};
+
+  /// Counts cleared sessions, so that a late answer cannot change the session.
+  int _clears = 0;
 
   /// Called, and awaited, when the server answers 401.
   Future<void> Function()? onUnauthorized;
@@ -25,6 +36,7 @@ class ApiClient {
   }
 
   Future<void> clearCookies() async {
+    _clears++;
     _cookies.clear();
     await _storage.delete(key: 'cookies');
   }
@@ -38,21 +50,19 @@ class ApiClient {
 
   Future<http.Response> get(String path) => _send('GET', path);
 
-  /// A JSON list, as models. Throws when it cannot be read.
-  Future<List<T>> getList<T>(
-    String path,
-    T Function(Map<String, dynamic> json) fromJson,
-  ) async {
+  /// A JSON list, as sent. Throws when it cannot be read.
+  Future<List<dynamic>> getJsonList(String path) async {
     final response = await get(path);
     if (response.statusCode != 200) throw http.ClientException(path);
-    return [
-      for (final json in jsonDecode(utf8.decode(response.bodyBytes)) as List)
-        fromJson(json as Map<String, dynamic>),
-    ];
+    return jsonDecode(utf8.decode(response.bodyBytes)) as List;
   }
 
-  Future<http.Response> post(String path, Map<String, Object?> body) =>
-      _send('POST', path, body);
+  /// [rejected] is awaited on a 401, before the session is ended.
+  Future<http.Response> post(
+    String path,
+    Map<String, Object?> body, {
+    Future<void> Function()? rejected,
+  }) => _send('POST', path, body, rejected);
 
   Future<http.Response> put(String path, Map<String, Object?> body) =>
       _send('PUT', path, body);
@@ -61,7 +71,9 @@ class ApiClient {
     String method,
     String path, [
     Map<String, Object?>? body,
+    Future<void> Function()? rejected,
   ]) async {
+    final clears = _clears;
     final request = http.Request(method, serverUrl.resolve(path));
     // The server refuses a write without a trusted origin: its own address is one.
     if (method != 'GET') request.headers['origin'] = serverUrl.origin;
@@ -78,7 +90,9 @@ class ApiClient {
       await _client.send(request).timeout(const Duration(seconds: 15)),
     ).timeout(const Duration(seconds: 15));
 
-    final setCookies = response.headersSplitValues['set-cookie'] ?? const [];
+    final setCookies = clears == _clears
+        ? response.headersSplitValues['set-cookie'] ?? const <String>[]
+        : const <String>[];
     for (final header in setCookies) {
       final pair = header.split(';').first;
       final separator = pair.indexOf('=');
@@ -93,7 +107,11 @@ class ApiClient {
       }
     }
     if (setCookies.isNotEmpty) await _saveCookies();
-    if (response.statusCode == 401) await onUnauthorized?.call();
+    // A cleared session's late answer must not end the one that followed.
+    if (response.statusCode == 401 && clears == _clears) {
+      await rejected?.call();
+      if (clears == _clears) await onUnauthorized?.call();
+    }
     return response;
   }
 

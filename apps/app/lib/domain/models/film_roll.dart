@@ -69,7 +69,10 @@ class FilmRoll {
     required this.scans,
   });
 
-  final String id, shortId, createdAt, status, format, stockBrand, stockName;
+  final String id, createdAt, status, format, stockBrand, stockName;
+
+  /// Null for a roll not yet sent: the server assigns it.
+  final String? shortId;
   final String filmStockId;
   final String? stockManufacturer, notes, receivedDate, source, process;
   final String? developmentLabId;
@@ -166,7 +169,9 @@ class Scan {
   Scan({
     required this.id,
     required this.method,
+    required this.labId,
     required this.labName,
+    required this.scannerId,
     required this.scannerName,
     required this.scanDate,
     required this.notes,
@@ -177,7 +182,7 @@ class Scan {
   });
 
   final String id, method;
-  final String? labName, scannerName, scanDate, notes;
+  final String? labId, labName, scannerId, scannerName, scanDate, notes;
   final bool labArchived, selfScanned, scannerArchived;
   final Money? cost;
 }

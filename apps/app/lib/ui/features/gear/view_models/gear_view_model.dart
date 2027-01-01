@@ -4,45 +4,25 @@ import 'package:rollbound/data/repositories/gear_repository.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/gear.dart';
 import 'package:rollbound/domain/models/lens.dart';
+import 'package:rollbound/ui/core/copied_list.dart';
 
 /// One kind of gear as last read, and those that match the search.
-class GearList<T extends OwnedGear> {
-  GearList._(this._fetch, this._search, this._notify);
+class GearList<T extends OwnedGear> extends CopiedList<T> {
+  GearList._(super.fetch, super.saved, this._search, super.notify)
+    : super(order: compareGear);
 
-  final Future<List<T>> Function() _fetch;
   final String Function() _search;
-  final VoidCallback _notify;
-  List<T>? _items;
-  bool _fetching = false;
 
   /// Null until a read succeeds, which is not the same as empty.
-  bool get read => _items != null;
-  bool get fetching => _fetching;
+  bool get read => list != null;
 
   /// Ordered by brand and model.
-  List<T> get items => _items ?? const [];
+  List<T> get items => list ?? const [];
 
   List<T> get matches => [
     for (final item in items)
       if (item.matches(_search())) item,
   ];
-
-  /// False when the list could not be read; what was read before stays.
-  Future<bool> load() async {
-    _fetching = true;
-    _notify();
-    var read = false;
-    try {
-      _items = await _fetch()
-        ..sort(compareGear);
-      read = true;
-    } catch (_) {
-      // No connection, or an answer that is not a gear list.
-    }
-    _fetching = false;
-    _notify();
-    return read;
-  }
 }
 
 /// The cameras and lenses, each read on its own.
@@ -61,21 +41,25 @@ class GearViewModel extends ChangeNotifier {
     _notify();
   }
 
+  bool isLoaded(Camera camera) => _repository.isLoaded(camera);
+
   late final cameras = GearList<Camera>._(
     _repository.fetchCameras,
+    _repository.savedCameras,
     () => _search,
     _notify,
   );
   late final lenses = GearList<Lens>._(
     _repository.fetchLenses,
+    _repository.savedLenses,
     () => _search,
     _notify,
   );
 
-  /// Reads what has not been read and is not being read.
-  void loadUnread() {
+  /// Reads again what is not being read.
+  void loadIdle() {
     for (final list in [cameras, lenses]) {
-      if (!list.read && !list.fetching) list.load();
+      if (!list.fetching) list.load();
     }
   }
 

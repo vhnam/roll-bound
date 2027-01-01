@@ -1,4 +1,5 @@
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/new_rolls.dart';
 
 /// The actions the app records.
 enum RollAction {
@@ -36,8 +37,9 @@ sealed class ActionInput {
 
   RollAction get action;
 
-  /// Whether a roll read again shows that this input was recorded.
-  bool isRecordedOn(FilmRoll roll);
+  /// Whether a roll read again shows that this input was recorded. Only an ID
+  /// chosen on the phone can show it: matching fields alone cannot.
+  bool isRecordedOn(FilmRoll roll) => false;
 }
 
 class LoadInput extends ActionInput {
@@ -61,8 +63,12 @@ class LoadInput extends ActionInput {
   @override
   bool isRecordedOn(FilmRoll roll) {
     final loading = roll.loading;
-    return loading?.id == sessionId &&
-        lensIds.length == loading!.lenses.length &&
+    return roll.status == 'loaded' &&
+        roll.shootingIso == shootingIso &&
+        loading?.id == sessionId &&
+        loading!.cameraId == cameraId &&
+        loading.loadedDate == loadedDate &&
+        lensIds.length == loading.lenses.length &&
         loading.lenses.every((lens) => lensIds.contains(lens.id));
   }
 }
@@ -79,13 +85,6 @@ class UnloadInput extends ActionInput {
 
   @override
   RollAction get action => RollAction.unload;
-
-  @override
-  bool isRecordedOn(FilmRoll roll) =>
-      roll.status == 'exposed' &&
-      roll.loading?.unloadedDate == unloadedDate &&
-      roll.loading?.exposedFrames == exposedFrames &&
-      roll.loading?.shootingNotes == shootingNotes;
 }
 
 class DiscardInput extends ActionInput {
@@ -96,6 +95,9 @@ class DiscardInput extends ActionInput {
     required String today,
   }) : unloadedDate = roll.status == 'loaded' ? today : null;
 
+  /// As kept on the phone.
+  const DiscardInput.kept({required this.reason, required this.unloadedDate});
+
   final String reason;
 
   /// Only for a loaded roll: the photographer's day, which the server cannot
@@ -104,11 +106,6 @@ class DiscardInput extends ActionInput {
 
   @override
   RollAction get action => RollAction.discard;
-
-  /// The server appends the reason to the roll's notes.
-  @override
-  bool isRecordedOn(FilmRoll roll) =>
-      roll.status == 'discarded' && roll.notes?.endsWith(reason) == true;
 }
 
 class ReturnToStockInput extends ActionInput {
@@ -116,9 +113,6 @@ class ReturnToStockInput extends ActionInput {
 
   @override
   RollAction get action => RollAction.returnToStock;
-
-  @override
-  bool isRecordedOn(FilmRoll roll) => roll.status == 'inStock';
 }
 
 /// Send to lab and Mark developed, which send the same fields: every one of the
@@ -144,20 +138,6 @@ class DevelopmentInput extends ActionInput {
   final bool selfDeveloped;
   final int pushPull;
   final Money? processingCost;
-
-  @override
-  bool isRecordedOn(FilmRoll roll) =>
-      roll.status ==
-          (action == RollAction.sendToLab ? 'sentToLab' : 'developed') &&
-      roll.developmentLabId == developmentLabId &&
-      roll.selfDeveloped == selfDeveloped &&
-      roll.submissionDate == submissionDate &&
-      roll.process == process &&
-      roll.pushPull == pushPull &&
-      roll.negativeCode == negativeCode &&
-      roll.processingNotes == processingNotes &&
-      roll.developedDate == developedDate &&
-      roll.processingCost == processingCost;
 }
 
 /// One time the negatives were digitized. It never changes the status.
@@ -183,8 +163,17 @@ class ScanInput extends ActionInput {
   RollAction get action => RollAction.addScan;
 
   @override
-  bool isRecordedOn(FilmRoll roll) =>
-      roll.scans.any((scan) => scan.id == scanId);
+  bool isRecordedOn(FilmRoll roll) => roll.scans.any(
+    (scan) =>
+        scan.id == scanId &&
+        scan.method == method &&
+        scan.labId == labId &&
+        scan.selfScanned == selfScanned &&
+        scan.scannerId == scannerId &&
+        scan.scanDate == scanDate &&
+        scan.cost == cost &&
+        scan.notes == notes,
+  );
 }
 
 /// Why an action is not known to be recorded.
@@ -196,8 +185,10 @@ enum ActionProblem {
   /// again.
   unconfirmed,
 
-  /// Checked: the roll is as it was, so sending again is safe.
-  unchanged,
+  /// The server's last answer does not say whether it was recorded. It is sent
+  /// again until discarded.
+  badAnswer,
+
   cameraInUse,
   notAllowed,
   invalid,
@@ -209,7 +200,43 @@ enum ActionProblem {
 
   /// Refused for a reason that the app has no words for.
   refused,
+
+  /// The change could not be saved on the phone, so it was not sent.
+  notSaved,
+
+  /// An earlier change on this phone is not recorded, so this was not sent.
+  earlierPending,
 }
 
 /// [fields] are the request fields that the server refused.
 typedef ActionFailure = ({ActionProblem problem, Set<String> fields});
+
+/// What became of an Undo.
+enum UndoResult {
+  done,
+
+  /// It was sent, or was being sent, so it may be recorded.
+  attempted,
+
+  /// The phone cannot be written, so the change stays.
+  notSaved,
+}
+
+/// A change kept on the phone. With a [problem] it is not sent until the
+/// photographer discards it: its own, or [ActionProblem.earlierPending] when an
+/// earlier change of the roll holds it. Without one it is still to be sent.
+/// [action] and [input] are null for an add, which has [added],
+/// and when the app does not know them. [titles] names the gear or stock chosen,
+/// by ID. [neverAdded] marks a change of a roll whose add was removed, so that
+/// the roll never existed.
+typedef KeptChange = ({
+  String id,
+  List<String> rollIds,
+  RollAction? action,
+  ActionInput? input,
+  NewRolls? added,
+  Map<String, String> titles,
+  ActionProblem? problem,
+  Set<String> fields,
+  bool neverAdded,
+});

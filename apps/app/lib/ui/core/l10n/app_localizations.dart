@@ -125,7 +125,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not save the language. Try again.'**
+  /// **'Couldn\'t save the language. Changing it needs a connection.'**
   String get languageFailed;
 
   /// No description provided for @signOut.
@@ -163,6 +163,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cannot reach Rollbound. Check your connection.'**
   String get noConnection;
+
+  /// No description provided for @needsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is saved on this phone yet. Connect to load your logbook.'**
+  String get needsConnection;
+
+  /// No description provided for @connectionNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs a connection.'**
+  String get connectionNeeded;
+
+  /// No description provided for @missingChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved on this phone: {names}.'**
+  String missingChoices(String names);
+
+  /// No description provided for @labs.
+  ///
+  /// In en, this message translates to:
+  /// **'Labs'**
+  String get labs;
+
+  /// No description provided for @scanners.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanners'**
+  String get scanners;
+
+  /// No description provided for @signInNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach Rollbound. Signing in needs a connection.'**
+  String get signInNeedsConnection;
+
+  /// No description provided for @accountNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach Rollbound. Managing the account needs a connection.'**
+  String get accountNeedsConnection;
+
+  /// No description provided for @savedCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved copy, read {time}.'**
+  String savedCopy(String time);
 
   /// No description provided for @somethingWrong.
   ///
@@ -254,6 +302,12 @@ abstract class AppLocalizations {
   /// **'This film roll was not found. It may have been deleted.'**
   String get rollGone;
 
+  /// No description provided for @rollNeverAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'This film roll was never added. Its add was removed from this phone.'**
+  String get rollNeverAdded;
+
   /// No description provided for @expired.
   ///
   /// In en, this message translates to:
@@ -283,6 +337,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not recorded'**
   String get notRecorded;
+
+  /// No description provided for @cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared'**
+  String get cleared;
 
   /// No description provided for @cameraNotRecorded.
   ///
@@ -746,24 +806,6 @@ abstract class AppLocalizations {
   /// **'Enter a whole number from {min} to {max}.'**
   String numberBetween(int min, int max);
 
-  /// No description provided for @saveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t confirm the save. Your entries are kept. Try again.'**
-  String get saveFailed;
-
-  /// No description provided for @saveUncertain.
-  ///
-  /// In en, this message translates to:
-  /// **'The save could not be confirmed. Check again before retrying.'**
-  String get saveUncertain;
-
-  /// No description provided for @checkSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Check save'**
-  String get checkSave;
-
   /// No description provided for @rollChanged.
   ///
   /// In en, this message translates to:
@@ -805,6 +847,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check this value.'**
   String get invalidValue;
+
+  /// No description provided for @developedBeforeSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date on or after the submission date.'**
+  String get developedBeforeSubmitted;
+
+  /// No description provided for @developedAfterScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date on or before the scan dates.'**
+  String get developedAfterScan;
+
+  /// No description provided for @scannedBeforeDeveloped.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date on or after the developed date.'**
+  String get scannedBeforeDeveloped;
+
+  /// No description provided for @unloadedBeforeLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a date on or after the loaded date.'**
+  String get unloadedBeforeLoaded;
 
   /// No description provided for @sendToLab.
   ///
@@ -1019,20 +1085,14 @@ abstract class AppLocalizations {
   /// No description provided for @leaveTitle.
   ///
   /// In en, this message translates to:
-  /// **'Leave without saving?'**
+  /// **'Leave this screen?'**
   String get leaveTitle;
 
-  /// No description provided for @leaveLost.
+  /// No description provided for @leaveSaved.
   ///
   /// In en, this message translates to:
-  /// **'Your changes on this page will be lost.'**
-  String get leaveLost;
-
-  /// No description provided for @leaveUnconfirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Your last save isn’t confirmed and may still take effect.'**
-  String get leaveUnconfirmed;
+  /// **'What you entered is saved on this phone and is being sent. If it is refused, it is kept for you to check.'**
+  String get leaveSaved;
 
   /// No description provided for @stay.
   ///
@@ -2003,7 +2063,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordLoadFailed.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t load your sign-in methods.'**
+  /// **'Couldn\'t load your sign-in methods. Managing the account needs a connection.'**
   String get passwordLoadFailed;
 
   /// No description provided for @wrongPassword.
@@ -2035,6 +2095,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your account was deleted.'**
   String get accountDeleted;
+
+  /// No description provided for @pendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 change not yet sent.} other{{count} changes not yet sent.}}'**
+  String pendingCount(int count);
+
+  /// No description provided for @sendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get sendNow;
+
+  /// No description provided for @notSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get notSent;
+
+  /// No description provided for @savedOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone. Not yet sent.'**
+  String get savedOnPhone;
+
+  /// No description provided for @changeNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t confirm this change. It is kept on this phone.'**
+  String get changeNotConfirmed;
+
+  /// No description provided for @notSavedOnPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save on this phone. Your entries are kept.'**
+  String get notSavedOnPhone;
+
+  /// No description provided for @pendingUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes saved on this phone cannot be read. The file is kept, and new changes cannot be saved.'**
+  String get pendingUnreadable;
+
+  /// No description provided for @unsentLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 change not yet sent will be lost.} other{{count} changes not yet sent will be lost.}}'**
+  String unsentLost(int count);
+
+  /// No description provided for @unreadableLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The changes saved on this phone that cannot be read will be lost.'**
+  String get unreadableLost;
+
+  /// No description provided for @signOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get signOutTitle;
+
+  /// No description provided for @otherAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes of another account'**
+  String get otherAccountTitle;
+
+  /// No description provided for @otherAccountUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{This phone keeps 1 change of another account that is not yet sent.} other{This phone keeps {count} changes of another account that are not yet sent.}} To keep them, sign out and sign in to that account.'**
+  String otherAccountUnsent(int count);
+
+  /// No description provided for @discardOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard them and continue'**
+  String get discardOthers;
+
+  /// No description provided for @keepOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them and sign out'**
+  String get keepOthers;
+
+  /// No description provided for @needsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get needsAttention;
+
+  /// No description provided for @changeBadAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not answer properly, so this may or may not be recorded. The app keeps trying to send it.'**
+  String get changeBadAnswer;
+
+  /// No description provided for @changeWasRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused this change. It is kept on this phone.'**
+  String get changeWasRefused;
+
+  /// No description provided for @changeHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on this phone, but held: an earlier change of this roll needs attention.'**
+  String get changeHeld;
+
+  /// No description provided for @changeUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'This change could not be confirmed. It may already have been recorded. Check the roll below.'**
+  String get changeUncertain;
+
+  /// No description provided for @changeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused what was entered.'**
+  String get changeInvalid;
+
+  /// No description provided for @changeRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused this change.'**
+  String get changeRefused;
+
+  /// No description provided for @changeHeldReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Held because an earlier change of this roll was not recorded.'**
+  String get changeHeldReason;
+
+  /// No description provided for @undoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this change'**
+  String get undoChange;
+
+  /// No description provided for @undoChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo this change?'**
+  String get undoChangeTitle;
+
+  /// No description provided for @undoChangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered will be removed from this phone and not sent.'**
+  String get undoChangeBody;
+
+  /// No description provided for @undoAttempted.
+  ///
+  /// In en, this message translates to:
+  /// **'This change was sent, or is being sent, so it can\'t be undone.'**
+  String get undoAttempted;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo the change. It is still kept on this phone.'**
+  String get undoFailed;
+
+  /// No description provided for @discardChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this change'**
+  String get discardChange;
+
+  /// No description provided for @discardChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this change?'**
+  String get discardChangeTitle;
+
+  /// No description provided for @discardChangeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you entered will be removed from this phone. The roll stays as it is on the server.'**
+  String get discardChangeBody;
+
+  /// No description provided for @discardUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'This change may already have been recorded. Discarding it does not undo that.'**
+  String get discardUncertain;
+
+  /// No description provided for @laterHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'These later changes will be held:'**
+  String get laterHeld;
+
+  /// No description provided for @discardNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to check the roll on the server before discarding.'**
+  String get discardNeedsConnection;
+
+  /// No description provided for @discardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t discard the change. It is still kept on this phone.'**
+  String get discardFailed;
+
+  /// No description provided for @shortIdPending.
+  ///
+  /// In en, this message translates to:
+  /// **'ID assigned when sent'**
+  String get shortIdPending;
+
+  /// No description provided for @addUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'These rolls could not be confirmed. Some may already have been added. Check Film rolls before adding more.'**
+  String get addUncertain;
 }
 
 class _AppLocalizationsDelegate

@@ -8,6 +8,7 @@ import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
+import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/added_screen.dart';
@@ -26,8 +27,6 @@ class AddRollsScreen extends StatefulWidget {
 }
 
 class _AddRollsScreenState extends State<AddRollsScreen> {
-  /// Every roll ID this form has sent. A retry sends the same ones again.
-  final _triedIds = <String>[];
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   final _quantity = TextEditingController(text: '1');
@@ -79,11 +78,8 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
 
   NewRolls _input() {
     final quantity = int.parse(_quantity.text.trim());
-    while (_triedIds.length < quantity) {
-      _triedIds.add(newId());
-    }
     return NewRolls(
-      ids: _triedIds.sublist(0, quantity),
+      ids: List.generate(quantity, (_) => newId()),
       filmStockId: _stock!.id,
       format: _format!,
       exposureCapacity: int.tryParse(_capacity.text.trim()),
@@ -104,25 +100,40 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
       rolls: widget.rolls,
       title: text.addRolls,
       saveLabel: text.addRolls,
+      savedAt: () => widget.rolls.stocksSavedAt,
       request: () {
         final input = _input();
-        // As sent: the fields stay editable while the result is unknown.
-        _sentTitle = stockTitle(text, _stock!.brand, _stock!.name, _format!);
+        final stock = _stock!;
+        // As sent: the fields stay editable during the save.
+        _sentTitle = stockTitle(text, stock.brand, stock.name, _format!);
         _lastIds = input.ids;
-        return (
-          send: () => widget.rolls.add(input, _triedIds),
-          check: () => widget.rolls.checkAdd(input, _triedIds),
+        return () => widget.rolls.add(input, stock);
+      },
+      onSaved: (context) {
+        if (widget.rolls.changeStopped case final problem?) {
+          final messenger = ScaffoldMessenger.of(context);
+          Navigator.of(context).pop();
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                problem == ActionProblem.unconfirmed
+                    ? text.addUncertain
+                    : text.changeWasRefused,
+              ),
+            ),
+          );
+          return;
+        }
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => AddedScreen(
+              rolls: widget.rolls,
+              ids: _lastIds,
+              title: _sentTitle,
+            ),
+          ),
         );
       },
-      onSaved: (context) => Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => AddedScreen(
-            rolls: widget.rolls,
-            ids: _lastIds,
-            title: _sentTitle,
-          ),
-        ),
-      ),
       fields: (context, errorFor) => [
         _stockField(text, errorFor('filmStockId')),
         // A new stock starts the field again, with its own formats.

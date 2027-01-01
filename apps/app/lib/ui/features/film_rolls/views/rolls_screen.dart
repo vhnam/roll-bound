@@ -54,6 +54,7 @@ class RollsScreen extends StatelessWidget {
             child: Column(
               children: [
                 PageTitle(text.rolls),
+                SavedCopyNotice(rolls: rolls),
                 if (all == null)
                   Expanded(child: RollsUnread(rolls: rolls))
                 else ...[

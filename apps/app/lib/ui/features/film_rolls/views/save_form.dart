@@ -4,6 +4,7 @@ import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/core/saved_copy_time.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 
 /// A screen that saves to the server: the fields and Save. It stays open, with
@@ -19,19 +20,14 @@ class SaveForm extends StatefulWidget {
     required this.fields,
     this.unavailable,
     this.canSave,
+    this.savedAt,
   });
 
   final RollsViewModel rolls;
   final String title, saveLabel;
 
-  /// Read only after the fields are found valid: how to send the entries, and
-  /// how to check, sending nothing, whether they were recorded.
-  final ({
-    Future<ActionFailure?> Function() send,
-    Future<ActionFailure?> Function() check,
-  })
-  Function()
-  request;
+  /// Read only after the fields are found valid: how to send the entries.
+  final Future<ActionFailure?> Function() Function() request;
   final void Function(BuildContext context) onSaved;
 
   /// [errorFor] is the message for a request field that the server refused. It
@@ -46,6 +42,9 @@ class SaveForm extends StatefulWidget {
   final String? Function()? unavailable;
   final bool Function()? canSave;
 
+  /// When what the form shows was read, while it is the phone's copy.
+  final DateTime? Function()? savedAt;
+
   @override
   State<SaveForm> createState() => _SaveFormState();
 }
@@ -53,39 +52,28 @@ class SaveForm extends StatefulWidget {
 class _SaveFormState extends State<SaveForm> {
   final _form = GlobalKey<FormState>();
   bool _saving = false;
+  bool _asking = false;
   ActionFailure? _failure;
-
-  /// Checks what Save last sent, while its result is unknown.
-  Future<ActionFailure?> Function()? _check;
-
-  /// A save whose result was never learned can still take effect.
-  bool _unconfirmed = false;
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final request = widget.request();
-    _check = request.check;
-    await _run(request.send);
-  }
-
-  Future<void> _run(Future<ActionFailure?> Function() request) async {
+    final send = widget.request();
     setState(() {
       _saving = true;
       _failure = null;
     });
-    final failure = await request();
+    final failure = await send();
     // The session may have ended, which closes this screen.
     if (!mounted) return;
     if (failure == null) return _saved();
+    // Shown under the leave prompt, which would hide it.
+    if (_asking) {
+      final route = ModalRoute.of(context)!;
+      Navigator.of(context).popUntil((top) => top == route);
+    }
     setState(() {
       _saving = false;
       _failure = failure;
-      _unconfirmed = switch (failure.problem) {
-        ActionProblem.unconfirmed || ActionProblem.unchanged => true,
-        // The version or the IDs are used up: nothing earlier can apply.
-        ActionProblem.changed || ActionProblem.alreadyAdded => false,
-        _ => _unconfirmed,
-      };
     });
   }
 
@@ -100,16 +88,12 @@ class _SaveFormState extends State<SaveForm> {
 
   Future<void> _confirmLeave() async {
     final text = AppLocalizations.of(context);
+    _asking = true;
     final leave = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(text.leaveTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Space.sm,
-          children: [Text(text.leaveLost), Text(text.leaveUnconfirmed)],
-        ),
+        content: Text(text.leaveSaved),
         actions: [
           TextButton(
             key: const Key('stay'),
@@ -124,7 +108,11 @@ class _SaveFormState extends State<SaveForm> {
         ],
       ),
     );
-    if (leave == true && mounted) Navigator.of(context).pop();
+    _asking = false;
+    if (leave == true && mounted) {
+      widget.rolls.stopWaiting();
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -134,10 +122,6 @@ class _SaveFormState extends State<SaveForm> {
       listenable: widget.rolls,
       builder: (context, _) {
         final unavailable = widget.unavailable?.call();
-        final blocked = switch (_failure?.problem) {
-          ActionProblem.unconfirmed || ActionProblem.alreadyAdded => true,
-          _ => false,
-        };
         final scaffold = Scaffold(
           appBar: AppBar(title: Text(widget.title)),
           body: SafeArea(
@@ -152,6 +136,8 @@ class _SaveFormState extends State<SaveForm> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: Space.lg,
                         children: [
+                          if (widget.savedAt?.call() case final readAt?)
+                            SavedCopyTime(readAt),
                           ...widget.fields(
                             context,
                             (field) => _failure?.fields.contains(field) == true
@@ -165,9 +151,9 @@ class _SaveFormState extends State<SaveForm> {
                                 error: true,
                                 child: Text(switch (failure.problem) {
                                   ActionProblem.changed => text.rollChanged,
-                                  ActionProblem.unconfirmed =>
-                                    text.saveUncertain,
-                                  ActionProblem.unchanged => text.saveFailed,
+                                  ActionProblem.unconfirmed ||
+                                  ActionProblem.badAnswer =>
+                                    text.changeNotConfirmed,
                                   ActionProblem.cameraInUse => text.cameraInUse,
                                   ActionProblem.notAllowed =>
                                     text.actionNotAllowed,
@@ -176,22 +162,18 @@ class _SaveFormState extends State<SaveForm> {
                                     text.actionForbidden,
                                   ActionProblem.alreadyAdded =>
                                     text.alreadyAdded,
-                                  ActionProblem.refused => text.actionRefused,
+                                  ActionProblem.refused ||
+                                  ActionProblem.earlierPending =>
+                                    text.actionRefused,
+                                  ActionProblem.notSaved =>
+                                    text.notSavedOnPhone,
                                 }, key: Key('failure-${failure.problem.name}')),
                               ),
-                            ),
-                          if (_failure?.problem == ActionProblem.unconfirmed)
-                            OutlinedButton(
-                              key: const Key('check'),
-                              onPressed: () => _run(_check!),
-                              child: Text(text.checkSave),
                             ),
                           FilledButton(
                             key: const Key('save'),
                             onPressed:
-                                _saving ||
-                                    blocked ||
-                                    widget.canSave?.call() == false
+                                _saving || widget.canSave?.call() == false
                                 ? null
                                 : _save,
                             child: _saving
@@ -210,7 +192,7 @@ class _SaveFormState extends State<SaveForm> {
           ),
         );
         return PopScope(
-          canPop: unavailable != null || !(_saving || _unconfirmed),
+          canPop: unavailable != null || !_saving,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) _confirmLeave();
           },

@@ -81,6 +81,8 @@ class _LoadScreenState extends State<_LoadScreen> {
       title: text.loadRoll,
       saveLabel: text.saveLoading,
       savedMessage: text.rollLoaded,
+      choicesReadAt: () => [widget.rolls.lensesSavedAt],
+      choicesAvailable: () => widget.rolls.cameras != null,
       input: () => LoadInput(
         sessionId: _sessionId,
         cameraId: _cameraId!,
@@ -115,7 +117,8 @@ class _LoadScreenState extends State<_LoadScreen> {
 
   List<CameraChoice> _cameraChoices() => cameraChoices(
     widget.rolls.cameras ?? const [],
-    widget.rolls.all!,
+    // While it is saved, this roll is not another one in the camera.
+    [...widget.rolls.all!.where((roll) => roll.id != widget.rollId)],
     widget.rolls.roll(widget.rollId)!.format,
   );
 
@@ -210,7 +213,7 @@ class _LoadScreenState extends State<_LoadScreen> {
       return ChoicesUnread(
         fetching: widget.rolls.fetchingCameras,
         message: text.camerasFailed,
-        onRetry: widget.rolls.load,
+        onRetry: widget.rolls.loadCameras,
       );
     }
     final format = widget.rolls.roll(widget.rollId)!.format;
@@ -345,6 +348,17 @@ class _UnloadScreenState extends State<_UnloadScreen> {
           value: _unloadedDate,
           today: widget.rolls.today,
           errorText: errorFor('unloadedDate'),
+          // The server's rule, which a load still on this phone cannot apply
+          // yet.
+          rule: () {
+            final loaded = widget.rolls
+                .roll(widget.rollId)
+                ?.loading
+                ?.loadedDate;
+            return loaded != null && (_unloadedDate?.compareTo(loaded) ?? 0) < 0
+                ? text.unloadedBeforeLoaded
+                : null;
+          },
           onChanged: (day) => setState(() => _unloadedDate = day),
         ),
         NumberField(
@@ -367,6 +381,9 @@ class _UnloadScreenState extends State<_UnloadScreen> {
     );
   }
 }
+
+/// The contract's limit of a roll's notes and of a discard reason.
+const _notesLimit = 2000;
 
 class _DiscardScreen extends StatefulWidget {
   const _DiscardScreen({required this.rolls, required this.rollId});
@@ -408,8 +425,17 @@ class _DiscardScreenState extends State<_DiscardScreen> {
           controller: _reason,
           label: text.discardReason,
           placeholder: text.discardReasonPlaceholder,
-          maxLength: 2000,
+          maxLength: _notesLimit,
           requiredMessage: text.enterReason,
+          // The server appends it to the notes, which have a limit.
+          rule: (reason) =>
+              [
+                    widget.rolls.roll(widget.rollId)?.notes,
+                    reason,
+                  ].nonNulls.join('\n\n').length >
+                  _notesLimit
+              ? text.reasonTooLong
+              : null,
           // The entry is checked here, so the server refuses the reason only
           // when it does not fit after the roll's notes.
           errorText: errorFor('reason') == null ? null : text.reasonTooLong,

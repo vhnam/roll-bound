@@ -22,7 +22,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
-  String get languageFailed => 'Could not save the language. Try again.';
+  String get languageFailed =>
+      'Couldn\'t save the language. Changing it needs a connection.';
 
   @override
   String get signOut => 'Sign out';
@@ -42,6 +43,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noConnection => 'Cannot reach Rollbound. Check your connection.';
+
+  @override
+  String get needsConnection =>
+      'Nothing is saved on this phone yet. Connect to load your logbook.';
+
+  @override
+  String get connectionNeeded => 'This needs a connection.';
+
+  @override
+  String missingChoices(String names) {
+    return 'Not saved on this phone: $names.';
+  }
+
+  @override
+  String get labs => 'Labs';
+
+  @override
+  String get scanners => 'Scanners';
+
+  @override
+  String get signInNeedsConnection =>
+      'Cannot reach Rollbound. Signing in needs a connection.';
+
+  @override
+  String get accountNeedsConnection =>
+      'Cannot reach Rollbound. Managing the account needs a connection.';
+
+  @override
+  String savedCopy(String time) {
+    return 'Saved copy, read $time.';
+  }
 
   @override
   String get somethingWrong => 'Something went wrong. Try again.';
@@ -91,6 +123,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This film roll was not found. It may have been deleted.';
 
   @override
+  String get rollNeverAdded =>
+      'This film roll was never added. Its add was removed from this phone.';
+
+  @override
   String get expired => 'Expired';
 
   @override
@@ -104,6 +140,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notRecorded => 'Not recorded';
+
+  @override
+  String get cleared => 'Cleared';
 
   @override
   String get cameraNotRecorded => 'Camera not recorded';
@@ -400,17 +439,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get saveFailed =>
-      'Couldn\'t confirm the save. Your entries are kept. Try again.';
-
-  @override
-  String get saveUncertain =>
-      'The save could not be confirmed. Check again before retrying.';
-
-  @override
-  String get checkSave => 'Check save';
-
-  @override
   String get rollChanged =>
       'This roll changed elsewhere. Review it before trying again.';
 
@@ -431,6 +459,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invalidValue => 'Check this value.';
+
+  @override
+  String get developedBeforeSubmitted =>
+      'Enter a date on or after the submission date.';
+
+  @override
+  String get developedAfterScan => 'Enter a date on or before the scan dates.';
+
+  @override
+  String get scannedBeforeDeveloped =>
+      'Enter a date on or after the developed date.';
+
+  @override
+  String get unloadedBeforeLoaded =>
+      'Enter a date on or after the loaded date.';
 
   @override
   String get sendToLab => 'Send to lab';
@@ -557,14 +600,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some of these rolls were already added. Check Film rolls before adding more.';
 
   @override
-  String get leaveTitle => 'Leave without saving?';
+  String get leaveTitle => 'Leave this screen?';
 
   @override
-  String get leaveLost => 'Your changes on this page will be lost.';
-
-  @override
-  String get leaveUnconfirmed =>
-      'Your last save isn’t confirmed and may still take effect.';
+  String get leaveSaved =>
+      'What you entered is saved on this phone and is being sent. If it is refused, it is kept for you to check.';
 
   @override
   String get stay => 'Stay';
@@ -1136,7 +1176,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordCreated => 'Password created.';
 
   @override
-  String get passwordLoadFailed => 'Couldn\'t load your sign-in methods.';
+  String get passwordLoadFailed =>
+      'Couldn\'t load your sign-in methods. Managing the account needs a connection.';
 
   @override
   String get wrongPassword => 'Your password is wrong.';
@@ -1154,4 +1195,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDeleted => 'Your account was deleted.';
+
+  @override
+  String pendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes not yet sent.',
+      one: '1 change not yet sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sendNow => 'Send now';
+
+  @override
+  String get notSent => 'Not sent';
+
+  @override
+  String get savedOnPhone => 'Saved on this phone. Not yet sent.';
+
+  @override
+  String get changeNotConfirmed =>
+      'Couldn\'t confirm this change. It is kept on this phone.';
+
+  @override
+  String get notSavedOnPhone =>
+      'Couldn\'t save on this phone. Your entries are kept.';
+
+  @override
+  String get pendingUnreadable =>
+      'The changes saved on this phone cannot be read. The file is kept, and new changes cannot be saved.';
+
+  @override
+  String unsentLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes not yet sent will be lost.',
+      one: '1 change not yet sent will be lost.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadableLost =>
+      'The changes saved on this phone that cannot be read will be lost.';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get otherAccountTitle => 'Changes of another account';
+
+  @override
+  String otherAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This phone keeps $count changes of another account that are not yet sent.',
+      one: 'This phone keeps 1 change of another account that is not yet sent.',
+    );
+    return '$_temp0 To keep them, sign out and sign in to that account.';
+  }
+
+  @override
+  String get discardOthers => 'Discard them and continue';
+
+  @override
+  String get keepOthers => 'Keep them and sign out';
+
+  @override
+  String get needsAttention => 'Needs attention';
+
+  @override
+  String get changeBadAnswer =>
+      'The server did not answer properly, so this may or may not be recorded. The app keeps trying to send it.';
+
+  @override
+  String get changeWasRefused =>
+      'The server refused this change. It is kept on this phone.';
+
+  @override
+  String get changeHeld =>
+      'Saved on this phone, but held: an earlier change of this roll needs attention.';
+
+  @override
+  String get changeUncertain =>
+      'This change could not be confirmed. It may already have been recorded. Check the roll below.';
+
+  @override
+  String get changeInvalid => 'The server refused what was entered.';
+
+  @override
+  String get changeRefused => 'The server refused this change.';
+
+  @override
+  String get changeHeldReason =>
+      'Held because an earlier change of this roll was not recorded.';
+
+  @override
+  String get undoChange => 'Undo this change';
+
+  @override
+  String get undoChangeTitle => 'Undo this change?';
+
+  @override
+  String get undoChangeBody =>
+      'What you entered will be removed from this phone and not sent.';
+
+  @override
+  String get undoAttempted =>
+      'This change was sent, or is being sent, so it can\'t be undone.';
+
+  @override
+  String get undoFailed =>
+      'Couldn\'t undo the change. It is still kept on this phone.';
+
+  @override
+  String get discardChange => 'Discard this change';
+
+  @override
+  String get discardChangeTitle => 'Discard this change?';
+
+  @override
+  String get discardChangeBody =>
+      'What you entered will be removed from this phone. The roll stays as it is on the server.';
+
+  @override
+  String get discardUncertain =>
+      'This change may already have been recorded. Discarding it does not undo that.';
+
+  @override
+  String get laterHeld => 'These later changes will be held:';
+
+  @override
+  String get discardNeedsConnection =>
+      'Connect to check the roll on the server before discarding.';
+
+  @override
+  String get discardFailed =>
+      'Couldn\'t discard the change. It is still kept on this phone.';
+
+  @override
+  String get shortIdPending => 'ID assigned when sent';
+
+  @override
+  String get addUncertain =>
+      'These rolls could not be confirmed. Some may already have been added. Check Film rolls before adding more.';
 }

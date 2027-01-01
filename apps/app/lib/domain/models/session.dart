@@ -1,4 +1,13 @@
-enum SessionStatus { starting, unreachable, signedOut, signedIn }
+enum SessionStatus {
+  starting,
+  unreachable,
+  signedOut,
+  signedIn,
+
+  /// Signed in, but the phone keeps another account's unsent changes: nothing
+  /// is opened until their removal is agreed.
+  otherAccount,
+}
 
 enum SignInFailure {
   wrongCredentials,
@@ -11,11 +20,15 @@ enum SignInFailure {
 /// Who is signed in, as the account or Google names them.
 class SessionUser {
   const SessionUser({
+    required this.id,
     required this.name,
     required this.email,
     this.image,
     this.admin = false,
   });
+
+  /// The account's ID on the server.
+  final String id;
 
   final String name, email;
 
@@ -33,6 +46,9 @@ enum AccountFailure {
 
   /// The sign-in is too old to delete without a password.
   signInAgain,
+
+  /// No answer: it needs a connection.
+  noConnection,
   failed,
 }
 

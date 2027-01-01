@@ -22,7 +22,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get language => 'Ngôn ngữ';
 
   @override
-  String get languageFailed => 'Không thể lưu ngôn ngữ. Hãy thử lại.';
+  String get languageFailed =>
+      'Không thể lưu ngôn ngữ. Cần có kết nối để đổi ngôn ngữ.';
 
   @override
   String get signOut => 'Đăng xuất';
@@ -43,6 +44,37 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get noConnection =>
       'Không kết nối được với Rollbound. Hãy kiểm tra mạng.';
+
+  @override
+  String get needsConnection =>
+      'Điện thoại này chưa lưu gì. Hãy kết nối để tải sổ phim của bạn.';
+
+  @override
+  String get connectionNeeded => 'Cần có kết nối.';
+
+  @override
+  String missingChoices(String names) {
+    return 'Chưa lưu trên điện thoại này: $names.';
+  }
+
+  @override
+  String get labs => 'Phòng lab';
+
+  @override
+  String get scanners => 'Máy quét';
+
+  @override
+  String get signInNeedsConnection =>
+      'Không kết nối được với Rollbound. Cần có kết nối để đăng nhập.';
+
+  @override
+  String get accountNeedsConnection =>
+      'Không kết nối được với Rollbound. Cần có kết nối để quản lý tài khoản.';
+
+  @override
+  String savedCopy(String time) {
+    return 'Bản đã lưu, đọc lúc $time.';
+  }
 
   @override
   String get somethingWrong => 'Đã xảy ra lỗi. Hãy thử lại.';
@@ -92,6 +124,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rollGone => 'Không tìm thấy cuộn phim này. Có thể nó đã bị xóa.';
 
   @override
+  String get rollNeverAdded =>
+      'Cuộn phim này chưa từng được thêm. Lần thêm đó đã bị xóa khỏi điện thoại này.';
+
+  @override
   String get expired => 'Hết hạn';
 
   @override
@@ -105,6 +141,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get notRecorded => 'Chưa ghi nhận';
+
+  @override
+  String get cleared => 'Đã xóa';
 
   @override
   String get cameraNotRecorded => 'Chưa ghi nhận máy ảnh';
@@ -389,17 +428,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get saveFailed =>
-      'Chưa rõ thay đổi đã được lưu hay chưa. Thông tin đã nhập vẫn được giữ. Hãy thử lại.';
-
-  @override
-  String get saveUncertain =>
-      'Chưa rõ thay đổi đã được lưu hay chưa. Hãy kiểm tra trước khi thử lại.';
-
-  @override
-  String get checkSave => 'Kiểm tra kết quả lưu';
-
-  @override
   String get rollChanged =>
       'Thông tin cuộn phim đã thay đổi. Hãy kiểm tra trước khi thử lại.';
 
@@ -422,6 +450,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get invalidValue => 'Hãy kiểm tra giá trị này.';
+
+  @override
+  String get developedBeforeSubmitted => 'Nhập ngày từ ngày gửi trở đi.';
+
+  @override
+  String get developedAfterScan => 'Nhập ngày không sau ngày của các lần scan.';
+
+  @override
+  String get scannedBeforeDeveloped => 'Nhập ngày từ ngày tráng xong trở đi.';
+
+  @override
+  String get unloadedBeforeLoaded => 'Nhập ngày từ ngày lắp phim trở đi.';
 
   @override
   String get sendToLab => 'Gửi đến lab';
@@ -545,14 +585,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Một số cuộn trong lần này đã được thêm. Hãy kiểm tra danh sách cuộn phim trước khi thêm nữa.';
 
   @override
-  String get leaveTitle => 'Rời đi mà không lưu?';
+  String get leaveTitle => 'Rời trang này?';
 
   @override
-  String get leaveLost => 'Các thay đổi của bạn trên trang này sẽ bị mất.';
-
-  @override
-  String get leaveUnconfirmed =>
-      'Chưa xác nhận được lần lưu gần nhất. Các thay đổi vẫn có thể được lưu.';
+  String get leaveSaved =>
+      'Thông tin bạn nhập đã được lưu trên điện thoại này và đang được gửi. Nếu bị từ chối, thay đổi vẫn được giữ lại để bạn xem.';
 
   @override
   String get stay => 'Ở lại';
@@ -1121,7 +1158,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get passwordCreated => 'Đã tạo mật khẩu.';
 
   @override
-  String get passwordLoadFailed => 'Không tải được phương thức đăng nhập.';
+  String get passwordLoadFailed =>
+      'Không tải được phương thức đăng nhập. Cần có kết nối để quản lý tài khoản.';
 
   @override
   String get wrongPassword => 'Mật khẩu không đúng.';
@@ -1138,4 +1176,151 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accountDeleted => 'Tài khoản của bạn đã bị xóa.';
+
+  @override
+  String pendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thay đổi chưa gửi.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sendNow => 'Gửi ngay';
+
+  @override
+  String get notSent => 'Chưa gửi';
+
+  @override
+  String get savedOnPhone => 'Đã lưu trên điện thoại này. Chưa gửi.';
+
+  @override
+  String get changeNotConfirmed =>
+      'Không xác nhận được thay đổi này. Thay đổi vẫn được giữ trên điện thoại này.';
+
+  @override
+  String get notSavedOnPhone =>
+      'Không lưu được trên điện thoại này. Thông tin bạn nhập vẫn còn.';
+
+  @override
+  String get pendingUnreadable =>
+      'Không đọc được các thay đổi đã lưu trên điện thoại này. Tệp được giữ lại và không thể lưu thay đổi mới.';
+
+  @override
+  String unsentLost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thay đổi chưa gửi sẽ bị mất.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unreadableLost =>
+      'Các thay đổi đã lưu trên điện thoại này mà không đọc được sẽ bị mất.';
+
+  @override
+  String get signOutTitle => 'Đăng xuất?';
+
+  @override
+  String get otherAccountTitle => 'Thay đổi của tài khoản khác';
+
+  @override
+  String otherAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Điện thoại này đang giữ $count thay đổi chưa gửi của một tài khoản khác.',
+    );
+    return '$_temp0 Để giữ lại, hãy đăng xuất rồi đăng nhập vào tài khoản đó.';
+  }
+
+  @override
+  String get discardOthers => 'Bỏ các thay đổi và tiếp tục';
+
+  @override
+  String get keepOthers => 'Giữ lại và đăng xuất';
+
+  @override
+  String get needsAttention => 'Cần xem lại';
+
+  @override
+  String get changeBadAnswer =>
+      'Máy chủ phản hồi không đúng nên chưa rõ thay đổi đã được ghi nhận hay chưa. Ứng dụng sẽ tiếp tục thử gửi.';
+
+  @override
+  String get changeWasRefused =>
+      'Máy chủ từ chối thay đổi này. Thay đổi vẫn được giữ trên điện thoại này.';
+
+  @override
+  String get changeHeld =>
+      'Đã lưu trên điện thoại này nhưng đang bị giữ lại: một thay đổi trước đó của cuộn phim này cần xem lại.';
+
+  @override
+  String get changeUncertain =>
+      'Không xác nhận được thay đổi này. Có thể thay đổi đã được ghi nhận. Hãy kiểm tra cuộn phim bên dưới.';
+
+  @override
+  String get changeInvalid => 'Máy chủ từ chối thông tin đã nhập.';
+
+  @override
+  String get changeRefused => 'Máy chủ từ chối thay đổi này.';
+
+  @override
+  String get changeHeldReason =>
+      'Bị giữ lại vì một thay đổi trước đó của cuộn phim này chưa được ghi nhận.';
+
+  @override
+  String get undoChange => 'Hoàn tác thay đổi này';
+
+  @override
+  String get undoChangeTitle => 'Hoàn tác thay đổi này?';
+
+  @override
+  String get undoChangeBody =>
+      'Thông tin đã nhập sẽ bị xóa khỏi điện thoại này và không được gửi đi.';
+
+  @override
+  String get undoAttempted =>
+      'Thay đổi này đã được gửi hoặc đang được gửi nên không thể hoàn tác.';
+
+  @override
+  String get undoFailed =>
+      'Không hoàn tác được thay đổi. Thay đổi vẫn được giữ trên điện thoại này.';
+
+  @override
+  String get discardChange => 'Bỏ thay đổi này';
+
+  @override
+  String get discardChangeTitle => 'Bỏ thay đổi này?';
+
+  @override
+  String get discardChangeBody =>
+      'Thông tin đã nhập sẽ bị xóa khỏi điện thoại này. Cuộn phim giữ nguyên như trên máy chủ.';
+
+  @override
+  String get discardUncertain =>
+      'Có thể thay đổi này đã được ghi nhận. Bỏ thay đổi không hoàn tác việc đó.';
+
+  @override
+  String get laterHeld => 'Những thay đổi sau đây sẽ bị giữ lại:';
+
+  @override
+  String get discardNeedsConnection =>
+      'Hãy kết nối để kiểm tra cuộn phim trên máy chủ trước khi bỏ.';
+
+  @override
+  String get discardFailed =>
+      'Không bỏ được thay đổi. Thay đổi vẫn được giữ trên điện thoại này.';
+
+  @override
+  String get shortIdPending => 'ID được cấp khi gửi';
+
+  @override
+  String get addUncertain =>
+      'Không xác nhận được các cuộn phim này. Một số có thể đã được thêm. Hãy kiểm tra Cuộn phim trước khi thêm tiếp.';
 }

@@ -7,6 +7,7 @@ import 'package:rollbound/ui/core/design/section.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
+import 'package:rollbound/ui/core/saved_copy_time.dart';
 
 /// A field's key name, label and value, null when it was not recorded.
 typedef GearField = (String, String, String?);
@@ -19,6 +20,7 @@ class GearDetails extends StatelessWidget {
     required this.item,
     required this.sections,
     this.serialNumber,
+    this.savedAt,
   });
 
   final OwnedGear item;
@@ -26,6 +28,9 @@ class GearDetails extends StatelessWidget {
 
   /// For the ownership card, when the specifications do not show it.
   final String? serialNumber;
+
+  /// When [item] was read, while it is the phone's copy.
+  final DateTime? savedAt;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +45,7 @@ class GearDetails extends StatelessWidget {
           key: const Key('gear-details'),
           padding: const EdgeInsets.all(Space.lg),
           children: [
+            SavedCopyTime(savedAt),
             // Not in the app bar, which cuts a long title off.
             Semantics(
               header: true,

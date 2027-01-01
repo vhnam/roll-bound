@@ -80,6 +80,10 @@ class _ScanScreenState extends State<ScanScreen> {
       saveLabel: text.saveScan,
       savedMessage: text.scanAdded,
       input: _input,
+      choicesReadAt: () => [
+        widget.rolls.labsSavedAt,
+        widget.rolls.scannersSavedAt,
+      ],
       fields: (context, errorFor) => [
         if (widget.rolls.roll(widget.rollId)!.status == 'sentToLab')
           Notice(child: Text(text.scanKeepsStatus)),
@@ -138,6 +142,13 @@ class _ScanScreenState extends State<ScanScreen> {
           value: _scanDate,
           today: widget.rolls.today,
           errorText: errorFor('scanDate'),
+          rule: () {
+            final developed = widget.rolls.roll(widget.rollId)!.developedDate;
+            return developed != null &&
+                    (_scanDate?.compareTo(developed) ?? 0) < 0
+                ? text.scannedBeforeDeveloped
+                : null;
+          },
           onChanged: (day) => setState(() => _scanDate = day),
         ),
         MoneyFields(

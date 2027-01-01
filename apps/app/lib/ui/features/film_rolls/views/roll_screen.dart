@@ -7,6 +7,7 @@ import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/features/film_rolls/views/action_screens.dart';
+import 'package:rollbound/ui/features/film_rolls/views/roll_changes.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 import 'package:rollbound/ui/core/format.dart';
@@ -30,25 +31,50 @@ class RollScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(),
           body: SafeArea(
-            child: RollsRefresh(
-              rolls: rolls,
-              child: SingleChildScrollView(
-                key: const Key('roll-details'),
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(Space.lg),
-                child: roll == null
-                    ? Text(text.rollGone, key: const Key('roll-gone'))
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: _sections(context, text, roll),
-                      ),
-              ),
+            child: Column(
+              children: [
+                SavedCopyNotice(rolls: rolls),
+                Expanded(child: _details(context, text, roll)),
+              ],
             ),
           ),
         );
       },
     );
   }
+
+  Widget _details(
+    BuildContext context,
+    AppLocalizations text,
+    FilmRoll? roll,
+  ) => RollsRefresh(
+    rolls: rolls,
+    child: SingleChildScrollView(
+      key: const Key('roll-details'),
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(Space.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Over the server's roll, which the discard is decided on.
+          if (rolls.attention.any((change) => change.rollIds.contains(id)))
+            RollChanges(rolls: rolls, rollId: id),
+          UnsentChanges(rolls: rolls, rollId: id),
+          if (roll != null)
+            ..._sections(context, text, roll)
+          else if (rolls.attention.any(
+            (change) => change.neverAdded && change.rollIds.contains(id),
+          ))
+            Text(text.rollNeverAdded, key: const Key('roll-never-added'))
+          // Rolls of an add that was not sent are not gone.
+          else if (!rolls.attention.any(
+            (change) => change.added != null && change.rollIds.contains(id),
+          ))
+            Text(text.rollGone, key: const Key('roll-gone')),
+        ],
+      ),
+    ),
+  );
 
   Widget _actionButton(
     BuildContext context,
@@ -58,15 +84,7 @@ class RollScreen extends StatelessWidget {
   ) {
     final key = Key('action-${action.name}');
     void open() => openAction(context, rolls, rollId, action);
-    final label = Text(switch (action) {
-      RollAction.load => text.loadRoll,
-      RollAction.unload => text.unloadRoll,
-      RollAction.sendToLab => text.sendToLab,
-      RollAction.markDeveloped => text.markDeveloped,
-      RollAction.addScan => text.addScan,
-      RollAction.discard => text.discardRoll,
-      RollAction.returnToStock => text.returnToStock,
-    });
+    final label = Text(actionLabel(text, action));
     // Discard is offered on most rolls, and is not the usual next step.
     return action == RollAction.discard
         ? OutlinedButton(key: key, onPressed: open, child: label)
@@ -110,9 +128,19 @@ class RollScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
       ),
-      Text(roll.shortId, style: Theme.of(context).textTheme.titleMedium),
+      Text(
+        shortIdLabel(text, roll),
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
       const SizedBox(height: Space.sm),
-      RollBadges(roll: roll, today: rolls.today),
+      RollBadges(
+        roll: roll,
+        today: rolls.today,
+        pending: rolls.pendingRolls.contains(roll.id),
+        attention: rolls.attention.any(
+          (change) => change.rollIds.contains(roll.id),
+        ),
+      ),
       // A developed roll is finished: its Discard waits at the end, quietly.
       for (final action in actionsFor(roll.status))
         if (roll.status != 'developed' || action != RollAction.discard)

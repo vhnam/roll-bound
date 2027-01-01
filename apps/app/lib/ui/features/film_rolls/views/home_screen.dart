@@ -50,6 +50,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     child: Notice(child: Text(text.restored)),
                   ),
+                SavedCopyNotice(rolls: rolls),
                 Expanded(
                   child: all == null
                       ? RollsUnread(rolls: rolls)
@@ -76,7 +77,41 @@ class HomeScreen extends StatelessWidget {
     AppLocalizations text,
     List<FilmRoll> all,
   ) {
+    final attention = rolls.attention;
     final sections = [
+      if (attention.isNotEmpty)
+        Section(
+          key: const Key('attention'),
+          title: text.needsAttention,
+          divided: true,
+          children: [
+            for (final change in attention)
+              ListTile(
+                title: Text(
+                  changeTitle(
+                    text,
+                    rolls,
+                    change,
+                    rolls.roll(change.rollIds.first),
+                  ),
+                  key: change.neverAdded ? const Key('never-added') : null,
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (change.action case final action?)
+                      Text(actionLabel(text, action)),
+                    if (change.added != null) Text(text.addRolls),
+                    Text(
+                      attentionReason(text, change),
+                      key: Key('reason-${change.problem!.name}'),
+                    ),
+                  ],
+                ),
+                onTap: () => openRoll(context, rolls, change.rollIds.first),
+              ),
+          ],
+        ),
       if (rolls.ownsCamera == false)
         Notice(key: const Key('no-camera'), child: Text(text.noCamera)),
       if (all.isEmpty)
@@ -243,7 +278,7 @@ class HomeScreen extends StatelessWidget {
                 title: Text(rollTitle(text, roll)),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [Text(roll.shortId), ...details(roll)],
+                  children: [Text(shortIdLabel(text, roll)), ...details(roll)],
                 ),
                 onTap: () => openRoll(context, rolls, roll.id),
               ),

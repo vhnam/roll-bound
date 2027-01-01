@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/domain/models/session.dart';
+import 'package:rollbound/ui/core/confirm_sign_out.dart';
 import 'package:rollbound/ui/core/design/buttons.dart';
 import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
@@ -15,6 +16,7 @@ String _message(AppLocalizations text, AccountFailure failure) =>
       AccountFailure.wrongPassword => text.wrongPassword,
       AccountFailure.passwordAlreadySet => text.passwordAlreadySet,
       AccountFailure.signInAgain => text.signInAgain,
+      AccountFailure.noConnection => text.accountNeedsConnection,
       AccountFailure.failed => text.somethingWrong,
     };
 
@@ -49,7 +51,10 @@ class ManageAccountScreen extends StatefulWidget {
     super.key,
     required this.user,
     required this.createViewModel,
+    required this.unsentWarning,
   });
+
+  final String? Function(AppLocalizations text) unsentWarning;
 
   final SessionUser user;
   final ManageAccountViewModel Function() createViewModel;
@@ -113,7 +118,11 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
   void _close({required bool delete}) => showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _CloseDialog(viewModel: _viewModel, delete: delete),
+    builder: (_) => _CloseDialog(
+      viewModel: _viewModel,
+      delete: delete,
+      unsentWarning: widget.unsentWarning,
+    ),
   );
 
   @override
@@ -234,7 +243,13 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
 /// Asks before archiving or deleting. Success ends the session, which closes
 /// this with every other screen.
 class _CloseDialog extends StatefulWidget {
-  const _CloseDialog({required this.viewModel, required this.delete});
+  const _CloseDialog({
+    required this.viewModel,
+    required this.delete,
+    required this.unsentWarning,
+  });
+
+  final String? Function(AppLocalizations text) unsentWarning;
 
   final ManageAccountViewModel viewModel;
   final bool delete;
@@ -296,6 +311,8 @@ class _CloseDialogState extends State<_CloseDialog> {
               spacing: Space.md,
               children: [
                 Text(delete ? text.deleteDescription : text.archiveDescription),
+                if (widget.unsentWarning(text) case final warning?)
+                  Notice(error: true, child: Text(warning)),
                 if (needsPassword)
                   _passwordField(
                     'delete-password',
@@ -309,7 +326,12 @@ class _CloseDialogState extends State<_CloseDialog> {
                   _error(_message(text, failure)),
                 if (_failure == AccountFailure.signInAgain)
                   OutlinedButton(
-                    onPressed: widget.viewModel.signOut,
+                    onPressed: () async {
+                      final warning = widget.unsentWarning(text);
+                      if (await confirmSignOut(context, warning)) {
+                        await widget.viewModel.signOut();
+                      }
+                    },
                     child: Text(text.signOut),
                   ),
               ],

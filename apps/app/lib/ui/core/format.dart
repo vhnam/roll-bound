@@ -5,6 +5,10 @@ import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 String formatDate(String isoDate, String locale) =>
     DateFormat.yMMMd(locale).format(DateTime.parse(isoDate));
 
+/// A moment as the phone's day and time of day.
+String formatTime(DateTime time, String locale) =>
+    DateFormat.yMMMd(locale).add_Hm().format(time.toLocal());
+
 /// The day as the API writes it, "yyyy-mm-dd".
 String isoDate(DateTime day) => day.toIso8601String().substring(0, 10);
 

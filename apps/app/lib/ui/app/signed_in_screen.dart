@@ -48,16 +48,27 @@ class _SignedInScreenState extends State<SignedInScreen> {
   final _search = TextEditingController();
   final _scaffold = GlobalKey<ScaffoldState>();
   int _screen = 0;
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _search.addListener(() => _rolls.search = _search.text);
     _rolls.load();
+    // Pending changes are sent on return too.
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _rolls.load();
+        // Gear and Film stocks keep their own lists, and may be open.
+        _gear.loadIdle();
+        _loadStocksIdle();
+      },
+    );
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _rolls.dispose();
     _stocks.dispose();
     _gear.dispose();
@@ -80,14 +91,17 @@ class _SignedInScreenState extends State<SignedInScreen> {
     open();
   }
 
+  void _loadStocksIdle() {
+    if (!_stocks.fetching) _stocks.load();
+  }
+
   void _openGear() {
-    _gear.loadUnread();
+    _gear.loadIdle();
     _push((_) => GearScreen(gear: _gear));
   }
 
   void _openStocks() {
-    // Read when first opened, and again after a read that failed.
-    if (!_stocks.read && !_stocks.fetching) _stocks.load();
+    _loadStocksIdle();
     _push((_) => StocksScreen(stocks: _stocks));
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:rollbound/ui/core/confirm_sign_out.dart';
 import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/core/design/profile_card.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
@@ -22,7 +23,10 @@ class SettingsScreen extends StatefulWidget {
     required this.onTerms,
     required this.onPrivacy,
     required this.onSignOut,
+    required this.unsentWarning,
   });
+
+  final String? Function(AppLocalizations text) unsentWarning;
 
   final SessionUser user;
   final VoidCallback onProfile;
@@ -145,7 +149,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               key: const Key('sign-out'),
               icon: const Icon(Icons.logout),
               label: Text(text.signOut),
-              onPressed: widget.onSignOut,
+              onPressed: () async {
+                final warning = widget.unsentWarning(text);
+                if (await confirmSignOut(context, warning)) widget.onSignOut();
+              },
             ),
           ],
         ),
