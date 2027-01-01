@@ -1250,6 +1250,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signOutTitle => 'Sign out?';
 
   @override
+  String get otherAccountTitle => 'Changes of another account';
+
+  @override
+  String otherAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This phone keeps $count changes of another account that are not yet sent.',
+      one: 'This phone keeps 1 change of another account that is not yet sent.',
+    );
+    return '$_temp0 To keep them, sign out and sign in to that account.';
+  }
+
+  @override
+  String get discardOthers => 'Discard them and continue';
+
+  @override
+  String get keepOthers => 'Keep them and sign out';
+
+  @override
   String get needsAttention => 'Needs attention';
 
   @override

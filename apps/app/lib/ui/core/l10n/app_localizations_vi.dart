@@ -1229,6 +1229,26 @@ class AppLocalizationsVi extends AppLocalizations {
   String get signOutTitle => 'Đăng xuất?';
 
   @override
+  String get otherAccountTitle => 'Thay đổi của tài khoản khác';
+
+  @override
+  String otherAccountUnsent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Điện thoại này đang giữ $count thay đổi chưa gửi của một tài khoản khác.',
+    );
+    return '$_temp0 Để giữ lại, hãy đăng xuất rồi đăng nhập vào tài khoản đó.';
+  }
+
+  @override
+  String get discardOthers => 'Bỏ các thay đổi và tiếp tục';
+
+  @override
+  String get keepOthers => 'Giữ lại và đăng xuất';
+
+  @override
   String get needsAttention => 'Cần xem lại';
 
   @override

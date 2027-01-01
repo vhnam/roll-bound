@@ -13,6 +13,7 @@ import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.da
 import 'package:rollbound/ui/features/film_stocks/view_models/stocks_view_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:rollbound/ui/app/other_account_screen.dart';
 import 'package:rollbound/ui/app/unreachable_screen.dart';
 import 'package:rollbound/ui/features/settings/views/settings_screen.dart';
 import 'package:rollbound/ui/features/profile/view_models/manage_account_view_model.dart';
@@ -144,6 +145,11 @@ class _MainAppState extends State<MainApp> {
             ),
             SessionStatus.unreachable => UnreachableScreen(
               onRetry: _session.refresh,
+            ),
+            SessionStatus.otherAccount => OtherAccountScreen(
+              unsent: _session.othersUnsent,
+              onDiscard: _session.discardOthers,
+              onKeep: _session.keepOthers,
             ),
             SessionStatus.signedOut => SignInScreen(
               createViewModel: () => SignInViewModel(_session),

@@ -17,15 +17,15 @@ void main() {
   File file(String name) => File('${folder.path}/$name');
 
   /// As after closing the app.
-  Future<Object?> kept([String account = 'user-1']) async =>
-      (await FileStore(() async => folder).read(account))?['value'];
+  Future<Object?> kept() async =>
+      (await FileStore(() async => folder).read())?['value'];
 
-  test('keeps what was written, for its account alone', () async {
+  test('keeps what was written, and names its account', () async {
     expect(await kept(), isNull);
     await store.write('user-1', {'value': 'first'});
 
     expect(await kept(), 'first');
-    expect(await kept('user-2'), isNull);
+    expect((await store.read())?['accountId'], 'user-1');
 
     await store.clear();
     expect(await kept(), isNull);

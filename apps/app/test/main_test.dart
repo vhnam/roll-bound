@@ -1973,6 +1973,119 @@ void main() {
         expect(store.content, isNot(contains('"rollId"')));
       });
 
+      /// The server ends the session, as seen on the return to the app.
+      Future<void> endSession(WidgetTester tester) async {
+        server.online = true;
+        server.alive = false;
+        await resume(tester);
+        expect(signedOut(), findsOneWidget);
+      }
+
+      /// An unload still unsent when the session of its account ended.
+      Future<void> unsentAtSessionEnd(WidgetTester tester) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await endSession(tester);
+      }
+
+      testWidgets('keeps the changes of an ended session, and sends them after '
+          'the same account signs in', (tester) async {
+        await unsentAtSessionEnd(tester);
+        expect(server.actions, isEmpty);
+        await signIn(tester);
+
+        expect(server.actions, hasLength(1));
+        expect(status('id-AAAAA1'), 'exposed');
+      });
+
+      testWidgets("asks before discarding another account's changes, and opens "
+          'nothing until then', (tester) async {
+        await unsentAtSessionEnd(tester);
+        final content = store.content;
+        final before = server.requests.length;
+        server.userId = 'user-2';
+        await signIn(tester);
+
+        List<String> paths() => [
+          for (final request in server.requests.skip(before)) request.url.path,
+        ];
+        expect(byKey('discard-others'), findsOneWidget);
+        expect(signedIn(), findsNothing);
+        // Asked again after a restart.
+        await open(tester);
+        expect(byKey('discard-others'), findsOneWidget);
+        // Without a connection, nothing opens either.
+        server.online = false;
+        await open(tester);
+        expect(signedIn(), findsNothing);
+        expect(
+          paths().where((path) => !path.startsWith('/api/auth/')),
+          isEmpty,
+        );
+        expect(store.content, content);
+
+        server.online = true;
+        await tap(tester, 'retry');
+        await tap(tester, 'keep-others');
+        expect(signedOut(), findsOneWidget);
+        expect(paths(), contains('/api/auth/sign-out'));
+        expect(store.content, content);
+
+        server.userId = 'user-1';
+        await signIn(tester);
+        expect(server.actions, hasLength(1));
+      });
+
+      testWidgets('opens the new account once the changes are discarded', (
+        tester,
+      ) async {
+        await unsentAtSessionEnd(tester);
+        server.userId = 'user-2';
+        await signIn(tester);
+
+        store.writeFails = true;
+        await tap(tester, 'discard-others');
+        expect(byKey('discard-failed'), findsOneWidget);
+        expect(signedIn(), findsNothing);
+        expect(store.content, contains('"rollId"'));
+
+        store.writeFails = false;
+        await tap(tester, 'discard-others');
+        expect(signedIn(), findsOneWidget);
+        expect(pendingCount, findsNothing);
+        expect(server.actions, isEmpty);
+        expect(store.content, isNot(contains('"rollId"')));
+      });
+
+      testWidgets('ignores what the server answers after the session ended', (
+        tester,
+      ) async {
+        await openRolls(tester);
+        server.online = false;
+        await unload(tester);
+        await back(tester);
+        await unload(tester, 'BBBBB1');
+        await back(tester);
+
+        server.online = true;
+        final held = server.heldAction = Completer();
+        await tester.tap(byKey('send-now'));
+        await tester.pump();
+        await tester.pump();
+        await endSession(tester);
+        server.userId = 'user-2';
+        await signIn(tester);
+        held.complete();
+        await tester.pumpAndSettle();
+
+        // The second change of the first account is never sent.
+        expect(server.actions, hasLength(1));
+        expect(byKey('discard-others'), findsOneWidget);
+        expect(store.content, contains('"rollId"'));
+      });
+
       testWidgets('keeps a file that cannot be read and says so', (
         tester,
       ) async {

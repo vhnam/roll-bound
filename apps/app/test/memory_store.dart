@@ -15,11 +15,8 @@ class MemoryStore implements LocalStore {
   Completer<void>? heldWrite;
 
   @override
-  Future<Map<String, dynamic>?> read(String accountId) async {
-    if (content == null) return null;
-    final kept = jsonDecode(content!) as Map<String, dynamic>;
-    return kept['accountId'] == accountId ? kept : null;
-  }
+  Future<Map<String, dynamic>?> read() async =>
+      content == null ? null : jsonDecode(content!) as Map<String, dynamic>;
 
   @override
   Future<void> write(String accountId, Map<String, Object?> data) async {

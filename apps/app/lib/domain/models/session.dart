@@ -1,4 +1,13 @@
-enum SessionStatus { starting, unreachable, signedOut, signedIn }
+enum SessionStatus {
+  starting,
+  unreachable,
+  signedOut,
+  signedIn,
+
+  /// Signed in, but the phone keeps another account's unsent changes: nothing
+  /// is opened until their removal is agreed.
+  otherAccount,
+}
 
 enum SignInFailure {
   wrongCredentials,

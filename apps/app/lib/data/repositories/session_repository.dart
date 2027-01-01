@@ -45,6 +45,9 @@ class SessionRepository extends ChangeNotifier {
   /// Counts saves, so that a session asked before one cannot undo it.
   int _languageSaves = 0;
 
+  /// The unsent changes that [SessionStatus.otherAccount] asks about.
+  int othersUnsent = 0;
+
   /// Signing in restored an archived account.
   bool restored = false;
 
@@ -80,9 +83,16 @@ class SessionRepository extends ChangeNotifier {
       if (body == null) return await _end();
       final json = body['user'] as Map<String, dynamic>;
       final signedIn = _userFromJson(json);
-      await _openCopy(signedIn.id);
+      final others = await _openCopy(signedIn.id);
       // Signed out meanwhile: the saved user must stay removed.
       if (ends != _ends) return;
+      if (others > 0) {
+        user = signedIn;
+        othersUnsent = others;
+        status = SessionStatus.otherAccount;
+        notifyListeners();
+        return;
+      }
       try {
         await _storage.write(key: _userKey, value: jsonEncode(json));
       } catch (_) {
@@ -105,7 +115,7 @@ class SessionRepository extends ChangeNotifier {
   /// Opens the copy for the account that the server named. A copy still to be
   /// removed is replaced first, so that a later removal cannot take the changes
   /// recorded from now on. While that fails, the copy stays closed.
-  Future<void> _openCopy(String accountId) async {
+  Future<int> _openCopy(String accountId) async {
     final ends = _ends;
     try {
       if (await _storage.read(key: _removeCopyKey) != null) {
@@ -114,10 +124,22 @@ class SessionRepository extends ChangeNotifier {
         await _storage.delete(key: _removeCopyKey);
       }
     } catch (_) {
-      return;
+      return 0;
     }
     // Signed out meanwhile: the copy stays closed.
-    if (ends == _ends) await _copy.open(accountId);
+    return ends == _ends ? await _copy.open(accountId) : 0;
+  }
+
+  /// Removes the other account's changes, as agreed, and opens this account.
+  /// False when they cannot be removed.
+  Future<bool> discardOthers() async {
+    try {
+      await _copy.replaceAll(user.id);
+    } catch (_) {
+      return false;
+    }
+    await refresh();
+    return true;
   }
 
   /// Whether the saved user and their saved logbook could be opened.
@@ -305,7 +327,13 @@ class SessionRepository extends ChangeNotifier {
     return AccountFailure.failed;
   }
 
-  Future<void> signOut() async {
+  Future<void> signOut() => _signOut(_forget);
+
+  /// Signs out of the account that was asked about another's changes, and keeps
+  /// them locked for their owner.
+  Future<void> keepOthers() => _signOut(_end);
+
+  Future<void> _signOut(Future<void> Function() leave) async {
     // Asked first, so that it takes the cookie along. Offline, it fails and the
     // phone forgets the session all the same.
     final sent = _api
@@ -313,7 +341,7 @@ class SessionRepository extends ChangeNotifier {
         .then<void>((_) {}, onError: (_) {});
     // Sync stops here: nothing more is sent or kept for this account.
     _copy.close();
-    await _forget();
+    await leave();
     try {
       // So that the next sign-in asks which account.
       await _google.signOut();

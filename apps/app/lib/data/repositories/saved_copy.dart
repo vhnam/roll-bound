@@ -58,14 +58,21 @@ class SavedCopy {
 
   List<Change> get pending => _account?.pending ?? const [];
 
-  Future<void> open(String accountId) async {
-    if (_account?.id == accountId) return;
+  /// Opens the account's copy. Returns how many unsent changes of another
+  /// account are kept instead, and then nothing is opened.
+  Future<int> open(String accountId) async {
+    if (_account?.id == accountId) return 0;
     final closes = _closes;
     var collections = <String, dynamic>{};
     var pending = <Change>[];
     var unreadable = false;
+    var others = 0;
     try {
-      final kept = await _store.read(accountId);
+      var kept = await _store.read();
+      if (kept != null && kept['accountId'] != accountId) {
+        others = (kept['pending'] as List?)?.length ?? 0;
+        kept = null;
+      }
       if (kept?['collections'] case final Map<String, dynamic> found) {
         collections = {...found};
       }
@@ -77,13 +84,11 @@ class SavedCopy {
       // It must not stop the signed-in app.
       unreadable = true;
     }
-    if (closes != _closes) return;
-    _account = _Account(
-      accountId,
-      collections,
-      pending,
-      unreadable: unreadable,
-    );
+    if (closes != _closes) return 0;
+    _account = others > 0
+        ? null
+        : _Account(accountId, collections, pending, unreadable: unreadable);
+    return others;
   }
 
   Change _readChange(Change change) {

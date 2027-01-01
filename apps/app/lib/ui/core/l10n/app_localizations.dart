@@ -2162,6 +2162,30 @@ abstract class AppLocalizations {
   /// **'Sign out?'**
   String get signOutTitle;
 
+  /// No description provided for @otherAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes of another account'**
+  String get otherAccountTitle;
+
+  /// No description provided for @otherAccountUnsent.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{This phone keeps 1 change of another account that is not yet sent.} other{This phone keeps {count} changes of another account that are not yet sent.}} To keep them, sign out and sign in to that account.'**
+  String otherAccountUnsent(int count);
+
+  /// No description provided for @discardOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard them and continue'**
+  String get discardOthers;
+
+  /// No description provided for @keepOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep them and sign out'**
+  String get keepOthers;
+
   /// No description provided for @needsAttention.
   ///
   /// In en, this message translates to:
