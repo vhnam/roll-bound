@@ -124,7 +124,7 @@ class RollScreen extends StatelessWidget {
         ),
       ),
       Text(
-        roll.shortId ?? text.shortIdPending,
+        shortIdLabel(text, roll),
         style: Theme.of(context).textTheme.titleMedium,
       ),
       const SizedBox(height: Space.sm),

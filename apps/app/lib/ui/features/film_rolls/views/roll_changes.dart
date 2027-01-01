@@ -253,10 +253,7 @@ class _RollChangesState extends State<RollChanges> {
                 Padding(
                   padding: padding,
                   child: Text(
-                    change.added != null &&
-                            change.problem == ActionProblem.unconfirmed
-                        ? text.addUncertain
-                        : attentionReason(text, change.problem),
+                    attentionReason(text, change),
                     key: Key('reason-${change.problem.name}'),
                   ),
                 ),

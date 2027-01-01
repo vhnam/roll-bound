@@ -97,10 +97,8 @@ class HomeScreen extends StatelessWidget {
                       Text(actionLabel(text, action)),
                     if (change.added != null) Text(text.addRolls),
                     Text(
-                      change.added != null &&
-                              change.problem == ActionProblem.unconfirmed
-                          ? text.addUncertain
-                          : attentionReason(text, change.problem),
+                      attentionReason(text, change),
+                      key: Key('reason-${change.problem.name}'),
                     ),
                   ],
                 ),
@@ -164,7 +162,7 @@ class HomeScreen extends StatelessWidget {
   String _changeTitle(AppLocalizations text, AttentionChange change) {
     final id = change.rollIds.first;
     if (rolls.roll(id) case final roll?) {
-      return '${rollTitle(text, roll)} · ${roll.shortId ?? text.shortIdPending}';
+      return '${rollTitle(text, roll)} · ${shortIdLabel(text, roll)}';
     }
     final add = rolls.attention
         .where((other) => other.added != null && other.rollIds.contains(id))
@@ -291,10 +289,7 @@ class HomeScreen extends StatelessWidget {
                 title: Text(rollTitle(text, roll)),
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(roll.shortId ?? text.shortIdPending),
-                    ...details(roll),
-                  ],
+                  children: [Text(shortIdLabel(text, roll)), ...details(roll)],
                 ),
                 onTap: () => openRoll(context, rolls, roll.id),
               ),

@@ -34,9 +34,14 @@ String actionLabel(AppLocalizations text, RollAction action) =>
       RollAction.returnToStock => text.returnToStock,
     };
 
+/// The short ID, or that it is assigned when the roll is sent.
+String shortIdLabel(AppLocalizations text, FilmRoll roll) =>
+    roll.shortId ?? text.shortIdPending;
+
 /// Why a kept change is not sent.
-String attentionReason(AppLocalizations text, ActionProblem problem) =>
-    switch (problem) {
+String attentionReason(AppLocalizations text, AttentionChange change) =>
+    switch (change.problem) {
+      ActionProblem.unconfirmed when change.added != null => text.addUncertain,
       ActionProblem.changed => text.rollChanged,
       ActionProblem.unconfirmed => text.changeUncertain,
       ActionProblem.cameraInUse => text.cameraInUse,
@@ -150,12 +155,7 @@ class RollRow extends StatelessWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            [
-              roll.shortId ?? text.shortIdPending,
-              ?roll.expiryLabel,
-            ].join(' · '),
-          ),
+          Text([shortIdLabel(text, roll), ?roll.expiryLabel].join(' · ')),
           Text(
             [
               roll.loading?.cameraTitle ?? text.cameraNotRecorded,

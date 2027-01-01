@@ -72,7 +72,7 @@ class ActionForm extends StatelessWidget {
         final roll = rolls.roll(rollId)!;
         return [
           Text(
-            '${rollTitle(text, roll)}\n${roll.shortId ?? text.shortIdPending}',
+            '${rollTitle(text, roll)}\n${shortIdLabel(text, roll)}',
             style: Theme.of(context).textTheme.titleMedium,
           ),
           // The version shown: it changes under a conflict.
