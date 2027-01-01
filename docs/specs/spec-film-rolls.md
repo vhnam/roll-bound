@@ -135,6 +135,7 @@ A roll has at most one loading record: the camera used, dates and shooting detai
 | Discarded   | Taken out of use before finishing, such as damaged or fogged film. | No        |
 
 - Expiry is never a status. An expired roll can be loaded, shot and developed like any other.
+- “Expires soon” is not shown on an Exposed, Sent to lab, Developed or Discarded roll, as it can no longer be shot. “Expired” and the expiry date are still shown. The Expiry status filter treats such a roll as Not expired, not as Expires soon.
 - Only Loaded has an open session.
 
 ### Actions
