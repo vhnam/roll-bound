@@ -50,7 +50,10 @@ class AddedScreen extends StatelessWidget {
                   if (ids.any(rolls.unsent))
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                      child: Notice(child: Text(text.savedOnPhone)),
+                      child: Notice(
+                        key: const Key('saved-on-phone'),
+                        child: Text(text.savedOnPhone),
+                      ),
                     ),
                   // Added, but not read back: a pull reads them.
                   if (added.length < ids.length)

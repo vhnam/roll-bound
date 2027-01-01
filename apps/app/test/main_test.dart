@@ -217,6 +217,9 @@ class FakeServer {
   /// Holds the film roll list back until completed.
   Completer<void>? held;
 
+  /// Holds the next add back, before the server applies or loses it.
+  Completer<void>? heldAdd;
+
   /// Holds the session back; it answers as of when it was asked.
   Completer<void>? heldSession;
 
@@ -320,7 +323,12 @@ class FakeServer {
         if (!alive || request.headers['cookie'] != _cookie) {
           return http.Response('{}', 401);
         }
-        if (request.method == 'POST') return _add(jsonDecode(request.body));
+        if (request.method == 'POST') {
+          final hold = heldAdd;
+          heldAdd = null;
+          await hold?.future;
+          return _add(jsonDecode(request.body));
+        }
         if (rollsFail) return http.Response('{}', 500);
         return http.Response.bytes(utf8.encode(jsonEncode(rolls)), 200);
       case '/api/scanners':
@@ -4863,12 +4871,14 @@ void main() {
         await tap(tester, 'save');
       }
 
+      /// The changes kept on the phone.
+      List<Map<String, dynamic>> pending() =>
+          ((jsonDecode(store.content!) as Map)['pending'] as List)
+              .cast<Map<String, dynamic>>();
+
       /// The IDs that the pending add chose.
-      List<String> chosenIds() {
-        final kept = jsonDecode(store.content!) as Map<String, dynamic>;
-        final body = (kept['pending'] as List).first['body'] as Map;
-        return (body['ids'] as List).cast<String>();
-      }
+      List<String> chosenIds() =>
+          ((pending().first['body'] as Map)['ids'] as List).cast<String>();
 
       /// Opens the Load form of a roll, from a list on screen, and saves.
       Future<void> load(WidgetTester tester, String id) async {
@@ -4885,9 +4895,10 @@ void main() {
         await addOffline(tester);
 
         expect(byKey('rolls-added'), findsOneWidget);
-        expect(find.text(text.savedOnPhone), findsOneWidget);
+        expect(byKey('saved-on-phone'), findsOneWidget);
         expect(byKey('pending-roll'), findsNWidgets(2));
-        expect(find.textContaining(text.shortIdPending), findsNWidgets(2));
+        expect(server.rolls, isEmpty);
+        expect(pending(), hasLength(1));
         await leaveScreen(tester);
         expect(count(tester, 'inStock'), '2');
 
@@ -4896,7 +4907,6 @@ void main() {
         await tap(tester, 'nav-rolls');
         expect(count(tester, 'inStock'), '2');
         await tap(tester, 'roll-${chosenIds().first}');
-        expect(find.text(text.shortIdPending), findsOneWidget);
         expect(byKey('action-load'), findsOneWidget);
       });
 
@@ -4943,7 +4953,7 @@ void main() {
         expect(server.adds, hasLength(1));
         expect(server.rolls, hasLength(2));
         expect(byKey('pending-roll'), findsNothing);
-        expect(find.textContaining('NEW0'), findsOneWidget);
+        expect(byKey('roll-${server.rolls.first['id']}'), findsOneWidget);
       });
 
       testWidgets('sends a lost add again with the same IDs when no roll '
@@ -4993,7 +5003,8 @@ void main() {
           expect(server.adds, hasLength(1));
           await leaveScreen(tester);
           await tap(tester, 'nav-home');
-          expect(find.text(text.addUncertain), findsOneWidget);
+          expect(byKey('reason-unconfirmed'), findsOneWidget);
+          expect(pending().single['problem'], 'unconfirmed');
           expect(byKey('pending-count'), findsNothing);
         });
       }
@@ -5022,10 +5033,10 @@ void main() {
         expect(server.actions, isEmpty);
         expect(count(tester, 'all'), '0');
         await tap(tester, 'nav-home');
-        expect(find.text(text.changeInvalid), findsOneWidget);
-        expect(find.text(text.changeHeldReason), findsNWidgets(2));
+        expect(byKey('reason-invalid'), findsOneWidget);
+        expect(byKey('reason-earlierPending'), findsNWidgets(2));
 
-        await tester.tap(find.text(text.changeInvalid));
+        await tester.tap(byKey('reason-invalid'));
         await tester.pumpAndSettle();
         expect(byKey('refused-filmStockId'), findsOneWidget);
         expect(byKey('entered-ids'), findsOneWidget);
@@ -5038,9 +5049,54 @@ void main() {
         await tap(tester, 'confirm-discard-change');
         await leaveScreen(tester);
 
-        expect(find.text(text.changeInvalid), findsNothing);
-        expect(find.text(text.changeHeldReason), findsNWidgets(2));
+        expect(byKey('reason-invalid'), findsNothing);
+        expect(byKey('reason-earlierPending'), findsNWidgets(2));
         expect(server.actions, isEmpty);
+      });
+
+      testWidgets('does not announce an add found uncertain before its save '
+          'ends', (tester) async {
+        await openForm(tester);
+        await fill(tester);
+        await enter(tester, 'quantity', '2');
+        final held = server.heldAdd = Completer<void>();
+        server.loseNext = true;
+        await tester.tap(byKey('save'));
+        await tester.pump();
+        // Back in the app while the add is unanswered.
+        for (final state in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(state);
+        }
+        await tester.pump();
+        // One of the chosen IDs exists, so the add cannot be told apart.
+        server.rolls = [
+          roll('OTHER1', {'id': chosenIds().first}),
+        ];
+        held.complete();
+        await tester.pumpAndSettle();
+
+        expect(byKey('rolls-added'), findsNothing);
+        expect(server.adds, hasLength(1));
+        expect(pending().single['problem'], 'unconfirmed');
+      });
+
+      testWidgets('names a stock that a later read no longer lists', (
+        tester,
+      ) async {
+        await openForm(tester);
+        await fill(tester);
+        server.stocks = [];
+        await resume(tester);
+        server.online = false;
+        await tap(tester, 'save');
+
+        expect(pending().single['titles'], {
+          'stock-portra': 'Kodak Portra 400',
+        });
+        expect(pending().single['stock'], containsPair('name', 'Portra 400'));
       });
 
       testWidgets('shows what the server refuses and keeps the entries', (

@@ -145,9 +145,8 @@ class _SaveFormState extends State<SaveForm> {
                                 error: true,
                                 child: Text(switch (failure.problem) {
                                   ActionProblem.changed => text.rollChanged,
-                                  // An unanswered change is kept, as a held
-                                  // one is, so no form shows either.
-                                  ActionProblem.unconfirmed ||
+                                  ActionProblem.unconfirmed =>
+                                    text.changeNotConfirmed,
                                   ActionProblem.cameraInUse => text.cameraInUse,
                                   ActionProblem.notAllowed =>
                                     text.actionNotAllowed,

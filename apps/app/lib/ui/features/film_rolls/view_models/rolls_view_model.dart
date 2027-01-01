@@ -190,8 +190,8 @@ class RollsViewModel extends ChangeNotifier {
 
   /// Adds rolls In stock, on the server or, with no connection, on this phone.
   /// Null when they are kept.
-  Future<ActionFailure?> add(NewRolls input) =>
-      _repository.queue.recordAdd(input);
+  Future<ActionFailure?> add(NewRolls input, FilmStock stock) =>
+      _repository.queue.recordAdd(input, stock);
 
   /// Records an action against the version of the roll shown, on the server or,
   /// with no connection, on this phone. Null when it is kept.

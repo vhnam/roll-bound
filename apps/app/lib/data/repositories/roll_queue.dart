@@ -9,6 +9,7 @@ import 'package:rollbound/data/models/roll_action_json.dart';
 import 'package:rollbound/data/repositories/saved_copy.dart';
 import 'package:rollbound/data/services/api_client.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
@@ -234,21 +235,18 @@ class RollQueue extends ChangeNotifier {
   }
 
   /// [record], for rolls to add: the server adds all of them or none.
-  Future<ActionFailure?> recordAdd(NewRolls input) {
-    final stock =
-        _copy
-            .items(Collection.stocks)
-            .where((stock) => stock['id'] == input.filmStockId)
-            .firstOrNull ??
-        const {};
+  /// [stock] is the one chosen: a later read of the stocks may not list it.
+  Future<ActionFailure?> recordAdd(NewRolls input, FilmStock stock) {
     return _record({
       'body': newRollsToJson(input),
       // Kept, so that the rolls show even when the stock is gone from the copy.
       'stock': {
-        for (final key in const ['brand', 'name', 'manufacturer', 'status'])
-          key: stock[key] ?? (key == 'manufacturer' ? null : ''),
+        'brand': stock.brand,
+        'name': stock.name,
+        'manufacturer': stock.manufacturer,
+        'status': stock.archived ? 'archived' : 'active',
       },
-      'titles': {input.filmStockId: '${stock['brand']} ${stock['name']}'},
+      'titles': {input.filmStockId: '${stock.brand} ${stock.name}'},
       'createdAt': _copy.now.toUtc().toIso8601String(),
     });
   }

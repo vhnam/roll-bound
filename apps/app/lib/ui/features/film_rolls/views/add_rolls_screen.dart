@@ -8,6 +8,7 @@ import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/domain/models/film_stock.dart';
 import 'package:rollbound/domain/models/new_id.dart';
 import 'package:rollbound/domain/models/new_rolls.dart';
+import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/added_screen.dart';
@@ -102,20 +103,37 @@ class _AddRollsScreenState extends State<AddRollsScreen> {
       savedAt: () => widget.rolls.stocksSavedAt,
       request: () {
         final input = _input();
+        final stock = _stock!;
         // As sent: the fields stay editable during the save.
-        _sentTitle = stockTitle(text, _stock!.brand, _stock!.name, _format!);
+        _sentTitle = stockTitle(text, stock.brand, stock.name, _format!);
         _lastIds = input.ids;
-        return () => widget.rolls.add(input);
+        return () => widget.rolls.add(input, stock);
       },
-      onSaved: (context) => Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => AddedScreen(
-            rolls: widget.rolls,
-            ids: _lastIds,
-            title: _sentTitle,
+      onSaved: (context) {
+        if (widget.rolls.changeStopped case final problem?) {
+          final messenger = ScaffoldMessenger.of(context);
+          Navigator.of(context).pop();
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                problem == ActionProblem.unconfirmed
+                    ? text.addUncertain
+                    : text.changeWasRefused,
+              ),
+            ),
+          );
+          return;
+        }
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(
+            builder: (_) => AddedScreen(
+              rolls: widget.rolls,
+              ids: _lastIds,
+              title: _sentTitle,
+            ),
           ),
-        ),
-      ),
+        );
+      },
       fields: (context, errorFor) => [
         _stockField(text, errorFor('filmStockId')),
         // A new stock starts the field again, with its own formats.
