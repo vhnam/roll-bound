@@ -56,9 +56,14 @@ class Change {
 
   List<String> get rollIds => entries.rollIds;
   Map<String, Object?> get body => entries.body;
-  ActionEntries? get action =>
-      entries is ActionEntries ? entries as ActionEntries : null;
-  AddEntries? get add => entries is AddEntries ? entries as AddEntries : null;
+  ActionEntries? get action => switch (entries) {
+    final ActionEntries action => action,
+    AddEntries() => null,
+  };
+  AddEntries? get add => switch (entries) {
+    final AddEntries add => add,
+    ActionEntries() => null,
+  };
 
   Change withState({
     bool? attempted,

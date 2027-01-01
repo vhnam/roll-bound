@@ -106,12 +106,17 @@ class RollQueue extends ChangeNotifier {
     final removed = pending[at];
     final rollIds = removed.rollIds.toSet();
     // The camera that an unload or discard of a loaded roll would have freed.
-    final freed = removed.add != null
-        ? null
-        : switch (_rollBefore(pending, id, removed.action?.rollId)?.loading) {
-            Loading(open: true, :final cameraId) => cameraId,
-            _ => null,
-          };
+    final freed = switch (removed.entries) {
+      AddEntries() => null,
+      ActionEntries(:final rollId) => switch (_rollBefore(
+        pending,
+        id,
+        rollId,
+      )?.loading) {
+        Loading(open: true, :final cameraId) => cameraId,
+        _ => null,
+      },
+    };
     final before = {for (final change in _walk(pending).attention) change.id};
     final later = {for (final change in pending.skip(at + 1)) change.id};
     final rest = _without(pending, id);
@@ -173,15 +178,12 @@ class RollQueue extends ChangeNotifier {
         if (absent.length < ids.length && !_recorded(change)) moved.addAll(ids);
         continue;
       }
-      final action = change.action!;
-      final rollId = action.rollId;
+      final ActionEntries(:rollId, :expectedVersion, :input) = change.action!;
       if (problem == null && held.contains(rollId)) {
         problem = ActionProblem.earlierPending;
       }
       final roll = rolls[rollId] ?? _serverRoll(rollId);
-      final fits =
-          !moved.contains(rollId) && roll?.version == action.expectedVersion;
-      final input = action.input;
+      final fits = !moved.contains(rollId) && roll?.version == expectedVersion;
       if (problem == null &&
           fits &&
           input is LoadInput &&
@@ -209,7 +211,7 @@ class RollQueue extends ChangeNotifier {
         }
         moved.add(rollId);
       } else if (fits) {
-        rolls[rollId] = rollAfter(roll!, action.input, _choices);
+        rolls[rollId] = rollAfter(roll!, input, _choices);
       } else if (!change.attempted || !_recorded(change)) {
         moved.add(rollId);
       }

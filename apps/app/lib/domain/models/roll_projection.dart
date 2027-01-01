@@ -92,22 +92,22 @@ Map<String, String> chosenTitles(
 /// Apply one pending action to the displayed roll. The server copy stays intact.
 FilmRoll rollAfter(FilmRoll roll, ActionInput input, ActionChoices choices) {
   final development = input is DevelopmentInput ? input : null;
-  final loading = switch (input) {
-    LoadInput() => _loadingAfter(input, choices),
-    UnloadInput() when roll.loading != null => _closeLoading(
-      roll.loading!,
-      input.unloadedDate,
-      input.exposedFrames,
-      input.shootingNotes,
+  final loading = switch ((input, roll.loading)) {
+    (final LoadInput load, _) => _loadingAfter(load, choices),
+    (final UnloadInput unload, final current?) => _closeLoading(
+      current,
+      unload.unloadedDate,
+      unload.exposedFrames,
+      unload.shootingNotes,
     ),
-    DiscardInput() when roll.status == 'loaded' && roll.loading != null =>
+    (final DiscardInput discard, final current?) when roll.status == 'loaded' =>
       _closeLoading(
-        roll.loading!,
-        input.unloadedDate,
-        roll.loading!.exposedFrames,
-        roll.loading!.shootingNotes,
+        current,
+        discard.unloadedDate,
+        current.exposedFrames,
+        current.shootingNotes,
       ),
-    _ => roll.loading,
+    (_, final current) => current,
   };
   return FilmRoll(
     id: roll.id,

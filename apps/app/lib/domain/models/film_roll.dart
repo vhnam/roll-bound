@@ -92,10 +92,11 @@ class FilmRoll {
   int get _expiryOrder => expiryYear! * 12 + expiryMonth!;
 
   /// “03/2027” or “2027”, as printed on the box.
-  String? get expiryLabel => expiryYear == null
-      ? null
-      : '${expiryMonth == null ? '' : '${'$expiryMonth'.padLeft(2, '0')}/'}'
-            '$expiryYear';
+  String? get expiryLabel => switch ((expiryYear, expiryMonth)) {
+    (null, _) => null,
+    (final year?, null) => '$year',
+    (final year?, final month?) => '${'$month'.padLeft(2, '0')}/$year',
+  };
 
   /// The web's rules. A year without a month is not judged.
   ExpiryStatus? expiryStatus(DateTime today) {
