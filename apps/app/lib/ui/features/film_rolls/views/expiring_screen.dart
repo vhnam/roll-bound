@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
 import 'package:rollbound/ui/features/film_rolls/views/roll_widgets.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -33,7 +34,7 @@ class ExpiringScreen extends StatelessWidget {
             .firstOrNull;
         return Scaffold(
           appBar: AppBar(title: Text(text.expiresSoon)),
-          body: SafeArea(
+          body: PageBody(
             child: Column(
               children: [
                 SavedCopyNotice(rolls: rolls),

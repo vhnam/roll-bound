@@ -49,7 +49,7 @@ class _StocksScreenState extends State<StocksScreen> {
         listenable: stocks,
         builder: (context, _) => Scaffold(
           appBar: AppBar(),
-          body: SafeArea(
+          body: PageBody(
             child: Column(
               children: [
                 PageTitle(text.filmStocks),

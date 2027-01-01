@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/roll_action.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -124,7 +125,7 @@ class _SaveFormState extends State<SaveForm> {
         final unavailable = widget.unavailable?.call();
         final scaffold = Scaffold(
           appBar: AppBar(title: Text(widget.title)),
-          body: SafeArea(
+          body: PageBody(
             // Not a lazy list: a field scrolled away must still be validated.
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(Space.lg),

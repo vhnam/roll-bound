@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/ui/core/design/field_row.dart';
 import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/domain/models/camera.dart';
 import 'package:rollbound/domain/models/film_roll.dart';
@@ -30,7 +31,7 @@ class RollScreen extends StatelessWidget {
         final roll = rolls.roll(id);
         return Scaffold(
           appBar: AppBar(),
-          body: SafeArea(
+          body: PageBody(
             child: Column(
               children: [
                 SavedCopyNotice(rolls: rolls),

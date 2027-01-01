@@ -15,6 +15,9 @@ abstract final class Space {
 const controlHeight = 48.0;
 const iconSize = 20.0;
 
+/// A screen's content is no wider than this on a tablet or in landscape.
+const contentWidth = 600.0;
+
 /// The web's components are `rounded-none`.
 const squareShape = RoundedRectangleBorder();
 

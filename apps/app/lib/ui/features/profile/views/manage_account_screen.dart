@@ -7,6 +7,7 @@ import 'package:rollbound/ui/core/design/labeled.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/profile_card.dart';
 import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/profile/view_models/manage_account_view_model.dart';
@@ -130,7 +131,7 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
     final text = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(text.manageAccount)),
-      body: SafeArea(
+      body: PageBody(
         child: ListenableBuilder(
           listenable: _viewModel,
           builder: (context, _) => ListView(

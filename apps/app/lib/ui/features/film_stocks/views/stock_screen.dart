@@ -5,6 +5,7 @@ import 'package:rollbound/ui/core/design/empty_state.dart';
 import 'package:rollbound/ui/core/design/field_row.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -61,7 +62,7 @@ class _StockScreenState extends State<StockScreen> {
     final stock = _stock;
     return Scaffold(
       appBar: AppBar(),
-      body: SafeArea(
+      body: PageBody(
         child: stock != null
             ? _details(context, text, stock)
             : Center(

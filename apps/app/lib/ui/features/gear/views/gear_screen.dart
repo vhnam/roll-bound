@@ -52,7 +52,7 @@ class _GearScreenState extends State<GearScreen> {
         listenable: gear,
         builder: (context, _) => Scaffold(
           appBar: AppBar(),
-          body: SafeArea(
+          body: PageBody(
             child: Column(
               children: [
                 PageTitle(text.gear),

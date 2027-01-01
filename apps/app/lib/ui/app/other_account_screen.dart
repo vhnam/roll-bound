@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/ui/core/design/empty_state.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
@@ -47,7 +48,7 @@ class _OtherAccountScreenState extends State<OtherAccountScreen> {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context);
     return Scaffold(
-      body: SafeArea(
+      body: PageBody(
         child: Center(
           child: SingleChildScrollView(
             child: EmptyState(

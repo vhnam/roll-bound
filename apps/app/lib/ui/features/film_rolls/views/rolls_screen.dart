@@ -50,7 +50,7 @@ class RollsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-          body: SafeArea(
+          body: PageBody(
             child: Column(
               children: [
                 PageTitle(text.rolls),

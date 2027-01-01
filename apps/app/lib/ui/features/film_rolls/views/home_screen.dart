@@ -35,7 +35,7 @@ class HomeScreen extends StatelessWidget {
         final all = rolls.all;
         return Scaffold(
           appBar: BrandAppBar(leading: menuButton),
-          body: SafeArea(
+          body: PageBody(
             child: Column(
               children: [
                 PageTitle(text.home),

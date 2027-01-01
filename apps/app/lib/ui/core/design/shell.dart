@@ -52,6 +52,24 @@ class PageTitle extends StatelessWidget {
   );
 }
 
+/// A screen's body, inside the safe area and capped at [contentWidth].
+class PageBody extends StatelessWidget {
+  const PageBody({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Center(
+      child: SizedBox(
+        width: contentWidth,
+        height: double.infinity,
+        child: child,
+      ),
+    ),
+  );
+}
+
 /// The bottom bar: a line over the chosen destination instead of a pill.
 class LineNavigationBar extends StatelessWidget {
   const LineNavigationBar({

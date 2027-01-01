@@ -1166,6 +1166,7 @@ void main() {
         String action,
       ) async {
         await tap(tester, 'nav-rolls');
+        await tester.ensureVisible(find.byKey(Key('tab-$tab')));
         await tap(tester, 'tab-$tab');
         await tester.tap(row(shortId));
         await tester.pumpAndSettle();
@@ -4259,6 +4260,7 @@ void main() {
           }),
         ];
         await openRolls(tester);
+        await tester.ensureVisible(find.byKey(const Key('tab-developed')));
         await tap(tester, 'tab-developed');
         await tester.tap(row('AAAAA1'));
         await tester.pumpAndSettle();
@@ -4305,6 +4307,7 @@ void main() {
           ('inStock', 'PUSHED', true),
           ('sentToLab', 'SENT00', true),
         ]) {
+          await tester.ensureVisible(find.byKey(Key('tab-$tab')));
           await tap(tester, 'tab-$tab');
           await tester.tap(row(shortId));
           await tester.pumpAndSettle();

@@ -6,6 +6,7 @@ import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/core/design/profile_card.dart';
 import 'package:rollbound/ui/core/design/notice.dart';
 import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 
@@ -81,7 +82,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final shown = Localizations.localeOf(context).languageCode;
     return Scaffold(
       appBar: AppBar(title: Text(text.settings)),
-      body: SafeArea(
+      body: PageBody(
         child: ListView(
           padding: const EdgeInsets.all(Space.lg),
           children: [

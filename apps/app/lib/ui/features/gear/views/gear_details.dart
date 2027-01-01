@@ -4,6 +4,7 @@ import 'package:rollbound/domain/models/gear.dart';
 import 'package:rollbound/ui/core/design/app_badge.dart';
 import 'package:rollbound/ui/core/design/field_row.dart';
 import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/format.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -40,7 +41,7 @@ class GearDetails extends StatelessWidget {
     final price = item.purchasePrice;
     return Scaffold(
       appBar: AppBar(),
-      body: SafeArea(
+      body: PageBody(
         child: ListView(
           key: const Key('gear-details'),
           padding: const EdgeInsets.all(Space.lg),

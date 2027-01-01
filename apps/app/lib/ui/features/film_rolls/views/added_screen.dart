@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rollbound/ui/core/design/notice.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
 import 'package:rollbound/ui/features/film_rolls/view_models/rolls_view_model.dart';
@@ -26,7 +27,7 @@ class AddedScreen extends StatelessWidget {
     final text = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(text.addRolls)),
-      body: SafeArea(
+      body: PageBody(
         child: ListenableBuilder(
           listenable: rolls,
           builder: (context, _) {

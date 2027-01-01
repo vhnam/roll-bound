@@ -4,6 +4,7 @@ import 'package:rollbound/domain/models/session.dart';
 import 'package:rollbound/ui/core/design/icon_tile.dart';
 import 'package:rollbound/ui/core/design/profile_card.dart';
 import 'package:rollbound/ui/core/design/section.dart';
+import 'package:rollbound/ui/core/design/shell.dart';
 import 'package:rollbound/ui/core/design/theme.dart';
 import 'package:rollbound/ui/core/design/tokens.dart';
 import 'package:rollbound/ui/core/l10n/app_localizations.dart';
@@ -54,7 +55,7 @@ class ProfileScreen extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(title: Text(text.profile)),
-      body: SafeArea(
+      body: PageBody(
         child: ListView(
           padding: const EdgeInsets.all(Space.lg),
           children: [

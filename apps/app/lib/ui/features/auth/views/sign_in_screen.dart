@@ -53,7 +53,7 @@ class _SignInScreenState extends State<SignInScreen> {
     };
     return Scaffold(
       appBar: const BrandAppBar(),
-      body: SafeArea(
+      body: PageBody(
         child: AutofillGroup(
           child: Form(
             key: _form,
