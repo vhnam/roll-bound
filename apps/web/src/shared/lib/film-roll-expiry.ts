@@ -15,6 +15,9 @@ export function expiryStatus(
     today.getDate()
   );
   if (end < current) return 'expired';
+  // Only film that can still be shot is worth a warning.
+  if (roll.status !== 'inStock' && roll.status !== 'loaded')
+    return 'notExpired';
   const warning = new Date(current);
   const day = warning.getDate();
   warning.setDate(1);

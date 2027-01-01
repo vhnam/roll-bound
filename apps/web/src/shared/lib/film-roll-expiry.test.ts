@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { FilmRoll } from '@roll-bound/contracts';
 
-import { groupExpiringSoon } from './film-roll-expiry';
+import { expiryStatus, groupExpiringSoon } from './film-roll-expiry';
 
 const today = new Date(2026, 11, 16);
 
@@ -45,4 +45,21 @@ describe('groupExpiringSoon', () => {
       ['135', 2, 1],
     ]);
   });
+});
+
+describe('expiryStatus', () => {
+  const soon = { expiryYear: 2027, expiryMonth: 2 };
+  const past = { expiryYear: 2026, expiryMonth: 11 };
+
+  it.each(['inStock', 'loaded'] as const)('warns about a %s roll', (status) => {
+    expect(expiryStatus(roll({ ...soon, status }), today)).toBe('expiresSoon');
+  });
+
+  it.each(['exposed', 'sentToLab', 'developed', 'discarded'] as const)(
+    'does not warn about a %s roll, but still calls it expired',
+    (status) => {
+      expect(expiryStatus(roll({ ...soon, status }), today)).toBe('notExpired');
+      expect(expiryStatus(roll({ ...past, status }), today)).toBe('expired');
+    }
+  );
 });
