@@ -56,7 +56,14 @@ class _SignedInScreenState extends State<SignedInScreen> {
     _search.addListener(() => _rolls.search = _search.text);
     _rolls.load();
     // Pending changes are sent on return too.
-    _lifecycle = AppLifecycleListener(onResume: _rolls.load);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _rolls.load();
+        // Gear and Film stocks keep their own lists, and may be open.
+        _gear.loadIdle();
+        _loadStocksIdle();
+      },
+    );
   }
 
   @override
@@ -84,13 +91,17 @@ class _SignedInScreenState extends State<SignedInScreen> {
     open();
   }
 
+  void _loadStocksIdle() {
+    if (!_stocks.fetching) _stocks.load();
+  }
+
   void _openGear() {
     _gear.loadIdle();
     _push((_) => GearScreen(gear: _gear));
   }
 
   void _openStocks() {
-    if (!_stocks.fetching) _stocks.load();
+    _loadStocksIdle();
     _push((_) => StocksScreen(stocks: _stocks));
   }
 

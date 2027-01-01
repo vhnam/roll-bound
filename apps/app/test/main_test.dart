@@ -1415,6 +1415,42 @@ void main() {
     expect(notice, findsNothing);
   });
 
+  Future<void> comeBackOnline(WidgetTester tester) async {
+    server.online = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('reads the gear shown again on return', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    server.online = false;
+    await tap(tester, 'menu');
+    await tap(tester, 'nav-gear');
+    await tap(tester, 'gear-tab-lenses');
+
+    server.lenses = [lens('fifty')];
+    await comeBackOnline(tester);
+
+    expect(find.byKey(const Key('lens-fifty')), findsOneWidget);
+    expect(find.byKey(const Key('saved-copy')), findsNothing);
+  });
+
+  testWidgets('reads the film stocks shown again on return', (tester) async {
+    await open(tester);
+    await signIn(tester);
+    server.online = false;
+    await tap(tester, 'menu');
+    await tap(tester, 'nav-stocks');
+
+    server.stocks = [stock('stock-gold', 'Gold 200')];
+    await comeBackOnline(tester);
+
+    expect(find.byKey(const Key('stock-stock-gold')), findsOneWidget);
+    expect(find.byKey(const Key('saved-copy')), findsNothing);
+  });
+
   testWidgets('drops a read that a later one overtook', (tester) async {
     await open(tester);
     await signIn(tester);
